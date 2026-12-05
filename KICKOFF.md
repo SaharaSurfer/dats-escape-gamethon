@@ -1,9 +1,13 @@
 # Kickoff
 
-The first hour after the organisers publish the rules. Delete this file once kickoff is done.
+The first hour after the organisers publish the rules. The humans read the docs in a browser meanwhile; the agents work from the raw sources model saves. Delete this file once kickoff is done.
 
-1. **model** downloads the OpenAPI spec into `contracts/openapi.json`, runs `go generate ./...`, and mails everyone that game types exist. Then it writes `RULES.md`: the rules in our own words, the constants, and an "Open questions" list for gaps the doc leaves.
-2. **bot**, meanwhile, points the API client and round loop at the real endpoints, then ships the tracer bullet: the simplest bot that scores, usually walking units to the nearest target.
-3. **viewer**, meanwhile, draws an arena response saved from the test server, with square, hex or 3D rendering to match the map.
+1. **model** saves the raw sources first, before generating anything:
+   - the OpenAPI spec as `contracts/openapi.json` (a Swagger page loads it from a JSON URL in its page source);
+   - the rule text as `contracts/rules-source.md`, from the spec's `info.description`, the docs page, or a PDF via `pdftotext`.
+
+   Commit, push and mail everyone that the sources are in. Then run `go generate ./...` and mail that game types exist. Then write `RULES.md` from the sources, with an "Open questions" section (see AGENTS.md).
+2. **bot**, meanwhile, reads `contracts/rules-source.md` as soon as it lands, points the API client and round loop at the real endpoints, then ships the tracer bullet: the simplest bot that scores, usually walking units to the nearest target. Run it as the test bot.
+3. **viewer**, meanwhile, reads `contracts/rules-source.md` and draws an arena response from the test bot's recording, with square, hex or 3D rendering to match the map.
 
 Kickoff is done when the tracer bullet scores on the test server and the viewer shows its recording.

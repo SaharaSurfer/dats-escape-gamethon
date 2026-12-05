@@ -24,7 +24,7 @@ in {
     SWARMAIL_TOKEN_FILE = "${config.devenv.root}/.swarmail-token";
   };
 
-  packages = with pkgs; [gh jq swarmail.package];
+  packages = with pkgs; [gh jq poppler-utils swarmail.package];
 
   languages.go.enable = true;
   languages.javascript = {
