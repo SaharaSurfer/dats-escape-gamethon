@@ -18,8 +18,6 @@
   };
 in {
   env = {
-    # Per-person override in devenv.local.nix, e.g.:
-    #   { env.SWARMAIL_URL = "http://hub.tailnet-name.ts.net:18765/mcp/"; }
     SWARMAIL_URL = lib.mkDefault "http://127.0.0.1:18765/mcp/";
     SWARMAIL_TOKEN_FILE = "${config.devenv.root}/.swarmail-token";
   };
