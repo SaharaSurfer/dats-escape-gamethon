@@ -1,0 +1,19 @@
+# Backstop for commits that skipped the hooks
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - uses: cachix/cachix-action@v18
+        with:
+          name: devenv
+      - run: nix profile add nixpkgs#devenv
+      - run: devenv test
