@@ -4,35 +4,40 @@ Three agents, one per zone, build a game bot during a timed gamethon. Speed wins
 
 ## Your zone
 
-Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [ZONES.md](ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns. Shared files are edited under reservation (see Mail).
+Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [docs/ZONES.md](docs/ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns. Shared files are edited under reservation (see Mail).
 
-[GLOSSARY.md](GLOSSARY.md) defines our words (live bot, preset, deploy, open question, ...). Use them in code, docs and mail.
+[docs/GLOSSARY.md](docs/GLOSSARY.md) defines our words (live bot, preset, deploy, open question, ...). Use them in code, docs and mail.
+
+[docs/PLAYBOOK.md](docs/PLAYBOOK.md) is how the event runs after kickoff: read it before work on phases, the improvement loop or presets.
+
+**Handoff.** If `docs/HANDOFF.md` exists, read it before anything else: a previous session left it. When your human is about to clear your context mid-task, overwrite it with the task, what is done and left, dead ends with their evidence, and hypotheses not yet confirmed.
 
 ## The game
 
-`RULES.md` holds this event's rules. Check it before you assume a rule.
+`docs/RULES.md` holds this event's rules. Check it before you assume a rule.
 
 - **Tracer bullet first.** A bot that scores on the test server beats a better one that doesn't yet. Grow it in small steps that keep it scoring.
-- **The server is the truth.** The organisers' docs leave gaps, and they change balance and the API during test rounds. When the server and the docs disagree, the server wins: record the finding in `RULES.md`.
+- **The server is the truth.** The organisers' docs leave gaps, and they change balance and the API during test rounds. When the server and the docs disagree, the server wins: record the finding in `docs/RULES.md`.
 - **Recordings are our simulator.** The test server is the only exact copy of the game; the recordings of our rounds are the closest thing we have offline. Test changes against them.
-- **Strategy is data.** The knobs that tune behaviour (priorities, weights, thresholds) live in presets the viewer switches at runtime, so tuning needs no deploy.
+- **Strategy is data.** Behaviour (stages, roles, weights, thresholds) lives in presets the viewer switches at runtime, so tuning needs no deploy.
 
 ### Open questions
 
 When the rules leave a gap your work depends on, record an open question and keep working on a guess:
 
-1. Reserve `RULES.md` and add an entry under "Open questions": the next number (`OQ3`), the question, the guess we play by, and the code that depends on it.
+1. Reserve `docs/RULES.md` and add an entry under "Open questions": the next number (`OQ3`), the question, the guess we play by, and the code that depends on it.
 2. Mark that code with a comment naming the number: `// OQ3: assumes walls block shots`.
 3. Put the question in your end-of-turn summary. Your human asks the organisers' support team and brings the answer back.
-4. When an answer arrives, record it in `RULES.md` and grep for the number to fix every piece of code that guessed wrong.
+4. When an answer arrives, record it in `docs/RULES.md` and grep for the number to fix every piece of code that guessed wrong.
 
 ## Code
 
 - **Rewrite freely.** Code in your zone is yours to reshape, the skeleton included; git history keeps the old version. A change that leaves code unused deletes it in the same commit.
 - **YAGNI.** Build what the current task needs. An option, abstraction or config knob arrives with its second use.
 - **DRY.** Each fact (a constant, a type, a rule) lives in one place, and code reads it from there.
+- **Read the game state.** Map size, unit counts, opponents and timings come from each game state: the organisers vary them between rounds.
 - **Delegate reading, keep deciding.** Hand a subagent a job that reads a lot and reports briefly: a replay over recordings, a search through the rules, a log investigation. Ask for evidence with every claim (file and line, round and turn), so you can check the conclusions that matter. A faster model fits lookups, a stronger one anything that concludes something. Mail, seam decisions, edits to shared files and commits stay in your main session.
-- **Trust our setup.** Files, flags and env vars we place ourselves (`.game-token`, `bot/presets.json`) need no fallbacks or validation; a missing one crashes the program at start.
+- **Trust our setup.** Files, flags and env vars we place ourselves (`.game-token`, `devenv.local.nix`) need no fallbacks or validation; a missing one crashes the program at start.
 
 ## Mail
 
@@ -48,7 +53,7 @@ Agents coordinate through the swarmail MCP server. Mail is how another zone lear
 
 Send mail when it changes what another zone does: a seam proposal, a blocker, a seam change that landed. Set `ack_required` on all of these. Keep each message to one decision and reply in its thread.
 
-Before editing a shared file (listed in ZONES.md), reserve it with `file_reservation_paths` and release it with `release_file_reservations` once your human has pushed the change, so the next holder pulls it before editing.
+Before editing a shared file (listed in docs/ZONES.md), reserve it with `file_reservation_paths` and release it with `release_file_reservations` once your human has pushed the change, so the next holder pulls it before editing.
 
 ## Landing changes
 

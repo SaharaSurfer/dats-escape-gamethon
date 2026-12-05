@@ -1,5 +1,5 @@
 // Package game holds the game's API types: generated from
-// contracts/openapi.json, or written by hand when there is no spec.
+// contracts/openapi.yml, or written by hand when there is no spec.
 package game
 
 // State is one game state as the server sends it.

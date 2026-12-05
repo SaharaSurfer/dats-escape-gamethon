@@ -30,3 +30,6 @@ bin/
 # Viewer dependencies and build output
 node_modules/
 viewer/dist/
+
+# Agent handoff across a context clear, per machine
+docs/HANDOFF.md

@@ -37,7 +37,7 @@ in {
     };
 
     # Both run prebuilt binaries, so a restart is instant and a failed build
-    # never stops a live bot; see deploy and promotion in ZONES.md.
+    # never stops a live bot; see deploy and promotion in docs/ZONES.md.
     # Kickoff: confirm the game server URLs (these are past events').
     bot-test.exec = ''
       exec bin/bot-test -server test \
@@ -48,8 +48,6 @@ in {
         -base https://games.datsteam.dev -addr :8082
     '';
 
-    # Set VITE_BOT_HOST in devenv.local.nix to the bot machine's Tailscale
-    # name; without it, browsers look for the bots on the viewer's host.
     viewer.exec = ''
       cd viewer
       bun install
