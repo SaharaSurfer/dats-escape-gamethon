@@ -10,7 +10,7 @@
 
 Shared, edited only under reservation: `contracts/`, `go.mod`, `go.sum`, `devenv.nix`, `devenv.yaml`, `.gitignore`, `AGENTS.md`, `ZONES.md`, `GLOSSARY.md`, `KICKOFF.md`. Any zone may add an open question to `RULES.md` under reservation.
 
-Generated code (`game/`, TypeScript types in `viewer/`) comes from `go generate ./...`. Change the source and regenerate; the generated files are rebuilt, never edited.
+Generated code (`game/`, TypeScript types in `viewer/`) comes from `go generate ./...`. Change the source, regenerate, and commit the regenerated files with it, including those in other zones; generation is deterministic, so two zones regenerating the same source produce the same files. Generated files are rebuilt, never edited.
 
 ## Machines
 
@@ -23,7 +23,8 @@ Generated code (`game/`, TypeScript types in `viewer/`) comes from `go generate 
 ### bot
 
 - **Live bots.** At most two: the test bot on the test server runs the newest code; the final bot on the final server runs the binary built from the `final` branch. One live bot per server, always.
-- **Deploy** between rounds. Deploy mid-round only when the live bot is broken or the fix is worth more than the turns lost while it restarts. A restarted bot resumes the round without registering again.
+- **Deploy** between rounds. Deploy mid-round only when the live bot is broken or the fix is worth more than the turns lost while it restarts. In past events a restarted bot resumed its round without registering again; confirm this on the test server and record it in `RULES.md`.
+- **Others' changes.** When mail says a change the live bot uses has landed, deploy it at the next round boundary; an urgent fix follows the mid-round rule above.
 - **Promotion** is your human's call. When they make it, build the `final` revision into `bin/bot-final` and restart the final bot on it.
 - **The hot path** is receive state, plan, send moves. Everything else (recording, live stream) happens after the moves are sent.
 - **Planner budget.** Plan until the server's time-to-next-turn (or, without one, the measured ping) leaves just enough to send; then send the best plan so far.
@@ -55,9 +56,9 @@ A **seam** is a contract one zone provides and another consumes. Each lives in e
 | Live stream and control      | bot      | viewer        | `contracts/`                                     |
 | Planner                      | bot      | model         | `bot/`                                           |
 
-- **Game types.** The organisers' OpenAPI spec is the source of truth. When they change it mid-event, model downloads the new one, regenerates and mails consumers what changed.
-- **World and `Step`.** The world merges each arena response into a memory of everything seen so far, so units remember what fog of war hides. `Step(world, moves, rng)` predicts the next turn: pure, deterministic for a given `rng`, and fast, since the planner calls it thousands of times per turn.
-- **Recording.** A header line (bot revision, server, round start), then one JSON line per turn: the raw arena response, the moves we sent, the planner's debug output, the active preset, and timings (when the state arrived, planning time, send time). Files go to `recordings/`, one per round, gitignored. The bot serves the folder read-only over HTTP, so other machines fetch recordings from it.
+- **Game types.** The organisers' OpenAPI spec is the source of truth. When they change it mid-event, model downloads the new one, regenerates and mails consumers what changed. When the organisers publish no spec, model writes the types in `game/` by hand from `contracts/rules-source.md`, and they are edited like any other code.
+- **World and `Step`.** The world merges each game state into a memory of everything seen so far, so the bot remembers what the latest game state no longer shows. `Step(world, moves, rng)` predicts the next turn: pure, deterministic for a given `rng`, and fast, since the planner calls it thousands of times per turn.
+- **Recording.** A header line (bot revision, server, round start), then one JSON line per turn: the raw game state, the moves we sent, the planner's debug output, the active preset, and timings (when the state arrived, planning time, send time). Files go to `recordings/`, one per round, gitignored. The bot serves the folder read-only over HTTP, so other machines fetch recordings from it.
 - **Planner.** `Plan(world, preset, budget)` returns moves and debug output. No network inside and it stops when the time budget runs out, so the round loop and the replay harness call the same code.
 - **Live stream and control.** A WebSocket on the live bot. The bot sends each recording line as it is written; a viewer that falls behind skips to the newest line. The viewer sends commands such as `set_preset` with a preset name and the sender. Recording and live stream share one format, so the viewer has one code path. TypeScript types for `contracts/` Go structs are generated with tygo.
 

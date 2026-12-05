@@ -15,7 +15,7 @@ The human names your zone (bot, model or viewer) at session start. Then read [ZO
 - **Tracer bullet first.** A bot that scores on the test server beats a better one that doesn't yet. Grow it in small steps that keep it scoring.
 - **The server is the truth.** The organisers' docs leave gaps, and they change balance and the API during test rounds. When the server and the docs disagree, the server wins: record the finding in `RULES.md`.
 - **Recordings are our simulator.** The test server is the only exact copy of the game; the recordings of our rounds are the closest thing we have offline. Test changes against them.
-- **Strategy is data.** Upgrade order, aggression and target weights live in presets the viewer switches at runtime, so tuning needs no deploy.
+- **Strategy is data.** The knobs that tune behaviour (priorities, weights, thresholds) live in presets the viewer switches at runtime, so tuning needs no deploy.
 
 ### Open questions
 
@@ -39,11 +39,16 @@ Agents coordinate through the swarmail MCP server. Mail is how another zone lear
 
 Send mail when it changes what another zone does: a seam proposal, a blocker, a seam change that landed. Set `ack_required` on all of these. Keep each message to one decision and reply in its thread.
 
-Before editing a shared file (listed in ZONES.md), reserve it with `file_reservation_paths` and release it with `release_file_reservations` when your change is merged.
+Before editing a shared file (listed in ZONES.md), reserve it with `file_reservation_paths` and release it with `release_file_reservations` once your human has pushed the change, so the next holder pulls it before editing.
 
-## Checks
+## Landing changes
 
-Your work is done when `devenv test` is green. It runs the git hooks, which also run on every `git commit`. When a hook fails, fix the code it flags.
+Zones own separate paths, so changes to your own zone rebase cleanly; conflicts come only from shared files.
+
+1. **Pull** with `git pull --rebase` when you start a task and when mail says a change you depend on has landed.
+2. **Check:** your work is done when `devenv test` is green. It runs the git hooks, which also run on every `git commit`. When a hook fails, fix the code it flags.
+3. **Commit** small changes straight to `main`. Your human pushes.
+4. **Conflicts:** when a rebase stops on a shared file, keep both sides' intent. When the intents clash, mail the other zone and settle it in the thread.
 
 ## Tooling
 

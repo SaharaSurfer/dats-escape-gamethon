@@ -40,6 +40,10 @@ _Avoid_: prod bot, main bot
 **Round**:
 One game on a game server, from registration to the final score.
 
+**Game state**:
+What the server tells us about the current turn: the part of the game we can see.
+_Avoid_: arena, response, world
+
 **Recording**:
 The turn-by-turn log of one round as the live bot saw and played it.
 _Avoid_: log, replay, trace
@@ -55,7 +59,7 @@ _Avoid_: unknown, TODO, assumption
 ## Changing behaviour
 
 **Preset**:
-A named set of strategy parameters (upgrade order, aggression, target weights) that the live bot plays by.
+A named set of the knobs that tune the live bot's behaviour (priorities, weights, thresholds).
 _Avoid_: strategy, mode, profile
 
 **Preset switch**:
