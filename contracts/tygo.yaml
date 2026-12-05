@@ -1,0 +1,6 @@
+packages:
+  - path: github.com/saharasurfer/dats-escape-gamethon/contracts
+    output_path: ../viewer/src/contracts.gen.ts
+    type_mappings:
+      time.Time: string
+      json.RawMessage: unknown

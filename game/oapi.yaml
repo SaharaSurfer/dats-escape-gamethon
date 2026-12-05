@@ -1,0 +1,6 @@
+package: game
+output: game.gen.go
+generate:
+  models: true
+output-options:
+  prefer-skip-optional-pointer: true

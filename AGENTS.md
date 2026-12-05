@@ -26,6 +26,13 @@ When the rules leave a gap your work depends on, record an open question and kee
 3. Put the question in your end-of-turn summary. Your human asks the organisers' support team and brings the answer back.
 4. When an answer arrives, record it in `RULES.md` and grep for the number to fix every piece of code that guessed wrong.
 
+## Code
+
+- **Rewrite freely.** Code in your zone is yours to reshape, the skeleton included; git history keeps the old version. A change that leaves code unused deletes it in the same commit.
+- **YAGNI.** Build what the current task needs. An option, abstraction or config knob arrives with its second use.
+- **DRY.** Each fact (a constant, a type, a rule) lives in one place, and code reads it from there.
+- **Trust our setup.** Files, flags and env vars we place ourselves (`.game-token`, `bot/presets.json`) need no fallbacks or validation; a missing one crashes the program at start.
+
 ## Mail
 
 Agents coordinate through the swarmail MCP server. Mail is how another zone learns anything; they cannot see your session.
@@ -46,7 +53,7 @@ Before editing a shared file (listed in ZONES.md), reserve it with `file_reserva
 Zones own separate paths, so changes to your own zone rebase cleanly; conflicts come only from shared files.
 
 1. **Pull** with `git pull --rebase` when you start a task and when mail says a change you depend on has landed.
-2. **Check:** your work is done when `devenv test` is green. It runs the git hooks, which also run on every `git commit`. When a hook fails, fix the code it flags.
+2. **Check:** your work is done when `devenv test` is green. It runs the git hooks, which also run on every `git commit`. A formatter hook fails after fixing the files itself; rerun to confirm. When any other hook fails, fix the code it flags.
 3. **Commit** small changes straight to `main`. Your human pushes.
 4. **Conflicts:** when a rebase stops on a shared file, keep both sides' intent. When the intents clash, mail the other zone and settle it in the thread.
 

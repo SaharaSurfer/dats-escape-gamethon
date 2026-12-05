@@ -33,9 +33,30 @@ in {
     bun.enable = true;
   };
 
-  # `devenv up` starts the hub.
-  processes.swarmail = lib.mkIf swarmail.isLocal {
-    exec = "${lib.getExe swarmail.package} serve";
+  processes = lib.mkIf (!config.devenv.isTesting) {
+    swarmail = lib.mkIf swarmail.isLocal {
+      exec = "${lib.getExe swarmail.package} serve";
+    };
+
+    # Both run prebuilt binaries, so a restart is instant and a failed build
+    # never stops a live bot; see deploy and promotion in ZONES.md.
+    # Kickoff: confirm the game server URLs (these are past events').
+    bot-test.exec = ''
+      exec bin/bot-test -server test \
+        -base https://games-test.datsteam.dev -addr :8081
+    '';
+    bot-final.exec = ''
+      exec bin/bot-final -server final \
+        -base https://games.datsteam.dev -addr :8082
+    '';
+
+    # Set VITE_BOT_HOST in devenv.local.nix to the bot machine's Tailscale
+    # name; without it, browsers look for the bots on the viewer's host.
+    viewer.exec = ''
+      cd viewer
+      bun install
+      exec bun run dev
+    '';
   };
 
   # Read at runtime so it never lands in the Nix store.
@@ -45,9 +66,47 @@ in {
     fi
   '';
 
-  git-hooks.hooks = {
+  git-hooks.hooks = let
+    # Written by tools; hand edits are overwritten on the next run.
+    untouched = [
+      "\\.gen\\.(go|ts)$"
+      "\\.lock$"
+    ];
+  in {
     gofmt.enable = true;
     golangci-lint.enable = true;
+    alejandra.enable = true;
+    prettier = {
+      enable = true;
+      excludes = untouched;
+    };
+
+    trim-trailing-whitespace = {
+      enable = true;
+      excludes = untouched;
+    };
+    end-of-file-fixer = {
+      enable = true;
+      excludes = untouched;
+    };
+    check-merge-conflicts.enable = true;
+    check-added-large-files.enable = true;
+
+    viewer-typecheck = {
+      enable = true;
+      name = "viewer typecheck";
+      entry = lib.getExe (pkgs.writeShellApplication {
+        name = "viewer-typecheck";
+        runtimeInputs = [config.languages.javascript.bun.package];
+        text = ''
+          cd viewer
+          bun install --frozen-lockfile
+          bun run check
+        '';
+      });
+      files = "^viewer/";
+      pass_filenames = false;
+    };
   };
 
   # Claude Code

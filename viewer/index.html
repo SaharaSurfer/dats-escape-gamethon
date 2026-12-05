@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Allied Mastercomputer</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          13px system-ui,
+          sans-serif;
+        background: #111;
+        color: #ddd;
+      }
+      header {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px;
+        flex-wrap: wrap;
+      }
+      #banner {
+        display: none;
+        background: #b00;
+        color: #fff;
+        padding: 4px;
+        text-align: center;
+        font-weight: bold;
+      }
+      .final #banner {
+        display: block;
+      }
+      button.active {
+        outline: 2px solid #4c4;
+      }
+      #slider {
+        width: 400px;
+      }
+      main {
+        display: flex;
+        gap: 8px;
+        padding: 6px;
+      }
+      pre {
+        margin: 0;
+        max-width: 360px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      FINAL BOT: preset switches change what plays the finals
+    </div>
+    <header>
+      <select id="bot">
+        <option value="test">test bot</option>
+        <option value="final">final bot</option>
+      </select>
+      <span id="status"></span>
+      <span id="presets"></span>
+      <select id="rounds">
+        <option value="">live</option>
+      </select>
+      <input id="slider" type="range" min="0" max="0" value="0" />
+      <button id="live">follow live</button>
+      <span id="turn"></span>
+    </header>
+    <main>
+      <canvas id="map" width="800" height="800"></canvas>
+      <pre id="info"></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

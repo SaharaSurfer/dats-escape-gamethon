@@ -1,0 +1,13 @@
+{
+  "name": "viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
