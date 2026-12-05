@@ -4,7 +4,7 @@ Three agents, one per zone, build a game bot during a timed gamethon. Speed wins
 
 ## Your zone
 
-The human names your zone (bot, model or viewer) at session start. Then read [ZONES.md](ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns. Shared files are edited under reservation (see Mail).
+Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [ZONES.md](ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns. Shared files are edited under reservation (see Mail).
 
 [GLOSSARY.md](GLOSSARY.md) defines our words (live bot, preset, deploy, open question, ...). Use them in code, docs and mail.
 
@@ -31,6 +31,7 @@ When the rules leave a gap your work depends on, record an open question and kee
 - **Rewrite freely.** Code in your zone is yours to reshape, the skeleton included; git history keeps the old version. A change that leaves code unused deletes it in the same commit.
 - **YAGNI.** Build what the current task needs. An option, abstraction or config knob arrives with its second use.
 - **DRY.** Each fact (a constant, a type, a rule) lives in one place, and code reads it from there.
+- **Delegate reading, keep deciding.** Hand a subagent a job that reads a lot and reports briefly: a replay over recordings, a search through the rules, a log investigation. Ask for evidence with every claim (file and line, round and turn), so you can check the conclusions that matter. A faster model fits lookups, a stronger one anything that concludes something. Mail, seam decisions, edits to shared files and commits stay in your main session.
 - **Trust our setup.** Files, flags and env vars we place ourselves (`.game-token`, `bot/presets.json`) need no fallbacks or validation; a missing one crashes the program at start.
 
 ## Mail
@@ -39,8 +40,9 @@ Agents coordinate through the swarmail MCP server. Mail is how another zone lear
 
 1. **Start:** call `macro_start_session` with:
    - `human_key`: `git:github.com/saharasurfer/dats-escape-gamethon`
+   - `agent_name`: your zone capitalised plus `Zone`: `BotZone`, `ModelZone` or `ViewerZone`
    - `task_description`: `<zone>: <current task>`, e.g. `bot: rollout planner`
-2. **Find peers** with `list_agents`; each one's zone is the first word of its task description.
+2. **Address peers** by their zone's name. Names persist across sessions, so mail to a zone whose session is closed waits for its next one.
 3. **Check your inbox** with `fetch_inbox` when you start a task and before you end your turn. Mail does not wake you, so this is how you hear about seam changes.
 4. **Ack** every `ack_required` message with `acknowledge_message` once you have acted on it.
 
