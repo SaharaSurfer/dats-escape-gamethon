@@ -4,7 +4,7 @@ Three agents, one per zone, build a game bot during a timed gamethon. Speed wins
 
 ## Your zone
 
-Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [docs/ZONES.md](docs/ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns. Shared files are edited under reservation (see Mail).
+Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [docs/ZONES.md](docs/ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns, and shared files under reservation (see Mail).
 
 [docs/GLOSSARY.md](docs/GLOSSARY.md) defines our words (live bot, preset, deploy, open question, ...). Use them in code, docs and mail.
 
@@ -20,6 +20,7 @@ Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [doc
 - **The server is the truth.** The organisers' docs leave gaps, and they change balance and the API during test rounds. When the server and the docs disagree, the server wins: record the finding in `docs/RULES.md`.
 - **Recordings are our simulator.** The test server is the only exact copy of the game; the recordings of our rounds are the closest thing we have offline. Test changes against them.
 - **Strategy is data.** Behaviour (stages, roles, weights, thresholds) lives in presets the viewer switches at runtime, so tuning needs no deploy.
+- **Doctrine.** `docs/DOCTRINE.md` holds what the team believes wins this game. Read it before changing how the bot chooses moves. To add a belief, mail `BotZone` the belief and its evidence.
 
 ### Open questions
 
@@ -41,7 +42,7 @@ When the rules leave a gap your work depends on, record an open question and kee
 
 ## Mail
 
-Agents coordinate through the swarmail MCP server. Mail is how another zone learns anything; they cannot see your session.
+Agents coordinate through the hub, the `swarmail` MCP server. Mail is how another zone learns anything; they cannot see your session.
 
 1. **Start:** call `macro_start_session` with:
    - `human_key`: `git:github.com/saharasurfer/dats-escape-gamethon`
@@ -66,6 +67,5 @@ Zones own separate paths, so changes to your own zone rebase cleanly; conflicts 
 
 ## Tooling
 
-- Go code lives in one module, `go.mod` at the repo root.
 - JavaScript tooling is `bun` and `bunx`.
-- Write scripts in Go, bun or `jq`; python is not installed.
+- Write scripts in Go, bun or `jq`.

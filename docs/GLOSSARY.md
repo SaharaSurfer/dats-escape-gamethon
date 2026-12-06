@@ -13,7 +13,7 @@ The mail server that lets the three coding agents talk to each other.
 _Avoid_: server, swarmail server
 
 **Bot machine**:
-The bot owner's laptop, which runs the live bot and the hub.
+The bot owner's laptop, which runs the live bots and the hub. Only it holds `.game-token`, so a bot started anywhere else cannot play.
 _Avoid_: host, server
 
 **Handoff**:
@@ -56,6 +56,14 @@ _Avoid_: log, replay, trace
 The recording of the current round as the live bot sends it, turn by turn, to every open viewer.
 _Avoid_: feed, socket
 
+**Mismatch**:
+A place where `Step`'s prediction differs from the next game state, named by the `Step` rule that missed. `Check` finds them.
+_Avoid_: diff, error
+
+**Drift**:
+`Step` missing where it used to hold, because the organisers changed the game's balance or rules.
+_Avoid_: regression, desync
+
 **Open question**:
 A gap or ambiguity in the organisers' rules, together with the guess we play by until their support team answers it.
 _Avoid_: unknown, TODO, assumption
@@ -71,12 +79,16 @@ One step of a preset's scenario. It gives units their roles and ends on its exit
 _Avoid_: phase, state
 
 **Role**:
-What a unit does in the current stage (guard, hunt, escort). A unit keeps it until the stage changes or it respawns.
+What a unit does in the current stage (guard, hunt, escort).
 _Avoid_: job, task
 
 **Behaviour**:
 The weights over named terms (the game score among them) that rank a role's possible moves.
 _Avoid_: strategy, weights
+
+**Doctrine**:
+What the team believes wins this game, each belief numbered (`D4`) with its evidence and status, in `docs/DOCTRINE.md`. Presets and terms put it into play.
+_Avoid_: strategy, ideas, principles
 
 **Preset switch**:
 Making the live bot play by a different preset, chosen in the viewer, without restarting it. Any teammate can do this; every viewer shows who did it.
