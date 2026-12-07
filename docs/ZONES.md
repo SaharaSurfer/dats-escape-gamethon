@@ -22,13 +22,12 @@ Generated code (`game/`, TypeScript types in `viewer/`) comes from `go generate 
 - **Others' changes.** When mail says a change the live bot uses has landed, deploy it at the next round boundary; an urgent fix follows the mid-round rule above.
 - **Promotion** is your human's call. When they make it, build the `final` revision from a separate checkout of it (`go -C <checkout> build -o "$PWD/bin/bot-final" ./bot`) and restart `bot-final`. During the finals block, restart it only between final rounds.
 - **The hot path** is receive state, plan, send moves. Everything else (`Check`, recording, live stream) happens after the moves are sent.
-- **`docs/DOCTRINE.md`** is yours; how entries arrive and retire is in the file.
 - **Planner budget.** Plan until the server's time-to-next-turn (or, without one, the measured ping) leaves just enough to send; then send the best plan so far.
 - **Turn timing.** Take the turn period from the rules and learn only its offset: each game state votes for when the next turn starts (arrival, minus half the measured round trip, plus the server's time-to-next-turn), and the median of the last 15 votes, modulo the period, wins. Wake a fixed margin after each turn starts, and cap every sleep at one period plus that margin. When a game state repeats a turn number we already played, fetch again shortly without planning or sending. Between rounds (no turn, or a turn number that drops), drop the votes. Every refetch counts against the server's rate limit.
 - **New command shapes** (a new action, a longer path, a new field) are tried on the test server before the planner relies on them; mail model what the server did, for `docs/RULES.md`.
 - **Shared CPU.** Run builds, tests and `devenv test` under `nice`: live bots share this machine's cores.
 - **Restarts.** `bot-test` and `bot-final` restart when they crash. Each live bot saves its active preset and stage to a gitignored file per server on every switch, and restores them on start.
-- **One working copy.** Both live bots run from the repo root. Both read `bot/presets.json`, re-read on every `set_preset`, so a new or tuned preset needs no deploy. The final bot thus sees presets written for newer code: it refuses one that names a term or condition its build lacks, and keeps playing its current preset. Both write to `recordings/`, told apart by the server prefix of each file name. A restart mid-round starts a new recording for the rest of that round.
+- **One working copy.** Both live bots run from the repo root. Both re-read `bot/presets.json` on every `set_preset`, so a new or tuned preset needs no deploy, and the final bot refuses a preset written for newer code (Seams, Presets). Both write to `recordings/`, told apart by the server prefix of each file name. A restart mid-round starts a new recording for the rest of that round.
 
 ### model
 
@@ -91,9 +90,9 @@ A **seam** is a contract one zone provides and another consumes. Each lives in e
 
 ## Changing a seam
 
-1. Mail every consumer a proposal: the change and why.
-2. Wait for each consumer's ack. Their objections win over your convenience; settle them in the thread.
+1. Mail every consumer a `propose`: the change and why.
+2. Wait for each consumer's answer. An objection that names what would break in the consumer's zone holds: change the proposal until it no longer breaks. Every other disagreement is the provider's to decide.
 3. Reserve the seam's files, make the change on the provider side, and keep `devenv test` green.
-4. Mail consumers that it landed. Each consumer updates its own zone.
+4. Mail consumers a `landed`. Each consumer updates its own zone.
 
-An additive change (a new optional field, a new command) skips steps 1 and 2: make it, then mail consumers that it landed.
+An additive change (a new optional field, a new command) skips steps 1 and 2: make it, then mail consumers a `landed`.

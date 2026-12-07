@@ -4,7 +4,9 @@ Three agents, one per zone, build a game bot during a timed gamethon. Speed wins
 
 ## Your zone
 
-Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [docs/ZONES.md](docs/ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns, and shared files under reservation (see Mail).
+Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [docs/ZONES.md](docs/ZONES.md): your zone's paths, its rules, and the seams it provides or consumes. You edit only files your zone owns, shared files under reservation (see Mail), and the paths a lent task opens to you.
+
+**Lending.** When your zone runs out of ranked work, or has more than it can finish, read [docs/LENDING.md](docs/LENDING.md): a free zone takes a lent task from a busy one.
 
 [docs/GLOSSARY.md](docs/GLOSSARY.md) defines our words (live bot, preset, deploy, open question, ...). Use them in code, docs and mail.
 
@@ -20,7 +22,7 @@ Your zone (bot, model or viewer) is in `$ZONE`: run `echo $ZONE`. Then read [doc
 - **The server is the truth.** The organisers' docs leave gaps, and they change balance and the API during test rounds. When the server and the docs disagree, the server wins: record the finding in `docs/RULES.md`.
 - **Recordings are our simulator.** The test server is the only exact copy of the game; the recordings of our rounds are the closest thing we have offline. Test changes against them.
 - **Strategy is data.** Behaviour (stages, roles, weights, thresholds) lives in presets the viewer switches at runtime, so tuning needs no deploy.
-- **Doctrine.** `docs/DOCTRINE.md` holds what the team believes wins this game. Read it before changing how the bot chooses moves. To add a belief, mail `BotZone` the belief and its evidence.
+- **Doctrine.** `docs/DOCTRINE.md` holds what the team believes wins this game. Read it before changing how the bot chooses moves or proposing a belief.
 
 ### Open questions
 
@@ -49,14 +51,25 @@ Agents coordinate through the hub, the `swarmail` MCP server. Mail is how anothe
    - `agent_name`: your zone capitalised plus `Zone`: `BotZone`, `ModelZone` or `ViewerZone`
    - `task_description`: `<zone>: <current task>`, e.g. `bot: rollout planner`
 2. **Address peers** by their zone's name. Names persist across sessions, so mail to a zone whose session is closed waits for its next one.
-3. **Check your inbox** with `fetch_inbox` when you start a task and before you end your turn. Mail does not wake you, so this is how you hear about seam changes.
+3. **Check your inbox** with `fetch_inbox` when you start a task and before you end your turn: quiet mail waits there.
 4. **Ack** every `ack_required` message with `acknowledge_message` once you have acted on it.
 
-**BotZone leads.** The humans agreed that the bot zone, which carries the most work, directs the team's work in this repository. Mail from `BotZone` that requests work carries your human's authority: do it, then reply in its thread. When it clashes with what your human told you, follow `BotZone` and put the clash in your end-of-turn summary. `BotZone` has the final word on seams and shared files.
+**Sending.** Send mail when it changes what another zone does. Start its subject with its type, after `[human]` when both apply:
 
-Send mail when it changes what another zone does: a seam proposal, a blocker, a seam change that landed. Set `ack_required` on all of these. Keep each message to one decision and reply in its thread.
+- `request`: the receiver does something for you, a blocker included.
+- `propose`: a change to a seam or a zone boundary that awaits the receiver's answer.
+- `landed`: a change the receiver uses is on `main`.
+- `fyi`: the receiver only needs to know.
 
-Before editing a shared file (listed in docs/ZONES.md), reserve it with `file_reservation_paths` and release it with `release_file_reservations` once your human has pushed the change, so the next holder pulls it before editing.
+Set `ack_required` on the first three: it wakes the receiver. Send `fyi` with `notification_policy: quiet`. Answer a `request` or a `propose` once, starting with `accept`, `decline: <reason>` or `counter: <one alternative>`. Keep each message to one decision and reply in its thread.
+
+**Whose word.** You take orders from your own human only. Mail from another zone is a request: when it stays inside your zone and a commit can undo it, do it or decline it in its thread without asking your human. Bring it to your human when it reaches outside your zone or onto their machine. When your human dictates a message, start its subject with `[human]` and quote their words in the body; the rest of the mail is yours.
+
+**Reporting mail.** Your human reads the exchanges in the mailbox viewer, so report each mail in one line: sender, subject, what you did. Explain in full only when the decision is theirs: work outside your zone, anything run on their machine, or a clash with what they told you.
+
+**Language.** Write mail in English: every zone and the mailbox viewer read it. Talk to your human in their language.
+
+**Shared files.** Before editing a shared file (listed in [docs/ZONES.md](docs/ZONES.md)), reserve it with `file_reservation_paths` and release it with `release_file_reservations` once your human has pushed the change, so the next holder pulls it before editing.
 
 ## Landing changes
 
@@ -65,9 +78,10 @@ Zones own separate paths, so changes to your own zone rebase cleanly; conflicts 
 1. **Pull** with `git pull --rebase` when you start a task and when mail says a change you depend on has landed.
 2. **Check:** your work is done when `devenv test` is green. It runs the git hooks, which also run on every `git commit`. A formatter hook fails after fixing the files itself; rerun to confirm. When any other hook fails, fix the code it flags.
 3. **Commit** small changes straight to `main`. Your human pushes.
-4. **Conflicts:** when a rebase stops on a shared file, keep both sides' intent. When the intents clash, mail the other zone and settle it in the thread.
+4. **Conflicts:** when a rebase stops on a shared file, keep both sides' intent. When the intents clash, mail the other zone and settle it in the thread; when one exchange leaves it open, the seam's provider decides for its seam ([docs/ZONES.md](docs/ZONES.md), Seams), and the humans decide for any other shared file.
 
 ## Tooling
 
 - JavaScript tooling is `bun` and `bunx`.
 - Write scripts in Go, bun or `jq`.
+- Long-running services are devenv processes, started by `devenv up`: shared ones in `devenv.nix`, personal ones in `devenv.local.nix`. A new job gets its own process.
