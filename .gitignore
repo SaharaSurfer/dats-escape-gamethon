@@ -11,7 +11,7 @@ devenv.local.yaml
 
 # Secrets
 .swarmail-token
-.game-token
+.game-token*
 
 # Game recordings, one file per round
 recordings/
