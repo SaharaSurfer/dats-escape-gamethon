@@ -93,9 +93,6 @@ export class Memory {
   traps = new Map<string, TrapSite>();
   enemies = new Map<string, EnemySighting>();
   items = new Map<string, ItemSighting>();
-  // Where one of our mice died, from move results with reason "dead":
-  // dangerous cells worth a permanent dim mark.
-  deaths = new Map<string, number>();
   // Where our mice killed an enemy, cell -> the kill.
   kills = new Map<string, KillSite>();
   // Server mouse id -> its name in the viewer: 1, 2, 3..., assigned in
@@ -125,12 +122,6 @@ export class Memory {
       return;
     }
     this.cells.set(key, { kind: "spawn", firstSeen: turn });
-  }
-
-  rememberDeath(pos: number[] | undefined, turn: number): void {
-    if (!pos || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
-    const key = `${pos[0]},${pos[1]}`;
-    if (!this.deaths.has(key)) this.deaths.set(key, turn);
   }
 
   // The viewer saw our mouse strike out at an enemy and complete the dash

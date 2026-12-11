@@ -3,6 +3,7 @@
 // and is never a wall. The arena state names no exit and no team score, so
 // none is drawn. Marks and the HUD come from the planner's debug output
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
+import type { Death } from "./deaths";
 import type { components } from "./game.gen";
 import type { Turn } from "./contracts.gen";
 import { drawMovement } from "./movement";
@@ -13,6 +14,7 @@ import { FACING, STATIONARY, type Memory } from "./world";
 export const MOUSE_COLOR = "#4fc3f7";
 
 export interface DrawOpts {
+  deaths?: Death[];
   turns?: Turn[];
   marks?: Mark[];
   memory?: Memory;
@@ -424,20 +426,6 @@ export function draw(
       const glyph = ITEM_GLYPHS[type];
       if (glyph && cell >= 18) text(ctx, glyph, cx(x), cy(y), cell * 0.24, col);
     }
-    // Where our mice died, a dim cross: the cell proved lethal once.
-    for (const [key, seen] of opts.memory.deaths) {
-      if (seen > asOf) continue;
-      const [x, y] = key.split(",").map(Number);
-      const r = cell * 0.24;
-      ctx.strokeStyle = "#a05a5a";
-      ctx.lineWidth = Math.max(2, cell * 0.09);
-      ctx.beginPath();
-      ctx.moveTo(cx(x) - r, cy(y) - r);
-      ctx.lineTo(cx(x) + r, cy(y) + r);
-      ctx.moveTo(cx(x) + r, cy(y) - r);
-      ctx.lineTo(cx(x) - r, cy(y) + r);
-      ctx.stroke();
-    }
     ctx.restore();
 
     // Where our mice killed an enemy: a red X on a dark disc, at full
@@ -598,6 +586,68 @@ export function draw(
     if (name && cell >= 20)
       text(ctx, name, cx(x), cy(y) + cell * 0.44, cell * 0.26, "#ddd");
   };
+  // A fallen mouse has a tail and a crossed eye. The frame around it
+  // distinguishes an open hatch from a ball even without colour.
+  for (const d of opts.deaths ?? []) {
+    const current = d.frame === opts.turn;
+    const radius = Math.min(23, Math.max(current ? 5 : 3, cell * 0.55));
+    const x = cx(d.pos[0]),
+      y = cy(d.pos[1]);
+    const colour =
+      d.cause === "hatch"
+        ? "#ff7896"
+        : d.cause === "ball"
+          ? "#ffb169"
+          : "#b9a7ab";
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(radius, radius);
+    ctx.globalAlpha = current ? 1 : 0.8;
+    ctx.fillStyle = "#241921";
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = current ? 0.19 : 0.14;
+    ctx.beginPath();
+    if (d.cause === "ball") ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    else if (d.cause === "hatch") ctx.rect(-0.87, -0.87, 1.74, 1.74);
+    else {
+      ctx.moveTo(0, -1);
+      ctx.lineTo(1, 0);
+      ctx.lineTo(0, 1);
+      ctx.lineTo(-1, 0);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.ellipse(-0.07, 0.1, 0.56, 0.31, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0.28, -0.16, 0.19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-0.52, 0.15);
+    ctx.quadraticCurveTo(-0.85, 0.21, -0.73, -0.22);
+    ctx.stroke();
+    ctx.strokeStyle = "#281b21";
+    ctx.lineWidth = 0.1;
+    ctx.beginPath();
+    ctx.moveTo(0.23, -0.03);
+    ctx.lineTo(0.43, 0.17);
+    ctx.moveTo(0.43, -0.03);
+    ctx.lineTo(0.23, 0.17);
+    ctx.stroke();
+    ctx.restore();
+    if (current && cell >= 12)
+      text(
+        ctx,
+        "№" + (opts.memory?.mouseNo(d.id) ?? label(d.id)),
+        x,
+        y - radius - 4,
+        Math.min(14, Math.max(10, cell * 0.3)),
+        colour,
+      );
+  }
   for (const m of s.mice ?? []) {
     const coins = (m as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
     const no = opts.memory?.mouseNo(m.id) ?? label(m.id);

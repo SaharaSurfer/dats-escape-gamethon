@@ -234,6 +234,37 @@
       #panel-note {
         color: #ffd29b;
       }
+      #loss-list {
+        display: grid;
+        gap: 4px;
+        padding-top: 5px;
+      }
+      .loss {
+        cursor: pointer;
+        padding: 5px 8px;
+        text-align: left;
+        color: #f0d7dc;
+        background: #262126;
+        border: 0;
+        border-left: 3px solid #bcabb5;
+        border-radius: 3px;
+      }
+      .loss small {
+        display: block;
+        color: #c8bdc4;
+      }
+      .loss.hatch {
+        border-color: #ff7896;
+      }
+      .hatch-key {
+        color: #ff7896;
+      }
+      .loss.ball {
+        border-color: #ffb169;
+      }
+      .ball-key {
+        color: #ffb169;
+      }
       #legend div {
         padding: 2px 0;
       }
@@ -395,6 +426,10 @@
             <ul id="outcomes"></ul>
             <p id="panel-note" hidden></p>
           </section>
+          <section id="trap-losses" hidden>
+            <h3>Последние потери от ловушек</h3>
+            <div id="loss-list"></div>
+          </section>
           <details>
             <summary>Сведения о раунде</summary>
             <dl class="facts">
@@ -428,6 +463,10 @@
             <span class="trail-key planned"></span> Запланированный маршрут
           </div>
           <div><span class="jump-key">□ → ○</span> Вход и выход телепорта</div>
+          <div>
+            <span class="hatch-key">□</span> Гибель в люке ·
+            <span class="ball-key">○</span> Гибель от шара
+          </div>
           <div><i class="sw exit"></i> Портал для эвакуации</div>
           <div>
             <i class="sw enemy"></i> Враг <i class="sw ghost"></i> Его последняя

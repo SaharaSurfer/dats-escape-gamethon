@@ -1,3 +1,4 @@
+import { causeText, fatalEvents, roundDeaths, type Death } from "./deaths";
 import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
@@ -69,6 +70,7 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 // sample. The map memory belongs to the view's round, so it resets too.
 function resetView(): void {
   liveReceived = "";
+  deathLog = { url: "", retry: 0, events: [] };
   $("panel-content").hidden = true;
   $("context").textContent = "Ожидаем данные игры";
   recallButton.disabled = true;
@@ -101,7 +103,58 @@ const outcomes: Record<string, string> = {
   recalled: "Отозвана",
 };
 
-function showPanel(t: Turn, arena: State, index: number) {
+// The recorder writes the team's event log separately, every ten turns.
+let deathLog = {
+  url: "",
+  retry: 0,
+  events: [] as ReturnType<typeof fatalEvents>,
+};
+function refreshDeathLog() {
+  const h = state.header;
+  if (!h || roundSel.value === "sample" || !state.turns.length) return;
+  const url =
+    base() +
+    "/recordings/" +
+    encodeURIComponent(
+      h.server + "-" + h.round.replace(/[\/\\: ]/g, "_") + ".logs.jsonl",
+    );
+  if (deathLog.url !== url) deathLog = { url, retry: 0, events: [] };
+  const source = deathLog;
+  if (Date.now() < source.retry) return;
+  source.retry = Infinity;
+  void (async () => {
+    try {
+      const response = await fetch(url, {
+        cache: "no-cache",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return;
+      const events = fatalEvents(await response.text());
+      if (source !== deathLog) return;
+      source.events = events;
+      show();
+    } catch {
+      /* Without a team log the move result still supplies a death marker. */
+    } finally {
+      source.retry = Date.now() + 15000;
+    }
+  })();
+}
+
+let lossCache:
+  { turn: Turn; events: typeof deathLog.events; deaths: Death[] } | undefined;
+function lossesAt(index: number) {
+  const turn = state.turns[index];
+  if (lossCache?.turn !== turn || lossCache.events !== deathLog.events)
+    lossCache = {
+      turn,
+      events: deathLog.events,
+      deaths: roundDeaths(state.turns.slice(0, index + 1), deathLog.events),
+    };
+  return lossCache.deaths;
+}
+
+function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
   $("panel-content").hidden = false;
   const round = (arena.roundId ?? state.header?.round)?.split("-")[0];
   $("context").textContent = [
@@ -132,7 +185,14 @@ function showPanel(t: Turn, arena: State, index: number) {
     name.className = "mouse-number";
     name.style.color = trailColour(no);
     let text: string;
-    if (r.reason) {
+    const loss = deaths.find((d) => d.frame === index && d.id === r.mouseId);
+    if (loss) {
+      text =
+        loss.cause === "ball" || loss.cause === "hatch"
+          ? causeText[loss.cause] + " · погибла"
+          : causeText[loss.cause];
+      row.className = "incident";
+    } else if (r.reason) {
       row.className = "incident";
       text = outcomes[r.reason] ?? "Действие прервано";
     } else {
@@ -179,6 +239,34 @@ function showPanel(t: Turn, arena: State, index: number) {
     rows.push(row);
   }
   $("outcomes").replaceChildren(...rows);
+  const recent = deaths
+    .filter((d) => d.cause !== "unknown")
+    .slice(-3)
+    .reverse();
+  $("trap-losses").hidden = !recent.length;
+  $("loss-list").replaceChildren(
+    ...recent.map((d) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "loss " + d.cause;
+      const frame = state.turns[d.frame].state as State;
+      const title = document.createElement("strong");
+      title.textContent = `№${state.memory.mouseNo(d.id)} · ${causeText[d.cause]}`;
+      const detail = document.createElement("small");
+      detail.textContent = [`Кадр ${frame.turnNo ?? "—"}`, d.detail]
+        .filter(Boolean)
+        .join(" · ");
+      button.append(title, detail);
+      button.title = "Показать место гибели на карте";
+      button.onclick = () => {
+        state.view.center = [d.pos[0] + 0.5, d.pos[1] + 0.5];
+        state.view.zoom = Math.max(state.view.zoom, 2);
+        persistView();
+        show();
+      };
+      return button;
+    }),
+  );
   const reply = t.reply as { code?: number; errors?: unknown[] } | null;
   const note =
     reply?.code || reply?.errors?.length
@@ -269,7 +357,10 @@ function alarms(): void {
 }
 // One timer per page, hot updates included: a re-run of this module must
 // not stack a second interval.
-const alarmTimer = window.setInterval(alarms, 1000);
+const alarmTimer = window.setInterval(() => {
+  alarms();
+  if (!roundSel.value) refreshDeathLog();
+}, 1000);
 import.meta.hot?.dispose(() => window.clearInterval(alarmTimer));
 
 function show(): void {
@@ -289,12 +380,16 @@ function show(): void {
     $("context").textContent = "Ожидаем данные игры";
     return;
   }
+  refreshDeathLog();
+  const index = Number(slider.value);
+  const deaths = lossesAt(index);
   // The camera can never point off the map, whatever a restored view or a
   // drag tried.
   const b = state.memory.bounds();
   if (b) clampCenter(canvas, b, state.view);
   try {
     draw(canvas, t.state, {
+      deaths,
       turns: state.turns,
       marks: marksOf(t.debug),
       memory: state.memory,
@@ -314,7 +409,7 @@ function show(): void {
   }
   const arena = t.state as State;
   const mice = arena.mice ?? [];
-  showPanel(t, arena, Number(slider.value));
+  showPanel(t, arena, index, deaths);
   $("zoom").textContent =
     state.view.zoom === 1
       ? ""
@@ -418,9 +513,7 @@ function take(line: Line): void {
         }
       ).moves ?? [];
     for (const r of results) {
-      if (r.reason === "dead") {
-        state.memory.rememberDeath(r.position, state.turns.length);
-      } else if (r.reason === "spawn" && r.mouseId) {
+      if (r.reason === "spawn" && r.mouseId) {
         const path = lastCommands.get(r.mouseId);
         const denied = path?.[r.steps ?? path.length];
         if (denied) state.memory.rememberSpawn(denied, state.turns.length);
