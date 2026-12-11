@@ -1,4 +1,4 @@
-import type { Header, Line, Control } from "./contracts.gen";
+import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
 import type { State } from "./draw";
@@ -69,6 +69,8 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 // sample. The map memory belongs to the view's round, so it resets too.
 function resetView(): void {
   liveReceived = "";
+  $("panel-content").hidden = true;
+  $("context").textContent = "Ожидаем данные игры";
   recallButton.disabled = true;
   state.header = undefined;
   state.turns = [];
@@ -77,44 +79,126 @@ function resetView(): void {
   lastCommands = new Map();
 }
 
-// The send reply is the server's PublicError: code 0 means accepted, a
-// code or error strings mean the moves were refused. Summarised in the
-// viewer's own words so the info panel never shows raw JSON.
-function describeReply(reply: unknown): string {
-  if (reply == null) return "ответ сервера: нет";
-  const r = reply as { code?: number; errors?: string[] };
-  if (r.errors?.length) return `ответ: отклонено — ${r.errors.join("; ")}`;
-  if (typeof r.code === "number" && r.code !== 0) return `ответ: код ${r.code}`;
-  return "ответ: принято";
-}
-
-// Why a move result stopped early, in the rules' own words (dto.MoveResult
-// reason): one Russian phrase each. An absent reason is a clean run.
-const REASON_RU: Record<string, string> = {
-  border: "граница",
-  wall: "стена",
-  spawn: "спавн",
-  collision: "столкновение",
-  trap: "ловушка",
-  teleport: "телепорт",
-  invalid: "отклонено",
-  noCheese: "без сыра",
-  dead: "погиб",
-  recalled: "отозван",
+const strategies: Record<string, string> = {
+  column: "Колонна",
+  scouts: "Разведчики",
+  frontier: "Поиск прохода",
+  RAIDER: "Патруль",
+  portal: "К порталу",
+  default: "Основная",
 };
 
-// The last turn's move results as one human line: how many mice ran clean
-// and what stopped the rest.
-function describeMoves(
-  moves: { reason?: string; completed?: boolean }[],
-): string {
-  if (moves.length === 0) return "ходы: данных нет";
-  const done = moves.filter((m) => !m.reason).length;
-  const counts = new Map<string, number>();
-  for (const m of moves)
-    if (m.reason) counts.set(m.reason, (counts.get(m.reason) ?? 0) + 1);
-  const rest = [...counts].map(([r, n]) => `${n} ${REASON_RU[r] ?? r}`);
-  return `ходы: ${done} ок` + (rest.length ? `, ${rest.join(", ")}` : "");
+const outcomes: Record<string, string> = {
+  border: "Достигла границы карты",
+  wall: "Упёрлась в стену",
+  spawn: "Вход в стартовую зону закрыт",
+  collision: "Путь перекрыла другая мышь",
+  trap: "Сработала ловушка",
+  teleport: "Попала в телепорт",
+  invalid: "Команда отклонена",
+  noCheese: "Не хватило сыра",
+  dead: "Погибла",
+  recalled: "Отозвана",
+};
+
+function showPanel(t: Turn, arena: State, index: number) {
+  $("panel-content").hidden = false;
+  const round = (arena.roundId ?? state.header?.round)?.split("-")[0];
+  $("context").textContent = [
+    round && `Раунд ${round}`,
+    arena.turnNo !== undefined && `Ход ${arena.turnNo}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const alive = (arena.mice ?? []).filter((m) => (m.hp ?? 0) > 0);
+  $("alive").textContent = String(alive.length);
+  $("cargo-coins").textContent = String(
+    alive.reduce((n, m) => n + (m.pocket?.coins ?? 0), 0),
+  );
+  $("cargo-cheese").textContent = String(
+    alive.reduce((n, m) => n + (m.pocket?.cheese ?? 0), 0),
+  );
+  $("foes").textContent = String(arena.enemy?.length ?? 0);
+  $("strategy").textContent =
+    strategies[t.preset] ?? (t.preset || "Не указана");
+  const results = [...(arena.moves ?? [])].sort(
+    (a, b) => Number(!!b.reason) - Number(!!a.reason),
+  );
+  const rows = results.map((r) => {
+    const row = document.createElement("li"),
+      name = document.createElement("span");
+    const no = state.memory.mouseNo(r.mouseId);
+    name.textContent = `№${no}`;
+    name.className = "mouse-number";
+    name.style.color = trailColour(no);
+    let text: string;
+    if (r.reason) {
+      row.className = "incident";
+      text = outcomes[r.reason] ?? "Действие прервано";
+    } else {
+      switch (r.action) {
+        case "move":
+          text =
+            (r.steps ?? 0) > 0
+              ? `Прошла клеток: ${r.steps}`
+              : "Осталась на месте";
+          break;
+        case "dash":
+          text = "Совершила рывок";
+          break;
+        case "heal":
+          text = "Лечилась сыром";
+          break;
+        case "turn":
+          text = "Повернулась";
+          break;
+        case "recall":
+          text = "Отозвана";
+          break;
+        case "wait":
+          text = "Ожидала";
+          break;
+        default:
+          text = "Действие завершено";
+      }
+    }
+    const hp = alive.find((m) => m.id === r.mouseId)?.hp;
+    row.append(
+      name,
+      document.createTextNode(
+        text + (hp !== undefined && hp <= 50 ? ` · здоровье ${hp}` : ""),
+      ),
+    );
+    return row;
+  });
+  if (!rows.length) {
+    const row = document.createElement("li");
+    row.textContent = alive.length
+      ? "Результатов движения пока нет."
+      : "На карте нет мышей отряда.";
+    rows.push(row);
+  }
+  $("outcomes").replaceChildren(...rows);
+  const reply = t.reply as { code?: number; errors?: unknown[] } | null;
+  const note =
+    reply?.code || reply?.errors?.length
+      ? "Сервер отклонил команды на следующий ход."
+      : "";
+  $("panel-note").textContent = note;
+  $("panel-note").hidden = !note;
+  $("server-name").textContent =
+    state.header?.server === "final"
+      ? "Финальный"
+      : state.header?.server === "test"
+        ? "Тестовый"
+        : "Не указан";
+  $("operator").textContent = t.presetBy || "Не указан";
+  const history = state.turns.slice(0, index + 1);
+  const summary = stats.roundStats(history);
+  $("frames").textContent = String(summary.turns);
+  $("prediction-errors").textContent = String(summary.mismatchTurns);
+  $("planning-time").textContent =
+    typeof t.planMs === "number" ? `${Math.round(t.planMs)} мс` : "Нет данных";
 }
 
 // Alarms fire on both live and offline views: silence only makes sense
@@ -174,7 +258,7 @@ function alarms(): void {
   const lines = [
     ...(quiet
       ? [
-          `тишина: живых строк нет ${Math.round((Date.now() - state.lastLineAt) / 1000)} с`,
+          `Нет обновлений уже ${Math.round((Date.now() - state.lastLineAt) / 1000)} с`,
         ]
       : []),
     ...state.driftMsg.split("\n").filter(Boolean),
@@ -200,7 +284,11 @@ function show(): void {
       ? `ход ${turnNo} (${Number(slider.value) + 1}/${state.turns.length})`
       : `${slider.value} / ${state.turns.length}`;
   recallButton.disabled = !recallSquad();
-  if (!t) return;
+  if (!t) {
+    $("panel-content").hidden = true;
+    $("context").textContent = "Ожидаем данные игры";
+    return;
+  }
   // The camera can never point off the map, whatever a restored view or a
   // drag tried.
   const b = state.memory.bounds();
@@ -224,51 +312,9 @@ function show(): void {
     el.style.display = "block";
     return;
   }
-  const ms = t.mismatches ?? [];
-  $("mismatches").textContent = ms
-    .map(
-      (m) => `${m.rule} ${m.mouseId ? state.memory.mouseNo(m.mouseId) : "?"}`,
-    )
-    .join("\n");
-  // The state as the viewer reads it: who is where and how it stands —
-  // the bot's own diagnostics go last, small.
-  const arena = t.state as {
-    mice?: {
-      id?: string;
-      position?: number[];
-      hp?: number;
-      pocket?: { coins?: number; cheese?: number };
-      equipment?: MouseGear;
-    }[];
-    enemy?: { hp?: number; pocket?: { coins?: number } }[];
-    moves?: { reason?: string; completed?: boolean }[];
-  };
+  const arena = t.state as State;
   const mice = arena.mice ?? [];
-  const foe = arena.enemy ?? [];
-  const pocket = mice.reduce(
-    (a, m) => ({
-      coins: a.coins + (m.pocket?.coins ?? 0),
-      cheese: a.cheese + (m.pocket?.cheese ?? 0),
-    }),
-    { coins: 0, cheese: 0 },
-  );
-  $("info").textContent = [
-    `сервер ${state.header?.server ?? "—"}  раунд ${state.header?.round ?? "—"}`,
-    `мышей на карте: ${mice.length}` +
-      (mice.length ? `, HP ${mice.map((m) => m.hp ?? 0).join("/")}` : ""),
-    `в карманах: ${pocket.coins} монет, ${pocket.cheese} сыра`,
-    `врагов видно: ${foe.length}` +
-      (foe.length
-        ? `, HP ${foe.map((e) => e.hp ?? 0).join("/")}, монет ${foe.reduce((a, e) => a + (e.pocket?.coins ?? 0), 0)}`
-        : ""),
-    describeMoves(arena.moves ?? []),
-    `пресет ${t.preset} (задал ${t.presetBy})`,
-    describeReply(t.reply),
-    `задержки: приём ${t.fetchMs} · план ${t.planMs} · отправка ${t.sendMs} мс`,
-    ...(ms.length ? [`расхождений с предсказанием: ${ms.length}`] : []),
-  ].join("\n");
-  const d = t.debug as { note?: string } | null;
-  $("debug").textContent = d?.note ?? "";
+  showPanel(t, arena, Number(slider.value));
   $("zoom").textContent =
     state.view.zoom === 1
       ? ""
@@ -278,28 +324,9 @@ function show(): void {
     state.turns,
     Number(slider.value),
   );
-  if (state.turns.length) {
-    const st = stats.roundStats(state.turns);
-    const counts = (xs: Record<string, number>) =>
-      Object.entries(xs)
-        .map(([k, n]) => `${n} ${REASON_RU[k] ?? k}`)
-        .join(", ");
-    $("round").textContent = [
-      `раунд ${state.header?.round ?? "—"}  сборка ${state.header?.revision ?? "—"}`,
-      `ходов ${st.turns}  шаг ${(stats.medianGap(state.turns) / 1000).toFixed(2)} с  пропущено ${st.missed}  поздних ${st.slow}`,
-      `результаты ходов: ${counts(st.reasons) || "нет"}`,
-      `карманы на последнем наблюдении: ${st.coins} монет, ${st.cheese} сыра`,
-      `расхождения: ${st.mismatchTurns}/${st.turns} ходов` +
-        (Object.keys(st.rules).length
-          ? ` (${Object.keys(st.rules).join(", ")})`
-          : ""),
-    ].join("\n");
-  }
-  const rules = timing.drift(state.turns);
+  const rules = timing.drift(state.turns.slice(0, Number(slider.value) + 1));
   state.driftMsg = rules.length
-    ? rules
-        .map((r) => `дрейф: правило "${r}" стало часто расходиться`)
-        .join("\n")
+    ? "Прогноз бота всё чаще расходится с результатами игры."
     : "";
   alarms();
   // One card per live mouse: the button aims the view's centre at that

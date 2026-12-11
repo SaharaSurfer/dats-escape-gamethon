@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Allied Mastercomputer</title>
     <style>
       body {
@@ -103,48 +104,156 @@
       }
       main {
         flex: 1;
-        position: relative;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(265px, 24vw, 345px);
+        grid-template-rows: minmax(0, 1fr);
         overflow: hidden;
       }
+      #map,
+      #timing {
+        grid-area: 1 / 1;
+      }
       #map {
-        position: absolute;
-        inset: 0;
         width: 100%;
         height: 100%;
+        min-width: 0;
+        min-height: 0;
         display: block;
-      }
-      #overlay {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        bottom: 6px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        max-width: 340px;
-        overflow-y: auto;
-      }
-      #side,
-      #legend {
-        background: rgba(10, 10, 14, 0.78);
-        border-radius: 4px;
-        padding: 6px 8px;
-      }
-      #legend {
-        font-size: 12px;
-        line-height: 1.7;
-      }
-      #legend b {
-        display: block;
-        margin-bottom: 2px;
       }
       #timing {
-        position: absolute;
-        left: 6px;
-        bottom: 6px;
-        width: min(560px, calc(100% - 12px));
+        align-self: end;
+        position: relative;
+        margin: 6px;
+        width: calc(100% - 12px);
         height: 110px;
         border-radius: 4px;
+      }
+      #overlay {
+        grid-area: 1 / 2;
+        overflow: auto;
+        padding: 18px 16px;
+        background: #15191e;
+        color: #e7edf3;
+        border-left: 1px solid #30373f;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      #overlay h2,
+      #overlay h3 {
+        margin: 0;
+      }
+      #overlay h2 {
+        font-size: 22px;
+      }
+      #overlay h3 {
+        font-size: 15px;
+      }
+      #context {
+        color: #aac0cf;
+        font-size: 12px;
+      }
+      #overview {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin: 12px 0;
+      }
+      #overview div {
+        padding: 8px;
+        border: 1px solid #303942;
+        border-radius: 6px;
+        background: #1b2229;
+      }
+      #overview dt {
+        font-size: 12px;
+        color: #bdcad3;
+      }
+      #overview dd {
+        font-weight: 650;
+        font-size: 22px;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      #cargo-coins {
+        color: #ffd574;
+      }
+      #overlay section + section,
+      #overlay details {
+        border-top: 1px solid #30373f;
+        margin-top: 14px;
+        padding-top: 12px;
+      }
+      .facts {
+        margin: 0;
+      }
+      .facts div {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        padding: 3px 0;
+      }
+      .facts dt {
+        color: #aab8c3;
+      }
+      .facts dd {
+        text-align: right;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      #outcomes {
+        list-style: none;
+        padding: 0;
+        margin: 6px 0 0;
+      }
+      #outcomes li {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        padding: 4px 0;
+      }
+      .mouse-number {
+        white-space: nowrap;
+        font-weight: 650;
+      }
+      #outcomes .incident {
+        color: #ffd29b;
+      }
+      #overlay summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      #overlay details[open] summary {
+        margin-bottom: 8px;
+      }
+      #overlay p {
+        margin: 6px 0;
+      }
+      #panel-note {
+        color: #ffd29b;
+      }
+      #legend div {
+        padding: 2px 0;
+      }
+      @media (max-width: 680px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr) min(34%, 250px);
+        }
+        #overlay {
+          grid-area: 2/1;
+          border-left: 0;
+          border-top: 1px solid #30373f;
+          padding: 9px 14px;
+        }
+        #slider {
+          width: min(400px, 65vw);
+        }
+        #timing {
+          height: 55px;
+        }
       }
       .trail-key {
         display: inline-block;
@@ -183,13 +292,6 @@
         border: 2px solid #ff5252;
         opacity: 0.45;
       }
-      .sw.ball {
-        border-radius: 50%;
-        background: #ff8a80;
-        width: 7px;
-        height: 7px;
-        opacity: 0.45;
-      }
       .sw.balllive {
         border-radius: 50%;
         background: #bdbdbd;
@@ -210,10 +312,6 @@
       .sw.exit {
         border: 2px solid #69f0ae;
       }
-      .sw.mem {
-        background: #888;
-        opacity: 0.45;
-      }
       .sw.wall {
         background: #4a4a56;
       }
@@ -221,64 +319,11 @@
         background: #0e0e12;
         border: 1px solid #26262e;
       }
-      .sw.spawn {
-        background: #3d3158;
-      }
-      .sw.dead {
-        background: #0e0e12;
-        color: #a05a5a;
-        font-size: 10px;
-        width: auto;
-        text-align: center;
-      }
-      .sw.dead::before {
-        content: "✕";
-      }
-      .sw.kill {
-        color: #ff5252;
-        font-size: 10px;
-        width: auto;
-        text-align: center;
-      }
-      .sw.kill::before {
-        content: "✕";
-      }
-      .sw.chip {
-        background: #16202a;
-        border: 1px solid #2e4a56;
-        color: #b0bec5;
-        border-radius: 4px;
-        width: auto;
-        height: auto;
-        line-height: 1;
-        font-size: 10px;
-        padding: 0 3px;
-      }
-      #side {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      pre {
-        margin: 0 0 6px;
-        white-space: pre-wrap;
-      }
-      #side pre:last-child {
-        margin-bottom: 0;
-      }
-      #mismatches {
-        color: #ff8a80;
-      }
       #map {
         cursor: grab;
       }
       #map.dragging {
         cursor: grabbing;
-      }
-      #timing {
-        display: block;
-        margin: 6px;
-        width: calc(100% - 12px);
       }
     </style>
   </head>
@@ -315,73 +360,93 @@
     </header>
     <main>
       <canvas id="map" width="800" height="800"></canvas>
-      <div id="overlay">
-        <div id="side">
-          <pre id="info"></pre>
-          <pre id="mismatches"></pre>
-          <pre id="round"></pre>
-          <pre id="debug"></pre>
+      <aside id="overlay" aria-labelledby="squad-title">
+        <h2 id="squad-title">Отряд</h2>
+        <div id="context">Ожидаем данные игры</div>
+        <div id="panel-content" hidden>
+          <section aria-label="Состояние отряда">
+            <dl id="overview">
+              <div>
+                <dt>В живых</dt>
+                <dd id="alive">—</dd>
+              </div>
+              <div>
+                <dt>Монеты с собой</dt>
+                <dd id="cargo-coins">—</dd>
+              </div>
+              <div>
+                <dt>Сыр</dt>
+                <dd id="cargo-cheese">—</dd>
+              </div>
+            </dl>
+            <dl class="facts">
+              <div>
+                <dt>Враги в поле зрения</dt>
+                <dd id="foes"></dd>
+              </div>
+              <div>
+                <dt>Стратегия</dt>
+                <dd id="strategy"></dd>
+              </div>
+            </dl>
+          </section>
+          <section>
+            <h3>Итог движения</h3>
+            <ul id="outcomes"></ul>
+            <p id="panel-note" hidden></p>
+          </section>
+          <details>
+            <summary>Сведения о раунде</summary>
+            <dl class="facts">
+              <div>
+                <dt>Сервер</dt>
+                <dd id="server-name"></dd>
+              </div>
+              <div>
+                <dt>Стратегию выбрал</dt>
+                <dd id="operator"></dd>
+              </div>
+              <div>
+                <dt>Ходов в записи к этому моменту</dt>
+                <dd id="frames"></dd>
+              </div>
+              <div>
+                <dt>Ходов с расхождением прогноза</dt>
+                <dd id="prediction-errors"></dd>
+              </div>
+              <div>
+                <dt>Время расчёта хода</dt>
+                <dd id="planning-time"></dd>
+              </div>
+            </dl>
+          </details>
         </div>
-        <div id="legend">
-          <b>Легенда</b>
+        <details id="legend">
+          <summary>Обозначения на карте</summary>
+          <div><span class="trail-key"></span> Пройденный путь мыши</div>
           <div>
-            <i class="sw mouse"></i> мышь: номер, груз в монетах, HP, взгляд
+            <span class="trail-key planned"></span> Запланированный маршрут
+          </div>
+          <div><span class="jump-key">□ → ○</span> Вход и выход телепорта</div>
+          <div><i class="sw exit"></i> Портал для эвакуации</div>
+          <div>
+            <i class="sw enemy"></i> Враг <i class="sw ghost"></i> Его последняя
+            позиция
           </div>
           <div>
-            <span class="trail-key"></span> пройденный путь · цвет под номером
-            мыши
-          </div>
-          <div><span class="trail-key planned"></span> план на этот ход →</div>
-          <div><span class="jump-key">□ → ○</span> вход и выход телепорта</div>
-          <div>
-            карточка мыши, под номером:
-            <i class="sw coin"></i> монеты, <i class="sw cheese"></i> сыр,
-            снаряжение: <i class="sw chip">bo</i> сапоги,
-            <i class="sw chip">be</i> пояс, <i class="sw chip">ar</i> броня,
-            <i class="sw chip">ca</i> шапка
+            <i class="sw trap"></i> Ловушка
+            <i class="sw balllive"></i> Катящийся шар
           </div>
           <div>
-            <i class="sw enemy"></i> враг — виден сейчас (цифра — его монеты)
+            <i class="sw coin"></i> Монета <i class="sw cheese"></i> Сыр
+            <i class="sw bag"></i> Мешок
           </div>
           <div>
-            <i class="sw ghost"></i> где врага видели последний раз (t-N — ходов
-            назад)
+            <i class="sw wall"></i> Стена <i class="sw dark"></i> Неизведанная
+            клетка
           </div>
-          <div>
-            <i class="sw trap"></i> сработал люк/телепорт (тускло — вне вида)
-          </div>
-          <div><i class="sw ball"></i> удар шара — его линия</div>
-          <div>
-            <i class="sw balllive"></i> шар виден: серый, черта — куда катится
-          </div>
-          <div>
-            <i class="sw cheese"></i> сыр &nbsp;<i class="sw coin"></i>
-            монета — по одной на клетку
-          </div>
-          <div>
-            <i class="sw bag"></i> сумка ? — добыча на земле (число — монеты в
-            ней, когда видно)
-          </div>
-          <div>
-            <i class="sw spawn"></i> спавн соперников — выучен из отказов
-          </div>
-          <div><i class="sw dead"></i> где наша мышь погибла</div>
-          <div>
-            <i class="sw kill"></i> здесь наша мышь убила врага (k№ —
-            мышь-убийца)
-          </div>
-          <div>
-            <i class="sw exit"></i> портал — выход 5×5; вне экрана — стрелка на
-            краю
-          </div>
-          <div>
-            <i class="sw mem"></i> тусклое — запомнено; яркое — видно сейчас
-          </div>
-          <div><i class="sw wall"></i> стена; тёмнее — увидена раньше</div>
-          <div><i class="sw dark"></i> чёрный фон — не разведано</div>
-          <div>колесо — зум, тянуть — сдвиг, двойной клик — сброс</div>
-        </div>
-      </div>
+        </details>
+      </aside>
       <canvas id="timing" width="1200" height="110"></canvas>
     </main>
     <script type="module" src="/src/main.ts"></script>
