@@ -135,10 +135,10 @@ func TestHealsAtHalfHP(t *testing.T) {
 	}
 }
 
-func TestHurtMouseFetchesCheese(t *testing.T) {
-	// At 50 HP with no cheese, the cheese comes before the nearer coin.
+func TestMouseWithoutCheeseFetchesIt(t *testing.T) {
+	// A mouse stocks one piece of cheese before the nearer coin.
 	got := plan(t, `{"roundId":"r9","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":50,"speed":5}],
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5}],
 		"coins":[[11,10,1]],
 		"cheese":[[10,13]]}`)
 	path := got["a"]
@@ -174,5 +174,24 @@ func TestLastCarrierKeepsGoing(t *testing.T) {
 	moves, _ := Plan(w, nil, 100*time.Millisecond)
 	if moves.Recall || len(moves.Mice) != 1 {
 		t.Fatalf("moves %+v, want the carrier to walk on", moves)
+	}
+}
+
+func TestFollowerTrailsItsLeader(t *testing.T) {
+	// Squad a..e splits into teams {a,b} and {c,d,e}. Leader a walks to
+	// the exit and ends on [305,300]; b, ahead of it, falls back behind it
+	// instead of walking on alone.
+	got := plan(t, `{"roundId":"r12","turnNo":1,"mice":[
+		{"id":"b","position":[310,300],"hp":100,"speed":5},
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"c","position":[100,100],"hp":100,"speed":5},
+		{"id":"d","position":[100,104],"hp":100,"speed":5},
+		{"id":"e","position":[100,108],"hp":100,"speed":5}]}`)
+	a, b := got["a"], got["b"]
+	if len(a) == 0 || a[len(a)-1][0] != 305 {
+		t.Fatalf("leader path %v, want it to end on [305,300]", a)
+	}
+	if len(b) == 0 || b[len(b)-1][0] != 306 || b[len(b)-1][1] != 300 {
+		t.Fatalf("follower path %v, want it to end on [306,300]", b)
 	}
 }

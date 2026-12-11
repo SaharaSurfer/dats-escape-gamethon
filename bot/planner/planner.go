@@ -61,9 +61,10 @@ var exit = cell{game.ExitCenter, game.ExitCenter}
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
 //
-// Tracer bullet: each mouse with room walks to the nearest visible coin,
-// otherwise to the exit. D1: coins are the score. D12: walking off at once
-// leaves the spawn.
+// Each mouse stocks a piece of cheese (D16), then walks to the nearest
+// visible coin while it has room (D1). Otherwise a team leader heads for
+// the exit and its followers walk behind it (D17). D12: walking off at
+// once leaves the spawn.
 func Plan(
 	w *model.World,
 	p Preset,
@@ -83,11 +84,42 @@ func Plan(
 	}
 	ends := map[cell]bool{} // end cells already claimed this turn
 	var note strings.Builder
+	var live []game.DtoMouse
 	for _, mo := range s.Mice {
-		if mo.Hp <= 0 || len(mo.Position) != 2 {
-			continue
+		if mo.Hp > 0 && len(mo.Position) == 2 {
+			live = append(live, mo)
 		}
+	}
+	// Each team's leader, its lowest ID, plans first; its followers walk
+	// to where it ends this turn.
+	team := teamOf(s.RoundId, live)
+	slices.SortFunc(live, func(a, b game.DtoMouse) int {
+		return strings.Compare(a.Id, b.Id)
+	})
+	leaders := map[int]string{}
+	for _, mo := range live {
+		if _, ok := leaders[team[mo.Id]]; !ok {
+			leaders[team[mo.Id]] = mo.Id
+		}
+	}
+	slices.SortStableFunc(live, func(a, b game.DtoMouse) int {
+		la, lb := leaders[team[a.Id]] == a.Id, leaders[team[b.Id]] == b.Id
+		switch {
+		case la && !lb:
+			return -1
+		case lb && !la:
+			return 1
+		}
+		return 0
+	})
+	led := map[int]cell{} // where each team's leader ends this turn
+	for _, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
+		isLeader := leaders[team[mo.Id]] == mo.Id
+		if isLeader {
+			led[team[mo.Id]] = from // until it plans a path
+		}
+		leader := led[team[mo.Id]]
 		// D16: a hatch takes half of max HP, so heal before the next one
 		// can kill; at this HP no piece of cheese is wasted.
 		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 {
@@ -104,7 +136,7 @@ func Plan(
 		}
 		var path []cell
 		goal, loot := "cheese", cheese
-		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese == 0 {
+		if mo.Pocket.Cheese == 0 {
 			path = nearest(g, from, cheese, lootSearchNodes) // D16
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
@@ -115,7 +147,12 @@ func Plan(
 		if path != nil {
 			end = path[len(path)-1]
 			delete(loot, end) // D3: one mouse per coin or cheese
-		} else {
+		} else if !isLeader {
+			goal, end = "follow", leader
+			path = nearest(g, from, map[cell]bool{leader: true},
+				lootSearchNodes)
+		}
+		if path == nil {
 			goal, end = "exit", exit
 			if exitField == nil {
 				f := newField(g, exit, game.ExitRadius)
@@ -139,6 +176,9 @@ func Plan(
 			continue
 		}
 		ends[path[len(path)-1]] = true
+		if isLeader {
+			led[team[mo.Id]] = path[len(path)-1]
+		}
 		fmt.Fprintf(&note, "%s: %s %s via %s\n",
 			mo.Id, goal, str(end), str(path[len(path)-1]))
 		cmd := game.CommandMouse{Id: mo.Id}
@@ -150,12 +190,6 @@ func Plan(
 	// D15: a whole squad respawns only once none of ours is left, so recall
 	// the last mouse unless it carries coins, which a recall burns. The
 	// server skips its path.
-	var live []game.DtoMouse
-	for _, mo := range s.Mice {
-		if mo.Hp > 0 {
-			live = append(live, mo)
-		}
-	}
 	if len(live) == 1 && live[0].Pocket.Coins == 0 {
 		moves.Recall = true
 		fmt.Fprintf(&note, "recall the last mouse\n")
@@ -167,6 +201,40 @@ func Plan(
 		}
 	}
 	return moves, Debug{Note: note.String()}
+}
+
+// firstTeam is how many mice walk in the first team; the rest of the squad
+// forms the second.
+const firstTeam = 2
+
+// teams remembers each mouse's team for one round. A squad respawns with
+// the same IDs, so a mouse keeps its team across trips.
+var teams struct {
+	round string
+	of    map[string]int
+}
+
+// teamOf splits the squad by ID once its mice first appear: the lowest
+// firstTeam IDs form team 0, the rest team 1.
+func teamOf(round string, live []game.DtoMouse) map[string]int {
+	if teams.round != round {
+		teams.round, teams.of = round, map[string]int{}
+	}
+	var ids []string
+	fresh := false
+	for _, mo := range live {
+		ids = append(ids, mo.Id)
+		if _, ok := teams.of[mo.Id]; !ok {
+			fresh = true
+		}
+	}
+	if fresh {
+		slices.Sort(ids)
+		for i, id := range ids {
+			teams.of[id] = min(i/firstTeam, 1)
+		}
+	}
+	return teams.of
 }
 
 // grid is what the searches step over: the known terrain and the cells a
