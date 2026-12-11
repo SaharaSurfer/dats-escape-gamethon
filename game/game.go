@@ -3,6 +3,18 @@ package game
 
 import "encoding/json"
 
+// The evacuation zone is a square centered on (ExitCenter, ExitCenter).
+const (
+	ExitCenter = 450
+	ExitRadius = 2
+)
+
+func InExit(pos []int) bool {
+	const lo, hi = ExitCenter - ExitRadius, ExitCenter + ExitRadius
+	return len(pos) == 2 && pos[0] >= lo && pos[0] <= hi &&
+		pos[1] >= lo && pos[1] <= hi
+}
+
 // State is a GET /api/arena response.
 type State = DtoPlayerResponse
 

@@ -30,9 +30,9 @@ type expeditionStats struct {
 	evacuated, cargo, dead, recalled, unknown int
 }
 
-// OQ4: a disappearing survivor with a non-recall result reached the exit.
+// OQ4: use the result cell, or the last sighting if no result was sent.
 // Previous pocket contents are the last observation before the deposit.
-func (s *expeditionStats) observe(before, after game.State) {
+func (s *expeditionStats) observe(before, after game.State, recall bool) {
 	active := map[string]bool{}
 	for _, mouse := range after.Mice {
 		active[mouse.Id] = true
@@ -45,13 +45,14 @@ func (s *expeditionStats) observe(before, after game.State) {
 		if active[m.Id] {
 			continue
 		}
-		r := outcomes[m.Id]
+		r, reported := outcomes[m.Id]
 		switch {
 		case r.Reason == "recalled" || r.Action == "recall":
 			s.recalled++
 		case r.Reason == "dead" || (!r.Alive && r.Reason == "trap"):
 			s.dead++
-		case r.Alive:
+		case r.Alive && game.InExit(r.Position),
+			!reported && !recall && game.InExit(m.Position):
 			s.evacuated++
 			s.cargo += m.Pocket.Coins
 		default:
@@ -95,15 +96,17 @@ func report(src string, turns []contracts.Turn) error {
 		if gap != 1 {
 			continue
 		}
-		trips.observe(prev.State, w.State)
-		if len(turns[i-1].Moves) == 0 {
-			continue
-		}
 		var cmd game.Moves
-		if err := json.Unmarshal(turns[i-1].Moves, &cmd); err != nil {
-			return fmt.Errorf("frame %d command: %w", i-1, err)
+		raw := turns[i-1].Moves
+		if len(raw) != 0 {
+			if err := json.Unmarshal(raw, &cmd); err != nil {
+				return fmt.Errorf("frame %d command: %w", i-1, err)
+			}
 		}
-		if cmd.RoundId != prev.State.RoundId || cmd.TurnNo != prev.State.TurnNo {
+		played := cmd.RoundId == prev.State.RoundId &&
+			cmd.TurnNo == prev.State.TurnNo
+		trips.observe(prev.State, w.State, played && cmd.Recall)
+		if !played {
 			continue
 		}
 		pairs++
