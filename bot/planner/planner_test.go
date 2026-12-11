@@ -570,3 +570,28 @@ func TestFollowerStaysOffAWaitingLeader(t *testing.T) {
 		t.Fatalf("paths %v, want both mice to stand", got)
 	}
 }
+
+func TestLoneMoverAfterAJamEndsOffItsMates(t *testing.T) {
+	// The same round, turns 780–796: after the jam, b alone was sent
+	// onto the cell of c, which the jam rule held in place.
+	got := plan(t, `{"roundId":"r40","turnNo":2,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"b","position":[298,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"c","position":[299,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"traps":[{"type":"ball","active":true,
+			"position":[301,297],"facing":"down"}],
+		"walls":[[300,301],[300,299],[299,301],[299,299]],
+		"moves":[
+		{"mouseId":"b","action":"move","requested":1,"steps":0,
+			"reason":"collision","alive":true,"position":[298,300]}]}`)
+	for id, path := range got {
+		for _, c := range path {
+			if c[1] == 300 && c[0] >= 298 && c[0] <= 300 {
+				t.Fatalf("%s is sent to %v, a mate's cell", id, c)
+			}
+		}
+	}
+}

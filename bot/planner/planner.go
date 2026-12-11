@@ -173,6 +173,12 @@ func Plan(
 	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
 	alone := jammed(s)
+	if alone {
+		// The others stand this turn, so the one mover ends off them.
+		for _, mo := range live {
+			ends[cell(mo.Position)] = true
+		}
+	}
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
 		if alone && len(moves.Mice) > 0 {
