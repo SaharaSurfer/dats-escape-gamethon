@@ -51,43 +51,10 @@ type cell = model.Cell
 // str writes a cell as the API does, [x,y].
 func str(c cell) string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
 
-// rimRadius is the radius R of the smallest map whose rim passes through
-// c.
-//
-// OQ2: assumes the round map fills the square [0, 2R] on both axes, so the
-// centre is (R, R). Solving (x-R)^2 + (y-R)^2 = R^2 for the smaller root
-// gives R; for a cell on the map it is at most the true R, and exact on the
-// rim.
-func rimRadius(c cell) int {
-	x, y := float64(c[0]), float64(c[1])
-	return int(math.Round(x + y - math.Sqrt(2*x*y)))
-}
-
-// bound is the largest rimRadius seen in a round. A spawn deep in a corner
-// pins R where one on an axis does not, so it carries over respawns.
-var bound struct {
-	round string
-	r     int
-}
-
-// exitGuess is the map centre (R, R), R being the largest rimRadius over
-// every cell and mouse on the map seen this round.
-func exitGuess(w *model.World) cell {
-	if bound.round != w.State.RoundId {
-		bound.round, bound.r = w.State.RoundId, 0
-	}
-	for c, t := range w.Terrain {
-		if t == model.Floor {
-			bound.r = max(bound.r, rimRadius(c))
-		}
-	}
-	for _, mo := range w.State.Mice {
-		if len(mo.Position) == 2 {
-			bound.r = max(bound.r, rimRadius(cell(mo.Position)))
-		}
-	}
-	return cell{bound.r, bound.r}
-}
+// exit is the evacuation teleport at the map centre. OQ2: the organisers
+// say it never moves; test round 18510-1e793d puts the rim at radius 450.4
+// around it (cell [664,847]) and every cell seen within [0, 900].
+var exit = cell{450, 450}
 
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
@@ -104,7 +71,6 @@ func Plan(
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	g := grid{w.Terrain, hazards(w)}
-	exit := exitGuess(w)
 	var exitField *field
 	coins := map[cell]bool{}
 	for _, c := range s.Coins {
@@ -274,7 +240,8 @@ func nearest(
 }
 
 // field is the walking distance to one goal from each cell of the square
-// [0, 2R] that holds the round map (OQ2), taking unseen cells as open.
+// [0, 2R] that holds the map around its centre (R, R), taking unseen cells
+// as open.
 type field struct {
 	size int
 	dist []int32 // -1 where the goal is out of reach
