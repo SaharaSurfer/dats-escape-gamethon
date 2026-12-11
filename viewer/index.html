@@ -60,6 +60,14 @@
         max-width: 360px;
         white-space: pre-wrap;
       }
+      #mismatches {
+        color: #ff8a80;
+      }
+      #timing {
+        display: block;
+        margin: 6px;
+        width: calc(100% - 12px);
+      }
     </style>
   </head>
   <body>
@@ -85,9 +93,12 @@
       <canvas id="map" width="800" height="800"></canvas>
       <div id="side">
         <pre id="info"></pre>
+        <pre id="mismatches"></pre>
+        <pre id="health"></pre>
         <pre id="debug"></pre>
       </div>
     </main>
+    <canvas id="timing" width="1200" height="110"></canvas>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
