@@ -1,8 +1,13 @@
-// Package game holds the Snake 3D demo API types.
+// Package game holds the game's API types: generated from
+// contracts/openapi.yml, or written by hand when there is no spec.
 package game
 
-// State is the server response to POST /api/move.
-type State = DtoMoveResponse
+// State is one game state as the server sends it.
+//
+// Kickoff: alias the generated type, e.g. type State = PlayerResponse.
+type State struct{}
 
-// Moves are the commands submitted for the current tick.
-type Moves = CommandPlayer
+// Moves is what the bot sends in one turn.
+//
+// Kickoff: alias the generated type, e.g. type Moves = MoveCommand.
+type Moves struct{}

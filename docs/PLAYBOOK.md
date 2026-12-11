@@ -1,10 +1,10 @@
 # Playbook
 
-How the event runs after kickoff.
+How the event runs after [kickoff](KICKOFF.md).
 
 ## Phases
 
-1. **Kickoff** follows [KICKOFF.md](KICKOFF.md) until that file is deleted.
+1. **Kickoff** ends when the tracer bullet scores on the test server and the viewer shows its recording.
 2. **Build-out** ends when every seam in [ZONES.md](ZONES.md) is real: the test bot writes recordings and restarts on a crash with its preset restored, the viewer replays recordings, the checker runs `Check` over them and the test bot records `Check`'s mismatches every turn, round analysis reports a round, and the planner plays by a preset. Bot runs improvement loops on the planner throughout build-out, judged by the viewer and the test bot's recordings, while it builds its share of the seams.
 3. **Improvement loop** runs until the last promotion before the finals.
 4. **Finals:** the final bot plays the finals block on the last promoted build, while the improvement loop goes on with the test bot.

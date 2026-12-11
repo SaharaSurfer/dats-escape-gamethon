@@ -30,16 +30,9 @@ type Header struct {
 	Started time.Time `json:"started"`
 }
 
-// Mismatch names a prediction rule that disagreed with the observed turn.
-type Mismatch struct {
-	Rule    string `json:"rule"`
-	SnakeID string `json:"snakeId"`
-}
-
 // Turn is one game state and what the bot did with it.
 type Turn struct {
-	Mismatches []Mismatch `json:"mismatches,omitempty"`
-	Received   time.Time  `json:"received"`
+	Received time.Time `json:"received"`
 	// State is the game state exactly as the server sent it.
 	State json.RawMessage `json:"state"`
 	// Moves is what the bot sent, Reply what the server answered.
@@ -54,9 +47,6 @@ type Turn struct {
 	FetchMs float64 `json:"fetchMs"`
 	PlanMs  float64 `json:"planMs"`
 	SendMs  float64 `json:"sendMs"`
-	// Refetches counts the game states before State that repeated a turn
-	// the bot had already played.
-	Refetches int `json:"refetches,omitempty"`
 }
 
 // Control is a message from a viewer to a live bot. Exactly one field is set.

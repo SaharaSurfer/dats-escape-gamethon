@@ -38,12 +38,10 @@ in {
 
     # Both run prebuilt binaries, so a restart is instant and a failed build
     # never stops a live bot; see deploy and promotion in docs/ZONES.md.
-    # The Snake 3D demo runs its rounds only on games.datsteam.dev;
-    # games-test.datsteam.dev answers "no active game". Both bots share one
-    # token there, so run only one of them at a time.
+    # Kickoff: confirm the game server URLs (these are past events').
     bot-test.exec = ''
       exec bin/bot-test -server test \
-        -base https://games.datsteam.dev -addr :8081
+        -base https://games-test.datsteam.dev -addr :8081
     '';
     bot-final.exec = ''
       exec bin/bot-final -server final \

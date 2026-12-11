@@ -14,6 +14,8 @@ type limiter struct {
 }
 
 // wait blocks until the next request may go out and claims that slot.
+//
+//nolint:unused // Kickoff: client.do calls it.
 func (l *limiter) wait(ctx context.Context) error {
 	l.mu.Lock()
 	at := l.next

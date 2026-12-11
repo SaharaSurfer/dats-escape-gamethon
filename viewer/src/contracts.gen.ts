@@ -29,17 +29,9 @@ export interface Header {
   started: string;
 }
 /**
- * Mismatch names a prediction rule that disagreed with the observed turn.
- */
-export interface Mismatch {
-  rule: string;
-  snakeId: string;
-}
-/**
  * Turn is one game state and what the bot did with it.
  */
 export interface Turn {
-  mismatches?: Mismatch[];
   received: string;
   /**
    * State is the game state exactly as the server sent it.
@@ -63,11 +55,6 @@ export interface Turn {
   fetchMs: number /* float64 */;
   planMs: number /* float64 */;
   sendMs: number /* float64 */;
-  /**
-   * Refetches counts the game states before State that repeated a turn
-   * the bot had already played.
-   */
-  refetches?: number /* int */;
 }
 /**
  * Control is a message from a viewer to a live bot. Exactly one field is set.
