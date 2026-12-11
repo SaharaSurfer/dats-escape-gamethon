@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -43,7 +44,6 @@ const (
 // Search limits keep one mouse's planning cheap.
 const (
 	coinSearchNodes = 4000
-	exitSearchNodes = 30000
 )
 
 type cell = model.Cell
@@ -51,15 +51,42 @@ type cell = model.Cell
 // str writes a cell as the API does, [x,y].
 func str(c cell) string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
 
-// exitGuess is the map centre as seen from a spawn cell.
+// rimRadius is the radius R of the smallest map whose rim passes through
+// c.
 //
 // OQ2: assumes the round map fills the square [0, 2R] on both axes, so the
-// centre is (R, R) and a spawn on the rim lies R from it. Solving
-// (x-R)^2 + (y-R)^2 = R^2 for the smaller root gives R.
-func exitGuess(spawn cell) cell {
-	x, y := float64(spawn[0]), float64(spawn[1])
-	r := int(math.Round(x + y - math.Sqrt(2*x*y)))
-	return cell{r, r}
+// centre is (R, R). Solving (x-R)^2 + (y-R)^2 = R^2 for the smaller root
+// gives R; for a cell on the map it is at most the true R, and exact on the
+// rim.
+func rimRadius(c cell) int {
+	x, y := float64(c[0]), float64(c[1])
+	return int(math.Round(x + y - math.Sqrt(2*x*y)))
+}
+
+// bound is the largest rimRadius seen in a round. A spawn deep in a corner
+// pins R where one on an axis does not, so it carries over respawns.
+var bound struct {
+	round string
+	r     int
+}
+
+// exitGuess is the map centre (R, R), R being the largest rimRadius over
+// every cell and mouse on the map seen this round.
+func exitGuess(w *model.World) cell {
+	if bound.round != w.State.RoundId {
+		bound.round, bound.r = w.State.RoundId, 0
+	}
+	for c, t := range w.Terrain {
+		if t == model.Floor {
+			bound.r = max(bound.r, rimRadius(c))
+		}
+	}
+	for _, mo := range w.State.Mice {
+		if len(mo.Position) == 2 {
+			bound.r = max(bound.r, rimRadius(cell(mo.Position)))
+		}
+	}
+	return cell{bound.r, bound.r}
 }
 
 // Plan returns the moves for the current turn. It does no network I/O and
@@ -77,6 +104,8 @@ func Plan(
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	g := grid{w.Terrain, hazards(w)}
+	exit := exitGuess(w)
+	var exitField *field
 	coins := map[cell]bool{}
 	for _, c := range s.Coins {
 		coins[cell{c[0], c[1]}] = true
@@ -89,28 +118,30 @@ func Plan(
 		}
 		from := cell{mo.Position[0], mo.Position[1]}
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
+		speed := mo.Speed
+		if speed == 0 {
+			speed = baseSpeed
+		}
 		var path []cell
-		goal := "exit"
+		goal := "coin"
+		var end cell
 		if mo.Pocket.Coins < capacity {
 			path = nearest(g, from, coins, coinSearchNodes)
-			goal = "coin"
 		}
-		if path == nil {
-			goal = "exit"
-			path = route(g, from, exitGuess(w.FirstSeen[mo.Id]),
-				exitSearchNodes)
+		if path != nil {
+			end = path[len(path)-1]
+			delete(coins, end) // D3: one mouse per coin
+		} else {
+			goal, end = "exit", exit
+			if exitField == nil {
+				f := newField(g, exit)
+				exitField = &f
+			}
+			path = exitField.descend(from, speed)
 		}
 		if len(path) == 0 {
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
 			continue
-		}
-		end := path[len(path)-1]
-		if goal == "coin" {
-			delete(coins, end) // D3: one mouse per coin
-		}
-		speed := mo.Speed
-		if speed == 0 {
-			speed = baseSpeed
 		}
 		path = path[:min(len(path), speed)]
 		// Ties for an end cell cost every claimant a step, so two mice on
@@ -207,36 +238,81 @@ func nearest(
 	return nil
 }
 
-// route is a shortest path from `from` to `to` by A*, or the path to the
-// searched cell closest to `to` when the search runs out of limit cells.
-func route(g grid, from, to cell, limit int) []cell {
-	dist := func(c cell) int { return abs(c[0]-to[0]) + abs(c[1]-to[1]) }
-	cost := map[cell]int{from: 0}
-	prev := map[cell]cell{from: from}
-	h := &heap{}
-	h.push(item{from, dist(from)})
-	best := from
-	for h.len() > 0 && len(prev) < limit {
-		c := h.pop().c
-		if dist(c) < dist(best) {
-			best = c
-		}
-		if c == to {
-			break
-		}
-		for _, n := range neighbours(c) {
-			if !open(g, n) {
-				continue
-			}
-			if old, seen := cost[n]; seen && old <= cost[c]+1 {
-				continue
-			}
-			cost[n] = cost[c] + 1
-			prev[n] = c
-			h.push(item{n, cost[n] + dist(n)})
+// field is the walking distance to one goal from each cell of the square
+// [0, 2R] that holds the round map (OQ2), taking unseen cells as open.
+type field struct {
+	size int
+	dist []int32 // -1 where the goal is out of reach
+}
+
+func (f field) at(c cell) int {
+	if c[0] < 0 || c[1] < 0 || c[0] >= f.size || c[1] >= f.size {
+		return -1
+	}
+	return c[1]*f.size + c[0]
+}
+
+// newField runs one breadth-first search out from goal, the map centre
+// (R, R).
+func newField(g grid, goal cell) field {
+	f := field{size: 2*goal[0] + 1}
+	f.dist = make([]int32, f.size*f.size)
+	blocked := make([]bool, len(f.dist))
+	for c, t := range g.terrain {
+		if i := f.at(c); i >= 0 && t == model.Wall {
+			blocked[i] = true
 		}
 	}
-	return unwind(prev, from, best)
+	for c := range g.hazard {
+		if i := f.at(c); i >= 0 {
+			blocked[i] = true
+		}
+	}
+	for i := range f.dist {
+		f.dist[i] = -1
+	}
+	i := f.at(goal)
+	if i < 0 {
+		return f
+	}
+	f.dist[i] = 0
+	queue := []cell{goal}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		d := f.dist[f.at(c)] + 1
+		for _, n := range neighbours(c) {
+			if j := f.at(n); j >= 0 && !blocked[j] && f.dist[j] < 0 {
+				f.dist[j] = d
+				queue = append(queue, n)
+			}
+		}
+	}
+	return f
+}
+
+// descend is the path downhill from `from` toward the goal, up to steps
+// long, or nil when the goal is out of reach.
+func (f field) descend(from cell, steps int) []cell {
+	i := f.at(from)
+	if i < 0 {
+		return nil
+	}
+	var path []cell
+	for c, d := from, f.dist[i]; len(path) < steps && d > 0; {
+		next := c
+		for _, n := range neighbours(c) {
+			if j := f.at(n); j >= 0 && f.dist[j] >= 0 && f.dist[j] < d {
+				next, d = n, f.dist[j]
+			}
+		}
+		if next == c {
+			break
+		}
+		path = append(path, next)
+		c = next
+	}
+	return path
 }
 
 // unwind is the path from `from` (excluded) to `to` (included).
@@ -245,62 +321,6 @@ func unwind(prev map[cell]cell, from, to cell) []cell {
 	for c := to; c != from; c = prev[c] {
 		path = append(path, c)
 	}
-	for i, j := 0, len(path)-1; i < j; i, j = i+1, j-1 {
-		path[i], path[j] = path[j], path[i]
-	}
+	slices.Reverse(path)
 	return path
-}
-
-func abs(x int) int {
-	if x < 0 {
-		return -x
-	}
-	return x
-}
-
-type item struct {
-	c cell
-	f int
-}
-
-// heap is a binary min-heap of cells by f.
-type heap []item
-
-func (h *heap) len() int { return len(*h) }
-
-func (h *heap) push(x item) {
-	*h = append(*h, x)
-	a := *h
-	for i := len(a) - 1; i > 0; {
-		p := (i - 1) / 2
-		if a[p].f <= a[i].f {
-			break
-		}
-		a[p], a[i] = a[i], a[p]
-		i = p
-	}
-}
-
-func (h *heap) pop() item {
-	a := *h
-	top := a[0]
-	n := len(a) - 1
-	a[0] = a[n]
-	a = a[:n]
-	for i := 0; ; {
-		l, r, m := 2*i+1, 2*i+2, i
-		if l < n && a[l].f < a[m].f {
-			m = l
-		}
-		if r < n && a[r].f < a[m].f {
-			m = r
-		}
-		if m == i {
-			break
-		}
-		a[m], a[i] = a[i], a[m]
-		i = m
-	}
-	*h = a
-	return top
 }
