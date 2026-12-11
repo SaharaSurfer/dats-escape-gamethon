@@ -1,5 +1,5 @@
 import type { Header, Line, Control } from "./contracts.gen";
-import { draw, drawHud, score, transform, clampCenter } from "./draw";
+import { draw, drawHud, score, transform, clampCenter, label } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
@@ -185,6 +185,23 @@ function show(): void {
     ? rules.map((r) => `drift: "${r}" now mismatches often`).join("\n")
     : "";
   alarms();
+  // One button per live mouse: pressing it aims the view's centre at that
+  // mouse's cell for the drawn turn.
+  const mice =
+    (t.state as { mice?: { id?: string; position?: number[] }[] }).mice ?? [];
+  $("mice").replaceChildren(
+    ...mice.map((m) => {
+      const b = document.createElement("button");
+      b.textContent = label(m.id);
+      b.onclick = () => {
+        if (!m.position) return;
+        state.view.center = [m.position[0] + 0.5, m.position[1] + 0.5];
+        persistView();
+        show();
+      };
+      return b;
+    }),
+  );
   for (const b of document.querySelectorAll<HTMLButtonElement>(
     "#presets button",
   )) {

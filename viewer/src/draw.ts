@@ -164,6 +164,7 @@ const EXIT = { center: [450, 450] as [number, number], radius: 2 };
 function label(id: string | undefined): string {
   return id?.match(/(\d+)$/)?.[1] ?? (id ?? "?").slice(0, 2);
 }
+export { label };
 
 // A mark's colour is any CSS colour the planner names; anything that does
 // not look like one falls back to the alarm red, never to canvas black.
