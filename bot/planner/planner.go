@@ -46,39 +46,10 @@ const (
 	exitSearchNodes = 30000
 )
 
-type cell [2]int
+type cell = model.Cell
 
-func (c cell) String() string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
-
-// memory is what the planner remembers within a round.
-//
-// It moves into model.World once the world remembers earlier states.
-type memory struct {
-	round string
-	walls map[cell]bool
-	// spawn is where each mouse was first seen.
-	spawn map[string]cell
-}
-
-var mem memory
-
-func (m *memory) update(s *game.State) {
-	if s.RoundId != m.round {
-		*m = memory{
-			round: s.RoundId,
-			walls: map[cell]bool{},
-			spawn: map[string]cell{},
-		}
-	}
-	for _, w := range s.Walls {
-		m.walls[cell{w[0], w[1]}] = true
-	}
-	for _, mo := range s.Mice {
-		if _, ok := m.spawn[mo.Id]; !ok && len(mo.Position) == 2 {
-			m.spawn[mo.Id] = cell{mo.Position[0], mo.Position[1]}
-		}
-	}
-}
+// str writes a cell as the API does, [x,y].
+func str(c cell) string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
 
 // exitGuess is the map centre as seen from a spawn cell.
 //
@@ -102,7 +73,6 @@ func Plan(
 	budget time.Duration,
 ) (game.Moves, Debug) {
 	s := &w.State
-	mem.update(s)
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	coins := map[cell]bool{}
@@ -119,15 +89,15 @@ func Plan(
 		var path []cell
 		goal := "exit"
 		if mo.Pocket.Coins < capacity {
-			path = nearest(from, coins, coinSearchNodes)
+			path = nearest(w.Terrain, from, coins, coinSearchNodes)
 			goal = "coin"
 		}
 		if path == nil {
 			goal = "exit"
-			path = route(from, exitGuess(mem.spawn[mo.Id]), exitSearchNodes)
+			path = route(w.Terrain, from, exitGuess(w.FirstSeen[mo.Id]), exitSearchNodes)
 		}
 		if len(path) == 0 {
-			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, from)
+			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
 			continue
 		}
 		end := path[len(path)-1]
@@ -139,7 +109,8 @@ func Plan(
 			speed = baseSpeed
 		}
 		path = path[:min(len(path), speed)]
-		fmt.Fprintf(&note, "%s: %s %s via %s\n", mo.Id, goal, end, path[len(path)-1])
+		fmt.Fprintf(&note, "%s: %s %s via %s\n",
+			mo.Id, goal, str(end), str(path[len(path)-1]))
 		cmd := game.CommandMouse{Id: mo.Id}
 		for _, c := range path {
 			cmd.Path = append(cmd.Path, []int{c[0], c[1]})
@@ -151,8 +122,8 @@ func Plan(
 
 // open reports whether a mouse may try to step on c: anything not known to
 // be a wall. The server cuts a path short at a wall it did not show us.
-func open(c cell) bool {
-	return c[0] >= 0 && c[1] >= 0 && !mem.walls[c]
+func open(t map[cell]model.Terrain, c cell) bool {
+	return c[0] >= 0 && c[1] >= 0 && t[c] != model.Wall
 }
 
 func neighbours(c cell) [4]cell {
@@ -164,7 +135,12 @@ func neighbours(c cell) [4]cell {
 
 // nearest is the shortest path from `from` to the closest goal cell, or nil
 // when none is within limit searched cells.
-func nearest(from cell, goals map[cell]bool, limit int) []cell {
+func nearest(
+	t map[cell]model.Terrain,
+	from cell,
+	goals map[cell]bool,
+	limit int,
+) []cell {
 	if len(goals) == 0 {
 		return nil
 	}
@@ -177,7 +153,7 @@ func nearest(from cell, goals map[cell]bool, limit int) []cell {
 			return unwind(prev, from, c)
 		}
 		for _, n := range neighbours(c) {
-			if _, seen := prev[n]; !seen && open(n) {
+			if _, seen := prev[n]; !seen && open(t, n) {
 				prev[n] = c
 				queue = append(queue, n)
 			}
@@ -188,7 +164,7 @@ func nearest(from cell, goals map[cell]bool, limit int) []cell {
 
 // route is a shortest path from `from` to `to` by A*, or the path to the
 // searched cell closest to `to` when the search runs out of limit cells.
-func route(from, to cell, limit int) []cell {
+func route(t map[cell]model.Terrain, from, to cell, limit int) []cell {
 	dist := func(c cell) int { return abs(c[0]-to[0]) + abs(c[1]-to[1]) }
 	g := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
@@ -204,7 +180,7 @@ func route(from, to cell, limit int) []cell {
 			break
 		}
 		for _, n := range neighbours(c) {
-			if !open(n) {
+			if !open(t, n) {
 				continue
 			}
 			if old, seen := g[n]; seen && old <= g[c]+1 {
