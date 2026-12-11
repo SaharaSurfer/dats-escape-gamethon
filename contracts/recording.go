@@ -30,9 +30,16 @@ type Header struct {
 	Started time.Time `json:"started"`
 }
 
+// Mismatch names a prediction rule that disagreed with the observed turn.
+type Mismatch struct {
+	Rule    string `json:"rule"`
+	SnakeID string `json:"snakeId"`
+}
+
 // Turn is one game state and what the bot did with it.
 type Turn struct {
-	Received time.Time `json:"received"`
+	Mismatches []Mismatch `json:"mismatches,omitempty"`
+	Received   time.Time  `json:"received"`
 	// State is the game state exactly as the server sent it.
 	State json.RawMessage `json:"state"`
 	// Moves is what the bot sent, Reply what the server answered.

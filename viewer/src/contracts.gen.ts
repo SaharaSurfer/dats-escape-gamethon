@@ -29,9 +29,17 @@ export interface Header {
   started: string;
 }
 /**
+ * Mismatch names a prediction rule that disagreed with the observed turn.
+ */
+export interface Mismatch {
+  rule: string;
+  snakeId: string;
+}
+/**
  * Turn is one game state and what the bot did with it.
  */
 export interface Turn {
+  mismatches?: Mismatch[];
   received: string;
   /**
    * State is the game state exactly as the server sent it.
