@@ -107,7 +107,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: `sweeps` in `bot/planner`, from `BallDanger`: a move stops short of a sweep, and a mouse standing in one steps to cover. A ball not seen for over 6 turns (`staleBall`) bans nothing: its danger zone had grown over whole lanes, and in round `18516-6b9e20` a leader stood between two of them from turn 294 past turn 387. The way to the exit ignores sweeps, since a moving sweep swung it between corridors (round `18513-cb8b3a`, turns 305–307, ModelZone).
 
-**D16. Heal at half HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire. A mouse at 50 HP or below with cheese eats one piece before it moves again: at that HP no cheese is wasted. Every mouse without cheese fetches the nearest visible piece before coins or the exit, so it can heal when a hatch fires.
+**D16. Heal at half HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire. A mouse at 50 HP or below with cheese eats one piece before it moves again: at that HP no cheese is wasted. Every mouse without cheese fetches the nearest visible piece before coins or the exit, so it can heal when a hatch fires. A mouse with room for another piece (2, or 4 with a belt) takes one beside its way, after coins, once no mate is without any.
 
 - Evidence: `:201`, `:216`; round `18510-1e793d`: 22 of 28 deaths were hatches, and four mice died at 50 HP with cheese in the pocket (`model/analysis/18510-1e793d.md`).
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.

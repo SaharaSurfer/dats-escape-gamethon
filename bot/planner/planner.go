@@ -37,11 +37,12 @@ type Debug struct {
 
 // Rules constants, from contracts/rules-source.md.
 const (
-	baseSpeed    = 5
-	coinCapacity = 5
-	beltBonus    = 2
-	maxHP        = 100
-	cheeseHeal   = 50
+	baseSpeed      = 5
+	coinCapacity   = 5
+	cheeseCapacity = 2
+	beltBonus      = 2
+	maxHP          = 100
+	cheeseHeal     = 50
 )
 
 // Search limits keep one mouse's planning cheap.
@@ -179,6 +180,9 @@ func Plan(
 	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
 	kept := reserveCheese(g, live, cheese)
+	hungry := slices.ContainsFunc(live, func(mo game.DtoMouse) bool {
+		return mo.Pocket.Cheese == 0
+	})
 	alone := jammed(s)
 	if alone {
 		// The others stand this turn, so the one mover ends off them.
@@ -250,14 +254,14 @@ func Plan(
 			}
 			return within(loot, leader, formationSpread)
 		}
+		free := map[cell]bool{} // the cheese not kept for a mate
+		for c := range cheese {
+			if id, ok := kept[c]; !ok || id == mo.Id {
+				free[c] = true
+			}
+		}
 		if mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
-			free := map[cell]bool{}
-			for c := range cheese {
-				if id, ok := kept[c]; !ok || id == mo.Id {
-					free[c] = true
-				}
-			}
 			path = nearest(mg, from, reach(free), lootSearchNodes) // D16
 			if path == nil && frail(mo) {
 				// The next hatch kills it: it leaves the way and the
@@ -272,6 +276,13 @@ func Plan(
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
 			path = nearest(mg, from, reach(coins), lootSearchNodes)
+		}
+		// A second piece heals a second hatch: a mouse with room takes
+		// one beside its way once no mate is without any.
+		if path == nil && !hungry &&
+			mo.Pocket.Cheese < cheeseCapacity+beltBonus*mo.Equipment.Belt {
+			goal, loot = "cheese", cheese
+			path = nearest(mg, from, reach(free), lootSearchNodes)
 		}
 		if path == nil {
 			goal, loot = "bag", bags

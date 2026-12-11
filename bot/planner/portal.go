@@ -219,7 +219,7 @@ func portalLoot(s *game.State, m game.DtoMouse) map[cell]bool {
 	}
 	e := m.Equipment
 	wantCoins := m.Pocket.Coins < coinCapacity+beltBonus*e.Belt
-	wantCheese := m.Pocket.Cheese < 2+beltBonus*e.Belt
+	wantCheese := m.Pocket.Cheese < cheeseCapacity+beltBonus*e.Belt
 	for _, bag := range s.Bags {
 		if len(bag.Position) == 2 && (wantCoins && bag.Coins > 0 ||
 			wantCheese && bag.Cheese > 0 || e.Armor == 0 && bag.Armor > 0 ||

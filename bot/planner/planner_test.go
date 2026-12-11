@@ -677,3 +677,22 @@ func TestScoutTakesTheOtherCorridor(t *testing.T) {
 		t.Fatalf("scout: b takes a's corridor: %v", got)
 	}
 }
+
+func TestTakesASecondCheeseBesideTheWay(t *testing.T) {
+	// The mouse holds one piece and has room for two; another lies two
+	// cells off its way to the exit. A full pocket walks past.
+	for held, fetch := range map[int]bool{1: true, 2: false} {
+		got := plan(t, fmt.Sprintf(`{"roundId":"r44","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":%d}}],
+			"cheese":[[299,301]]}`, held))
+		a := got["a"]
+		if len(a) == 0 {
+			t.Fatalf("holding %d: no path", held)
+		}
+		e := a[len(a)-1]
+		if on := e[0] == 299 && e[1] == 301; on != fetch {
+			t.Fatalf("holding %d: path %v, fetch want %v", held, a, fetch)
+		}
+	}
+}
