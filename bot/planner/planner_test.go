@@ -429,3 +429,23 @@ func TestLeavesAPassageHalfSeenAsWall(t *testing.T) {
 		t.Fatalf("path %v, want a way that avoids [301,300]", a)
 	}
 }
+
+func TestOneMouseMovesAfterAJam(t *testing.T) {
+	// Round 18515-c97240, turns 156-237: the server cut four paths short
+	// at a spawn room it had not shown, the mice then tied for one cell
+	// and every result read "collision" with no step made. A lone mover
+	// cannot tie, so its result names what stopped it.
+	got := plan(t, `{"roundId":"r33","turnNo":2,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"b","position":[300,301],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"moves":[
+		{"mouseId":"a","action":"move","requested":5,"steps":0,
+			"reason":"collision","alive":true,"position":[300,300]},
+		{"mouseId":"b","action":"move","requested":5,"steps":0,
+			"reason":"collision","alive":true,"position":[300,301]}]}`)
+	if len(got["a"]) == 0 || len(got["b"]) != 0 {
+		t.Fatalf("paths %v, want only the leader a to move", got)
+	}
+}

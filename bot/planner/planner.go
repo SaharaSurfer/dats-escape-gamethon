@@ -155,8 +155,13 @@ func Plan(
 	}
 	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
+	alone := jammed(s)
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
+		if alone && len(moves.Mice) > 0 {
+			fmt.Fprintf(&note, "%s: hold at %s after a jam\n", mo.Id, str(from))
+			continue
+		}
 		col := column[i]
 		isLeader := i == head[col]
 		leader := led[col]
@@ -508,6 +513,26 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 	return s
 }
 
+// jammed reports that last turn no mouse made a step and one was stopped
+// by a tie for a cell. The server cuts each path at a wall or a spawn room
+// first; mice cut at one place then tie, lose every step and are told
+// "collision", so the obstacle stays unknown and they send the same paths
+// again: 82 turns in round 18515-c97240. After a jam one mouse moves
+// alone: it cannot tie, so its result names the obstacle.
+func jammed(s *game.State) bool {
+	tied := false
+	for _, r := range s.Moves {
+		if r.Action != "move" || r.Requested == 0 {
+			continue
+		}
+		if r.Steps > 0 {
+			return false
+		}
+		tied = tied || r.Reason == "collision"
+	}
+	return tied
+}
+
 // frail is a mouse the next hatch kills.
 func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }
 
@@ -609,8 +634,8 @@ func standing(w *model.World) map[cell]bool {
 	return h
 }
 
-// spawns remembers, for one round, the spawn cells the server stopped our
-// mice at and the paths we sent last turn.
+// spawns remembers, for one round, the spawn and wall cells the server
+// stopped our mice at and the paths we sent last turn.
 var spawns struct {
 	round string
 	cells map[cell]bool
@@ -626,7 +651,7 @@ func spawnCells(w *model.World) map[cell]bool {
 	}
 	for _, r := range w.State.Moves {
 		p := spawns.sent[r.MouseId]
-		if r.Reason == "spawn" && r.Steps < len(p) {
+		if (r.Reason == "spawn" || r.Reason == "wall") && r.Steps < len(p) {
 			spawns.cells[p[r.Steps]] = true
 		}
 	}
