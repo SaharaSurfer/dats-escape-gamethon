@@ -17,6 +17,14 @@ localStorage.setItem("name", me);
 
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
+
+// What a mouse wears: counts per slot (dto.MouseEquipment).
+type MouseGear = {
+  boots?: number;
+  belt?: number;
+  armor?: number;
+  cap?: number;
+};
 const botSel = $<HTMLSelectElement>("bot");
 const roundSel = $<HTMLSelectElement>("rounds");
 const slider = $<HTMLInputElement>("slider");
@@ -185,21 +193,54 @@ function show(): void {
     ? rules.map((r) => `drift: "${r}" now mismatches often`).join("\n")
     : "";
   alarms();
-  // One button per live mouse: pressing it aims the view's centre at that
-  // mouse's cell for the drawn turn.
+  // One card per live mouse: the button aims the view's centre at that
+  // mouse's cell for the drawn turn, and the line under it reads that
+  // mouse's pocket (coins, cheese) and worn equipment.
   const mice =
-    (t.state as { mice?: { id?: string; position?: number[] }[] }).mice ?? [];
+    (
+      t.state as {
+        mice?: {
+          id?: string;
+          position?: number[];
+          pocket?: { coins?: number; cheese?: number };
+          equipment?: MouseGear;
+        }[];
+      }
+    ).mice ?? [];
+  const ABBR: [keyof MouseGear, string][] = [
+    ["boots", "bo"],
+    ["belt", "be"],
+    ["armor", "ar"],
+    ["cap", "ca"],
+  ];
   $("mice").replaceChildren(
     ...mice.map((m) => {
+      const card = document.createElement("div");
+      card.className = "mouse-card";
       const b = document.createElement("button");
       b.textContent = label(m.id);
+      b.title = `центр карты на мыши ${label(m.id)}`;
       b.onclick = () => {
         if (!m.position) return;
         state.view.center = [m.position[0] + 0.5, m.position[1] + 0.5];
         persistView();
         show();
       };
-      return b;
+      const inv = document.createElement("div");
+      inv.className = "inv";
+      const parts = [
+        `<span><i class="sw coin"></i>${m.pocket?.coins ?? 0}</span>`,
+        `<span><i class="sw cheese"></i>${m.pocket?.cheese ?? 0}</span>`,
+      ];
+      const gear = m.equipment ?? {};
+      for (const [k, ab] of ABBR) {
+        const n = gear[k] ?? 0;
+        if (n > 0)
+          parts.push(`<span class="chip">${ab}${n > 1 ? n : ""}</span>`);
+      }
+      inv.innerHTML = parts.join("");
+      card.append(b, inv);
+      return card;
     }),
   );
   for (const b of document.querySelectorAll<HTMLButtonElement>(
@@ -220,7 +261,22 @@ function take(line: Line): void {
   if (line.turn) {
     // The state's move results answer the command sent on the previous
     // line: a refusal with reason "spawn" marks the cell the path was
-    // denied at, a death marks the cell the mouse fell on.
+    // denied at, a death marks the cell the mouse fell on. A completed
+    // dash feeds the kill inference: its target and strike direction
+    // come from that command, the target's HP and facing from the state
+    // the command planned on.
+    const prev = state.turns.at(-1)?.state as
+      | {
+          enemy?: {
+            id?: string;
+            position?: number[];
+            facing?: string;
+            hp?: number;
+            equipment?: { armor?: number };
+          }[];
+          mice?: { id?: string; position?: number[] }[];
+        }
+      | undefined;
     const results =
       (
         line.turn.state as {
@@ -229,6 +285,8 @@ function take(line: Line): void {
             reason?: string;
             position?: number[];
             steps?: number;
+            action?: string;
+            completed?: boolean;
           }[];
         }
       ).moves ?? [];
@@ -240,16 +298,32 @@ function take(line: Line): void {
         const denied = path?.[r.steps ?? path.length];
         if (denied) state.memory.rememberSpawn(denied, state.turns.length);
       }
+      const target =
+        r.action === "dash" && r.completed
+          ? lastDashes.get(r.mouseId ?? "")
+          : undefined;
+      if (target && r.mouseId) {
+        const enemy = prev?.enemy?.find((e) => e.id === target);
+        const path = lastCommands.get(r.mouseId);
+        const dir = dashDir(
+          path,
+          prev?.mice?.find((m) => m.id === r.mouseId),
+        );
+        state.memory.noteDash(r.mouseId, dir, enemy, state.turns.length - 1);
+      }
     }
     state.memory.remember(line.turn.state, state.turns.length);
     state.turns.push(line.turn);
     // This line's command is what the next line's results answer.
     lastCommands = new Map();
+    lastDashes = new Map();
     const cmd = line.turn.moves as {
-      mice?: { id?: string; path?: number[][] }[];
+      mice?: { id?: string; path?: number[][]; target?: string }[];
     } | null;
-    for (const m of cmd?.mice ?? [])
+    for (const m of cmd?.mice ?? []) {
       if (m.id && m.path) lastCommands.set(m.id, m.path);
+      if (m.id && m.target) lastDashes.set(m.id, m.target);
+    }
   }
 }
 
@@ -344,8 +418,26 @@ async function loadBot(): Promise<void> {
 let restoring = false;
 let pending: Line[] = [];
 // The command of the last taken line, by mouse: the next line's move
-// results answer it (spawn refusals, deaths).
+// results answer it (spawn refusals, deaths), and its dash targets name
+// which enemy a completed dash struck.
 let lastCommands = new Map<string, number[][]>();
+let lastDashes = new Map<string, string>();
+
+// The direction a dash struck along: its last path step, or, with only
+// the target's cell recorded, the step from the mouse's standing cell.
+function dashDir(
+  path: number[][] | undefined,
+  mouse: { position?: number[] } | undefined,
+): [number, number] {
+  if (path && path.length >= 2) {
+    const [ax, ay] = path[path.length - 2] as number[];
+    const [bx, by] = path[path.length - 1] as number[];
+    return [bx - ax, by - ay];
+  }
+  if (path?.length === 1 && mouse?.position)
+    return [path[0][0] - mouse.position[0], path[0][1] - mouse.position[1]];
+  return [0, 0];
+}
 
 // The stream hands a fresh connection only the current header and the
 // newest turn, so a page refresh or a socket drop loses the round's

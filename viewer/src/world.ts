@@ -38,6 +38,17 @@ export interface EnemySighting {
   hp?: number;
 }
 
+// Where our mice killed an enemy: a completed dash whose damage covers the
+// target's last seen HP, after which that enemy never came back into view
+// within the alias window above. Cell-keyed, first kill wins.
+export interface KillSite {
+  // The turn index the memory confirmed the kill on: the map shows the
+  // mark from that turn on.
+  turn: number;
+  // The mouse that struck.
+  by: string;
+}
+
 // Where a ground item was seen, by cell and type: coins, cheese, boots,
 // belts, armors, caps, bags. The map shows a dim mark there once the item
 // is gone — picked up, or out of view.
@@ -53,6 +64,30 @@ export const STATIONARY = new Set(["hatch", "teleport"]);
 export const isStationary = (type: string | undefined): boolean =>
   STATIONARY.has(type ?? "");
 
+// Facing is up | down | left | right, in screen coordinates with y growing
+// downward. OQ3 resolved the server's axes: smaller Y is up, so positions
+// and facings flip together and nothing else changes. draw() and the kill
+// inference both read them.
+export const FACING: Record<string, [number, number]> = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
+
+// Hit damage by side (docs/RULES.md): the attacker comes from the
+// direction `dir`, the target faces `facing` — a rear hit 50, a front hit
+// 20, a side hit 30.
+export function hitDamage(
+  dir: [number, number],
+  facing: string | undefined,
+): number {
+  const [fx, fy] = FACING[facing ?? ""] ?? [0, 0];
+  if (fx === dir[0] && fy === dir[1]) return 50;
+  if (fx === -dir[0] && fy === -dir[1]) return 20;
+  return 30;
+}
+
 export class Memory {
   cells = new Map<string, Remembered>();
   traps = new Map<string, TrapSite>();
@@ -61,6 +96,16 @@ export class Memory {
   // Where one of our mice died, from move results with reason "dead":
   // dangerous cells worth a permanent dim mark.
   deaths = new Map<string, number>();
+  // Where our mice killed an enemy, cell -> the kill.
+  kills = new Map<string, KillSite>();
+  // Dashes awaiting their verdict: the target vanished from view and never
+  // came back within the alias window, which is what a dead enemy does.
+  private dashPend: {
+    targetId: string;
+    cell: [number, number];
+    by: string;
+    hitTurn: number;
+  }[] = [];
   // Server enemy id -> track key in `enemies`.
   private alias = new Map<string, string>();
 
@@ -81,6 +126,61 @@ export class Memory {
     if (!pos || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
     const key = `${pos[0]},${pos[1]}`;
     if (!this.deaths.has(key)) this.deaths.set(key, turn);
+  }
+
+  // The viewer saw our mouse strike out at an enemy and complete the dash
+  // (the move result's action "dash" and completed). What the move result
+  // does not say is whether the hit landed or killed: the server's logs
+  // know, but recordings do not carry them, so this approximates from what
+  // the state showed at planning time — hit side, the target's HP, its
+  // armor (one hit absorbed), and the doctrine's damage table. A target
+  // that cannot drop below zero is not queued; neither is one wearing
+  // armor, whose absorb leaves the HP unwitnessed. The queue settles in
+  // remember() below.
+  noteDash(
+    by: string,
+    dir: [number, number],
+    enemy:
+      | {
+          id?: string;
+          position?: number[];
+          facing?: string;
+          hp?: number;
+          equipment?: { armor?: number };
+        }
+      | undefined,
+    hitTurn: number,
+  ): void {
+    if (!enemy?.id || !enemy.position || enemy.hp === undefined) return;
+    if (hitDamage(dir, enemy.facing) < enemy.hp) return;
+    if ((enemy.equipment?.armor ?? 0) > 0) return;
+    this.dashPend.push({
+      targetId: enemy.id,
+      cell: [enemy.position[0], enemy.position[1]],
+      by,
+      hitTurn,
+    });
+  }
+
+  // A queued dash kills when its target stays out of view through the
+  // alias window (two turns): anything that survived either keeps showing
+  // up under its id or returns near enough to re-attach the track. The
+  // mark is placed one turn past the window, so a scrubbed recording
+  // shows it only when the memory had the evidence.
+  private settleKills(turn: number): void {
+    if (this.dashPend.length === 0) return;
+    const keep: typeof this.dashPend = [];
+    for (const p of this.dashPend) {
+      const track = this.enemies.get(this.alias.get(p.targetId) ?? p.targetId);
+      if (track && track.lastSeen > p.hitTurn) continue;
+      if (turn - p.hitTurn >= 3) {
+        const key = `${p.cell[0]},${p.cell[1]}`;
+        if (!this.kills.has(key)) this.kills.set(key, { turn, by: p.by });
+        continue;
+      }
+      keep.push(p);
+    }
+    this.dashPend = keep;
   }
 
   remember(state: unknown, turn: number): void {
@@ -123,6 +223,7 @@ export class Memory {
       for (const p of list ?? []) this.item(p, type, turn);
     for (const b of s.bags ?? [])
       if (b.position) this.item(b.position, "bag", turn);
+    this.settleKills(turn);
   }
 
   private item(pos: number[], type: string, turn: number): void {

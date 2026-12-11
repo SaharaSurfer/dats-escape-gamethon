@@ -5,7 +5,7 @@
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
 import type { components } from "./game.gen";
 import type { HudLine, Mark } from "./debug";
-import { STATIONARY, type Memory } from "./world";
+import { FACING, STATIONARY, type Memory } from "./world";
 
 export interface DrawOpts {
   marks?: Mark[];
@@ -120,15 +120,7 @@ function itemsNow(s: State, type: string): Set<string> {
 export type State = components["schemas"]["dto.PlayerResponse"];
 
 // Empty lists may be absent from the JSON (the rules say so), so every
-// optional array reads through ?? []. Facing is up | down | left | right,
-// drawn with screen y growing downward; if the server's y grows upward,
-// positions and facings flip together and nothing else changes.
-const FACING: Record<string, [number, number]> = {
-  up: [0, -1],
-  down: [0, 1],
-  left: [-1, 0],
-  right: [1, 0],
-};
+// optional array reads through ?? [].
 
 const EVENT_COLORS: Record<string, string> = {
   hatch: "#ff5252",
@@ -452,6 +444,40 @@ export function draw(
     }
     ctx.restore();
 
+    // Where our mice killed an enemy: a red X on a dark disc, at full
+    // strength — the squad's wins belong on the map. The mark carries the
+    // killer's number, so a scrubbed recording shows who struck. A kill
+    // claim is an inference (world.ts), the drawn symbol stays modest.
+    {
+      for (const [key, kill] of opts.memory.kills) {
+        if (kill.turn > asOf) continue;
+        const [x, y] = key.split(",").map(Number);
+        const r = cell * 0.3;
+        ctx.fillStyle = "#2a1214";
+        ctx.beginPath();
+        ctx.arc(cx(x), cy(y), r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ff5252";
+        ctx.lineWidth = Math.max(2, cell * 0.08);
+        const xr = r * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(cx(x) - xr, cy(y) - xr);
+        ctx.lineTo(cx(x) + xr, cy(y) + xr);
+        ctx.moveTo(cx(x) + xr, cy(y) - xr);
+        ctx.lineTo(cx(x) - xr, cy(y) + xr);
+        ctx.stroke();
+        if (cell >= 16)
+          text(
+            ctx,
+            `k${label(kill.by)}`,
+            cx(x),
+            cy(y) + r + cell * 0.28,
+            cell * 0.24,
+            "#ff8a80",
+          );
+      }
+    }
+
     // Enemy ghosts at full strength, outside the dim block: meeting one
     // and losing it is exactly when the squad needs to know where it was.
     // Tracks are the memory's own identity (the server re-identifies an
@@ -465,6 +491,9 @@ export function draw(
     );
     for (const [id, sight] of opts.memory.enemies) {
       if (sight.lastSeen > asOf || here.has(id)) continue;
+      // A track the memory killed off needs no ghost: the kill mark above
+      // already says where it ended.
+      if (opts.memory!.kills.has(`${sight.pos[0]},${sight.pos[1]}`)) continue;
       const [x, y] = sight.pos;
       ctx.fillStyle = "rgba(239, 83, 80, 0.15)";
       ctx.beginPath();
@@ -489,7 +518,10 @@ export function draw(
     }
   }
 
-  // The squad and the enemies it sees: body, facing, health, label.
+  // The squad and the enemies it sees: a mouse drawn like one — oval
+  // body, triangular head, ears, a curling tail — facing along its
+  // heading, with health and label over it. Everything scales with the
+  // cell; the tail, ears and eyes drop first as the view zooms out.
   const unit = (
     m: { position?: number[]; facing?: string; hp?: number },
     main: string,
@@ -498,19 +530,57 @@ export function draw(
     if (!m.position) return;
     const [x, y] = m.position;
     const r = cell * 0.32;
-    ctx.fillStyle = main;
-    ctx.beginPath();
-    ctx.arc(cx(x), cy(y), r, 0, Math.PI * 2);
-    ctx.fill();
     const [fx, fy] = FACING[m.facing ?? ""] ?? [0, 0];
-    if (fx || fy) {
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = Math.max(2, cell * 0.1);
+    ctx.save();
+    ctx.translate(cx(x), cy(y));
+    ctx.rotate(Math.atan2(fy, fx));
+    // Tail: root under the body, curling behind and aside.
+    if (cell >= 12) {
+      ctx.strokeStyle = main;
+      ctx.lineWidth = Math.max(1.5, cell * 0.06);
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(cx(x), cy(y));
-      ctx.lineTo(cx(x) + fx * r, cy(y) + fy * r);
+      ctx.moveTo(-r * 0.7, 0);
+      ctx.bezierCurveTo(
+        -r * 1.5,
+        r * 0.2,
+        -r * 1.2,
+        r * 0.75,
+        -r * 1.9,
+        r * 0.8,
+      );
       ctx.stroke();
     }
+    // Ears: two discs peeking past the head's base.
+    if (cell >= 16) {
+      ctx.fillStyle = main;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(r * 0.45, s * r * 0.62, r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // Body, then the head's wedge over it.
+    ctx.fillStyle = main;
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.1, 0, r * 1.05, r * 0.74, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(r * 0.4, -r * 0.6);
+    ctx.lineTo(r * 1.55, 0);
+    ctx.lineTo(r * 0.4, r * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    // Eyes, when the view is close enough to carry them.
+    if (cell >= 18) {
+      ctx.fillStyle = "#111";
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(r * 0.85, s * r * 0.2, Math.max(1, r * 0.09), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
     if (m.hp !== undefined) {
       const frac = Math.max(0, Math.min(1, m.hp / 100));
       ctx.fillStyle = "#333";
