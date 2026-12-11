@@ -236,13 +236,45 @@ const header: Header = {
   started: "2026-12-11T15:00:00Z",
 };
 
-function turn(n: number, state: State): Turn {
+function turn(
+  n: number,
+  state: State,
+  mismatches: Turn["mismatches"] = [],
+): Turn {
   return {
     received: new Date(Date.parse(header.started) + n * 1500).toISOString(),
     state,
     moves: n === 125 ? command : null,
     reply: n === 125 ? { code: 0, errors: [] } : null,
-    debug: n === 125 ? { note } : null,
+    debug:
+      n === 125
+        ? {
+            note,
+            // The seam's mark and hud shapes, as docs/ZONES.md defines them:
+            // the fixture fabricates what the planner will emit once it
+            // draws its own decisions.
+            marks: [
+              {
+                position: at(1, 1),
+                to: at(2, 2),
+                shape: "arrow",
+                colour: "#4fc3f7",
+                label: "mouse-1 coin",
+              },
+              {
+                position: at(10, 13),
+                shape: "ring",
+                colour: "#ff5252",
+                label: "ball",
+              },
+            ],
+            hud: [
+              { key: "claimed", value: "4 coins by 4 mice" },
+              { key: "exit guess", value: "[189,51] (OQ2)" },
+            ],
+          }
+        : null,
+    mismatches,
     preset: "sample",
     presetBy: "fixture",
     fetchMs: 42,
@@ -254,5 +286,7 @@ function turn(n: number, state: State): Turn {
 export const lines: Line[] = [
   { header },
   { turn: turn(125, stateA) },
-  { turn: turn(126, stateB) },
+  // One fabricated mismatch, to exercise the mismatch panel and the red
+  // tick on the timing strip.
+  { turn: turn(126, stateB, [{ rule: "ball-sweep", mouseId: "mouse-5" }]) },
 ];

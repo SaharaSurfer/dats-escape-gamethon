@@ -1,8 +1,19 @@
 // Drawing one DatsEscape game state: the squad's merged vision, not a map.
 // Cells and walls arrive as seen [x,y] pairs; everything unseen stays dark
 // and is never a wall. The arena state names no exit and no team score, so
-// none is drawn.
+// none is drawn. Marks and the HUD come from the planner's debug output
+// and draw over the map without knowing the game (docs/ZONES.md, Planner).
 import type { components } from "./game.gen";
+import type { HudLine, Mark } from "./debug";
+import type { Memory } from "./world";
+
+export interface DrawOpts {
+  marks?: Mark[];
+  memory?: Memory;
+  // The turn being drawn, so a scrubbed recording shows only what was
+  // known by then. Live view omits it: everything remembered counts.
+  turn?: number;
+}
 
 export type State = components["schemas"]["dto.PlayerResponse"];
 
@@ -39,6 +50,14 @@ const EVENT_COLORS: Record<string, string> = {
 function label(id: string | undefined): string {
   return id?.match(/(\d+)$/)?.[1] ?? (id ?? "?").slice(0, 2);
 }
+
+// A mark's colour is any CSS colour the planner names; anything that does
+// not look like one falls back to the alarm red, never to canvas black.
+const COLOUR_RE = /^#[0-9a-fA-F]{3,8}$|^[a-zA-Z]{3,20}$/;
+const markColour = (m: Mark): string => {
+  const c = m.colour ?? m.color;
+  return typeof c === "string" && COLOUR_RE.test(c) ? c : "#ff5252";
+};
 
 function color(id: string | undefined): string {
   let h = 0;
@@ -82,28 +101,51 @@ function points(s: State): number[][] {
   return pts;
 }
 
-export function draw(canvas: HTMLCanvasElement, raw: unknown): void {
+export function draw(
+  canvas: HTMLCanvasElement,
+  raw: unknown,
+  opts: DrawOpts = {},
+): void {
   const s = raw as State;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#15151c";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const pts = points(s);
-  if (pts.length === 0) return;
 
+  // The view's bounds come from the memory when there is one: it only
+  // grows, so the zoom holds still between turns. Without it, fall back
+  // to the points this state names.
+  const b = opts.memory?.bounds();
+  const pts = b ? [] : points(s);
+  if (!b && pts.length === 0) return;
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
-  const w = Math.max(...xs) - Math.min(...xs) + 1;
-  const h = Math.max(...ys) - Math.min(...ys) + 1;
+  const minX = b ? b.minX : Math.min(...xs);
+  const minY = b ? b.minY : Math.min(...ys);
+  const w = b ? b.w : Math.max(...xs) - minX + 1;
+  const h = b ? b.h : Math.max(...ys) - minY + 1;
   const cell = Math.max(
     4,
     Math.min(64, Math.floor(Math.min(canvas.width / w, canvas.height / h))),
   );
-  const ox = (canvas.width - cell * w) / 2 - Math.min(...xs) * cell;
-  const oy = (canvas.height - cell * h) / 2 - Math.min(...ys) * cell;
+  const ox = (canvas.width - cell * w) / 2 - minX * cell;
+  const oy = (canvas.height - cell * h) / 2 - minY * cell;
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
 
-  // Floor and walls: only what the state saw this turn.
+  // Remembered cells first, dimmer: everything the squad has ever seen but
+  // does not see this turn. A scrubbed recording shows the as-of-turn map:
+  // a cell first seen later than the drawn turn stays dark.
+  if (opts.memory) {
+    const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
+    for (const [key, c] of opts.memory.cells) {
+      if (c.firstSeen > asOf) continue;
+      const [x, y] = key.split(",").map(Number);
+      ctx.fillStyle = c.kind === "wall" ? "#34343e" : "#1d1d25";
+      ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+    }
+  }
+
+  // Floor and walls the state saw this turn, bright over the memory.
   ctx.fillStyle = "#26262e";
   for (const [x, y] of s.cells ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
@@ -223,6 +265,83 @@ export function draw(canvas: HTMLCanvasElement, raw: unknown): void {
   };
   for (const m of s.mice ?? []) unit(m, color(m.id), label(m.id));
   for (const e of s.enemy ?? []) unit(e, "#ef5350");
+
+  // The planner's marks, last so they sit over everything. They anchor to
+  // the state's transform, so a view without bounds draws none; a `to`
+  // makes an arrow whatever the shape says, and unknown shapes fall back
+  // to a ring so a shape the viewer does not know never hides a mark.
+  const isCell = (v: number[] | undefined): v is number[] =>
+    !!v && Number.isFinite(v[0]) && Number.isFinite(v[1]);
+  for (const m of opts.marks ?? []) {
+    if (!isCell(m.position)) continue;
+    const [x, y] = m.position;
+    const col = markColour(m);
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = Math.max(2, cell * 0.07);
+    if (isCell(m.to) && (m.to[0] !== x || m.to[1] !== y)) {
+      const x2 = cx(m.to[0]);
+      const y2 = cy(m.to[1]);
+      const ang = Math.atan2(y2 - cy(y), x2 - cx(x));
+      const head = Math.max(6, cell * 0.25);
+      ctx.beginPath();
+      ctx.moveTo(cx(x), cy(y));
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(
+        x2 - head * Math.cos(ang - 0.45),
+        y2 - head * Math.sin(ang - 0.45),
+      );
+      ctx.lineTo(
+        x2 - head * Math.cos(ang + 0.45),
+        y2 - head * Math.sin(ang + 0.45),
+      );
+      ctx.closePath();
+      ctx.fill();
+    } else if (m.shape === "dot") {
+      ctx.beginPath();
+      ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (m.shape === "square") {
+      const r = cell * 0.36;
+      ctx.strokeRect(cx(x) - r, cy(y) - r, r * 2, r * 2);
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx(x), cy(y), cell * 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (m.label && cell >= 14)
+      text(ctx, m.label, cx(x), cy(y) - cell * 0.6, cell * 0.26, col);
+  }
+}
+
+// The HUD floats on the map's top-left corner: the planner's key and value
+// lines, visible every turn. It draws over whatever the state shows, so it
+// keeps a dark backing.
+export function drawHud(canvas: HTMLCanvasElement, hud: HudLine[]): void {
+  if (hud.length === 0) return;
+  const ctx = canvas.getContext("2d")!;
+  const size = 13;
+  ctx.font = `${size}px system-ui, sans-serif`;
+  const lines = hud.map((h) =>
+    h.key ? `${h.key}: ${h.value ?? ""}` : String(h.value ?? ""),
+  );
+  const w =
+    Math.min(
+      canvas.width - 12,
+      Math.max(...lines.map((l) => ctx.measureText(l).width)),
+    ) + 16;
+  const h = lines.length * (size + 6) + 10;
+  ctx.fillStyle = "rgba(10,10,14,0.75)";
+  ctx.fillRect(6, 6, w, h);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#e8e8ee";
+  lines.forEach((l, i) =>
+    ctx.fillText(l, 14, 6 + 8 + i * (size + 6) + size / 2),
+  );
 }
 
 // The arena state carries no team score: evacuated mice simply leave mice[]

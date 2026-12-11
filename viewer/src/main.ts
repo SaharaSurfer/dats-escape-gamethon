@@ -1,5 +1,8 @@
 import type { Header, Line, Turn, Control } from "./contracts.gen";
-import { draw, score } from "./draw";
+import { draw, drawHud, score } from "./draw";
+import { hudOf, marksOf } from "./debug";
+import * as timing from "./timing";
+import { Memory } from "./world";
 import { lines as sampleLines } from "./sample";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
@@ -19,10 +22,58 @@ const canvas = $<HTMLCanvasElement>("map");
 
 let header: Header | undefined;
 let turns: Turn[] = [];
+let memory = new Memory();
 let following = true;
 let ws: WebSocket | undefined;
+let driftMsg = "";
+let lastLineAt = 0;
 
 const base = () => `http://${host}:${ports[botSel.value]}`;
+
+// One reset for every mode switch: a new bot, a new round, a return to the
+// sample. The map memory belongs to the view's round, so it resets too.
+function resetView(): void {
+  header = undefined;
+  turns = [];
+  memory = new Memory();
+}
+
+// The send reply is the server's PublicError: code 0 means accepted, a
+// code or error strings mean the moves were refused. Summarised here so
+// the info panel never shows raw JSON.
+function describeReply(reply: unknown): string {
+  if (reply == null) return "none";
+  const r = reply as { code?: number; errors?: string[] };
+  if (r.errors?.length) return `refused: ${r.errors.join("; ")}`;
+  if (typeof r.code === "number" && r.code !== 0) return `code ${r.code}`;
+  return "ok";
+}
+
+// Alarms fire on both live and offline views: silence only makes sense
+// live, drift is computed from whatever turns are loaded. The silence
+// margin is ten seconds, several turns at the rules' one-to-two second
+// period; between rounds the bot streams nothing, so a quiet stretch after
+// a round is expected and the alarm text stays factual about it.
+const SILENCE_MS = 10_000;
+
+function alarms(): void {
+  const quiet =
+    roundSel.value === "" &&
+    lastLineAt > 0 &&
+    Date.now() - lastLineAt > SILENCE_MS;
+  const lines = [
+    ...(quiet
+      ? [
+          `silence: no live line for ${Math.round((Date.now() - lastLineAt) / 1000)} s`,
+        ]
+      : []),
+    ...driftMsg.split("\n").filter(Boolean),
+  ];
+  const el = $("alarm");
+  el.textContent = lines.join("\n");
+  el.style.display = lines.length ? "block" : "none";
+}
+setInterval(alarms, 1000);
 
 function show(): void {
   slider.max = String(Math.max(turns.length - 1, 0));
@@ -30,17 +81,37 @@ function show(): void {
   const t = turns[Number(slider.value)];
   $("turn").textContent = `${slider.value} / ${turns.length}`;
   if (!t) return;
-  draw(canvas, t.state);
+  draw(canvas, t.state, {
+    marks: marksOf(t.debug),
+    memory,
+    turn: Number(slider.value),
+  });
+  drawHud(canvas, hudOf(t.debug));
+  const ms = t.mismatches ?? [];
+  $("mismatches").textContent = ms
+    .map((m) => `${m.rule} ${m.mouseId}`)
+    .join("\n");
   $("info").textContent = [
     `server ${header?.server}  round ${header?.round}`,
     `revision ${header?.revision}`,
     `score ${score(t.state)}`,
     `preset ${t.preset} (set by ${t.presetBy})`,
     `fetch ${t.fetchMs} ms  plan ${t.planMs} ms  send ${t.sendMs} ms`,
-    `reply ${JSON.stringify(t.reply)}`,
+    `reply ${describeReply(t.reply)}`,
+    ...(ms.length ? [`mismatches ${ms.length}`] : []),
   ].join("\n");
   const d = t.debug as { note?: string } | null;
   $("debug").textContent = d?.note ?? "";
+  timing.render($("timing") as HTMLCanvasElement, turns, Number(slider.value));
+  const hs = timing.health(turns);
+  $("health").textContent =
+    `turns ${turns.length}  missed ${hs.filter((h) => h === "missed").length}` +
+    `  slow ${hs.filter((h) => h === "slow").length}`;
+  const rules = timing.drift(turns);
+  driftMsg = rules.length
+    ? rules.map((r) => `drift: "${r}" now mismatches often`).join("\n")
+    : "";
+  alarms();
   for (const b of document.querySelectorAll<HTMLButtonElement>(
     "#presets button",
   )) {
@@ -50,10 +121,13 @@ function show(): void {
 
 function take(line: Line): void {
   if (line.header) {
+    resetView();
     header = line.header;
-    turns = [];
   }
-  if (line.turn) turns.push(line.turn);
+  if (line.turn) {
+    memory.remember(line.turn.state, turns.length);
+    turns.push(line.turn);
+  }
 }
 
 function connect(): void {
@@ -68,6 +142,7 @@ function connect(): void {
   };
   sock.onmessage = (e) => {
     if (roundSel.value) return;
+    lastLineAt = Date.now();
     take(JSON.parse(e.data));
     show();
   };
@@ -92,8 +167,7 @@ async function loadBot(): Promise<void> {
   // Clearing belongs to the mode switch, not to connect(): the socket's
   // retry loop calls connect() every two seconds and must keep whatever
   // the user is watching, offline frames included.
-  header = undefined;
-  turns = [];
+  resetView();
   connect();
   const names: string[] = await (await fetch(`${base()}/presets`)).json();
   $("presets").replaceChildren(
@@ -109,8 +183,7 @@ async function loadBot(): Promise<void> {
 }
 
 roundSel.onchange = async () => {
-  header = undefined;
-  turns = [];
+  resetView();
   if (roundSel.value === "sample") {
     for (const l of sampleLines) take(l);
     following = false;
@@ -124,8 +197,20 @@ roundSel.onchange = async () => {
     slider.value = "0";
   } else {
     following = true;
+    lastLineAt = Date.now(); // grace before the silence alarm
     connect();
   }
+  show();
+};
+$("timing").onclick = (e) => {
+  const i = timing.turnAt(
+    $("timing") as HTMLCanvasElement,
+    turns,
+    (e as MouseEvent).offsetX,
+  );
+  if (i === undefined) return;
+  following = false;
+  slider.value = String(i);
   show();
 };
 slider.oninput = () => {
