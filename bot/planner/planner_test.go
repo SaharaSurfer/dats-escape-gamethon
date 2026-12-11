@@ -449,3 +449,19 @@ func TestOneMouseMovesAfterAJam(t *testing.T) {
 		t.Fatalf("paths %v, want only the leader a to move", got)
 	}
 }
+
+func TestFrailMouseStillLeadsFarFromTheOthers(t *testing.T) {
+	// Round 18515-c97240, turns 312-318: the lead passed between two mice
+	// 50 cells apart each time a hatch or a cheese moved one across half
+	// HP, and the followers turned round with it. b is 40 cells from a,
+	// so a keeps the lead and b walks to it.
+	got := plan(t, `{"roundId":"r34","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":50,"speed":5,
+			"pocket":{"cheese":0}},
+		{"id":"b","position":[300,340],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}]}`)
+	b := got["b"]
+	if len(b) == 0 || b[len(b)-1][1] >= 340 {
+		t.Fatalf("b path %v, want it to walk to a", b)
+	}
+}
