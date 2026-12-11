@@ -66,7 +66,8 @@ func exitGuess(spawn cell) cell {
 // returns its best plan once budget has passed.
 //
 // Tracer bullet: each mouse with room walks to the nearest visible coin,
-// otherwise to the exit.
+// otherwise to the exit. D1: coins are the score. D12: walking off at once
+// leaves the spawn.
 func Plan(
 	w *model.World,
 	p Preset,
@@ -85,7 +86,7 @@ func Plan(
 			continue
 		}
 		from := cell{mo.Position[0], mo.Position[1]}
-		capacity := coinCapacity + beltBonus*mo.Equipment.Belt
+		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		var path []cell
 		goal := "exit"
 		if mo.Pocket.Coins < capacity {
@@ -102,7 +103,7 @@ func Plan(
 		}
 		end := path[len(path)-1]
 		if goal == "coin" {
-			delete(coins, end) // one mouse per coin
+			delete(coins, end) // D3: one mouse per coin
 		}
 		speed := mo.Speed
 		if speed == 0 {

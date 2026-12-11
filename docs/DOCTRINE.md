@@ -13,6 +13,104 @@ Each entry has:
 - **Status:** `guess`, `confirmed` with the round that showed it, or `refuted` with the round and why.
 - **Served by:** the terms, conditions and presets that act on it.
 
-Kickoff: the humans write the first entries from their own reading of the rules: where the points come from, what kills us, and which actions or upgrades the rules make unusually strong.
-
 ## Entries
+
+Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess until a round confirms it.
+
+### Points
+
+**D1. Coins are the score, and enemies carry them.** A delivered coin is worth 15 points, an evacuated mouse or a kill only 1. A dead mouse drops everything it carried, so killing a loaded enemy is a way to gain coins.
+
+- Evidence: `:227-233` scoring; `:98` the drop on death; `:89` an enemy's cargo is visible.
+- Status: guess.
+- Served by: tracer planner (coin, then exit); hunt term (to build).
+
+**D2. A belt is worth more than any other item.** It adds 2 coins of capacity, +30 points on every trip. Boots come second: +2 steps shortens every trip.
+
+- Evidence: `:197`, `:207-208`.
+- Status: guess.
+- Served by: belt detour term (to build); the planner's capacity counts belts.
+
+**D3. Collecting costs turns, not distance.** A mouse picks loot up only on the cell where its move ends, so at most once per turn. Plan visits to coin clusters as a short tour, and send our mice to different cells, since mice ending on the same cell lose steps.
+
+- Evidence: `:196` pickup on the end cell; `:157-159` disputes over the end cell.
+- Status: guess.
+- Served by: tracer planner (one mouse per coin); tour planning (to build).
+
+**D4. Undelivered coins burn at round end.** Every mouse heads for the exit in time to reach it before the last turn, judged by its own distance.
+
+- Evidence: `:247`; a round is about 900 turns, `:64`.
+- Status: guess.
+- Served by: end-game stage (to build).
+
+### The centre
+
+**D5. The approach to the exit is where we fight.** Every team must enter the central teleport to score, so loaded mice from every team converge there.
+
+- Evidence: `:75`, `:226` the exit at the centre; `:89` visible cargo; `:98` the drop on death.
+- Status: guess; confirm by counting enemies seen within about 15 cells of the exit in the first test rounds.
+- Served by: danger term near the exit; approach stage (to build).
+
+**D6. Fighters fight; carriers join when a fighter falls.** A death costs little score (ceil(S × 0.005 × L)); the cargo it drops costs up to 105 points. Fighters carry nothing. When a fighter dies, carriers nearby join the fight and pick up everything the fight dropped.
+
+- Evidence: `:236` the penalty; `:98` the drop on death.
+- Status: guess. Open: a bag over a mouse's free capacity may be only partly picked up.
+- Served by: carrier and fighter roles; bag pickup term (to build).
+
+**D7. Reach the exit in one move from cover, or dash there.** Dashes and hits resolve before ordinary moves, so a mouse cannot dodge a hit by moving that turn. A carrier waits out of every enemy's view within one move of the exit, then enters. Or it dashes at an enemy near the exit: a dash covers 8 cells, 11 with cheese, against a move's 5, so it lands next to the exit and escapes the next turn.
+
+- Evidence: `:131-134`, `:139-141` order of the turn; `:164-172` dash range and target; `:80` walls and mice block the view.
+- Status: guess.
+- Served by: staging cell term; dash-to-exit move (to build).
+
+**D8. Facing decides damage, so face the threat.** A hit does 20 from the front, 30 from a side, 50 from behind. A turn in place happens before hits.
+
+- Evidence: `:177-180`; `:130`, `:139`; vision is 180° forward, `:79`.
+- Status: guess.
+- Served by: turn-to-threat move; dash scoring by side hit (to build).
+
+**D9. Hunt in pairs from behind.** Two hits from behind kill in one turn; one mouse from the front needs five hits, with a cooldown of 4 turns between dashes.
+
+- Evidence: `:180-183`; `:231-233` the kill point goes to the team with the single largest damage.
+- Status: guess.
+- Served by: attack-together term; ban on lone frontal dashes unless the target is nearly dead (to build).
+
+**D10. Hunt the loaded enemy, or the weakest one close by.** Score each target by the coins it carries, and by how few hits it needs when it is within reach.
+
+- Evidence: `:89` visible HP and cargo; `:98` the drop on death.
+- Status: guess.
+- Served by: hunt-target score (to build).
+
+**D11. Armour and caps protect carriers first; fighters may wear armour.** Armour absorbs one hit from an enemy mouse, a cap one trap. On a carrier, either protects up to 105 points; on a fighter, armour wins a trade.
+
+- Evidence: `:205-206`; equip with a move, `CommandMouse.Equip` in `contracts/openapi.yml`.
+- Status: guess.
+- Served by: equip choice by role (to build).
+
+### Getting there alive
+
+**D12. Leave the spawn by turn 10, then travel freely.** Mice still in the spawn lose 10% HP each turn from turn 11. Leaving it gives 5 turns of immunity to hits, and no traps lie within about 19 cells of a spawn toward the centre.
+
+- Evidence: `:106-111`; `:77-78`.
+- Status: guess.
+- Served by: tracer planner leaves the spawn at once; spawn stage (to build).
+
+**D13. Remember triggered traps, and let a scout lead.** Hatches and teleports are hidden until they fire, then are off for the rest of that turn and five more. Ban remembered traps once they are live again; an empty scout, or one wearing a cap, leads so carriers follow through traps it has just set off.
+
+- Evidence: `:212-218`; `trapEvents`, `:363`.
+- Status: guess.
+- Served by: trap memory in `model.World` (to ask ModelZone); trap path ban; scout role (to build).
+
+**D14. Stay off the lines of balls you can see.** Balls roll 4 cells a turn from wall to wall, and any crossing of paths that turn counts as a hit, for 75% of max HP.
+
+- Evidence: `:219-221`.
+- Status: guess.
+- Served by: ball danger term, from `Step`'s ball prediction (to build).
+
+### Squad cycle
+
+**D15. Recall stragglers so the next squad comes.** A new squad of 10 appears only when none of ours is left on the map. With 3 or fewer left, carrying little and far from the exit, recall them: the penalty is small.
+
+- Evidence: `:113` recall; `:119-120`, `:229` the next squad; `:236` the penalty.
+- Status: guess.
+- Served by: recall condition (to build).
