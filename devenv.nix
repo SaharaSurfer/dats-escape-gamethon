@@ -65,6 +65,7 @@ in {
   git-hooks.hooks = let
     # Written by tools; hand edits are overwritten on the next run.
     untouched = [
+      "^contracts/openapi\\.yml$"
       "\\.gen\\.(go|ts)$"
       "\\.lock$"
     ];
