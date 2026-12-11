@@ -55,11 +55,8 @@ func str(c cell) string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
 
 // exit is the centre of the evacuation zone. OQ2: the organisers say it
 // never moves; test round 18510-1e793d puts the rim at radius 450.4 around
-// it (cell [664,847]) and every cell seen within [0, 900]. The zone is 5x5
-// (organisers), so any cell within exitReach of the centre evacuates.
-var exit = cell{450, 450}
-
-const exitReach = 2
+// it (cell [664,847]) and every cell seen within [0, 900].
+var exit = cell{game.ExitCenter, game.ExitCenter}
 
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
@@ -114,7 +111,7 @@ func Plan(
 		} else {
 			goal, end = "exit", exit
 			if exitField == nil {
-				f := newField(g, exit, exitReach)
+				f := newField(g, exit, game.ExitRadius)
 				exitField = &f
 			}
 			path = exitField.descend(g, from, speed)
