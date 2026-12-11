@@ -970,3 +970,26 @@ func TestLoneMoverWalksRoundItsMates(t *testing.T) {
 		}
 	}
 }
+
+func TestAWaypointOverridesPresetHealingAndLoot(t *testing.T) {
+	// A wounded mouse with cheese and a coin one cell aside walks
+	// straight to the waypoint, under RAIDER as under the column.
+	for _, p := range []Preset{nil, {"raider": 1}} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(`{"roundId":"r66","turnNo":1,
+			"mice":[{"id":"a","position":[300,300],"hp":50,"speed":5,
+				"pocket":{"cheese":1}}],
+			"coins":[[299,301]]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		SetWaypoint("r66", cell{290, 300})
+		moves, _ := Plan(w, p, 100*time.Millisecond)
+		SetWaypoint("", cell{})
+		if len(moves.Mice) != 1 || len(moves.Mice[0].Path) != 5 ||
+			moves.Mice[0].Path[4][0] != 295 || moves.Mice[0].Path[4][1] != 300 {
+			t.Fatalf("preset %v: moves %+v, want 5 steps west along row 300",
+				p, moves.Mice)
+		}
+	}
+}

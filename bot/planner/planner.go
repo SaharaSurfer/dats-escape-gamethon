@@ -82,10 +82,26 @@ func Plan(
 	budget time.Duration,
 ) (game.Moves, Debug) {
 	locateExit(&w.State)
-	if p["raider"] != 0 {
+	s := &w.State
+	var note strings.Builder
+	var live []game.DtoMouse
+	for _, mo := range s.Mice {
+		if mo.Hp > 0 && len(mo.Position) == 2 {
+			live = append(live, mo)
+		}
+	}
+	// A waypoint from the viewer stands in for the exit until the squad
+	// arrives there, over every preset: the mice walk there round walls
+	// and hazards, and neither heal, fight, scout nor pick up loot.
+	dest, destReach, destName := exit, game.ExitRadius, "exit"
+	var debug Debug
+	at, marching := ordered(s, live, &note)
+	if marching {
+		dest, destReach, destName = at, 0, "waypoint"
+		debug.Waypoint = at[:]
+	} else if p["raider"] != 0 {
 		return planRaider(w, p)
 	}
-	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
@@ -120,21 +136,6 @@ func Plan(
 		if len(e.Position) == 2 {
 			ends[cell(e.Position)] = true
 		}
-	}
-	var note strings.Builder
-	var live []game.DtoMouse
-	for _, mo := range s.Mice {
-		if mo.Hp > 0 && len(mo.Position) == 2 {
-			live = append(live, mo)
-		}
-	}
-	// A waypoint from the viewer stands in for the exit until a mouse
-	// arrives there.
-	dest, destReach, destName := exit, game.ExitRadius, "exit"
-	var debug Debug
-	if at, ok := ordered(s, live, &note); ok {
-		dest, destReach, destName = at, 0, "waypoint"
-		debug.Waypoint = at[:]
 	}
 	// D17: the squad walks as one column. Its leader plans first; the others
 	// walk to where it ends this turn, and stop short of claimed cells, so
@@ -257,7 +258,7 @@ func Plan(
 		// D14: a ball crushes a mouse that eats on its sweep (same round,
 		// turn 827, twice), so there it moves first.
 		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 &&
-			!g.hazard[from] {
+			!g.hazard[from] && !marching {
 			ends[from] = true
 			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
 			moves.Mice = append(moves.Mice,
@@ -292,7 +293,7 @@ func Plan(
 		var loot map[cell]bool
 		var goal string
 		// D9: fight only to defend, or for a free kill.
-		if mo.Hp > maxHP-cheeseHeal {
+		if mo.Hp > maxHP-cheeseHeal && !marching {
 			if cmd := dash(g, mo, from, targets, ends); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
@@ -309,6 +310,9 @@ func Plan(
 		// others keep their place in the column and pick up only loot
 		// beside it.
 		reach := func(loot map[cell]bool, detour int) []cell {
+			if marching {
+				return nil
+			}
 			loot = onTheWay(loot, *toExit(), from, detour)
 			if !isLeader {
 				// Loot beside the mouse itself is one move away, even
@@ -337,7 +341,7 @@ func Plan(
 		if mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
 			path = reach(free, lootDetour) // D16
-			if path == nil && frail(mo) {
+			if path == nil && frail(mo) && !marching {
 				// The next hatch kills it: it leaves the way and the
 				// column for the piece kept for it.
 				own := map[cell]bool{}
@@ -383,7 +387,8 @@ func Plan(
 			path = reach(free, lootDetour)
 		}
 		// D19: a healthy empty member walks to unseen ground of its own.
-		if path == nil && !isLeader && scout > 0 && !carrier && !frail(mo) {
+		if path == nil && !isLeader && scout > 0 && !carrier && !frail(mo) &&
+			!marching {
 			path = nearest(mg, from,
 				frontier(mg, *toExit(), leader, scout, scouted),
 				lootSearchNodes)
@@ -406,7 +411,8 @@ func Plan(
 			if isLeader && dest != exit && toExit().distance(from) < 0 {
 				dropWaypoint(&note, dest, "dropped: no known way there")
 			}
-			if margin := int(p["frontier"]); margin > 0 && isLeader {
+			if margin := int(p["frontier"]); margin > 0 && isLeader &&
+				!marching {
 				path = frontierPath(mg, *toExit(), from, speed, margin)
 			} else {
 				path = toExit().descend(mg, from, speed)
