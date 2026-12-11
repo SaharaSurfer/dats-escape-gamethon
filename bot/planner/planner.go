@@ -92,16 +92,20 @@ func Plan(
 			live = append(live, mo)
 		}
 	}
-	// Each team's leader, its lowest ID, plans first; its followers walk
-	// to where it ends this turn.
+	// Each team's leader plans first; its followers walk to where it ends
+	// this turn.
 	team := teamOf(s.RoundId, live)
 	slices.SortFunc(live, func(a, b game.DtoMouse) int {
 		return strings.Compare(a.Id, b.Id)
 	})
+	// D13: the leader scouts the cells its followers step on next, so the
+	// member carrying fewest coins leads, the lowest ID of equals.
 	leaders := map[int]string{}
+	cargo := map[int]int{}
 	for _, mo := range live {
-		if _, ok := leaders[team[mo.Id]]; !ok {
-			leaders[team[mo.Id]] = mo.Id
+		t := team[mo.Id]
+		if _, ok := leaders[t]; !ok || mo.Pocket.Coins < cargo[t] {
+			leaders[t], cargo[t] = mo.Id, mo.Pocket.Coins
 		}
 	}
 	slices.SortStableFunc(live, func(a, b game.DtoMouse) int {

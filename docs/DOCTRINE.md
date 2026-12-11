@@ -113,9 +113,9 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
 - Served by: heal rule and cheese goal in `bot/planner`.
 
-**D17. Walk in two teams, 2 + 3.** The two lowest mouse IDs form one team, the rest the other; a respawned squad keeps its IDs, so the teams hold for the round. Each team's lowest live ID leads, and the others walk to where it ends each turn, single file behind it. Loot detours stay per mouse.
+**D17. Walk in two teams, 2 + 3.** The two lowest mouse IDs form one team, the rest the other; a respawned squad keeps its IDs, so the teams hold for the round. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it. Loot detours stay per mouse.
 
-- Evidence: our human's call (2026-12-11); pairs make D9's hunts possible.
+- Evidence: our human's call (2026-12-11); pairs make D9's hunts possible. Round 18511: a leader carrying coins died alone on a first entry while its empty teammate followed (`model/analysis/d17-first-squad-18511.md`).
 - Status: guess.
 - Served by: team leader and follow goal in `bot/planner`.
 

@@ -195,3 +195,19 @@ func TestFollowerTrailsItsLeader(t *testing.T) {
 		t.Fatalf("follower path %v, want it to end on [306,300]", b)
 	}
 }
+
+func TestEmptyMouseLeadsTheCarrier(t *testing.T) {
+	// Team {a,b}: a carries a coin, so empty b leads and a follows it.
+	got := plan(t, `{"roundId":"r13","turnNo":1,"mice":[
+		{"id":"a","position":[310,300],"hp":100,"speed":5,
+			"pocket":{"coins":5,"cheese":1}},
+		{"id":"b","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"c","position":[100,100],"hp":100,"speed":5},
+		{"id":"d","position":[100,104],"hp":100,"speed":5},
+		{"id":"e","position":[100,108],"hp":100,"speed":5}]}`)
+	a := got["a"]
+	if len(a) == 0 || a[len(a)-1][0] != 306 || a[len(a)-1][1] != 300 {
+		t.Fatalf("carrier path %v, want it behind leader b at [306,300]", a)
+	}
+}
