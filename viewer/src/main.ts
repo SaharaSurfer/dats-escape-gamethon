@@ -1,5 +1,7 @@
 import type { Header, Line, Control } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
+import { trailColour } from "./movement";
+import type { State } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
@@ -66,6 +68,8 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 // One reset for every mode switch: a new bot, a new round, a return to the
 // sample. The map memory belongs to the view's round, so it resets too.
 function resetView(): void {
+  liveReceived = "";
+  recallButton.disabled = true;
   state.header = undefined;
   state.turns = [];
   state.memory = new Memory();
@@ -120,7 +124,49 @@ function describeMoves(
 // a round is expected and the alarm text stays factual about it.
 const SILENCE_MS = 10_000;
 
+const recallButton = $<HTMLButtonElement>("recall");
+let liveReceived = "";
+let recallSentFor = "";
+
+function recallSquad() {
+  const latest = state.turns.at(-1);
+  if (
+    !latest ||
+    !liveReceived ||
+    latest.received !== liveReceived ||
+    recallSentFor === liveReceived ||
+    !state.following ||
+    roundSel.value ||
+    state.ws?.readyState !== WebSocket.OPEN ||
+    Date.now() - state.lastLineAt > SILENCE_MS
+  )
+    return;
+  const alive = ((latest.state as State).mice ?? []).filter(
+    (m) => (m.hp ?? 0) > 0,
+  );
+  if (alive.length && alive.length <= 2) return alive;
+}
+
+recallButton.onclick = () => {
+  const alive = recallSquad();
+  if (!alive) return;
+  const coins = alive.reduce((sum, m) => sum + (m.pocket?.coins ?? 0), 0);
+  const which = botSel.value === "final" ? "ФИНАЛЬНЫЙ БОТ. " : "";
+  if (
+    !confirm(
+      `${which}Отозвать мышей: ${alive.length}? Монет будет потеряно: ${coins}.`,
+    )
+  )
+    return;
+  if (!recallSquad()) return;
+  const msg: Control = { recall: { by: me } };
+  state.ws!.send(JSON.stringify(msg));
+  recallSentFor = liveReceived;
+  recallButton.disabled = true;
+};
+
 function alarms(): void {
+  recallButton.disabled = !recallSquad();
   const quiet =
     roundSel.value === "" &&
     state.lastLineAt > 0 &&
@@ -139,10 +185,8 @@ function alarms(): void {
 }
 // One timer per page, hot updates included: a re-run of this module must
 // not stack a second interval.
-if (!import.meta.hot?.data.alarmsOn) {
-  if (import.meta.hot) import.meta.hot.data.alarmsOn = true;
-  setInterval(alarms, 1000);
-}
+const alarmTimer = window.setInterval(alarms, 1000);
+import.meta.hot?.dispose(() => window.clearInterval(alarmTimer));
 
 function show(): void {
   slider.max = String(Math.max(state.turns.length - 1, 0));
@@ -155,6 +199,7 @@ function show(): void {
     turnNo !== undefined
       ? `ход ${turnNo} (${Number(slider.value) + 1}/${state.turns.length})`
       : `${slider.value} / ${state.turns.length}`;
+  recallButton.disabled = !recallSquad();
   if (!t) return;
   // The camera can never point off the map, whatever a restored view or a
   // drag tried.
@@ -162,6 +207,7 @@ function show(): void {
   if (b) clampCenter(canvas, b, state.view);
   try {
     draw(canvas, t.state, {
+      turns: state.turns,
       marks: marksOf(t.debug),
       memory: state.memory,
       turn: Number(slider.value),
@@ -272,6 +318,7 @@ function show(): void {
       const no = state.memory.mouseNo(m.id);
       const b = document.createElement("button");
       b.textContent = no;
+      b.style.borderBottom = `3px solid ${trailColour(no)}`;
       b.title = `центр карты на мыши ${no}`;
       b.onclick = () => {
         if (!m.position) return;
@@ -387,14 +434,17 @@ function connect(): void {
   sock.onopen = () => ($("status").textContent = "connected");
   sock.onclose = () => {
     if (state.ws !== sock) return;
+    liveReceived = "";
+    recallButton.disabled = true;
     $("status").textContent = "disconnected, retrying";
     setTimeout(connect, 2000);
   };
   sock.onmessage = (e) => {
-    if (roundSel.value) return;
+    if (state.ws !== sock || roundSel.value) return;
     state.lastLineAt = Date.now();
     try {
       const line = JSON.parse(e.data) as Line;
+      if (line.turn) liveReceived = line.turn.received;
       if (restoring) {
         pending.push(line);
         return;

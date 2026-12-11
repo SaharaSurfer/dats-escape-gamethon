@@ -146,6 +146,18 @@
         height: 110px;
         border-radius: 4px;
       }
+      .trail-key {
+        display: inline-block;
+        width: 18px;
+        border-top: 2px solid #65d4ff;
+        vertical-align: middle;
+      }
+      .trail-key.planned {
+        border-top-style: dashed;
+      }
+      .jump-key {
+        color: #c8a4ff;
+      }
       .sw {
         display: inline-block;
         width: 11px;
@@ -282,6 +294,13 @@
       </select>
       <span id="status"></span>
       <span id="presets"></span>
+      <button
+        id="recall"
+        disabled
+        title="Ручной отзыв, если в живых одна или две мыши"
+      >
+        Отозвать отряд
+      </button>
       <select id="rounds">
         <option value="">live</option>
       </select>
@@ -308,6 +327,12 @@
           <div>
             <i class="sw mouse"></i> мышь: номер, груз в монетах, HP, взгляд
           </div>
+          <div>
+            <span class="trail-key"></span> пройденный путь · цвет под номером
+            мыши
+          </div>
+          <div><span class="trail-key planned"></span> план на этот ход →</div>
+          <div><span class="jump-key">□ → ○</span> вход и выход телепорта</div>
           <div>
             карточка мыши, под номером:
             <i class="sw coin"></i> монеты, <i class="sw cheese"></i> сыр,

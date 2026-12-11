@@ -4,25 +4,16 @@
 // none is drawn. Marks and the HUD come from the planner's debug output
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
 import type { components } from "./game.gen";
+import type { Turn } from "./contracts.gen";
+import { drawMovement } from "./movement";
 import type { HudLine, Mark } from "./debug";
 import { FACING, STATIONARY, type Memory } from "./world";
-
-export interface DrawOpts {
-  marks?: Mark[];
-  memory?: Memory;
-  // The turn being drawn, so a scrubbed recording shows only what was
-  // known by then. Live view omits it: everything remembered counts.
-  turn?: number;
-  // The viewport: zoom over the fit scale, centred on a cell (the bounds'
-  // middle when unset). The canvas keeps its size; the scale inside it
-  // changes.
-  view?: View;
-}
 
 // Our mice all wear one blue; enemies stay red.
 export const MOUSE_COLOR = "#4fc3f7";
 
 export interface DrawOpts {
+  turns?: Turn[];
   marks?: Mark[];
   memory?: Memory;
   // The turn being drawn, so a scrubbed recording shows only what was
@@ -248,6 +239,11 @@ export function draw(
   ctx.fillStyle = "#5a5a68";
   for (const [x, y] of s.walls ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+
+  if (opts.turns && opts.turn !== undefined && opts.memory)
+    drawMovement(ctx, opts.turns, opts.turn, cell, ox, oy, (id) =>
+      opts.memory!.mouseNo(id),
+    );
 
   // Ground loot: coins and cheese carry an amount, the rest are singletons.
   for (const [x, y, n] of s.coins ?? []) {
