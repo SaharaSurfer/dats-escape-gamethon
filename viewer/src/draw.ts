@@ -242,7 +242,12 @@ export function draw(
     for (const [key, c] of opts.memory.cells) {
       if (c.firstSeen > asOf) continue;
       const [x, y] = key.split(",").map(Number);
-      ctx.fillStyle = c.kind === "wall" ? "#40404e" : "#242430";
+      ctx.fillStyle =
+        c.kind === "wall"
+          ? "#40404e"
+          : c.kind === "spawn"
+            ? "#3d3158"
+            : "#242430";
       ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
     }
   }
@@ -288,7 +293,20 @@ export function draw(
   for (const p of s.belts ?? []) item(p, "belts");
   for (const p of s.armors ?? []) item(p, "armors");
   for (const p of s.caps ?? []) item(p, "caps");
-  for (const b of s.bags ?? []) item(b.position, "bag");
+  for (const b of s.bags ?? []) {
+    item(b.position, "bag");
+    // The bag's contents are visible in the API: its coins are what a
+    // detour pays for.
+    if (b.position && (b.coins ?? 0) > 0 && cell >= 18)
+      text(
+        ctx,
+        String(b.coins),
+        cx(b.position[0]),
+        cy(b.position[1]) + cell * 0.36,
+        cell * 0.24,
+        "#ffd54f",
+      );
+  }
 
   // Traps: visible rolling balls; last turn's events ring their cell.
   for (const t of s.traps ?? []) {
@@ -421,6 +439,20 @@ export function draw(
       const glyph = ITEM_GLYPHS[type];
       if (glyph && cell >= 18) text(ctx, glyph, cx(x), cy(y), cell * 0.24, col);
     }
+    // Where our mice died, a dim cross: the cell proved lethal once.
+    for (const [key, seen] of opts.memory.deaths) {
+      if (seen > asOf) continue;
+      const [x, y] = key.split(",").map(Number);
+      const r = cell * 0.24;
+      ctx.strokeStyle = "#a05a5a";
+      ctx.lineWidth = Math.max(2, cell * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(cx(x) - r, cy(y) - r);
+      ctx.lineTo(cx(x) + r, cy(y) + r);
+      ctx.moveTo(cx(x) + r, cy(y) - r);
+      ctx.lineTo(cx(x) - r, cy(y) + r);
+      ctx.stroke();
+    }
     ctx.restore();
 
     // Enemy ghosts at full strength, outside the dim block: meeting one
@@ -503,8 +535,14 @@ export function draw(
     if (name && cell >= 20)
       text(ctx, name, cx(x), cy(y) + cell * 0.44, cell * 0.26, "#ddd");
   };
-  for (const m of s.mice ?? []) unit(m, color(m.id), label(m.id));
-  for (const e of s.enemy ?? []) unit(e, "#ef5350");
+  for (const m of s.mice ?? []) {
+    const coins = (m as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
+    unit(m, color(m.id), `${label(m.id)}${coins ? ` ${coins}c` : ""}`);
+  }
+  for (const e of s.enemy ?? []) {
+    const coins = (e as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
+    unit(e, "#ef5350", coins ? `${coins}c` : undefined);
+  }
 
   // The planner's marks, last so they sit over everything. They anchor to
   // the state's transform, so a view without bounds draws none; a `to`

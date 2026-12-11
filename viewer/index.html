@@ -156,6 +156,19 @@
         background: #0e0e12;
         border: 1px solid #26262e;
       }
+      .sw.spawn {
+        background: #3d3158;
+      }
+      .sw.dead {
+        background: #0e0e12;
+        color: #a05a5a;
+        font-size: 10px;
+        width: auto;
+        text-align: center;
+      }
+      .sw.dead::before {
+        content: "✕";
+      }
       #side {
         display: flex;
         flex-direction: column;
@@ -219,9 +232,11 @@
         <div id="legend">
           <b>Легенда</b>
           <div>
-            <i class="sw mouse"></i> мышь: номер, полоска HP, черта — взгляд
+            <i class="sw mouse"></i> мышь: номер, груз в монетах, HP, взгляд
           </div>
-          <div><i class="sw enemy"></i> враг — виден сейчас</div>
+          <div>
+            <i class="sw enemy"></i> враг — виден сейчас (цифра — его монеты)
+          </div>
           <div>
             <i class="sw ghost"></i> где врага видели последний раз (t-N — ходов
             назад)
@@ -239,8 +254,12 @@
           </div>
           <div>
             <i class="sw gear"></i> снаряжение: сапоги bo, пояс be, броня ar,
-            шапка ca, сумка ?
+            шапка ca; сумка ? (число — монет в ней)
           </div>
+          <div>
+            <i class="sw spawn"></i> спавн соперников — выучен из отказов
+          </div>
+          <div><i class="sw dead"></i> где наша мышь погибла</div>
           <div>
             <i class="sw exit"></i> портал — выход 5×5; вне экрана — стрелка на
             краю

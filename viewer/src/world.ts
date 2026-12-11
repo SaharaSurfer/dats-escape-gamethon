@@ -4,8 +4,12 @@
 // view's bounds come from the memory alone — it only grows, so the zoom
 // stops jumping between turns. First sighting wins: a wall never becomes
 // floor, a hatch never becomes a teleport.
+// The map's cells as the squad knows them: seen floor and walls, and
+// spawn cells the bot inferred from move results refused with
+// reason:"spawn" (the docs forbid entering any spawn from outside, and
+// rival squads appear there).
 export interface Remembered {
-  kind: "floor" | "wall";
+  kind: "floor" | "wall" | "spawn";
   firstSeen: number;
 }
 
@@ -54,8 +58,30 @@ export class Memory {
   traps = new Map<string, TrapSite>();
   enemies = new Map<string, EnemySighting>();
   items = new Map<string, ItemSighting>();
+  // Where one of our mice died, from move results with reason "dead":
+  // dangerous cells worth a permanent dim mark.
+  deaths = new Map<string, number>();
   // Server enemy id -> track key in `enemies`.
   private alias = new Map<string, string>();
+
+  rememberSpawn(pos: number[], turn: number): void {
+    if (!Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
+    const key = `${pos[0]},${pos[1]}`;
+    const old = this.cells.get(key);
+    if (old) {
+      // Spawn knowledge beats a plain floor sighting: the same cell was
+      // seen before, but a refusal proves it is a spawn.
+      if (old.kind !== "spawn") old.kind = "spawn";
+      return;
+    }
+    this.cells.set(key, { kind: "spawn", firstSeen: turn });
+  }
+
+  rememberDeath(pos: number[] | undefined, turn: number): void {
+    if (!pos || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
+    const key = `${pos[0]},${pos[1]}`;
+    if (!this.deaths.has(key)) this.deaths.set(key, turn);
+  }
 
   remember(state: unknown, turn: number): void {
     const s = state as {

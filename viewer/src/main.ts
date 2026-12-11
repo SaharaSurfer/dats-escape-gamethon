@@ -62,6 +62,7 @@ function resetView(): void {
   state.turns = [];
   state.memory = new Memory();
   state.view.center = undefined;
+  lastCommands = new Map();
 }
 
 // The send reply is the server's PublicError: code 0 means accepted, a
@@ -197,8 +198,38 @@ function take(line: Line): void {
     state.header = line.header;
   }
   if (line.turn) {
+    // The state's move results answer the command sent on the previous
+    // line: a refusal with reason "spawn" marks the cell the path was
+    // denied at, a death marks the cell the mouse fell on.
+    const results =
+      (
+        line.turn.state as {
+          moves?: {
+            mouseId?: string;
+            reason?: string;
+            position?: number[];
+            steps?: number;
+          }[];
+        }
+      ).moves ?? [];
+    for (const r of results) {
+      if (r.reason === "dead") {
+        state.memory.rememberDeath(r.position, state.turns.length);
+      } else if (r.reason === "spawn" && r.mouseId) {
+        const path = lastCommands.get(r.mouseId);
+        const denied = path?.[r.steps ?? path.length];
+        if (denied) state.memory.rememberSpawn(denied, state.turns.length);
+      }
+    }
     state.memory.remember(line.turn.state, state.turns.length);
     state.turns.push(line.turn);
+    // This line's command is what the next line's results answer.
+    lastCommands = new Map();
+    const cmd = line.turn.moves as {
+      mice?: { id?: string; path?: number[][] }[];
+    } | null;
+    for (const m of cmd?.mice ?? [])
+      if (m.id && m.path) lastCommands.set(m.id, m.path);
   }
 }
 
@@ -287,6 +318,9 @@ async function loadBot(): Promise<void> {
 // arrival time.
 let restoring = false;
 let pending: Line[] = [];
+// The command of the last taken line, by mouse: the next line's move
+// results answer it (spawn refusals, deaths).
+let lastCommands = new Map<string, number[][]>();
 
 // The stream hands a fresh connection only the current header and the
 // newest turn, so a page refresh or a socket drop loses the round's
