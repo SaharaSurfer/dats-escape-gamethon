@@ -113,7 +113,6 @@ func (w *World) BallDanger(t BallTrack) []Cell {
 	if t.SeenTurn == w.State.TurnNo {
 		return w.BallPath(t.Current)
 	}
-	path := w.ballMotion(t.Current)
 	start := Cell(t.LastSeen.Position)
 	axis := laneAxis(t.LastSeen.Facing)
 	reach := ballSpeed * (w.State.TurnNo - t.SeenTurn + 1)
@@ -123,19 +122,22 @@ func (w *World) BallDanger(t BallTrack) []Cell {
 		cell := start
 		for range reach {
 			cell[axis] += sign
-			if w.Terrain[cell] != Floor {
-				uncertain = uncertain || w.Terrain[cell] == Unknown
+			terrain := w.Terrain[cell]
+			if terrain == Wall {
 				break
 			}
+			uncertain = uncertain || terrain == Unknown
 			lo, hi = min(lo, cell[axis]), max(hi, cell[axis])
 		}
 	}
-	if uncertain {
-		for x := lo; x <= hi; x++ {
-			cell := start
-			cell[axis] = x
-			path = append(path, cell)
-		}
+	if !uncertain {
+		return w.ballMotion(t.Current)
+	}
+	path := make([]Cell, 0, hi-lo+1)
+	for x := lo; x <= hi; x++ {
+		cell := start
+		cell[axis] = x
+		path = append(path, cell)
 	}
 	return path
 }

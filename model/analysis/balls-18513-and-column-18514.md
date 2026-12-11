@@ -2,7 +2,7 @@
 
 ## Which ball hits could a mouse anticipate?
 
-In round `18513-cb8b3a`, BotZone identified six nonlethal hits with no ball visible close to a mouse in the two preceding turns. Two of the six impact cells lay on a previously observed ball lane. Replaying all four recordings in order, the current `BallDanger` flagged none of the six mice's commanded routes. Turn numbers below identify the decision; the server reports its result one turn later.
+In round `18513-cb8b3a`, BotZone identified six nonlethal hits with no ball visible close to a mouse in the two preceding turns. Two of the six impact cells lay on a previously observed ball lane. Replaying all four recordings in order, the original `BallDanger` flagged none of the six mice's commanded routes. Turn numbers below identify the decision; the server reports its result one turn later.
 
 | Plan | Impact cell | Last aligned sighting before plan | Why the route escaped the warning                                                     |
 | ---- | ----------- | --------------------------------- | ------------------------------------------------------------------------------------- |
@@ -15,7 +15,13 @@ In round `18513-cb8b3a`, BotZone identified six nonlethal hits with no ball visi
 
 The server supplies no ball IDs. For the two matching lanes, the projected sweep missed the mouse and the fallback stopped at the first unknown cell. A soft penalty could cover the possible continuation through unknown terrain until the first known wall, limited to six cells per turn since last seen including the upcoming turn. Apply it only when the ball is unseen and an unknown cell makes the bounce uncertain.
 
-To estimate exposure, compare consecutive recorded frames and take every ordinary move with at least one executed step. Check the starting cell and the executed prefix of the command against the danger area known **before** the move. With round memory retained, the current model flags 38 of 1,756 routes. The proposed extension flags **nine additional routes**. Two received a ball event, on plans 33 and 495, and seven did not. Extending every unseen lane flags 73 additional routes for the same two hits. These counts measure warning coverage on the recorded routes. A replay with a planner penalty would be needed to measure changes in routing and evacuation.
+To estimate exposure, compare consecutive recorded frames and take every ordinary move with at least one executed step. Check the starting cell and the executed prefix of the command against the danger area known **before** the move. With round memory retained, the original model flags 38 of 1,756 routes. The proposed extension flags **nine additional routes**. Two received a ball event, on plans 33 and 495, and seven did not. Extending every unseen lane flags 73 additional routes for the same two hits. These counts measure warning coverage on the recorded routes. A replay with a planner penalty would be needed to measure changes in routing and evacuation.
+
+## Validation of the lane extension
+
+Replaying the implemented `BallDanger` over the same 1,756 routes flagged 47, including the hits on plans 33 and 495. BotZone's planner excludes the returned cells. This replay measures the coverage of the exclusion on recorded moves. It does not show whether an alternative move would survive.
+
+Across seven recorded arenas, 11 of 45 ball events had no plausible aligned sighting before or in the result frame. For none of those 11 did known walls at the crossing rule out one axis. A mouse can cross a ball's lane from either direction. In 18513 result 60, the mouse's last step was horizontal and the observed ball faced up at [592,831]. In result 230, the mouse again moved horizontally and the observed ball faced left on row 519. The model starts a track when the ball is seen with a facing; a hit alone gives neither its final position nor its direction.
 
 ## Healthy leader and bag pickups in 18514-4d0d4b
 

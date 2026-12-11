@@ -105,3 +105,31 @@ func TestTrapResultsAndUnseenBall(t *testing.T) {
 		t.Fatal("round memory leaked")
 	}
 }
+
+func TestUnseenBallLaneCrossesUnknownUntilWallOrReach(t *testing.T) {
+	w := NewWorld()
+	w.State.TurnNo = 21
+	w.Terrain = map[Cell]Terrain{
+		{20, 20}: Floor, {23, 20}: Floor, {24, 20}: Wall,
+	}
+	b := game.DtoVisibleTrap{Type: "ball", Position: []int{20, 20},
+		Facing: "left", Active: true}
+	track := BallTrack{LastSeen: b, Current: b, SeenTurn: 20}
+	danger := w.BallDanger(track)
+	// One turn unseen plus the coming turn gives a reach of twelve.
+	for x := 8; x <= 23; x++ {
+		if !slices.Contains(danger, Cell{x, 20}) {
+			t.Fatalf("missed lane cell %d", x)
+		}
+	}
+	if len(danger) != 16 {
+		t.Fatal(danger)
+	}
+	// If neither end could reach unknown floor, only the next sweep matters.
+	for x := 8; x < 24; x++ {
+		w.Terrain[Cell{x, 20}] = Floor
+	}
+	if !slices.Equal(w.BallDanger(track), w.BallPath(b)) {
+		t.Fatal("widened a predictable sweep")
+	}
+}
