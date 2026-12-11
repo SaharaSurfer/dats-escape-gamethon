@@ -46,6 +46,10 @@ Hatches interrupt movement and inflict 50% of max HP. Teleports interrupt and mo
 - A ball moved six cells between frames 148 and 149 and between 241 and 242. The wall at [666,772] reflected a ball immediately: [667,772] facing left in 177 became [673,772] facing right in 178. The disarmed ball on row 824 changed position and facing between 194 and 197.
 - Ball-hit deaths appear in frames 180 at [671,764], 208 at [663,804] and 223 at [671,772]. The first two lanes had visible balls in the preceding frame. The third did not: row 772 was last observed in frame 178. The last known lane still matters when a ball disappears from `traps`.
 
+## Visible balls from round 18520-fa89b5
+
+Earlier arenas through `18520-f50846` reported `traps[].active`. From `18520-fa89b5` the field was absent on observed balls. Treat a visible ball with the field missing as armed; an explicit `false` still marks a disarmed ball in older recordings. In `18521-02c86e`, frame 357 showed an upward-facing ball at [316,85] without `active`. The team log recorded a 75-damage hit there, and frame 358 showed mouse `ad89cc57` at 25 HP, down from 100. [Arena recording](http://100.111.254.116:8081/recordings/test-20261211-201057-18521-02c86e.jsonl) · [Team log](http://100.111.254.116:8081/recordings/test-18521-02c86e.logs.jsonl)
+
 ## Recorded identity and combat evidence
 
 - An enemy ID can reappear after a visibility gap. In round `18511-3736ab`, file `163719`, enemy `46ed243d` is visible in frames 729 and 731 and absent in 730. Nearby sightings can belong to different teams: `939497b0` at (381,22) in 723 and `3c006a27` at (383,21) in 724 have different team IDs. Use the actual IDs for visible targets and exact-ID reconnection. Position alone does not establish identity.

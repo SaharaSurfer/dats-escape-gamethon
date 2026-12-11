@@ -231,3 +231,34 @@ func TestAmbiguousBallMatchDoesNotTransferInferredEnd(t *testing.T) {
 		t.Fatalf("ambiguous sighting inherited %+v", l)
 	}
 }
+
+func TestVisibleBallArmingAndMapEdge(t *testing.T) {
+	w := NewWorld()
+	raw := `{"roundId":"r","turnNo":1,"size":[9,3],"traps":[
+		{"type":"ball","facing":"right","position":[7,1]},
+		{"type":"ball","facing":"down","position":[1,1],"active":false}]}`
+	if err := w.Update([]byte(raw)); err != nil {
+		t.Fatal(err)
+	}
+	want := []Cell{{7, 1}, {8, 1}, {7, 1}, {6, 1}, {5, 1}, {4, 1}, {3, 1}}
+	for i, trap := range w.State.Traps {
+		if i == 1 {
+			want = nil
+		}
+		path, danger := w.BallPath(trap), w.BallDanger(w.Balls[i])
+		if !slices.Equal(path, want) || !slices.Equal(danger, want) {
+			t.Fatalf("trap %d: path %v, danger %v, want %v", i, path, danger, want)
+		}
+	}
+	raw = `{"roundId":"r","turnNo":198,"size":[9,3]}`
+	if err := w.Update([]byte(raw)); err != nil {
+		t.Fatal(err)
+	}
+	for _, track := range w.Balls {
+		for _, c := range append(w.BallDanger(track), Cell(track.Current.Position)) {
+			if c[0] < 0 || c[0] >= 9 || c[1] < 0 || c[1] >= 3 {
+				t.Fatalf("projected outside map: %v", c)
+			}
+		}
+	}
+}

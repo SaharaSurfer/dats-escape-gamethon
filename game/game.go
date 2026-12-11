@@ -38,3 +38,33 @@ func (m CommandPlayer) MarshalJSON() ([]byte, error) {
 		Turn int `json:"turnNo"`
 	}{wire(m), m.TurnNo})
 }
+
+// New arenas omit active on balls. Older arenas explicitly disarmed them.
+func (t *DtoVisibleTrap) UnmarshalJSON(data []byte) error {
+	type wire DtoVisibleTrap
+	var decoded struct {
+		wire
+		Active *bool `json:"active"`
+	}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	*t = DtoVisibleTrap(decoded.wire)
+	t.Active = t.Type == "ball"
+	if decoded.Active != nil {
+		t.Active = *decoded.Active
+	}
+	return nil
+}
+
+// Preserve an explicitly disarmed ball when a state is encoded again.
+func (t DtoVisibleTrap) MarshalJSON() ([]byte, error) {
+	type wire DtoVisibleTrap
+	if t.Type != "ball" || t.Active {
+		return json.Marshal(wire(t))
+	}
+	return json.Marshal(struct {
+		wire
+		Active bool `json:"active"`
+	}{wire(t), false})
+}

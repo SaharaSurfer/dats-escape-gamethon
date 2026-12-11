@@ -25,3 +25,26 @@ func TestCommandIncludesTurnZero(t *testing.T) {
 		t.Fatal(string(b))
 	}
 }
+
+func TestTrapArmingRoundTrip(t *testing.T) {
+	for raw, want := range map[string]bool{
+		`{"type":"ball"}`: true, `{"type":"ball","active":true}`: true,
+		`{"type":"ball","active":false}`: false, `{"type":"hatch"}`: false,
+	} {
+		var trap DtoVisibleTrap
+		if err := json.Unmarshal([]byte(raw), &trap); err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(trap)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var again DtoVisibleTrap
+		if err := json.Unmarshal(data, &again); err != nil {
+			t.Fatal(err)
+		}
+		if trap.Active != want || again.Active != want || again.Type != trap.Type {
+			t.Errorf("%s became %s, expected active=%v", raw, data, want)
+		}
+	}
+}

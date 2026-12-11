@@ -84,8 +84,17 @@ type ballLane struct {
 	closedLo, closedHi bool
 }
 
+func (w *World) ballTerrain(c Cell, axis int) Terrain {
+	size := w.State.Size
+	if len(size) == 2 && size[axis] > 0 &&
+		(c[axis] < 0 || c[axis] >= size[axis]) {
+		return Wall
+	}
+	return w.Terrain[c]
+}
+
 func (l *ballLane) terrain(w *World, c Cell, axis int) Terrain {
-	if actual := w.Terrain[c]; actual != Unknown || l == nil {
+	if actual := w.ballTerrain(c, axis); actual != Unknown || l == nil {
 		return actual
 	}
 	v := c[axis]
@@ -114,7 +123,7 @@ func (w *World) sightLane(b game.DtoVisibleTrap) ballLane {
 	if w.State.TurnNo > 0 {
 		c[axis] -= forward(b.Facing)
 	}
-	if w.Terrain[c] == Wall {
+	if w.ballTerrain(c, axis) == Wall {
 		return ballLane{lo: v, hi: v}
 	}
 	return ballLane{lo: min(c[axis], v), hi: max(c[axis], v)}
