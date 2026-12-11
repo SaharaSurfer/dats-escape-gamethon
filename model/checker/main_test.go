@@ -54,3 +54,23 @@ func TestExitBoundaryAndMissingResult(t *testing.T) {
 		}
 	}
 }
+
+func TestExitUsesReportedMapSize(t *testing.T) {
+	size := []int{823, 911}
+	before := game.State{Size: size, Mice: []game.DtoMouse{
+		{Id: "result"}, {Id: "sighting", Position: []int{409, 457}},
+		{Id: "outside", Position: []int{414, 455}},
+		{Id: "old-centre", Position: []int{450, 450}},
+	}}
+	after := game.State{Moves: []game.DtoMoveResult{
+		{MouseId: "result", Alive: true, Position: []int{413, 453}},
+	}}
+	for _, resultSize := range [][]int{size, nil} {
+		after.Size = resultSize
+		var got expeditionStats
+		got.observe(before, after, false)
+		if got.evacuated != 2 || got.unknown != 2 {
+			t.Fatalf("size %v: got %+v", after.Size, got)
+		}
+	}
+}

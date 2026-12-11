@@ -33,6 +33,10 @@ type expeditionStats struct {
 // OQ4: use the result cell, or the last sighting if no result was sent.
 // Previous pocket contents are the last observation before the deposit.
 func (s *expeditionStats) observe(before, after game.State, recall bool) {
+	size := after.Size
+	if len(size) != 2 {
+		size = before.Size
+	}
 	active := map[string]bool{}
 	for _, mouse := range after.Mice {
 		active[mouse.Id] = true
@@ -51,8 +55,8 @@ func (s *expeditionStats) observe(before, after game.State, recall bool) {
 			s.recalled++
 		case r.Reason == "dead" || (!r.Alive && r.Reason == "trap"):
 			s.dead++
-		case r.Alive && game.InExit(r.Position),
-			!reported && !recall && game.InExit(m.Position):
+		case r.Alive && game.InExit(r.Position, size...),
+			!reported && !recall && game.InExit(m.Position, size...):
 			s.evacuated++
 			s.cargo += m.Pocket.Coins
 		default:
