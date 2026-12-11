@@ -25,7 +25,7 @@ func TestPortalFiveFromSpawn(t *testing.T) {
 	found := false
 	for turn := 1; turn <= 4; turn++ {
 		w.State.TurnNo = turn
-		moves, _ := Plan(w, presets["default"], time.Second)
+		moves, _ := Plan(w, presets["portal"], time.Second)
 		ends := map[cell]bool{}
 		for _, cmd := range moves.Mice {
 			if len(cmd.Path) == 0 || len(cmd.Path) > 5 || cmd.Target != "" {
