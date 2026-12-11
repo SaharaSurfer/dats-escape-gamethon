@@ -147,6 +147,19 @@ func Plan(
 		}
 		moves.Mice = append(moves.Mice, cmd)
 	}
+	// D15: a whole squad respawns only once none of ours is left, so recall
+	// the last mouse unless it carries coins, which a recall burns. The
+	// server skips its path.
+	var live []game.DtoMouse
+	for _, mo := range s.Mice {
+		if mo.Hp > 0 {
+			live = append(live, mo)
+		}
+	}
+	if len(live) == 1 && live[0].Pocket.Coins == 0 {
+		moves.Recall = true
+		fmt.Fprintf(&note, "recall the last mouse\n")
+	}
 	spawns.sent = map[string][]cell{}
 	for _, m := range moves.Mice {
 		for _, c := range m.Path {

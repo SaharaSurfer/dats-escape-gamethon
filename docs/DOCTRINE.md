@@ -115,8 +115,8 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 ### Squad cycle
 
-**D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. With 3 or fewer left, carrying little and far from the exit, recall them: the penalty is small.
+**D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. When one mouse is left and it carries no coins, recall it: the penalty is small, and a recall burns any coins it carries.
 
 - Evidence: `:113` recall; `:119-120`, `:229` the next squad; `:236` the penalty.
 - Status: guess.
-- Served by: recall condition (to build).
+- Served by: last-mouse recall in `bot/planner`.

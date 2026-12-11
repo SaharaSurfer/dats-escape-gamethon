@@ -146,3 +146,33 @@ func TestHurtMouseFetchesCheese(t *testing.T) {
 		t.Fatalf("path %v, want 3 steps to the cheese at [10,13]", path)
 	}
 }
+
+func TestRecallsTheLastEmptyMouse(t *testing.T) {
+	// One mouse left with nothing to deliver: recall it so the whole squad
+	// respawns.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r10","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	if !moves.Recall {
+		t.Fatal("last empty mouse is not recalled")
+	}
+}
+
+func TestLastCarrierKeepsGoing(t *testing.T) {
+	// A recall burns the coins; a carrier walks on to the exit.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r11","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"pocket":{"coins":2}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	if moves.Recall || len(moves.Mice) != 1 {
+		t.Fatalf("moves %+v, want the carrier to walk on", moves)
+	}
+}
