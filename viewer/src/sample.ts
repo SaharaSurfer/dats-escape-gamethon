@@ -231,14 +231,17 @@ const stateB: State = {
   trapEvents: [{ mouseId: "mouse-8", position: at(5, 4), type: "hatch" }],
 };
 
-// Turn 127: the hatch fired last turn and is out of sight now, and one
-// enemy left the squad's view — both stay on the map as dim memories.
+// Turn 127: the hatch fired last turn and is out of sight now, one enemy
+// left the squad's view, and the visible cheese and coins are gone — all
+// three stay on the map as dim memories.
 const stateC: State = {
   ...stateB,
   turnNo: 127,
   moves: undefined,
   trapEvents: [],
   enemy: enemyA.slice(0, 1),
+  cheese: [],
+  coins: [],
 };
 
 const header: Header = {

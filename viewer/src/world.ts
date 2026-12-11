@@ -26,6 +26,15 @@ export interface EnemySighting {
   lastSeen: number;
 }
 
+// Where a ground item was seen, by cell and type: coins, cheese, boots,
+// belts, armors, caps, bags. The map shows a dim mark there once the item
+// is gone — picked up, or out of view.
+export interface ItemSighting {
+  type: string;
+  firstSeen: number;
+  lastSeen: number;
+}
+
 // The traps that stay where they are: a hatch and a teleport re-arm where
 // they sit. Everything else (a rolling ball) moves on.
 export const STATIONARY = new Set(["hatch", "teleport"]);
@@ -36,6 +45,7 @@ export class Memory {
   cells = new Map<string, Remembered>();
   traps = new Map<string, TrapSite>();
   enemies = new Map<string, EnemySighting>();
+  items = new Map<string, ItemSighting>();
 
   remember(state: unknown, turn: number): void {
     const s = state as {
@@ -44,6 +54,13 @@ export class Memory {
       traps?: { position?: number[]; type?: string }[];
       trapEvents?: { position?: number[]; type?: string }[];
       enemy?: { id?: string; position?: number[] }[];
+      coins?: number[][];
+      cheese?: number[][];
+      boots?: number[][];
+      belts?: number[][];
+      armors?: number[][];
+      caps?: number[][];
+      bags?: { position?: number[] }[];
     };
     for (const [x, y] of s.cells ?? []) this.put(x, y, "floor", turn);
     for (const [x, y] of s.walls ?? []) this.put(x, y, "wall", turn);
@@ -62,6 +79,28 @@ export class Memory {
         lastSeen: turn,
       });
     }
+    for (const [type, list] of [
+      ["coin", s.coins],
+      ["cheese", s.cheese],
+    ] as const)
+      for (const p of list ?? []) this.item(p, type, turn);
+    for (const [type, list] of [
+      ["boots", s.boots],
+      ["belts", s.belts],
+      ["armors", s.armors],
+      ["caps", s.caps],
+    ] as const)
+      for (const p of list ?? []) this.item(p, type, turn);
+    for (const b of s.bags ?? [])
+      if (b.position) this.item(b.position, "bag", turn);
+  }
+
+  private item(pos: number[], type: string, turn: number): void {
+    if (!Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
+    const key = `${pos[0]},${pos[1]}:${type}`;
+    const old = this.items.get(key);
+    if (old) old.lastSeen = turn;
+    else this.items.set(key, { type, firstSeen: turn, lastSeen: turn });
   }
 
   private site(pos: number[], type: string | undefined, turn: number): void {

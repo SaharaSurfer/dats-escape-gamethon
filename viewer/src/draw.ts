@@ -59,6 +59,24 @@ function boundsOf(
   };
 }
 
+// The cells where the state shows an item of one type right now, keyed
+// like the memory's item keys without their type suffix.
+function itemsNow(s: State, type: string): Set<string> {
+  const out = new Set<string>();
+  const push = (p: number[] | undefined) => {
+    if (p) out.add(`${p[0]},${p[1]}`);
+  };
+  if (type === "coin") for (const [x, y] of s.coins ?? []) out.add(`${x},${y}`);
+  else if (type === "cheese")
+    for (const [x, y] of s.cheese ?? []) out.add(`${x},${y}`);
+  else if (type === "boots") for (const p of s.boots ?? []) push(p);
+  else if (type === "belts") for (const p of s.belts ?? []) push(p);
+  else if (type === "armors") for (const p of s.armors ?? []) push(p);
+  else if (type === "caps") for (const p of s.caps ?? []) push(p);
+  else if (type === "bag") for (const b of s.bags ?? []) push(b.position);
+  return out;
+}
+
 export type State = components["schemas"]["dto.PlayerResponse"];
 
 const MOUSE_COLORS = [
@@ -89,6 +107,25 @@ const EVENT_COLORS: Record<string, string> = {
   hatch: "#ff5252",
   teleport: "#b388ff",
   ball: "#ff8a80",
+};
+
+// One colour per ground item, for the bright state drawing and the dim
+// remembered marks alike.
+const ITEM_COLORS: Record<string, string> = {
+  coin: "#ffd54f",
+  cheese: "#fff3c4",
+  boots: "#64b5f6",
+  belts: "#ffb74d",
+  armors: "#cfd8dc",
+  caps: "#b388ff",
+  bag: "#8d6e63",
+};
+const ITEM_GLYPHS: Record<string, string> = {
+  boots: "bo",
+  belts: "be",
+  armors: "ar",
+  caps: "ca",
+  bag: "?",
 };
 
 // The exit never moves (organisers, OQ2 answered in docs/RULES.md): the
@@ -210,18 +247,20 @@ export function draw(
     if (n > 1 && cell >= 18)
       text(ctx, String(n), cx(x), cy(y) + cell * 0.34, cell * 0.28, "#fff3c4");
   }
-  const item = (p: number[] | undefined, fill: string, glyph: string) => {
+  const item = (p: number[] | undefined, type: string) => {
     if (!p) return;
     const r = cell * 0.22;
-    ctx.fillStyle = fill;
+    ctx.fillStyle = ITEM_COLORS[type] ?? "#fff";
     ctx.fillRect(cx(p[0]) - r, cy(p[1]) - r, r * 2, r * 2);
-    if (cell >= 18) text(ctx, glyph, cx(p[0]), cy(p[1]), cell * 0.26, "#111");
+    const glyph = ITEM_GLYPHS[type];
+    if (glyph && cell >= 18)
+      text(ctx, glyph, cx(p[0]), cy(p[1]), cell * 0.26, "#111");
   };
-  for (const p of s.boots ?? []) item(p, "#64b5f6", "bo");
-  for (const p of s.belts ?? []) item(p, "#ffb74d", "be");
-  for (const p of s.armors ?? []) item(p, "#cfd8dc", "ar");
-  for (const p of s.caps ?? []) item(p, "#b388ff", "ca");
-  for (const b of s.bags ?? []) item(b.position, "#8d6e63", "?");
+  for (const p of s.boots ?? []) item(p, "boots");
+  for (const p of s.belts ?? []) item(p, "belts");
+  for (const p of s.armors ?? []) item(p, "armors");
+  for (const p of s.caps ?? []) item(p, "caps");
+  for (const b of s.bags ?? []) item(b.position, "bag");
 
   // Traps: visible rolling balls; last turn's events ring their cell.
   for (const t of s.traps ?? []) {
@@ -270,12 +309,9 @@ export function draw(
   }
 
   // Remembered knowledge, dimmer than what the state shows this turn:
-  // trap sites out of the current view, and enemy ghosts at where each
-  // enemy was last seen. Both anchor to the same transform. A scrubbed
-  // recording shows each ghost at its latest position, not the one known
-  // by that turn: the memory keeps one sighting per enemy. A ball strike
-  // draws as a small dot (it marks a line the ball travels, D14), a hatch
-  // or teleport as a ring (a cell that re-arms, D13).
+  // trap sites and items that are gone from where they were seen. A ball
+  // strike draws as a small dot (it marks a line the ball travels, D14),
+  // a hatch or teleport as a ring (a cell that re-arms, D13).
   if (opts.memory) {
     const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
     const seenNow = new Set<string>();
@@ -289,7 +325,7 @@ export function draw(
       if (e.position)
         seenNow.add(`${e.position[0]},${e.position[1]}:${e.type ?? ""}`);
     ctx.save();
-    ctx.globalAlpha = 0.4;
+    ctx.globalAlpha = 0.45;
     for (const [key, site] of opts.memory.traps) {
       if (site.firstSeen > asOf) continue;
       const [x, y] = key.split(",").map(Number);
@@ -306,28 +342,62 @@ export function draw(
         ctx.stroke();
       }
     }
+    for (const [key, it] of opts.memory.items) {
+      if (it.firstSeen > asOf) continue;
+      const sep = key.lastIndexOf(":");
+      const [x, y] = key.slice(0, sep).split(",").map(Number);
+      const type = key.slice(sep + 1);
+      if (itemsNow(s, type).has(`${x},${y}`)) continue;
+      const col = ITEM_COLORS[type] ?? "#fff";
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1, cell * 0.06);
+      if (type === "coin") {
+        ctx.beginPath();
+        ctx.arc(cx(x), cy(y), cell * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === "cheese") {
+        ctx.beginPath();
+        ctx.arc(cx(x), cy(y), cell * 0.18, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        const r = cell * 0.18;
+        ctx.strokeRect(cx(x) - r, cy(y) - r, r * 2, r * 2);
+      }
+      const glyph = ITEM_GLYPHS[type];
+      if (glyph && cell >= 18) text(ctx, glyph, cx(x), cy(y), cell * 0.24, col);
+    }
+    ctx.restore();
+
+    // Enemy ghosts at full strength, outside the dim block: meeting one
+    // and losing it is exactly when the squad needs to know where it was.
+    // A scrubbed recording shows each ghost at its latest position, not
+    // the one known by that turn: the memory keeps one sighting per enemy.
     const here = new Set((s.enemy ?? []).map((e) => e.id));
     for (const [id, sight] of opts.memory.enemies) {
       if (sight.lastSeen > asOf || here.has(id)) continue;
       const [x, y] = sight.pos;
-      ctx.strokeStyle = "#ef5350";
-      ctx.setLineDash([3, 3]);
-      ctx.lineWidth = Math.max(1, cell * 0.06);
+      ctx.fillStyle = "rgba(239, 83, 80, 0.15)";
       ctx.beginPath();
-      ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
+      ctx.arc(cx(x), cy(y), cell * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ef5350";
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = Math.max(2, cell * 0.12);
+      ctx.beginPath();
+      ctx.arc(cx(x), cy(y), cell * 0.32, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (cell >= 14 && opts.turn !== undefined)
+      if (cell >= 8)
         text(
           ctx,
-          `t-${opts.turn - sight.lastSeen}`,
+          `t-${(opts.turn ?? 0) - sight.lastSeen}`,
           cx(x),
-          cy(y) + cell * 0.48,
-          cell * 0.24,
+          cy(y) + cell * 0.52,
+          cell * 0.26,
           "#ef5350",
         );
     }
-    ctx.restore();
   }
 
   // The squad and the enemies it sees: body, facing, health, label.
