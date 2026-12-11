@@ -231,6 +231,17 @@
       .sw.kill::before {
         content: "✕";
       }
+      .sw.chip {
+        background: #16202a;
+        border: 1px solid #2e4a56;
+        color: #b0bec5;
+        border-radius: 4px;
+        width: auto;
+        height: auto;
+        line-height: 1;
+        font-size: 10px;
+        padding: 0 3px;
+      }
       #side {
         display: flex;
         flex-direction: column;
@@ -296,6 +307,13 @@
           <b>Легенда</b>
           <div>
             <i class="sw mouse"></i> мышь: номер, груз в монетах, HP, взгляд
+          </div>
+          <div>
+            карточка мыши, под номером:
+            <i class="sw coin"></i> монеты, <i class="sw cheese"></i> сыр,
+            снаряжение: <i class="sw chip">bo</i> сапоги,
+            <i class="sw chip">be</i> пояс, <i class="sw chip">ar</i> броня,
+            <i class="sw chip">ca</i> шапка
           </div>
           <div>
             <i class="sw enemy"></i> враг — виден сейчас (цифра — его монеты)
