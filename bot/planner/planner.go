@@ -71,6 +71,9 @@ func Plan(
 	p Preset,
 	budget time.Duration,
 ) (game.Moves, Debug) {
+	if p["portalFirst"] != 0 {
+		return planPortal(w, p)
+	}
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
@@ -240,13 +243,17 @@ func Plan(
 		moves.Recall = true
 		fmt.Fprintf(&note, "recall the last mouse\n")
 	}
+	rememberPaths(moves)
+	return moves, Debug{Note: note.String()}
+}
+
+func rememberPaths(moves game.Moves) {
 	spawns.sent = map[string][]cell{}
 	for _, m := range moves.Mice {
 		for _, c := range m.Path {
 			spawns.sent[m.Id] = append(spawns.sent[m.Id], cell{c[0], c[1]})
 		}
 	}
-	return moves, Debug{Note: note.String()}
 }
 
 // formationSpread is how far, in cells, a member strays from the leader

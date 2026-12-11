@@ -1,4 +1,4 @@
 {
-  "default": { "untested": 2 },
+  "default": { "portalFirst": 1, "untested": 2 },
   "aggressive": { "aggression": 1, "untested": 2 }
 }
