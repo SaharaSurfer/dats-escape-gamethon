@@ -19,6 +19,21 @@ export interface DrawOpts {
   view?: View;
 }
 
+// Our mice all wear one blue; enemies stay red.
+export const MOUSE_COLOR = "#4fc3f7";
+
+export interface DrawOpts {
+  marks?: Mark[];
+  memory?: Memory;
+  // The turn being drawn, so a scrubbed recording shows only what was
+  // known by then. Live view omits it: everything remembered counts.
+  turn?: number;
+  // The viewport: zoom over the fit scale, centred on a cell (the bounds'
+  // middle when unset). The canvas keeps its size; the scale inside it
+  // changes.
+  view?: View;
+}
+
 // The map's transform: the fit scale times the zoom, clamped so cells stay
 // drawable, centred on the view's centre cell. Both draw() and the wheel
 // handler read it, so the zoom anchors on what the cursor points at.
@@ -104,19 +119,6 @@ function itemsNow(s: State, type: string): Set<string> {
 
 export type State = components["schemas"]["dto.PlayerResponse"];
 
-const MOUSE_COLORS = [
-  "#4fc3f7",
-  "#aed581",
-  "#ffb74d",
-  "#f06292",
-  "#ba68c8",
-  "#4db6ac",
-  "#fff176",
-  "#ff8a65",
-  "#9575cd",
-  "#a1887f",
-];
-
 // Empty lists may be absent from the JSON (the rules say so), so every
 // optional array reads through ?? []. Facing is up | down | left | right,
 // drawn with screen y growing downward; if the server's y grows upward,
@@ -170,12 +172,6 @@ const markColour = (m: Mark): string => {
   const c = m.colour ?? m.color;
   return typeof c === "string" && COLOUR_RE.test(c) ? c : "#ff5252";
 };
-
-function color(id: string | undefined): string {
-  let h = 0;
-  for (const c of id ?? "") h = (h * 31 + c.charCodeAt(0)) % 997;
-  return MOUSE_COLORS[h % MOUSE_COLORS.length];
-}
 
 function text(
   ctx: CanvasRenderingContext2D,
@@ -537,7 +533,7 @@ export function draw(
   };
   for (const m of s.mice ?? []) {
     const coins = (m as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
-    unit(m, color(m.id), `${label(m.id)}${coins ? ` ${coins}c` : ""}`);
+    unit(m, MOUSE_COLOR, `${label(m.id)}${coins ? ` ${coins}c` : ""}`);
   }
   for (const e of s.enemy ?? []) {
     const coins = (e as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
