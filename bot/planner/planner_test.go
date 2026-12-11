@@ -998,3 +998,34 @@ func TestAWaypointOverridesPresetHealingAndLoot(t *testing.T) {
 		}
 	}
 }
+
+func TestMembersKeepAGapInTheColumn(t *testing.T) {
+	// D23: a leads toward the exit with b and c in file behind it; with
+	// gap 2 each leaves two empty cells before the mouse ahead.
+	for _, tc := range []struct {
+		gap  float64
+		want map[string]int
+	}{
+		{0, map[string]int{"a": 405, "b": 404, "c": 403}},
+		{2, map[string]int{"a": 405, "b": 402, "c": 399}},
+	} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(`{"roundId":"r70","turnNo":1,
+			"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5},
+				{"id":"b","position":[450,399],"hp":100,"speed":5},
+				{"id":"c","position":[450,398],"hp":100,"speed":5}]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, Preset{"gap": tc.gap}, 100*time.Millisecond)
+		if len(moves.Mice) != 3 {
+			t.Fatalf("gap %v: moves %+v, want three", tc.gap, moves.Mice)
+		}
+		for _, m := range moves.Mice {
+			if end := m.Path[len(m.Path)-1]; end[1] != tc.want[m.Id] {
+				t.Fatalf("gap %v: %s walks %v, want its end on row %d",
+					tc.gap, m.Id, m.Path, tc.want[m.Id])
+			}
+		}
+	}
+}

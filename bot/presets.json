@@ -1,5 +1,5 @@
 {
-  "column": { "untested": 2 },
+  "column": { "untested": 2, "gap": 2 },
   "scouts": { "untested": 2, "scout": 12 },
   "frontier": { "untested": 2, "frontier": 20 },
   "stagger": { "untested": 2, "stagger": 5 },

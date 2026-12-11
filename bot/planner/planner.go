@@ -208,6 +208,14 @@ func Plan(
 	// column is that many cells longer before the leader slows for it.
 	stagger := int(p["stagger"])
 	fresh := map[cell]bool{}
+	// D23: with gap set, each member leaves that many empty cells between
+	// it and the one ahead, so one ball sweep covers fewer of them and
+	// mates block each other less (round 18522-7a4240: 159 moves lost to
+	// a mate's cell in 320 turns). The column is that much longer before
+	// the leader slows for it.
+	gap := int(p["gap"])
+	slack := stagger + gap*(len(live)-1)
+	var rank [2]int // the members planned so far, per column
 	scout := int(p["scout"])
 	var scouted []cell  // the frontier cells scouts have taken this turn
 	var straggle [2]int // how far each column's last member is behind
@@ -411,6 +419,12 @@ func Plan(
 			goal, end = "follow", leader
 			path = nearest(mg, from, map[cell]bool{leader: true},
 				regroupSearchNodes)
+			rank[col]++
+			// At the exit the column closes up: every mouse must reach it.
+			if cut := (gap + 1) * rank[col]; gap > 0 && !marching &&
+				manhattan(leader, exit) > formationSpread {
+				path = path[:max(0, len(path)-cut)]
+			}
 		}
 		if path == nil {
 			goal, end = destName, dest
@@ -428,7 +442,7 @@ func Plan(
 		path = path[:min(len(path), speed)]
 		if isLeader && waiting[col] {
 			path = nil // wait for the column to regroup
-		} else if isLeader && straggle[col] > formationSpread+stagger &&
+		} else if isLeader && straggle[col] > formationSpread+slack &&
 			straggle[col] <= regroupSpread {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
