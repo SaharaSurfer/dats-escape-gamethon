@@ -73,7 +73,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:180-183`; `:231-233` the kill point goes to the team with the single largest damage.
 - Status: guess.
-- Served by: `dash` fights only to defend: it strikes an enemy attacking our mice, or an idle one only when the hit kills; attack-together term (to build).
+- Served by: `dash` fights only to defend or to clear the way: it strikes an enemy attacking our mice, an idle one when the hit kills, and one that has stood 3 turns within 2 cells of a mouse of ours (round `18522-7a4240`, turns 357–481: four mice stood in file before one for 125 turns), whatever its armour; the searches walk round an enemy that did not move last turn; attack-together term (to build).
 
 **D10. Hunt the loaded enemy, or the weakest one close by.** Score each target by the coins it carries, and by how few hits it needs when it is within reach.
 

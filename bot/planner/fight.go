@@ -43,13 +43,38 @@ func fighter(mo game.DtoMouse) bool {
 	return mo.Pocket.Coins == 0 && mo.Hp > maxHP-cheeseHeal
 }
 
-// foes remembers, for one round, where each enemy stood last turn and
-// which enemies have attacked near our mice.
+// An enemy that has stood on one cell for blockerTurns turns within
+// blockerRange cells of a mouse of ours blocks the squad: in round
+// 18522-7a4240, turns 357-481, one stood in a corridor two cells wide, in
+// armour, and four mice of ours stood in file before it for 125 turns.
+const (
+	blockerTurns = 3
+	blockerRange = 2
+)
+
+// foes remembers, for one round, where each enemy stood last turn, for
+// how many turns it has stood there, which enemies have attacked near our
+// mice, and where our own mice stand this turn.
 var foes struct {
 	round   string
 	turn    int
 	at      map[string]cell
+	still   map[string]int
 	hostile map[string]bool
+	ours    map[cell]bool
+}
+
+// idle are the cells of the enemies that have not moved since last turn.
+// A path through one may be cut short on it and lose every step, so the
+// searches walk round them.
+func idle(s *game.State) []cell {
+	var cells []cell
+	for _, e := range s.Enemy {
+		if len(e.Position) == 2 && foes.still[e.Id] > 0 {
+			cells = append(cells, cell(e.Position))
+		}
+	}
+	return cells
 }
 
 // targets are the enemies our mice may fight: one that has dashed within
@@ -62,7 +87,13 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 			s.RoundId, map[string]cell{}, map[string]bool{}
 	}
 	var fair []game.DtoEnemyMouse
-	at := map[string]cell{}
+	at, still := map[string]cell{}, map[string]int{}
+	foes.ours = map[cell]bool{}
+	for _, mo := range s.Mice {
+		if mo.Hp > 0 && len(mo.Position) == 2 {
+			foes.ours[cell(mo.Position)] = true
+		}
+	}
 	for _, e := range s.Enemy {
 		if len(e.Position) != 2 {
 			continue
@@ -76,11 +107,14 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 			}
 		}
 		last, seen := foes.at[e.Id]
-		if foes.hostile[e.Id] || seen && last == c && foes.turn == s.TurnNo-1 {
+		if seen && last == c && foes.turn == s.TurnNo-1 {
+			still[e.Id] = foes.still[e.Id] + 1
+		}
+		if foes.hostile[e.Id] || still[e.Id] > 0 {
 			fair = append(fair, e)
 		}
 	}
-	foes.turn, foes.at = s.TurnNo, at
+	foes.turn, foes.at, foes.still = s.TurnNo, at, still
 	return fair
 }
 
@@ -93,16 +127,22 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	var best *game.CommandMouse
 	bestScore := 0
 	for _, e := range enemies {
-		if len(e.Position) != 2 || e.Hp <= 0 || e.ImmunityTurns > 0 ||
-			e.Equipment.Armor > 0 {
+		if len(e.Position) != 2 || e.Hp <= 0 || e.ImmunityTurns > 0 {
 			continue
 		}
+		// D9: a blocker is struck by every mouse that can, in armour or
+		// not, until it dies; but not from a cell a mate stands on.
+		strike := add(cell(e.Position), dirs[mo.Facing], -1)
+		blocker := foes.still[e.Id] >= blockerTurns &&
+			manhattan(from, cell(e.Position)) <= blockerRange &&
+			(strike == from || !foes.ours[strike])
 		dmg := hit(mo.Facing, e.Facing)
 		kill := dmg >= e.Hp
 		// An attacker is struck back from any side but the front; an idle
 		// enemy only by an empty mouse whose hit kills it (D6).
-		if foes.hostile[e.Id] && dmg == frontHit && !kill ||
-			!foes.hostile[e.Id] && (!kill || !fighter(mo)) {
+		if !blocker && (e.Equipment.Armor > 0 ||
+			foes.hostile[e.Id] && dmg == frontHit && !kill ||
+			!foes.hostile[e.Id] && (!kill || !fighter(mo))) {
 			continue
 		}
 		cmd := strikeCommand(g, mo, from, e, ends)

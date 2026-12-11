@@ -135,3 +135,38 @@ func TestLeavesAnIdleEnemyItCannotKill(t *testing.T) {
 		t.Fatalf("command %+v, want no attack on a mouse it cannot kill", a)
 	}
 }
+
+func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
+	// Round 18522-7a4240, turns 357-481: an enemy in armour stood one
+	// cell ahead of our file for 125 turns and no mouse struck it. Once
+	// it has stood there 3 turns, the carrier a facing it strikes, and
+	// its mate b walks round the enemy's cell, not through it.
+	w := model.NewWorld()
+	const state = `{"roundId":"f8","turnNo":%d,
+		"mice":[{"id":"a","position":[450,300],"hp":100,"speed":5,
+			"facing":"down","pocket":{"coins":2}},
+			{"id":"b","position":[450,299],"hp":100,"speed":5,
+			"facing":"down","pocket":{"coins":3}}],
+		"enemy":[{"id":"x","position":[450,301],"hp":100,"facing":"left",
+			"equipment":{"armor":1},"seenBy":["a"]}]}`
+	var moves game.Moves
+	for turn := 1; turn <= 4; turn++ {
+		if err := w.Update(json.RawMessage(fmt.Sprintf(state, turn))); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ = Plan(w, nil, 100*time.Millisecond)
+		if turn == 3 && moves.Mice[0].Target != "" {
+			t.Fatalf("turn 3: %+v, want no strike yet", moves.Mice[0])
+		}
+	}
+	for _, m := range moves.Mice {
+		if m.Id == "a" && m.Target != "x" {
+			t.Fatalf("a: %+v, want a dash at the blocker", m)
+		}
+		for _, c := range m.Path {
+			if m.Id == "b" && c[0] == 450 && c[1] == 301 {
+				t.Fatalf("b walks %v, through the standing enemy", m.Path)
+			}
+		}
+	}
+}

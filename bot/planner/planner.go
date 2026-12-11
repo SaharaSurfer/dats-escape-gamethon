@@ -218,6 +218,9 @@ func Plan(
 	}
 	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
+	for _, c := range idle(s) {
+		g.hazard[c], still[c] = true, true
+	}
 	kept := reserveCheese(g, live, cheese)
 	hungry := slices.ContainsFunc(live, func(mo game.DtoMouse) bool {
 		return mo.Pocket.Cheese == 0
