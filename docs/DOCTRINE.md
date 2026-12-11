@@ -111,7 +111,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:201`, `:216`; round `18510-1e793d`: 22 of 28 deaths were hatches, and four mice died at 50 HP with cheese in the pocket (`model/analysis/18510-1e793d.md`).
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
-- Served by: heal rule and cheese goal in `bot/planner`.
+- Served by: heal rule and cheese goal in `bot/planner`. `reserveCheese` keeps each visible piece for the most wounded mouse with none in its pocket, our human's call (2026-12-12): the others neither fetch that piece nor end a move on it.
 
 **D17. Walk as one column.** The whole squad walks together. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13). A leader at half HP or below, which the next hatch kills, gives the lead to a healthier member within 18 cells; farther apart it keeps the lead, since in round `18515-c97240`, turns 312–318, the lead passed between mice 50 cells apart and the followers turned round with it. The others walk to where it ends each turn, single file behind it, and leave the column only for loot within 6 cells of the leader. When a member falls more than 6 cells behind, the leader slows to 2 steps a turn; more than 18 behind, it waits until the column regroups, our human's call (2026-12-12): small groups are less safe. It stops waiting when the gap has not narrowed for 5 turns: in round `18513-cb8b3a` a leader waited from turn 551 to 625 on followers lost in dead ends. Members a teleport has cut off from the leader (no way to it) walk as a second column behind the first of them, and do not slow the leader.
 

@@ -595,3 +595,24 @@ func TestLoneMoverAfterAJamEndsOffItsMates(t *testing.T) {
 		}
 	}
 }
+
+func TestCheeseGoesToTheWoundedMouse(t *testing.T) {
+	// Both mice have no cheese, and the healthy leader a is nearer to
+	// the only piece. It is kept for b, which cannot heal without it.
+	got := plan(t, `{"roundId":"r41","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"b","position":[298,300],"hp":50,"speed":5}],
+		"cheese":[[301,301]]}`)
+	end := func(id string) []int {
+		if p := got[id]; len(p) > 0 {
+			return p[len(p)-1]
+		}
+		return nil
+	}
+	if e := end("a"); e != nil && e[0] == 301 && e[1] == 301 {
+		t.Fatalf("healthy a ends on the cheese: %v", got["a"])
+	}
+	if e := end("b"); e == nil || e[0] != 301 || e[1] != 301 {
+		t.Fatalf("b's path %v, want it to end on the cheese", got["b"])
+	}
+}

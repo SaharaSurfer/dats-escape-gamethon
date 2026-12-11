@@ -172,6 +172,7 @@ func Plan(
 	}
 	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
+	kept := reserveCheese(g, live, cheese)
 	alone := jammed(s)
 	if alone {
 		// The others stand this turn, so the one mover ends off them.
@@ -245,7 +246,13 @@ func Plan(
 		}
 		if mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
-			path = nearest(mg, from, reach(cheese), lootSearchNodes) // D16
+			free := map[cell]bool{}
+			for c := range cheese {
+				if id, ok := kept[c]; !ok || id == mo.Id {
+					free[c] = true
+				}
+			}
+			path = nearest(mg, from, reach(free), lootSearchNodes) // D16
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
@@ -286,7 +293,13 @@ func Plan(
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
 		// one path never move: stop short of a claimed cell.
-		for len(path) > 0 && ends[path[len(path)-1]] {
+		// A move that ends on cheese picks it up, so it also stops short
+		// of a piece kept for a mate.
+		taken := func(c cell) bool {
+			id, ok := kept[c]
+			return ends[c] || ok && id != mo.Id
+		}
+		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
 		}
 		if len(path) == 0 {
@@ -607,6 +620,38 @@ func jammed(s *game.State) bool {
 		tied = tied || r.Reason == "collision"
 	}
 	return tied
+}
+
+// reserveCheese keeps each visible piece of cheese for the mouse that
+// needs it most. D16: a wounded mouse with none in its pocket cannot heal,
+// so the most wounded chooses its nearest piece first, and the others
+// neither fetch that piece nor end a move on it.
+func reserveCheese(
+	g grid,
+	live []game.DtoMouse,
+	cheese map[cell]bool,
+) map[cell]string {
+	var needy []game.DtoMouse
+	for _, mo := range live {
+		if mo.Hp < maxHP && mo.Pocket.Cheese == 0 {
+			needy = append(needy, mo)
+		}
+	}
+	slices.SortStableFunc(needy, func(a, b game.DtoMouse) int {
+		return a.Hp - b.Hp
+	})
+	left := maps.Clone(cheese)
+	kept := map[cell]string{}
+	for _, mo := range needy {
+		path := nearest(g, cell(mo.Position), left, lootSearchNodes)
+		if len(path) == 0 {
+			continue
+		}
+		end := path[len(path)-1]
+		kept[end] = mo.Id
+		delete(left, end)
+	}
+	return kept
 }
 
 // frail is a mouse the next hatch kills.
