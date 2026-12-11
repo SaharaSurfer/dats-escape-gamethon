@@ -114,19 +114,34 @@ func Plan(
 		}
 		return strings.Compare(a.Id, b.Id)
 	})
-	var led cell // where the leader ends this turn
+	// A teleport can drop the leader beyond a wall. The members cut off
+	// from it walk as a second column behind the first of them; only the
+	// members that can still reach the leader slow it down.
+	var led [2]cell // where each column's leader ends this turn
+	column := make([]int, len(live))
+	head := [2]int{0, -1}
 	lagging := false
 	if len(live) > 0 {
-		led = cell(live[0].Position)
-		for _, mo := range live[1:] {
-			lagging = lagging || manhattan(cell(mo.Position), led) > formationSpread
+		led[0] = cell(live[0].Position)
+		for i, mo := range live[1:] {
+			at := cell(mo.Position)
+			if at != led[0] && nearest(g, at, map[cell]bool{led[0]: true},
+				lootSearchNodes) == nil {
+				column[i+1] = 1
+				if head[1] < 0 {
+					head[1], led[1] = i+1, at
+				}
+				continue
+			}
+			lagging = lagging || manhattan(at, led[0]) > formationSpread
 		}
 	}
 	targets := targets(w)
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
-		isLeader := i == 0
-		leader := led
+		col := column[i]
+		isLeader := i == head[col]
+		leader := led[col]
 		// D16: a hatch takes half of max HP, so heal before the next one
 		// can kill; at this HP no piece of cheese is wasted.
 		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 {
@@ -163,7 +178,7 @@ func Plan(
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
 				ends[strike] = true
 				if isLeader {
-					led = strike
+					led[col] = strike
 				}
 				fmt.Fprintf(&note, "%s: dash at %s\n", mo.Id, cmd.Target)
 				moves.Mice = append(moves.Mice, *cmd)
@@ -206,7 +221,7 @@ func Plan(
 			continue
 		}
 		path = path[:min(len(path), speed)]
-		if isLeader && lagging {
+		if isLeader && col == 0 && lagging {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
@@ -226,7 +241,7 @@ func Plan(
 			}
 		}
 		if isLeader {
-			led = path[len(path)-1]
+			led[col] = path[len(path)-1]
 		}
 		fmt.Fprintf(&note, "%s: %s %s via %s\n",
 			mo.Id, goal, str(end), str(path[len(path)-1]))

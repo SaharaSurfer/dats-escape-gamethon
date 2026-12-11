@@ -219,6 +219,20 @@ func TestLeaderWaitsForTheColumn(t *testing.T) {
 	}
 }
 
+func TestLeaderLeavesMembersCutOffBehindAWall(t *testing.T) {
+	// b and c are walled in 20 cells behind leader a, as after a teleport
+	// took a across a wall, so a walks on at full pace.
+	got := plan(t, `{"roundId":"r16","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"b","position":[280,300],"hp":100,"speed":5},
+		{"id":"c","position":[281,300],"hp":100,"speed":5}],
+		"walls":[[279,299],[280,299],[281,299],[282,299],[279,300],
+			[282,300],[279,301],[280,301],[281,301],[282,301]]}`)
+	if a := got["a"]; len(a) != 5 {
+		t.Fatalf("leader path %v, want 5 steps", a)
+	}
+}
+
 func TestFollowerTakesOnlyLootBesideTheColumn(t *testing.T) {
 	// Full leader a heads for the exit; the coin lies 10 cells behind it,
 	// so follower b, with a belt's room, stays in line.

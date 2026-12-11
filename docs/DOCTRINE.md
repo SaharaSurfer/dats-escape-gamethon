@@ -113,9 +113,9 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
 - Served by: heal rule and cheese goal in `bot/planner`.
 
-**D17. Walk as one column.** The whole squad walks together. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it, and leave the column only for loot within 6 cells of the leader. When a member falls more than 6 cells behind, the leader slows to 2 steps a turn.
+**D17. Walk as one column.** The whole squad walks together. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it, and leave the column only for loot within 6 cells of the leader. When a member falls more than 6 cells behind, the leader slows to 2 steps a turn. Members a teleport has cut off from the leader (no way to it) walk as a second column behind the first of them, and do not slow the leader.
 
-- Evidence: our human's call (2026-12-12), replacing two teams of 2 + 3. Round 18511: a leader carrying coins died alone on a first entry while its empty teammate followed (`model/analysis/d17-first-squad-18511.md`).
+- Evidence: our human's call (2026-12-12), replacing two teams of 2 + 3. Round 18511: a leader carrying coins died alone on a first entry while its empty teammate followed (`model/analysis/d17-first-squad-18511.md`). Round `18513-cb8b3a`, turns 15–35: a teleport put the leader beyond a wall; the four others lost the way to it and walked off alone while it crawled at 2 steps (ModelZone).
 - Status: guess.
 - Served by: leader, follow goal, `formationSpread` and `leaderPace` in `bot/planner`.
 
