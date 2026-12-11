@@ -1,5 +1,6 @@
 import type { Header, Line, Turn, Control } from "./contracts.gen";
 import { draw, score } from "./draw";
+import { demoState } from "./demo";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
 const host = import.meta.env.VITE_BOT_HOST || location.hostname;
@@ -28,7 +29,12 @@ function show(): void {
   if (following) slider.value = slider.max;
   const t = turns[Number(slider.value)];
   $("turn").textContent = `${slider.value} / ${turns.length}`;
-  if (!t) return;
+  if (!t) {
+    // Nothing live or recorded yet: show the openapi example state.
+    draw(canvas, demoState());
+    $("info").textContent = "demo state from the openapi example";
+    return;
+  }
   draw(canvas, t.state);
   $("info").textContent = [
     `server ${header?.server}  round ${header?.round}`,
