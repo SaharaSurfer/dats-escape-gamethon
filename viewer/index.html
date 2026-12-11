@@ -38,6 +38,7 @@
       }
       main {
         display: flex;
+        flex-wrap: wrap;
         gap: 8px;
         padding: 6px;
       }
@@ -45,6 +46,33 @@
         margin: 0;
         max-width: 360px;
         white-space: pre-wrap;
+      }
+      #rounds {
+        border-collapse: collapse;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      #rounds th,
+      #rounds td {
+        border: 1px solid #333;
+        padding: 2px 6px;
+        text-align: right;
+      }
+      #rounds th {
+        color: #888;
+        font-weight: normal;
+      }
+      #rounds td.name {
+        text-align: left;
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #rounds tr {
+        cursor: pointer;
+      }
+      #rounds tr.active {
+        outline: 2px solid #4c4;
       }
     </style>
   </head>
@@ -59,9 +87,6 @@
       </select>
       <span id="status"></span>
       <span id="presets"></span>
-      <select id="rounds">
-        <option value="">live</option>
-      </select>
       <input id="slider" type="range" min="0" max="0" value="0" />
       <button id="live">follow live</button>
       <span id="turn"></span>
@@ -69,6 +94,22 @@
     <main>
       <canvas id="map" width="800" height="800"></canvas>
       <pre id="info"></pre>
+      <table id="rounds">
+        <thead>
+          <tr>
+            <th>round</th>
+            <th>turns</th>
+            <th>score</th>
+            <th>deaths</th>
+            <th>skip</th>
+            <th>late</th>
+            <th>move</th>
+            <th>body</th>
+            <th>rev</th>
+          </tr>
+        </thead>
+        <tbody id="roundsBody"></tbody>
+      </table>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
