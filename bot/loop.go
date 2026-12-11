@@ -9,6 +9,7 @@ import (
 
 	"github.com/saharasurfer/dats-escape-gamethon/bot/planner"
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
+	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
@@ -26,6 +27,10 @@ type bot struct {
 func (b *bot) run(ctx context.Context) {
 	w := model.NewWorld()
 	round := ""
+	// last is the world before the latest game state and sent what we
+	// sent from it, for checking the prediction once the next one arrives.
+	var last *model.World
+	var sent game.Moves
 	for ctx.Err() == nil {
 		start := time.Now()
 		raw, r, err := b.client.fetchState(ctx)
@@ -42,8 +47,10 @@ func (b *bot) run(ctx context.Context) {
 		if r != round {
 			round = r
 			w = model.NewWorld()
+			last = nil
 			b.startRound(round, start)
 		}
+		before := *w
 		if err := w.Update(raw); err != nil {
 			log.Printf("update: %v", err)
 			continue
@@ -61,17 +68,29 @@ func (b *bot) run(ctx context.Context) {
 			log.Printf("send: %v", err)
 		}
 
+		var misses []contracts.Mismatch
+		if last != nil {
+			misses = model.Check(last, sent, w.State)
+		}
+		last = &before
+		sent, _, err = model.Applied(moves, reply, w.State.Turn)
+		if err != nil {
+			log.Printf("receipt: %v", err)
+			last = nil
+		}
+
 		b.publish(contracts.Turn{
-			Received: start.Add(fetch),
-			State:    raw,
-			Moves:    mustJSON(moves),
-			Reply:    reply,
-			Debug:    mustJSON(debug),
-			Preset:   name,
-			PresetBy: by,
-			FetchMs:  ms(fetch),
-			PlanMs:   ms(plan),
-			SendMs:   ms(send),
+			Mismatches: misses,
+			Received:   start.Add(fetch),
+			State:      raw,
+			Moves:      mustJSON(moves),
+			Reply:      reply,
+			Debug:      mustJSON(debug),
+			Preset:     name,
+			PresetBy:   by,
+			FetchMs:    ms(fetch),
+			PlanMs:     ms(plan),
+			SendMs:     ms(send),
 		})
 	}
 	b.rec.close()
