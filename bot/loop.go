@@ -46,6 +46,11 @@ func (b *bot) run(ctx context.Context) {
 		if a.round != round {
 			round, played = a.round, -1
 			w = model.NewWorld()
+			if err := b.rec.restore(b.server, round, w); err != nil {
+				log.Printf("restore: %v", err)
+			}
+			log.Printf("restored to turn %d in %v",
+				w.State.TurnNo, time.Since(start))
 			b.startRound(round, start)
 		}
 		// A turn we already played: wait for the next one, no plan or send.
