@@ -44,7 +44,7 @@ func main() {
 		var total, worst time.Duration
 		same := 0
 		for i, t := range turns {
-			if err := w.Update(t.State); err != nil {
+			if err := w.UpdateRecorded(t); err != nil {
 				log.Fatalf("%s turn %d: %v", src, i, err)
 			}
 			start := time.Now()

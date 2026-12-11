@@ -31,16 +31,23 @@ func (w *World) BallPath(ball game.DtoVisibleTrap) []Cell {
 	if ball.Type != "ball" || !ball.Active || len(ball.Position) != 2 {
 		return nil
 	}
+	return w.ballMotion(ball)
+}
+
+func (w *World) ballMotion(ball game.DtoVisibleTrap) []Cell {
+	if ball.Type != "ball" || len(ball.Position) != 2 {
+		return nil
+	}
 	for _, dir := range directions {
 		if dir.name != ball.Facing {
 			continue
 		}
 		pos, delta := Cell(ball.Position), dir.delta
 		path := []Cell{pos}
-		for range 4 {
+		for range ballSpeed {
 			next := Cell{pos[0] + delta[0], pos[1] + delta[1]}
 			if w.Terrain[next] == Wall {
-				// OQ5: reverse and move in the same step.
+				// Confirmed at the wall on turns 177–178 of round 18510.
 				delta = Cell{-delta[0], -delta[1]}
 				next = Cell{pos[0] + delta[0], pos[1] + delta[1]}
 				if w.Terrain[next] == Wall {
@@ -128,13 +135,9 @@ func Step(w *World, moves game.Moves, _ *rand.Rand) *World {
 	next.State.TrapEvents = nil
 	next.State.Traps = slices.Clone(w.State.Traps)
 	for i, ball := range next.State.Traps {
-		path := w.BallPath(ball)
-		if n := len(path); n > 1 {
-			end := path[n-1]
-			next.State.Traps[i].Position = end[:]
-			next.State.Traps[i].Facing = heading(path[n-2], end)
-		}
+		next.State.Traps[i] = w.advance(ball)
 	}
+	next.Balls = w.projectBalls(1)
 	next.State.Mice = slices.Clone(w.State.Mice)
 	commands := map[string]game.CommandMouse{}
 	if moves.RoundId == w.State.RoundId && moves.TurnNo == w.State.TurnNo &&

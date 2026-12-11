@@ -23,7 +23,7 @@ func TestTrapMemory(t *testing.T) {
 	update(`{"roundId":"a","turnNo":13}`)
 	trap := w.Traps[Cell{1, 2}]
 	if trap.Type != "teleport" || trap.FiredTurn != 7 ||
-		trap.Active(12) || !trap.Active(13) || w.Traps[Cell{2, 1}].Type != "hatch" {
+		trap.Active(11) || !trap.Active(12) || w.Traps[Cell{2, 1}].Type != "hatch" {
 		t.Fatal(w.Traps)
 	}
 	update(`{"roundId":"a","turnNo":14,"trapEvents":[
@@ -46,22 +46,62 @@ func TestBallSweep(t *testing.T) {
 		t.Fatal(err)
 	}
 	ball := w.State.Traps[0]
-	want := []Cell{{1, 1}, {2, 1}, {1, 1}, {0, 1}, {-1, 1}}
+	want := []Cell{{1, 1}, {2, 1}, {1, 1}, {0, 1}, {-1, 1}, {-2, 1}, {-3, 1}}
 	if got := w.BallPath(ball); !slices.Equal(got, want) {
 		t.Fatalf("sweep %v, want %v", got, want)
 	}
 	next := Step(w, game.Moves{}, nil)
 	active, off := next.State.Traps[0], next.State.Traps[1]
-	if Cell(active.Position) != want[4] || active.Facing != "left" ||
+	if Cell(active.Position) != want[6] || active.Facing != "left" ||
 		Cell(w.State.Traps[0].Position) != want[0] ||
 		w.State.Traps[0].Facing != "right" ||
-		len(w.BallPath(off)) != 0 || !slices.Equal(off.Position, []int{8, 1}) {
+		len(w.BallPath(off)) != 0 || !slices.Equal(off.Position, []int{6, 1}) {
 		t.Fatal(next.State.Traps)
 	}
 	w.Terrain[Cell{0, 1}] = Wall
 	if got := w.BallPath(ball); !slices.Equal(got, []Cell{
-		{1, 1}, {2, 1}, {1, 1}, {2, 1}, {1, 1},
+		{1, 1}, {2, 1}, {1, 1}, {2, 1}, {1, 1}, {2, 1}, {1, 1},
 	}) {
 		t.Fatal(got)
+	}
+}
+
+func TestTrapResultsAndUnseenBall(t *testing.T) {
+	w := NewWorld()
+	update := func(raw string) {
+		t.Helper()
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	update(`{"roundId":"r","turnNo":143,"mice":[{"id":"a","position":[2,1]}],
+		"cells":[[1,2],[2,2],[3,2]],
+		"traps":[{"position":[2,2],"type":"ball","facing":"right","active":true}]}`)
+	w.RecordMoves(game.Moves{RoundId: "r", TurnNo: 143, Mice: []game.CommandMouse{
+		{Id: "a", Path: [][]int{{2, 2}, {3, 2}, {4, 2}}},
+	}})
+	update(`{"roundId":"r","turnNo":144,"moves":[
+		{"mouseId":"a","reason":"teleport","steps":2,"position":[9,9]},
+		{"mouseId":"b","reason":"trap","position":[1,1]},
+		{"mouseId":"c","reason":"trap","position":[2,2]}],
+		"trapEvents":[{"mouseId":"c","type":"ball","position":[2,2]}]}`)
+	if len(w.Traps) != 2 || w.Traps[Cell{3, 2}].Type != "teleport" ||
+		w.Traps[Cell{1, 1}].Type != "hatch" {
+		t.Fatal(w.Traps)
+	}
+	tr := w.Balls[0]
+	if tr.SeenTurn != 143 || Cell(tr.Current.Position) != (Cell{8, 2}) ||
+		!slices.Contains(w.BallDanger(tr), Cell{3, 2}) {
+		t.Fatal(tr, w.BallDanger(tr))
+	}
+	update(`{"roundId":"r","turnNo":146,
+		"traps":[{"position":[1,2],"type":"ball","facing":"left","active":true}]}`)
+	if len(w.Balls) != 1 || w.Balls[0].SeenTurn != 146 ||
+		Cell(tr.LastSeen.Position) != (Cell{2, 2}) {
+		t.Fatal(w.Balls)
+	}
+	update(`{"roundId":"new","turnNo":146}`)
+	if len(w.Balls) != 0 || len(w.Traps) != 0 {
+		t.Fatal("round memory leaked")
 	}
 }

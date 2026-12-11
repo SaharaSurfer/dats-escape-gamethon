@@ -70,7 +70,7 @@ func report(src string, turns []contracts.Turn) error {
 	var trips expeditionStats
 	for i, t := range turns {
 		prev := *w
-		if err := w.Update(t.State); err != nil {
+		if err := w.UpdateRecorded(t); err != nil {
 			return fmt.Errorf("frame %d: %w", i, err)
 		}
 		repeat := i > 0 && w.State.TurnNo == prev.State.TurnNo

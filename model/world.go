@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 )
 
@@ -25,7 +26,8 @@ type StationaryTrap struct {
 }
 
 func (t StationaryTrap) Active(turn int) bool {
-	return turn >= t.FiredTurn+6
+	// Round 18510-1e793d: hatches fired five turns apart.
+	return turn >= t.FiredTurn+5
 }
 
 // State is the latest arena. Terrain also retains cells outside current vision.
@@ -33,6 +35,8 @@ type World struct {
 	State   game.State
 	Terrain map[Cell]Terrain
 	Traps   map[Cell]StationaryTrap
+	Balls   []BallTrack
+	command game.Moves
 	// FirstSeen stores the first observed position in each current mouse life.
 	FirstSeen map[string]Cell
 }
@@ -85,27 +89,106 @@ func (w *World) Update(raw json.RawMessage) error {
 		}
 		first[mouse.Id] = p
 	}
-	traps := w.Traps
-	if reset {
-		traps = nil
+	next := World{State: state, Terrain: terrain, FirstSeen: first}
+	if !reset {
+		next.Traps = w.Traps
+		next.Balls = w.Balls
+		next.command = w.command
 	}
-	if len(state.TrapEvents) > 0 {
-		traps = maps.Clone(traps)
-		if traps == nil {
-			traps = make(map[Cell]StationaryTrap)
-		}
-		for _, event := range state.TrapEvents {
-			if event.Type != "hatch" && event.Type != "teleport" {
-				continue
-			}
-			if len(event.Position) != 2 {
+	if err := next.observeTraps(w); err != nil {
+		return err
+	}
+	next.updateBalls(w.State.TurnNo)
+	*w = next
+	return nil
+}
+
+// RecordMoves retains the submitted path for the next arena's teleport result.
+func (w *World) RecordMoves(cmd game.Moves) {
+	if cmd.RoundId == w.State.RoundId && cmd.TurnNo == w.State.TurnNo {
+		w.command = cmd
+	}
+}
+
+func (w *World) observeTraps(prev *World) error {
+	found := make(map[Cell]StationaryTrap)
+	balls := make(map[string]bool)
+	for _, e := range w.State.TrapEvents {
+		switch e.Type {
+		case "ball":
+			balls[e.MouseId] = true
+		case "hatch", "teleport":
+			if len(e.Position) != 2 {
 				return fmt.Errorf("trap event must have two coordinates")
 			}
-			traps[Cell(event.Position)] = StationaryTrap{
-				Type: event.Type, FiredTurn: state.TurnNo - 1,
+			found[Cell(e.Position)] = StationaryTrap{e.Type, w.State.TurnNo - 1}
+		}
+	}
+	for _, r := range w.State.Moves {
+		var pos []int
+		var kind string
+		switch r.Reason {
+		case "trap":
+			if balls[r.MouseId] {
+				continue
+			}
+			kind, pos = "hatch", r.Position
+		case "teleport":
+			kind, pos = "teleport", w.entrance(prev, r)
+		default:
+			continue
+		}
+		if len(pos) == 2 {
+			if _, explicit := found[Cell(pos)]; !explicit {
+				found[Cell(pos)] = StationaryTrap{kind, w.State.TurnNo - 1}
 			}
 		}
 	}
-	*w = World{State: state, Terrain: terrain, Traps: traps, FirstSeen: first}
+	if len(found) > 0 {
+		for cell, trap := range w.Traps {
+			if _, updated := found[cell]; !updated {
+				found[cell] = trap
+			}
+		}
+		w.Traps = found
+	}
+	return nil
+}
+
+func (w *World) entrance(prev *World, r game.DtoMoveResult) []int {
+	if prev.State.RoundId != w.State.RoundId ||
+		prev.State.TurnNo+1 != w.State.TurnNo {
+		return nil
+	}
+	if r.Steps == 0 {
+		for _, mouse := range prev.State.Mice {
+			if mouse.Id == r.MouseId {
+				return mouse.Position
+			}
+		}
+	}
+	cmd := w.command
+	if cmd.RoundId == prev.State.RoundId && cmd.TurnNo == prev.State.TurnNo {
+		for _, m := range cmd.Mice {
+			if m.Id == r.MouseId && r.Steps > 0 && r.Steps <= len(m.Path) {
+				return m.Path[r.Steps-1]
+			}
+		}
+	}
+	return nil
+}
+
+// UpdateRecorded replays the observed arena and retains its recorded command.
+func (w *World) UpdateRecorded(t contracts.Turn) error {
+	var cmd game.Moves
+	if len(t.Moves) > 0 {
+		if err := json.Unmarshal(t.Moves, &cmd); err != nil {
+			return err
+		}
+	}
+	if err := w.Update(t.State); err != nil {
+		return err
+	}
+	w.RecordMoves(cmd)
 	return nil
 }
