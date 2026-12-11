@@ -13,6 +13,50 @@ export interface DrawOpts {
   // The turn being drawn, so a scrubbed recording shows only what was
   // known by then. Live view omits it: everything remembered counts.
   turn?: number;
+  // The viewport: zoom over the fit scale, centred on a cell (the bounds'
+  // middle when unset). The canvas keeps its size; the scale inside it
+  // changes.
+  view?: View;
+}
+
+// The map's transform: the fit scale times the zoom, clamped so cells stay
+// drawable, centred on the view's centre cell. Both draw() and the wheel
+// handler read it, so the zoom anchors on what the cursor points at.
+export interface View {
+  zoom: number;
+  center?: [number, number];
+}
+
+export function transform(
+  canvas: HTMLCanvasElement,
+  b: { minX: number; minY: number; w: number; h: number },
+  view: View,
+): { cell: number; ox: number; oy: number } {
+  const base = Math.floor(Math.min(canvas.width / b.w, canvas.height / b.h));
+  const cell = Math.max(2, Math.min(96, Math.floor(base * view.zoom)));
+  const cx = view.center?.[0] ?? b.minX + b.w / 2;
+  const cy = view.center?.[1] ?? b.minY + b.h / 2;
+  return {
+    cell,
+    ox: canvas.width / 2 - cx * cell,
+    oy: canvas.height / 2 - cy * cell,
+  };
+}
+
+function boundsOf(
+  pts: number[][],
+): { minX: number; minY: number; w: number; h: number } | undefined {
+  if (pts.length === 0) return undefined;
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  return {
+    minX,
+    minY,
+    w: Math.max(...xs) - minX + 1,
+    h: Math.max(...ys) - minY + 1,
+  };
 }
 
 export type State = components["schemas"]["dto.PlayerResponse"];
@@ -114,21 +158,9 @@ export function draw(
   // The view's bounds come from the memory when there is one: it only
   // grows, so the zoom holds still between turns. Without it, fall back
   // to the points this state names.
-  const b = opts.memory?.bounds();
-  const pts = b ? [] : points(s);
-  if (!b && pts.length === 0) return;
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  const minX = b ? b.minX : Math.min(...xs);
-  const minY = b ? b.minY : Math.min(...ys);
-  const w = b ? b.w : Math.max(...xs) - minX + 1;
-  const h = b ? b.h : Math.max(...ys) - minY + 1;
-  const cell = Math.max(
-    4,
-    Math.min(64, Math.floor(Math.min(canvas.width / w, canvas.height / h))),
-  );
-  const ox = (canvas.width - cell * w) / 2 - minX * cell;
-  const oy = (canvas.height - cell * h) / 2 - minY * cell;
+  const b = opts.memory?.bounds() ?? boundsOf(points(s));
+  if (!b) return;
+  const { cell, ox, oy } = transform(canvas, b, opts.view ?? { zoom: 1 });
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
 

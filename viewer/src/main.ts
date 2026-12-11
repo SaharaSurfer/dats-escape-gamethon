@@ -1,5 +1,5 @@
 import type { Header, Line, Turn, Control } from "./contracts.gen";
-import { draw, drawHud, score } from "./draw";
+import { draw, drawHud, score, transform, type View } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
 import { Memory } from "./world";
@@ -27,6 +27,10 @@ let following = true;
 let ws: WebSocket | undefined;
 let driftMsg = "";
 let lastLineAt = 0;
+// The viewport belongs to the person watching: zoom survives round and bot
+// switches, the centre goes back to auto so a differently sized map is
+// still found.
+const view: View = { zoom: 1 };
 
 const base = () => `http://${host}:${ports[botSel.value]}`;
 
@@ -36,6 +40,7 @@ function resetView(): void {
   header = undefined;
   turns = [];
   memory = new Memory();
+  view.center = undefined;
 }
 
 // The send reply is the server's PublicError: code 0 means accepted, a
@@ -102,6 +107,7 @@ function show(): void {
   ].join("\n");
   const d = t.debug as { note?: string } | null;
   $("debug").textContent = d?.note ?? "";
+  $("zoom").textContent = view.zoom === 1 ? "" : `${view.zoom.toFixed(1)}×`;
   timing.render($("timing") as HTMLCanvasElement, turns, Number(slider.value));
   const hs = timing.health(turns);
   $("health").textContent =
@@ -211,6 +217,39 @@ $("timing").onclick = (e) => {
   if (i === undefined) return;
   following = false;
   slider.value = String(i);
+  show();
+};
+// Wheel zoom anchored on the cell under the cursor: the anchored point
+// stays put, so the wheel doubles as panning. Double click returns to the
+// fit view.
+const ZOOM_STEP = 1.25;
+const ZOOM_MIN = 0.2;
+const ZOOM_MAX = 10;
+canvas.onwheel = (e) => {
+  e.preventDefault();
+  const b = memory.bounds();
+  if (!b) return;
+  const { cell, ox, oy } = transform(canvas, b, view);
+  const rect = canvas.getBoundingClientRect();
+  const px = ((e.clientX - rect.left) * canvas.width) / rect.width;
+  const py = ((e.clientY - rect.top) * canvas.height) / rect.height;
+  const gx = (px - ox) / cell;
+  const gy = (py - oy) / cell;
+  const f = e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
+  view.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, view.zoom * f));
+  const { cell: cell2 } = transform(canvas, b, {
+    zoom: view.zoom,
+    center: [0, 0],
+  });
+  view.center = [
+    (canvas.width / 2 - (px - gx * cell2)) / cell2,
+    (canvas.height / 2 - (py - gy * cell2)) / cell2,
+  ];
+  show();
+};
+canvas.ondblclick = () => {
+  view.zoom = 1;
+  view.center = undefined;
   show();
 };
 slider.oninput = () => {
