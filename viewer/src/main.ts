@@ -194,7 +194,10 @@ function show(): void {
 
 function take(line: Line): void {
   if (line.header) {
-    resetView();
+    // A header for the same round is a bot restart: the recording file
+    // rotated mid-round, the round and everything seen continue. Only a
+    // new round id resets the view.
+    if (state.header?.round !== line.header.round) resetView();
     state.header = line.header;
   }
   if (line.turn) {
@@ -246,14 +249,19 @@ function connect(): void {
   sock.onmessage = (e) => {
     if (roundSel.value) return;
     state.lastLineAt = Date.now();
-    const line = JSON.parse(e.data) as Line;
-    if (restoring) {
-      pending.push(line);
-      return;
+    try {
+      const line = JSON.parse(e.data) as Line;
+      if (restoring) {
+        pending.push(line);
+        return;
+      }
+      take(line);
+      if (line.header) void replayLive(line.header);
+      show();
+    } catch (err) {
+      // A torn live line must not break the stream.
+      console.error("bad live line", err);
     }
-    take(line);
-    if (line.header) void replayLive(line.header);
-    show();
   };
 }
 
@@ -324,10 +332,9 @@ let lastCommands = new Map<string, number[][]>();
 
 // The stream hands a fresh connection only the current header and the
 // newest turn, so a page refresh or a socket drop loses the round's
-// history. The bot writes the round id into the file name, so the file is
-// found by name alone — a Range-based header read would need a CORS
-// preflight the file server does not answer yet. Right after a round
-// starts the file may not be listed yet, so the search retries.
+// history. A round spans many recording files — the bot rotates the file
+// on every restart — so replay all of them, oldest first, skipping turns
+// already held and torn lines left where a restart cut a write short.
 async function replayLive(h: Header): Promise<void> {
   restoring = true;
   pending = [];
@@ -336,13 +343,25 @@ async function replayLive(h: Header): Promise<void> {
       const files: string[] = await (
         await fetch(`${base()}/recordings`)
       ).json();
-      const match = files.find((f) => f.includes(`-${h.round}.jsonl`));
-      if (match) {
-        const text = await (
-          await fetch(`${base()}/recordings/${match}`)
-        ).text();
-        resetView();
-        for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+      const matches = files.filter((f) => f.includes(`-${h.round}.jsonl`));
+      if (matches.length) {
+        const held = new Set(state.turns.map((t) => t.received));
+        for (const f of matches) {
+          const text = await (await fetch(`${base()}/recordings/${f}`)).text();
+          for (const l of text.split("\n")) {
+            if (!l) continue;
+            try {
+              const parsed = JSON.parse(l) as Line;
+              if (parsed.turn) {
+                if (held.has(parsed.turn.received)) continue;
+                held.add(parsed.turn.received);
+              }
+              take(parsed);
+            } catch {
+              // a torn line at a restart boundary: skip, keep the rest
+            }
+          }
+        }
         break;
       }
       if (attempt < 2) await new Promise((r) => setTimeout(r, 1200));
@@ -374,7 +393,14 @@ async function fillIdle(): Promise<void> {
     if (!f) return;
     const text = await (await fetch(`${base()}/recordings/${f}`)).text();
     if (roundSel.value !== "" || state.turns.length > 0) return;
-    for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+    for (const l of text.split("\n")) {
+      if (!l) continue;
+      try {
+        take(JSON.parse(l));
+      } catch {
+        // a torn line at a restart boundary: skip, keep the rest
+      }
+    }
     restoreView();
     show();
   } catch {
@@ -394,7 +420,14 @@ function loadRound(): void {
       const text = await (
         await fetch(`${base()}/recordings/${roundSel.value}`)
       ).text();
-      for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+      for (const l of text.split("\n")) {
+        if (!l) continue;
+        try {
+          take(JSON.parse(l));
+        } catch {
+          // a torn line at a restart boundary: skip, keep the rest
+        }
+      }
       state.following = false;
       slider.value = "0";
       restoreView();
