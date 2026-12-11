@@ -8,6 +8,7 @@ import type { View } from "./draw";
 import { Memory } from "./world";
 
 export interface Store {
+  v: number;
   header?: Header;
   turns: Turn[];
   memory: Memory;
@@ -21,8 +22,15 @@ export interface Store {
   ws?: WebSocket;
 }
 
+// Bump when the shape or the class behaviour behind the kept state changes:
+// hot updates keep the old object alive, and an old Memory instance lacks
+// the new code, which once froze the whole map. A version mismatch
+// rebuilds the state; the recording files refill it within a second.
+export const STORE_VERSION = 2;
+
 const hot = import.meta.hot;
 const fresh = (): Store => ({
+  v: STORE_VERSION,
   turns: [],
   memory: new Memory(),
   view: { zoom: 1 },
@@ -32,9 +40,10 @@ const fresh = (): Store => ({
   driftMsg: "",
 });
 
-// When this very file is edited, hot.data carries the old object over the
-// re-run, so the map data outlives even a store.ts change.
-export const state: Store = (hot?.data.keep as Store | undefined) ?? fresh();
+// When this very file is edited, hot.data carries the kept object over the
+// re-run — but only if it still matches the version.
+const kept = hot?.data.keep as Store | undefined;
+export const state: Store = kept && kept.v === STORE_VERSION ? kept : fresh();
 if (hot) {
   hot.data.keep = state;
   hot.accept();

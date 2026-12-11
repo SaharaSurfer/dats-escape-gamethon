@@ -112,13 +112,24 @@ function show(): void {
   const t = state.turns[Number(slider.value)];
   $("turn").textContent = `${slider.value} / ${state.turns.length}`;
   if (!t) return;
-  draw(canvas, t.state, {
-    marks: marksOf(t.debug),
-    memory: state.memory,
-    turn: Number(slider.value),
-    view: state.view,
-  });
-  drawHud(canvas, hudOf(t.debug));
+  try {
+    draw(canvas, t.state, {
+      marks: marksOf(t.debug),
+      memory: state.memory,
+      turn: Number(slider.value),
+      view: state.view,
+    });
+    drawHud(canvas, hudOf(t.debug));
+  } catch (err) {
+    // A stale kept state after a code change must never freeze the page
+    // silently; the version gate in store.ts is the real fix, this makes
+    // any leftover failure visible.
+    console.error("render failed", err);
+    const el = $("alarm");
+    el.textContent = `render error: ${err instanceof Error ? err.message : String(err)}`;
+    el.style.display = "block";
+    return;
+  }
   const ms = t.mismatches ?? [];
   $("mismatches").textContent = ms
     .map((m) => `${m.rule} ${m.mouseId}`)
@@ -135,7 +146,9 @@ function show(): void {
   const d = t.debug as { note?: string } | null;
   $("debug").textContent = d?.note ?? "";
   $("zoom").textContent =
-    state.view.zoom === 1 ? "" : `${state.view.zoom.toFixed(1)}×`;
+    state.view.zoom === 1
+      ? ""
+      : `${state.view.zoom < 1 ? state.view.zoom.toFixed(2) : state.view.zoom.toFixed(1)}×`;
   timing.render(
     $("timing") as HTMLCanvasElement,
     state.turns,
