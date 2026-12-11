@@ -675,7 +675,7 @@ func hazards(w *model.World) map[cell]bool {
 // through unseen cells, so an old one bans its whole lane: in round
 // 18516-6b9e20 a leader stood from turn 294 past turn 387 between two
 // lanes last seen 23 and 47 turns before.
-const staleBall = 5
+const staleBall = 6
 
 // sweeps are the cells a ball crosses this turn. D14: a ball hits any mouse
 // whose path crosses its sweep, seen or projected, so the sweep is banned.
