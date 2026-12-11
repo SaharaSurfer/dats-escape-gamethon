@@ -1,5 +1,6 @@
 {
   "default": { "untested": 2 },
   "portal": { "portalFirst": 1, "untested": 2 },
+  "RAIDER": { "raider": 1, "untested": 2 },
   "aggressive": { "aggression": 1, "untested": 2 }
 }

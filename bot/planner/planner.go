@@ -73,6 +73,9 @@ func Plan(
 	p Preset,
 	budget time.Duration,
 ) (game.Moves, Debug) {
+	if p["raider"] != 0 {
+		return planRaider(w, p)
+	}
 	if p["portalFirst"] != 0 {
 		return planPortal(w, p)
 	}

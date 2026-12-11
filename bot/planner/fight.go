@@ -90,19 +90,11 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 // D10: of equal hits, take the target that carries most coins.
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	ends map[cell]bool) *game.CommandMouse {
-	ahead, ok := dirs[mo.Facing]
-	if !ok || mo.DashCooldown > 0 {
-		return nil
-	}
-	reach := dashRange
-	if mo.Pocket.Cheese > 0 {
-		reach = boostRange
-	}
 	var best *game.CommandMouse
 	bestScore := 0
 	for _, e := range enemies {
 		if len(e.Position) != 2 || e.Hp <= 0 || e.ImmunityTurns > 0 ||
-			e.Equipment.Armor > 0 || !slices.Contains(e.SeenBy, mo.Id) {
+			e.Equipment.Armor > 0 {
 			continue
 		}
 		dmg := hit(mo.Facing, e.Facing)
@@ -113,17 +105,9 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 			!foes.hostile[e.Id] && (!kill || !fighter(mo)) {
 			continue
 		}
-		target := cell(e.Position)
-		strike := add(target, ahead, -1)
-		var path []cell
-		if strike != from {
-			if ends[strike] || !open(g, strike) {
-				continue
-			}
-			path = nearest(g, from, map[cell]bool{strike: true}, lootSearchNodes)
-			if path == nil || len(path) > reach {
-				continue
-			}
+		cmd := strikeCommand(g, mo, from, e, ends)
+		if cmd == nil {
+			continue
 		}
 		score := dmg*100 + e.Pocket.Coins
 		if kill {
@@ -133,14 +117,37 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 			continue
 		}
 		bestScore = score
-		cmd := game.CommandMouse{Id: mo.Id, Target: e.Id,
-			Boost: len(path) > dashRange}
-		for _, c := range append(path, target) {
-			cmd.Path = append(cmd.Path, []int{c[0], c[1]})
-		}
-		best = &cmd
+		best = cmd
 	}
 	return best
+}
+
+// Strike from the cell just behind the target along the attacker's facing.
+// The last wire cell identifies the target and does not count toward range.
+func strikeCommand(g grid, mo game.DtoMouse, from cell, e game.DtoEnemyMouse,
+	ends map[cell]bool) *game.CommandMouse {
+	ahead, ok := dirs[mo.Facing]
+	if !ok || mo.DashCooldown > 0 || !slices.Contains(e.SeenBy, mo.Id) {
+		return nil
+	}
+	reach := dashRange
+	if mo.Pocket.Cheese > 0 {
+		reach = boostRange
+	}
+	target := cell(e.Position)
+	strike := add(target, ahead, -1)
+	var path []cell
+	if strike != from {
+		if manhattan(from, strike) > reach || ends[strike] || !open(g, strike) {
+			return nil
+		}
+		path = nearest(g, from, map[cell]bool{strike: true}, lootSearchNodes)
+		if len(path) == 0 || len(path) > reach {
+			return nil
+		}
+	}
+	return &game.CommandMouse{Id: mo.Id, Target: e.Id,
+		Boost: len(path) > dashRange, Path: wirePath(append(path, target))}
 }
 
 func abs(x int) int {
