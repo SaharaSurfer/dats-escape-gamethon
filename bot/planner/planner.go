@@ -39,6 +39,8 @@ const (
 	baseSpeed    = 5
 	coinCapacity = 5
 	beltBonus    = 2
+	maxHP        = 100
+	cheeseHeal   = 50
 )
 
 // Search limits keep one mouse's planning cheap.
@@ -86,6 +88,15 @@ func Plan(
 			continue
 		}
 		from := cell{mo.Position[0], mo.Position[1]}
+		// D16: a hatch takes half of max HP, so heal before the next one
+		// can kill; at this HP no piece of cheese is wasted.
+		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 {
+			ends[from] = true
+			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
+			moves.Mice = append(moves.Mice,
+				game.CommandMouse{Id: mo.Id, Heal: 1})
+			continue
+		}
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		speed := mo.Speed
 		if speed == 0 {

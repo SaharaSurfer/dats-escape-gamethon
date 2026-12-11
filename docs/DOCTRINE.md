@@ -107,6 +107,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: ball danger term, from `Step`'s ball prediction (to build).
 
+**D16. Heal at half HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire. A mouse at 50 HP or below with cheese eats one piece before it moves again: at that HP no cheese is wasted.
+
+- Evidence: `:201`, `:216`; round `18510-1e793d`: 22 of 28 deaths were hatches, and four mice died at 50 HP with cheese in the pocket (`model/analysis/18510-1e793d.md`).
+- Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
+- Served by: heal rule in `bot/planner`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. With 3 or fewer left, carrying little and far from the exit, recall them: the penalty is small.

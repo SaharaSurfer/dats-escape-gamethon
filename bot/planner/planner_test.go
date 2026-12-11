@@ -118,3 +118,19 @@ func TestStopsOnEnteringExitZone(t *testing.T) {
 		t.Fatalf("path %v, want 3 steps to the zone edge [450,448]", path)
 	}
 }
+
+func TestHealsAtHalfHP(t *testing.T) {
+	// A hatch takes half of max HP, so at 50 HP the next one kills.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r8","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":50,"speed":5,
+			"pocket":{"cheese":1}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	if len(moves.Mice) != 1 || moves.Mice[0].Heal != 1 ||
+		moves.Mice[0].Path != nil {
+		t.Fatalf("moves %+v, want one heal of 1 cheese", moves.Mice)
+	}
+}
