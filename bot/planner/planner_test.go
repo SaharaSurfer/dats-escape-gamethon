@@ -921,6 +921,19 @@ func TestWalksToAWaypointUntilItArrives(t *testing.T) {
 		!strings.Contains(debug.Note, "dropped") {
 		t.Fatalf("debug %+v: want the other round's order dropped", debug)
 	}
+	// The standing order given again is cancelled; a third click orders.
+	SetWaypoint("r65", cell{290, 300})
+	SetWaypoint("r65", cell{290, 300})
+	if _, debug = step("r65", 300); debug.Waypoint != nil ||
+		!strings.Contains(debug.Note, "waypoint [290,300] cancelled") {
+		t.Fatalf("debug %+v: want the order cancelled", debug)
+	}
+	SetWaypoint("r65", cell{290, 300})
+	if _, debug = step("r65", 300); len(debug.Waypoint) != 2 ||
+		strings.Contains(debug.Note, "cancelled") {
+		t.Fatalf("debug %+v: want the order standing again", debug)
+	}
+	SetWaypoint("r65", cell{290, 300})
 }
 
 func TestLoneMoverWalksRoundItsMates(t *testing.T) {

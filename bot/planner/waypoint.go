@@ -24,15 +24,18 @@ var waypoint struct {
 	set   bool
 	// arrived is the turn the first mouse stood on it, 0 before that.
 	arrived int
+	// cancelled is true until the next turn's note has said so.
+	cancelled bool
 }
 
 // SetWaypoint sends the squad of that round to at. A new order replaces
-// the one before it.
+// the one before it; the standing order given again is cancelled.
 func SetWaypoint(round string, at cell) {
 	waypoint.Lock()
 	defer waypoint.Unlock()
-	waypoint.round, waypoint.at, waypoint.set = round, at, true
-	waypoint.arrived = 0
+	again := waypoint.set && waypoint.round == round && waypoint.at == at
+	waypoint.round, waypoint.at, waypoint.set = round, at, !again
+	waypoint.arrived, waypoint.cancelled = 0, again
 }
 
 func dropWaypoint(note *strings.Builder, at cell, why string) {
@@ -58,8 +61,12 @@ func ordered(s *game.State, live []game.DtoMouse,
 	if set && on && waypoint.arrived == 0 {
 		waypoint.arrived = s.TurnNo
 	}
-	arrived := waypoint.arrived
+	arrived, cancelled := waypoint.arrived, waypoint.cancelled
+	waypoint.cancelled = false
 	waypoint.Unlock()
+	if cancelled {
+		fmt.Fprintf(note, "waypoint %s cancelled by our human\n", str(at))
+	}
 	if !set {
 		return cell{}, false
 	}
