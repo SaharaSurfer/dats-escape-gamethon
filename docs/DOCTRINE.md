@@ -29,7 +29,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:197`, `:207-208`.
 - Status: guess.
-- Served by: `unopened` in `bot/planner`: gear on the ground shows only as a bag, and from afar a bag shows only its position (organisers' doc, 2026-12-11), so a mouse ends its move on any bag on its way that none of ours has stood on. The planner's capacity counts belts.
+- Served by: `remembered` in `bot/planner`: gear on the ground shows only as a bag, and from afar a bag shows only its position (organisers' doc, 2026-12-11), so a mouse ends its move on any bag none of ours has stood on, up to `bagDetour` (24 cells) off its way, before any coin (`lootDetour`, 12 cells). Coins and bags stay remembered once out of sight. The planner's capacity counts belts.
 
 **D3. Collecting costs turns, not distance.** A mouse picks loot up only on the cell where its move ends, so at most once per turn. Plan visits to coin clusters as a short tour, and send our mice to different cells, since mice ending on the same cell lose steps.
 

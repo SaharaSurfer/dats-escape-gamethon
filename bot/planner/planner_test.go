@@ -675,3 +675,57 @@ func TestTakesASecondCheeseBesideTheWay(t *testing.T) {
 		}
 	}
 }
+
+func TestWalksToACoinItNoLongerSees(t *testing.T) {
+	// Sight is the forward half only: the coin seen on turn 1 is not in
+	// the state of turn 2, and the mouse still ends its move on it.
+	w := model.NewWorld()
+	var moves game.Moves
+	for _, state := range []string{
+		`{"roundId":"r50","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],"coins":[[308,302]]}`,
+		`{"roundId":"r50","turnNo":2,"mice":[
+			{"id":"a","position":[305,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}]}`,
+	} {
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ = Plan(w, nil, 100*time.Millisecond)
+	}
+	if len(moves.Mice) != 1 {
+		t.Fatalf("%d moves, want 1", len(moves.Mice))
+	}
+	path := moves.Mice[0].Path
+	if e := path[len(path)-1]; e[0] != 308 || e[1] != 302 {
+		t.Fatalf("path %v, want it to end on the coin at [308,302]", path)
+	}
+}
+
+func TestMemberFarBehindTakesLootBesideIt(t *testing.T) {
+	// b is 80 cells behind its leader a. The coin and the bag beside b
+	// are far from a, and one move from b: it takes the bag first (D2),
+	// then the coin.
+	for round, tc := range []struct {
+		loot string
+		want []int
+	}{
+		{`"coins":[[299,300]],"bags":[{"position":[300,298]}]`, []int{300, 298}},
+		{`"coins":[[299,300]]`, []int{299, 300}},
+	} {
+		loot, want := tc.loot, tc.want
+		got := plan(t, fmt.Sprintf(`{"roundId":"r51-%d","turnNo":1,"mice":[
+			{"id":"a","position":[340,340],"hp":100,"speed":5,
+				"pocket":{"cheese":2}},
+			{"id":"b","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],%s}`, round, loot))
+		b := got["b"]
+		if len(b) == 0 {
+			t.Fatalf("%s: b does not move", loot)
+		}
+		if e := b[len(b)-1]; e[0] != want[0] || e[1] != want[1] {
+			t.Fatalf("%s: b's path %v, want it to end on %v", loot, b, want)
+		}
+	}
+}
