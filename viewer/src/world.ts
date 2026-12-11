@@ -19,11 +19,19 @@ export interface TrapSite {
   firstSeen: number;
 }
 
-// Where an enemy was last seen, by id: the map shows a ghost there while
-// the enemy itself is out of sight.
+// Where an enemy was last seen — one track per physical enemy. The server
+// re-identifies an enemy every time it re-enters the squad's view: the
+// recordings show a new UUID appearing a turn or two after a loss, within
+// a few cells of the last sighting. So the memory keeps its own identity:
+// the track is keyed by the first id ever seen for that enemy, later ids
+// become aliases, and a new id adopts the nearest track that went missing
+// at most two turns ago within five cells. Two new ids on one turn stay
+// separate: an enemy pair (D9) is two enemies, and only the first absorbs
+// the lost track.
 export interface EnemySighting {
   pos: [number, number];
   lastSeen: number;
+  hp?: number;
 }
 
 // Where a ground item was seen, by cell and type: coins, cheese, boots,
@@ -46,6 +54,8 @@ export class Memory {
   traps = new Map<string, TrapSite>();
   enemies = new Map<string, EnemySighting>();
   items = new Map<string, ItemSighting>();
+  // Server enemy id -> track key in `enemies`.
+  private alias = new Map<string, string>();
 
   remember(state: unknown, turn: number): void {
     const s = state as {
@@ -72,13 +82,7 @@ export class Memory {
       if (!e.position) continue;
       this.site(e.position, e.type, turn);
     }
-    for (const e of s.enemy ?? []) {
-      if (!e.id || !e.position) continue;
-      this.enemies.set(e.id, {
-        pos: [e.position[0], e.position[1]],
-        lastSeen: turn,
-      });
-    }
+    for (const e of s.enemy ?? []) this.track(e, turn);
     for (const [type, list] of [
       ["coin", s.coins],
       ["cheese", s.cheese],
@@ -101,6 +105,58 @@ export class Memory {
     const old = this.items.get(key);
     if (old) old.lastSeen = turn;
     else this.items.set(key, { type, firstSeen: turn, lastSeen: turn });
+  }
+
+  // The track key an enemy id belongs to, for the ghost drawing to know
+  // which tracks the current state already shows.
+  aliasOf(id: string): string | undefined {
+    return this.alias.get(id);
+  }
+
+  private track(
+    e: { id?: string; position?: number[]; hp?: number },
+    turn: number,
+  ): void {
+    if (!e.id || !e.position) return;
+    const pos: [number, number] = [e.position[0], e.position[1]];
+    const known = this.alias.get(e.id);
+    if (known) {
+      const t = this.enemies.get(known);
+      if (t) {
+        t.pos = pos;
+        t.lastSeen = turn;
+        if (e.hp !== undefined) t.hp = e.hp;
+        return;
+      }
+    }
+    let best: string | undefined;
+    let bestDist = Infinity;
+    for (const [key, t] of this.enemies) {
+      if (t.lastSeen >= turn) continue; // already seen this turn
+      if (turn - t.lastSeen > 2) continue; // lost too long to be sure
+      const d = Math.max(
+        Math.abs(t.pos[0] - pos[0]),
+        Math.abs(t.pos[1] - pos[1]),
+      );
+      if (d <= 5 && d < bestDist) {
+        best = key;
+        bestDist = d;
+      }
+    }
+    const key = best ?? e.id;
+    this.alias.set(e.id, key);
+    const t = this.enemies.get(key);
+    if (t) {
+      t.pos = pos;
+      t.lastSeen = turn;
+      if (e.hp !== undefined) t.hp = e.hp;
+    } else {
+      this.enemies.set(key, {
+        pos,
+        lastSeen: turn,
+        ...(e.hp !== undefined ? { hp: e.hp } : {}),
+      });
+    }
   }
 
   private site(pos: number[], type: string | undefined, turn: number): void {

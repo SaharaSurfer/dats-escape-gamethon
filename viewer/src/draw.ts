@@ -401,9 +401,15 @@ export function draw(
 
     // Enemy ghosts at full strength, outside the dim block: meeting one
     // and losing it is exactly when the squad needs to know where it was.
-    // A scrubbed recording shows each ghost at its latest position, not
-    // the one known by that turn: the memory keeps one sighting per enemy.
-    const here = new Set((s.enemy ?? []).map((e) => e.id));
+    // Tracks are the memory's own identity (the server re-identifies an
+    // enemy on every return to view), so the currently visible check maps
+    // state ids through the aliases. A scrubbed recording shows each
+    // ghost at its latest position, not the one known by that turn.
+    const here = new Set(
+      (s.enemy ?? [])
+        .map((e) => opts.memory!.aliasOf(e.id ?? "") ?? e.id ?? "")
+        .filter(Boolean),
+    );
     for (const [id, sight] of opts.memory.enemies) {
       if (sight.lastSeen > asOf || here.has(id)) continue;
       const [x, y] = sight.pos;
