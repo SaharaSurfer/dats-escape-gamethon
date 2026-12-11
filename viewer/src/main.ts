@@ -2,6 +2,7 @@ import type { Header, Line, Turn, Control } from "./contracts.gen";
 import { draw, drawHud, score, transform, type View } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
+import * as stats from "./stats";
 import { Memory } from "./world";
 import { lines as sampleLines } from "./sample";
 
@@ -27,6 +28,15 @@ let following = true;
 let ws: WebSocket | undefined;
 let driftMsg = "";
 let lastLineAt = 0;
+// The watching choices survive a page refresh through localStorage; the
+// map data itself comes back from the bot: a recording re-fetches, and the
+// live round replays its recording file over HTTP, since the stream hands
+// a fresh connection only the newest turn.
+const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
+  bot?: string;
+  round?: string;
+};
+const persist = () => localStorage.setItem("watch", JSON.stringify(saved));
 // The viewport belongs to the person watching: zoom survives round and bot
 // switches, the centre goes back to auto so a differently sized map is
 // still found.
@@ -90,6 +100,7 @@ function show(): void {
     marks: marksOf(t.debug),
     memory,
     turn: Number(slider.value),
+    view,
   });
   drawHud(canvas, hudOf(t.debug));
   const ms = t.mismatches ?? [];
@@ -109,10 +120,21 @@ function show(): void {
   $("debug").textContent = d?.note ?? "";
   $("zoom").textContent = view.zoom === 1 ? "" : `${view.zoom.toFixed(1)}×`;
   timing.render($("timing") as HTMLCanvasElement, turns, Number(slider.value));
-  const hs = timing.health(turns);
-  $("health").textContent =
-    `turns ${turns.length}  missed ${hs.filter((h) => h === "missed").length}` +
-    `  slow ${hs.filter((h) => h === "slow").length}`;
+  if (turns.length) {
+    const st = stats.roundStats(turns);
+    const counts = (xs: Record<string, number>) =>
+      Object.entries(xs)
+        .map(([k, n]) => `${k} ${n}`)
+        .join(", ");
+    $("round").textContent = [
+      `round ${header?.round}  rev ${header?.revision}`,
+      `turns ${st.turns}  interval ${(stats.medianGap(turns) / 1000).toFixed(2)} s  missed ${st.missed}  slow ${st.slow}`,
+      `moves: ${counts(st.reasons) || "none"}`,
+      `pockets at last observation: ${st.coins} coins, ${st.cheese} cheese`,
+      `mismatches ${st.mismatchTurns}/${st.turns} turns` +
+        (Object.keys(st.rules).length ? ` (${counts(st.rules)})` : ""),
+    ].join("\n");
+  }
   const rules = timing.drift(turns);
   driftMsg = rules.length
     ? rules.map((r) => `drift: "${r}" now mismatches often`).join("\n")
@@ -149,7 +171,13 @@ function connect(): void {
   sock.onmessage = (e) => {
     if (roundSel.value) return;
     lastLineAt = Date.now();
-    take(JSON.parse(e.data));
+    const line = JSON.parse(e.data) as Line;
+    if (restoring) {
+      pending.push(line);
+      return;
+    }
+    take(line);
+    if (line.header) void replayLive(line.header);
     show();
   };
 }
@@ -185,28 +213,117 @@ async function loadBot(): Promise<void> {
     }),
   );
   const files: string[] = await (await fetch(`${base()}/recordings`)).json();
-  for (const f of files.reverse()) roundSel.add(new Option(f, f));
+  for (const f of files.reverse()) {
+    const opt = new Option(f, f);
+    roundSel.add(opt);
+    // Label every recording from its first bytes: the file server honours
+    // HTTP Range, so the header line costs one small request, not a
+    // download.
+    void fetch(`${base()}/recordings/${f}`, {
+      headers: { Range: "bytes=0-300" },
+    })
+      .then((r) => r.text())
+      .then((chunk) => {
+        const h = stats.headerOf(chunk);
+        if (!h) return;
+        opt.label =
+          `${f.replace(/^test-/, "").slice(0, 15)} ` +
+          `${h.revision.slice(0, 7)} ${new Date(h.started).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      })
+      .catch(() => {}); // the file name stays the label
+  }
+
+  // Restore what was being watched before the refresh, now that every
+  // option exists; live stays the default when the choice is gone.
+  const want = saved.round ?? "";
+  roundSel.value = [...roundSel.options].some((o) => o.value === want)
+    ? want
+    : "";
+  saved.round = roundSel.value;
+  persist();
+  if (roundSel.value) loadRound();
 }
 
-roundSel.onchange = async () => {
+// While the live round's history is being replayed from its recording
+// file, socket lines wait here and fold in afterwards, deduplicated by
+// arrival time.
+let restoring = false;
+let pending: Line[] = [];
+
+// The stream hands a fresh connection only the current header and the
+// newest turn, so a page refresh or a socket drop loses the round's
+// history. The bot is writing the same round to its recordings; find that
+// file over HTTP, replay it, then apply whatever the socket sent meanwhile.
+async function replayLive(h: Header): Promise<void> {
+  restoring = true;
+  pending = [];
+  try {
+    const files: string[] = await (await fetch(`${base()}/recordings`)).json();
+    const heads = await Promise.all(
+      files.map(async (f) => ({
+        f,
+        h: stats.headerOf(
+          await (
+            await fetch(`${base()}/recordings/${f}`, {
+              headers: { Range: "bytes=0-300" },
+            })
+          ).text(),
+        ),
+      })),
+    );
+    // The newest file is the current round's; match on the header the
+    // stream sent, so a just-rolled round finds nothing and stays live.
+    const match = heads.find(
+      (x) => x.h?.round === h.round && x.h?.started === h.started,
+    );
+    if (match) {
+      const text = await (
+        await fetch(`${base()}/recordings/${match.f}`)
+      ).text();
+      resetView();
+      for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+    }
+  } catch {
+    // discovery failed; the socket's own lines keep the view alive
+  }
+  restoring = false;
+  for (const l of pending) {
+    if (!l.turn) continue; // the live header is already ours
+    const last = turns.at(-1)?.received;
+    if (!last || Date.parse(l.turn.received) > Date.parse(last)) take(l);
+  }
+  pending = [];
+  show();
+}
+
+function loadRound(): void {
   resetView();
   if (roundSel.value === "sample") {
     for (const l of sampleLines) take(l);
     following = false;
     slider.value = "0";
   } else if (roundSel.value) {
-    const text = await (
-      await fetch(`${base()}/recordings/${roundSel.value}`)
-    ).text();
-    for (const l of text.split("\n")) if (l) take(JSON.parse(l));
-    following = false;
-    slider.value = "0";
+    void (async () => {
+      const text = await (
+        await fetch(`${base()}/recordings/${roundSel.value}`)
+      ).text();
+      for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+      following = false;
+      slider.value = "0";
+      show();
+    })();
   } else {
     following = true;
     lastLineAt = Date.now(); // grace before the silence alarm
     connect();
   }
   show();
+}
+
+roundSel.onchange = () => {
+  saved.round = roundSel.value;
+  persist();
+  loadRound();
 };
 $("timing").onclick = (e) => {
   const i = timing.turnAt(
@@ -260,5 +377,10 @@ $("live").onclick = () => {
   following = true;
   show();
 };
-botSel.onchange = () => void loadBot();
+botSel.onchange = () => {
+  saved.bot = botSel.value;
+  persist();
+  void loadBot();
+};
+if (saved.bot === "test" || saved.bot === "final") botSel.value = saved.bot;
 void loadBot();

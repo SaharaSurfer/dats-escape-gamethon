@@ -17,6 +17,17 @@ const median = (xs: number[]): number => {
   return s[Math.floor(s.length / 2)];
 };
 
+// The median gap between turn arrivals, in ms: the best estimate of the
+// turn period a view has.
+export function medianGap(turns: Turn[]): number {
+  return median(
+    turns
+      .slice(1)
+      .map((t, i) => Date.parse(t.received) - Date.parse(turns[i].received))
+      .filter((g) => g > 0),
+  );
+}
+
 // health[i] reads turn i's arrival gap against the previous turn: the
 // median gap estimates the turn period, a bigger gap means the bot missed
 // turns or refetched before this state arrived.
@@ -24,7 +35,7 @@ export function health(turns: Turn[]): Health[] {
   const gaps = turns
     .slice(1)
     .map((t, i) => Date.parse(t.received) - Date.parse(turns[i].received));
-  const med = median(gaps.filter((g) => g > 0));
+  const med = medianGap(turns);
   const out: Health[] = ["on"];
   for (const g of gaps) {
     if (g > med * 1.8) out.push("missed");
