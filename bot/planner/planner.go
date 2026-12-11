@@ -253,6 +253,15 @@ func Plan(
 				}
 			}
 			path = nearest(mg, from, reach(free), lootSearchNodes) // D16
+			if path == nil && frail(mo) {
+				// The next hatch kills it: it leaves the way and the
+				// column for the piece kept for it.
+				own := map[cell]bool{}
+				for c, id := range kept {
+					own[c] = id == mo.Id
+				}
+				path = nearest(mg, from, own, lootSearchNodes)
+			}
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
