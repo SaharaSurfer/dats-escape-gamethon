@@ -465,23 +465,21 @@ func TestLeavesUnseenPillarCellsOnceTheMazeShowsThem(t *testing.T) {
 	}
 }
 
-func TestWalksRoundAnEnemy(t *testing.T) {
+func TestWalksThroughAnEnemyAndEndsOffIt(t *testing.T) {
 	// The exit lies south-east. A wall closes the south, and an enemy
-	// stands on the cell to the east: in round 18516-6b9e20, turns
-	// 134–144, three mice sent paths through an idle enemy and stood
-	// still.
-	got := plan(t, `{"roundId":"r36","turnNo":1,"mice":[
-		{"id":"a","position":[300,300],"hp":100,"speed":5,
-			"pocket":{"cheese":1}}],
-		"enemy":[{"id":"e","position":[301,300],"hp":100}],
-		"walls":[[300,301]]}`)
-	a := got["a"]
-	if len(a) == 0 {
-		t.Fatal("no path, want a way round the enemy")
-	}
-	for _, c := range a {
-		if c[0] == 301 && c[1] == 300 {
-			t.Fatalf("path %v crosses the enemy at [301,300]", a)
+	// stands on the way east. A mouse walks through other mice (round
+	// 18510-1e793d, turn 496), so the path crosses the enemy; a move
+	// that would end on it stops a step short, as in round 18516-6b9e20,
+	// turns 134-144, where three mice stood still behind an idle enemy.
+	for at, steps := range map[int]int{301: 5, 305: 4} {
+		got := plan(t, fmt.Sprintf(`{"roundId":"r36-%d","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":1}}],
+			"enemy":[{"id":"e","position":[%d,300],"hp":100}],
+			"walls":[[300,301]]}`, at, at))
+		a := got["a"]
+		if len(a) != steps || a[len(a)-1][0] != 300+steps {
+			t.Fatalf("enemy at %d: path %v, want %d steps east", at, a, steps)
 		}
 	}
 }
