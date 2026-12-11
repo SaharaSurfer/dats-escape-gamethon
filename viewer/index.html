@@ -117,11 +117,7 @@
         white-space: nowrap;
       }
       #trail-life {
-        width: 95px;
-        accent-color: #65d4ff;
-      }
-      #trail-value {
-        min-width: 3ch;
+        width: 7ch;
         font-variant-numeric: tabular-nums;
       }
       #slider {
@@ -527,8 +523,14 @@
       <span id="turn"></span>
       <label class="trail-control" for="trail-life"
         >Длина следа, ходов
-        <input id="trail-life" type="range" min="0" max="200" value="35" />
-        <output for="trail-life" id="trail-value">35</output>
+        <input
+          id="trail-life"
+          type="number"
+          min="0"
+          step="1"
+          value="35"
+          required
+        />
       </label>
       <span
         id="zoom"
