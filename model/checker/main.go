@@ -26,26 +26,17 @@ func main() {
 	}
 }
 
-// A move received in a later tick cannot change the end of the observed tick.
 func movesForTick(t contracts.Turn, turn int) (game.Moves, bool, error) {
-	var reply struct {
-		Turn *int `json:"turn"`
-	}
-	if len(t.Reply) > 0 {
-		if err := json.Unmarshal(t.Reply, &reply); err != nil {
-			return game.Moves{}, false, err
-		}
-	}
-	if reply.Turn != nil && *reply.Turn > turn {
-		return game.Moves{}, true, nil
-	}
-	var moves game.Moves
+	var sent game.Moves
+	var decodeErr error
 	if len(t.Moves) > 0 {
-		if err := json.Unmarshal(t.Moves, &moves); err != nil {
-			return moves, false, err
-		}
+		decodeErr = json.Unmarshal(t.Moves, &sent)
 	}
-	return moves, false, nil
+	moves, late, err := model.Applied(sent, t.Reply, turn)
+	if err != nil || late {
+		return moves, late, err
+	}
+	return moves, false, decodeErr
 }
 
 func report(src string, turns []contracts.Turn) error {

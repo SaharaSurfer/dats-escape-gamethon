@@ -1,11 +1,31 @@
 package model
 
 import (
+	"encoding/json"
 	"slices"
 
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 )
+
+// Applied returns the submitted moves unless the receipt places them after
+// the observed turn. A missing receipt or turn leaves the moves unchanged.
+func Applied(moves game.Moves, reply json.RawMessage, turn int) (
+	game.Moves, bool, error,
+) {
+	var receipt struct {
+		Turn *int `json:"turn"`
+	}
+	if len(reply) > 0 {
+		if err := json.Unmarshal(reply, &receipt); err != nil {
+			return game.Moves{}, false, err
+		}
+	}
+	if receipt.Turn != nil && *receipt.Turn > turn {
+		return game.Moves{}, true, nil
+	}
+	return moves, false, nil
+}
 
 // Check compares consecutive observations. A survivor's path is deterministic
 // even when enemy commands are unknown; an unexpected death need not be.
