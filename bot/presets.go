@@ -17,6 +17,8 @@ type presets struct {
 	name   string
 	by     string
 	preset planner.Preset
+	// recallBy names who asked for a recall the bot has not sent yet.
+	recallBy string
 }
 
 func newPresets(path string) (*presets, error) {
@@ -43,6 +45,22 @@ func (p *presets) active() (name, by string, preset planner.Preset) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.name, p.by, p.preset
+}
+
+// recall asks for the squad's recall with the next moves.
+func (p *presets) recall(by string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.recallBy = by
+}
+
+// takeRecall returns who asked for a recall, "" if no one, and clears it.
+func (p *presets) takeRecall() string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	by := p.recallBy
+	p.recallBy = ""
+	return by
 }
 
 // names lists the presets in the file, sorted.

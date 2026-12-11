@@ -139,8 +139,8 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 ### Squad cycle
 
-**D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. When one mouse is left, recall it: the penalty is small. A recall burns the coins it carries, so a carrier within 50 cells of the exit walks on to deliver them; our human's call (2026-12-12) is to recall rather than wait on a lone mouse.
+**D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.
 
 - Evidence: `:113` recall, allowed with 2 or fewer mice left since the organisers' doc of 2026-12-11; `:119-120`, `:229` the next squad; `:236` the penalty.
 - Status: guess.
-- Served by: last-mouse recall in `bot/planner`.
+- Served by: the `recall` control in `bot/stream.go` and `bot/loop.go`.

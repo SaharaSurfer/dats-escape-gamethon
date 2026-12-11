@@ -87,7 +87,7 @@ A **seam** is a contract one zone provides and another consumes. Each lives in e
 
   Terms and conditions are Go functions the planner registers by name, and the JSON gives their weights, thresholds and schedules (a list, such as an upgrade order). `set_preset` refuses a preset that names anything unregistered, and the old preset keeps playing. A unit keeps its role until the stage changes or it respawns; roles go to the nearest units when a stage starts. Switching to a preset with a stage of the current stage's name keeps that stage and the roles; otherwise the new preset starts at its first stage. A one-stage preset is the flat case: stages and roles are built only once a scenario has earned them ([PLAYBOOK.md](PLAYBOOK.md), Presets).
 
-- **Live stream and control.** A WebSocket on the live bot. The bot sends each recording line as it is written; a viewer that falls behind skips to the newest line. The viewer sends commands with the sender's name: `set_preset` with a preset name, `set_stage` with a stage name. Recording and live stream share one format, so the viewer has one code path.
+- **Live stream and control.** A WebSocket on the live bot. The bot sends each recording line as it is written; a viewer that falls behind skips to the newest line. The viewer sends commands with the sender's name: `set_preset` with a preset name, `set_stage` with a stage name, `recall` to recall the squad with the next moves (dropped while more than two of our mice are on the map). Recording and live stream share one format, so the viewer has one code path.
 
 ## Changing a seam
 

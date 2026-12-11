@@ -149,9 +149,9 @@ func TestMouseWithoutCheeseFetchesIt(t *testing.T) {
 	}
 }
 
-func TestRecallsTheLastEmptyMouse(t *testing.T) {
-	// One mouse left with nothing to deliver: recall it so the whole squad
-	// respawns.
+func TestTheLastMouseIsNotRecalled(t *testing.T) {
+	// D15: a recall is our human's call, made from the viewer; the planner
+	// plays the last mouse on.
 	w := model.NewWorld()
 	err := w.Update(json.RawMessage(`{"roundId":"r10","turnNo":1,
 		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5}]}`))
@@ -159,30 +159,9 @@ func TestRecallsTheLastEmptyMouse(t *testing.T) {
 		t.Fatal(err)
 	}
 	moves, _ := Plan(w, nil, 100*time.Millisecond)
-	if !moves.Recall {
-		t.Fatal("last empty mouse is not recalled")
-	}
-}
-
-func TestLastCarrierNearTheExitKeepsGoing(t *testing.T) {
-	// A recall burns the coins: a carrier near the exit walks on to it, a
-	// far one is recalled so the squad respawns.
-	for _, tc := range []struct {
-		at     string
-		recall bool
-	}{{"[450,420]", false}, {"[10,10]", true}} {
-		w := model.NewWorld()
-		err := w.Update(json.RawMessage(`{"roundId":"r11","turnNo":1,
-			"mice":[{"id":"a","position":` + tc.at + `,"hp":100,"speed":5,
-				"pocket":{"coins":2}}]}`))
-		if err != nil {
-			t.Fatal(err)
-		}
-		moves, _ := Plan(w, nil, 100*time.Millisecond)
-		if moves.Recall != tc.recall {
-			t.Fatalf("carrier at %s: recall %v, want %v",
-				tc.at, moves.Recall, tc.recall)
-		}
+	if moves.Recall || len(moves.Mice) != 1 {
+		t.Fatalf("recall %v, %d moves; want the last mouse to walk on",
+			moves.Recall, len(moves.Mice))
 	}
 }
 

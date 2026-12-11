@@ -70,6 +70,14 @@ func (b *bot) run(ctx context.Context) {
 		t := time.Now()
 		moves, debug := planner.Plan(w, preset, b.client.budget())
 		plan := time.Since(t)
+		if by := b.presets.takeRecall(); by != "" {
+			if n := alive(w); n > recallThreshold {
+				log.Printf("recall by %s dropped: %d mice alive", by, n)
+			} else {
+				moves.Recall = true
+				log.Printf("recall by %s sent on turn %d", by, a.turn)
+			}
+		}
 		t = time.Now()
 		reply, err := b.client.sendMoves(ctx, moves)
 		send := time.Since(t)
@@ -103,6 +111,21 @@ func (b *bot) run(ctx context.Context) {
 		sleepUntilTurn(arrived, a.next)
 	}
 	b.rec.close()
+}
+
+// recallThreshold is the most mice we may have on the map at the start of
+// the turn for the server to take a recall (docs/RULES.md).
+const recallThreshold = 2
+
+// alive counts our mice on the map.
+func alive(w *model.World) int {
+	n := 0
+	for _, m := range w.State.Mice {
+		if m.Hp > 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // sleepUntilTurn sleeps until turnMargin after the next turn starts, next

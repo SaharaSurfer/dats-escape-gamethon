@@ -69,6 +69,15 @@ export interface Turn {
  */
 export interface Control {
   setPreset?: SetPreset;
+  recall?: Recall;
+}
+/**
+ * Recall makes the live bot recall its squad with the next moves it sends.
+ * The bot drops the request while more mice are on the map than the rules
+ * let it recall.
+ */
+export interface Recall {
+  by: string;
 }
 /**
  * SetPreset makes the live bot play by the named preset.

@@ -364,14 +364,6 @@ func Plan(
 		}
 		moves.Mice = append(moves.Mice, cmd)
 	}
-	// D15: a whole squad respawns only once none of ours is left, so recall
-	// the last mouse, unless it carries coins, which a recall burns, and is
-	// close enough to deliver them. The server skips its path.
-	if len(live) == 1 && (live[0].Pocket.Coins == 0 ||
-		manhattan(cell(live[0].Position), exit) > loneCarrierReach) {
-		moves.Recall = true
-		fmt.Fprintf(&note, "recall the last mouse\n")
-	}
 	rememberPaths(moves)
 	return moves, Debug{Note: note.String()}
 }
@@ -447,10 +439,6 @@ func regrouping(
 	}
 	return wait
 }
-
-// loneCarrierReach is how near the exit, in cells, a last mouse carrying
-// coins must be to walk on rather than be recalled (D15).
-const loneCarrierReach = 50
 
 func manhattan(a, b cell) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
 

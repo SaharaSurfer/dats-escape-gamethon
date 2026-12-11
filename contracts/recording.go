@@ -59,6 +59,14 @@ type Turn struct {
 // Control is a message from a viewer to a live bot. Exactly one field is set.
 type Control struct {
 	SetPreset *SetPreset `json:"setPreset,omitempty"`
+	Recall    *Recall    `json:"recall,omitempty"`
+}
+
+// Recall makes the live bot recall its squad with the next moves it sends.
+// The bot drops the request while more mice are on the map than the rules
+// let it recall.
+type Recall struct {
+	By string `json:"by"`
 }
 
 // SetPreset makes the live bot play by the named preset.

@@ -132,6 +132,10 @@ func readControls(
 			}
 			log.Printf("preset %q set by %s", s.Name, s.By)
 		}
+		if r := m.Recall; r != nil {
+			p.recall(r.By)
+			log.Printf("recall asked by %s", r.By)
+		}
 	}
 }
 
