@@ -33,7 +33,7 @@ func (b *bot) run(ctx context.Context) {
 	var sent game.Moves
 	for ctx.Err() == nil {
 		start := time.Now()
-		raw, r, err := b.client.fetchState(ctx)
+		raw, r, refetches, err := b.client.fetchState(ctx)
 		fetch := time.Since(start)
 		if errors.Is(err, errNoRound) {
 			round = ""
@@ -81,6 +81,7 @@ func (b *bot) run(ctx context.Context) {
 
 		b.publish(contracts.Turn{
 			Mismatches: misses,
+			Refetches:  refetches,
 			Received:   start.Add(fetch),
 			State:      raw,
 			Moves:      mustJSON(moves),

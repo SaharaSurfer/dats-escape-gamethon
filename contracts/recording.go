@@ -54,6 +54,9 @@ type Turn struct {
 	FetchMs float64 `json:"fetchMs"`
 	PlanMs  float64 `json:"planMs"`
 	SendMs  float64 `json:"sendMs"`
+	// Refetches counts the game states before State that repeated a turn
+	// the bot had already played.
+	Refetches int `json:"refetches,omitempty"`
 }
 
 // Control is a message from a viewer to a live bot. Exactly one field is set.

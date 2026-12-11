@@ -63,6 +63,11 @@ export interface Turn {
   fetchMs: number /* float64 */;
   planMs: number /* float64 */;
   sendMs: number /* float64 */;
+  /**
+   * Refetches counts the game states before State that repeated a turn
+   * the bot had already played.
+   */
+  refetches?: number /* int */;
 }
 /**
  * Control is a message from a viewer to a live bot. Exactly one field is set.

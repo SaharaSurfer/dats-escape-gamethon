@@ -55,35 +55,42 @@ func newClient(base, token string) *client {
 	}
 }
 
-// fetchState waits for the next turn, then returns its game state and the
-// name of its round, or errNoRound when the server has no round for us.
+// fetchState waits for the next turn, then returns its game state, the
+// name of its round and how many refetches it took, or errNoRound when the
+// server has no round for us.
 func (c *client) fetchState(
 	ctx context.Context,
-) (json.RawMessage, string, error) {
+) (raw json.RawMessage, round string, refetches int, err error) {
 	if err := sleepUntil(ctx, c.nextTurn); err != nil {
-		return nil, "", err
-	}
-	raw, err := c.post(ctx, observe)
-	if err != nil {
-		return nil, "", err
+		return nil, "", 0, err
 	}
 	var s struct {
 		Turn         int `json:"turn"`
 		TickRemainMs int `json:"tickRemainMs"`
 	}
-	if err := json.Unmarshal(raw, &s); err != nil {
-		return nil, "", err
+	for {
+		if raw, err = c.post(ctx, observe); err != nil {
+			return nil, "", refetches, err
+		}
+		if err := json.Unmarshal(raw, &s); err != nil {
+			return nil, "", refetches, err
+		}
+		// A turn we already played: fetch again, the limiter spacing it.
+		if c.round == "" || s.Turn != c.lastTurn {
+			break
+		}
+		refetches++
 	}
 	// Cap the wait at one tick: the rules give 1 s, "may change".
 	wait := min(time.Duration(s.TickRemainMs)*time.Millisecond, time.Second)
 	c.nextTurn = time.Now().Add(wait + turnMargin)
 	if c.round == "" || s.Turn < c.lastTurn {
 		if c.round, err = c.activeRound(ctx); err != nil {
-			return nil, "", err
+			return nil, "", refetches, err
 		}
 	}
 	c.lastTurn = s.Turn
-	return raw, c.round, nil
+	return raw, c.round, refetches, nil
 }
 
 // activeRound names the running round from the rounds schedule.
