@@ -145,6 +145,13 @@ func routes(h *hub, p *presets, dir string) http.Handler {
 		http.StripPrefix("/recordings/", http.FileServer(http.Dir(dir))))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
+		// The viewer reads recording headers with Range, which needs a
+		// preflight.
+		if r.Method == http.MethodOptions {
+			w.Header().Set("Access-Control-Allow-Headers", "range")
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		mux.ServeHTTP(w, r)
 	})
 }

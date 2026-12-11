@@ -2,6 +2,7 @@ package planner
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 	"time"
 
@@ -209,5 +210,31 @@ func TestEmptyMouseLeadsTheCarrier(t *testing.T) {
 	a := got["a"]
 	if len(a) == 0 || a[len(a)-1][0] != 306 || a[len(a)-1][1] != 300 {
 		t.Fatalf("carrier path %v, want it behind leader b at [306,300]", a)
+	}
+}
+
+func TestCarrierKeepsToWalkedCells(t *testing.T) {
+	// A full carrier north of the exit: the column beside its own is
+	// walked, its own is not, so it steps aside rather than straight on.
+	// An empty mouse takes the straight way.
+	for _, tc := range []struct {
+		coins int
+		want  []int
+	}{{5, []int{449, 400}}, {0, []int{450, 401}}} {
+		w := model.NewWorld()
+		state := fmt.Sprintf(`{"roundId":"w1","turnNo":1,
+			"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5,
+				"pocket":{"coins":%d}}]}`, tc.coins)
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		w.Walked = map[model.Cell]bool{}
+		for y := 400; y <= 450; y++ {
+			w.Walked[model.Cell{449, y}] = true
+		}
+		moves, _ := Plan(w, Preset{"untested": 2}, 100*time.Millisecond)
+		if p := moves.Mice[0].Path; p[0][0] != tc.want[0] || p[0][1] != tc.want[1] {
+			t.Fatalf("%d coins: path %v, want first step %v", tc.coins, p, tc.want)
+		}
 	}
 }

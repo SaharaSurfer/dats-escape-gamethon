@@ -101,9 +101,9 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: trap memory in `model.World` (to ask ModelZone); trap path ban; scout role (to build).
 
-**D14. Stay off the lines of balls you can see.** Balls roll 4 cells a turn from wall to wall, and any crossing of paths that turn counts as a hit, for 75% of max HP.
+**D14. Stay off the lines of balls you can see.** Balls roll 6 cells a turn from wall to wall, and any crossing of paths that turn counts as a hit, for 75% of max HP.
 
-- Evidence: `:219-221`.
+- Evidence: `:219-221` (the PDF says 4); organisers and round `18510-1e793d` say 6 (`docs/RULES.md`).
 - Status: guess.
 - Served by: ball danger term, from `Step`'s ball prediction (to build).
 

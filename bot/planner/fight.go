@@ -106,7 +106,8 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 // The route avoids every cell the enemy sees within its dash range: its
 // forward half, sides included.
 func flank(g grid, from cell, enemies []game.DtoEnemyMouse) []cell {
-	seen := grid{g.terrain, map[cell]bool{}}
+	seen := g
+	seen.hazard = map[cell]bool{}
 	for c := range g.hazard {
 		seen.hazard[c] = true
 	}

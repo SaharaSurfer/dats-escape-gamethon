@@ -5,6 +5,7 @@ package planner
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"slices"
@@ -75,8 +76,17 @@ func Plan(
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
-	g := grid{w.Terrain, hazards(w)}
-	var exitField *field
+	g := grid{terrain: w.Terrain, hazard: hazards(w)}
+	// D13: a carrier pays extra for a cell no mouse has walked, since only
+	// such a cell can hide a hatch that never fired. The paths its empty
+	// teammates plan this turn count as walked: they go first.
+	careful := g
+	careful.walked = maps.Clone(w.Walked)
+	if careful.walked == nil {
+		careful.walked = map[cell]bool{}
+	}
+	careful.untested = int(p["untested"])
+	exitFields := map[bool]*field{} // by carrier
 	coins, cheese := map[cell]bool{}, map[cell]bool{}
 	for _, c := range s.Coins {
 		coins[cell{c[0], c[1]}] = true
@@ -135,6 +145,11 @@ func Plan(
 				game.CommandMouse{Id: mo.Id, Heal: 1})
 			continue
 		}
+		carrier := mo.Pocket.Coins > 0
+		mg := g
+		if carrier {
+			mg = careful
+		}
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		speed := mo.Speed
 		if speed == 0 {
@@ -159,11 +174,11 @@ func Plan(
 		}
 		if path == nil && mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
-			path = nearest(g, from, cheese, lootSearchNodes) // D16
+			path = nearest(mg, from, cheese, lootSearchNodes) // D16
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
-			path = nearest(g, from, coins, lootSearchNodes)
+			path = nearest(mg, from, coins, lootSearchNodes)
 		}
 		var end cell
 		if path != nil {
@@ -171,16 +186,16 @@ func Plan(
 			delete(loot, end) // D3: one mouse per coin or cheese; nil for a flank
 		} else if !isLeader {
 			goal, end = "follow", leader
-			path = nearest(g, from, map[cell]bool{leader: true},
+			path = nearest(mg, from, map[cell]bool{leader: true},
 				lootSearchNodes)
 		}
 		if path == nil {
 			goal, end = "exit", exit
-			if exitField == nil {
-				f := newField(g, exit, game.ExitRadius)
-				exitField = &f
+			if exitFields[carrier] == nil {
+				f := newField(mg, exit, game.ExitRadius)
+				exitFields[carrier] = &f
 			}
-			path = exitField.descend(g, from, speed)
+			path = exitFields[carrier].descend(mg, from, speed)
 		}
 		if len(path) == 0 {
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
@@ -198,6 +213,11 @@ func Plan(
 			continue
 		}
 		ends[path[len(path)-1]] = true
+		if !carrier {
+			for _, c := range path {
+				careful.walked[c] = true
+			}
+		}
 		if isLeader {
 			led[team[mo.Id]] = path[len(path)-1]
 		}
@@ -264,6 +284,19 @@ func teamOf(round string, live []game.DtoMouse) map[string]int {
 type grid struct {
 	terrain map[cell]model.Terrain
 	hazard  map[cell]bool
+	// walked holds the cells some mouse has stood on or crossed: no
+	// unfired hatch lies there. untested is the extra price of any other
+	// cell; zero prices every cell alike.
+	walked   map[cell]bool
+	untested int
+}
+
+// cost is the price of standing on c on the way to a goal.
+func (g grid) cost(c cell) int {
+	if g.untested == 0 || g.walked[c] {
+		return 1
+	}
+	return 1 + g.untested
 }
 
 // hazards are the cells that hurt or stop a mouse this turn. D14: a ball
@@ -331,8 +364,8 @@ func neighbours(c cell) [4]cell {
 	}
 }
 
-// nearest is the shortest path from `from` to the closest goal cell, or nil
-// when none is within limit searched cells.
+// nearest is the cheapest path from `from` to the closest goal cell, or
+// nil when none is within limit searched cells.
 func nearest(
 	g grid,
 	from cell,
@@ -342,25 +375,37 @@ func nearest(
 	if len(goals) == 0 {
 		return nil
 	}
+	dist := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
-	queue := []cell{from}
-	for len(queue) > 0 && len(prev) < limit {
-		c := queue[0]
-		queue = queue[1:]
-		if goals[c] && c != from {
-			return unwind(prev, from, c)
-		}
-		for _, n := range neighbours(c) {
-			if _, seen := prev[n]; !seen && open(g, n) {
-				prev[n] = c
-				queue = append(queue, n)
+	buckets := [][]cell{{from}} // cells by price so far
+	for d := 0; d < len(buckets); d++ {
+		for _, c := range buckets[d] {
+			if dist[c] != d {
+				continue // reached more cheaply since
+			}
+			if goals[c] && c != from {
+				return unwind(prev, from, c)
+			}
+			if len(prev) >= limit {
+				return nil
+			}
+			for _, n := range neighbours(c) {
+				nd := d + g.cost(n)
+				if old, seen := dist[n]; seen && old <= nd || !open(g, n) {
+					continue
+				}
+				dist[n], prev[n] = nd, c
+				for len(buckets) <= nd {
+					buckets = append(buckets, nil)
+				}
+				buckets[nd] = append(buckets[nd], n)
 			}
 		}
 	}
 	return nil
 }
 
-// field is the walking distance to one goal from each cell of the square
+// field is the price of the way to one goal from each cell of the square
 // [0, 2R] that holds the map around its centre (R, R), taking unseen cells
 // as open.
 type field struct {
@@ -375,8 +420,8 @@ func (f field) at(c cell) int {
 	return c[1]*f.size + c[0]
 }
 
-// newField runs one breadth-first search out from every cell within reach
-// of goal, the map centre (R, R).
+// newField prices the way to every cell within reach of goal, the map
+// centre (R, R), searching out from that zone.
 func newField(g grid, goal cell, reach int) field {
 	f := field{size: 2*goal[0] + 1}
 	f.dist = make([]int32, f.size*f.size)
@@ -394,24 +439,38 @@ func newField(g grid, goal cell, reach int) field {
 	for i := range f.dist {
 		f.dist[i] = -1
 	}
-	var queue []cell
+	var buckets [][]cell // cells by price to the goal
 	for dx := -reach; dx <= reach; dx++ {
 		for dy := -reach; dy <= reach; dy++ {
 			c := cell{goal[0] + dx, goal[1] + dy}
 			if i := f.at(c); i >= 0 && !blocked[i] {
 				f.dist[i] = 0
-				queue = append(queue, c)
+				if len(buckets) == 0 {
+					buckets = append(buckets, nil)
+				}
+				buckets[0] = append(buckets[0], c)
 			}
 		}
 	}
-	for len(queue) > 0 {
-		c := queue[0]
-		queue = queue[1:]
-		d := f.dist[f.at(c)] + 1
-		for _, n := range neighbours(c) {
-			if j := f.at(n); j >= 0 && !blocked[j] && f.dist[j] < 0 {
-				f.dist[j] = d
-				queue = append(queue, n)
+	for d := 0; d < len(buckets); d++ {
+		for _, c := range buckets[d] {
+			if int(f.dist[f.at(c)]) != d {
+				continue // reached more cheaply since
+			}
+			for _, n := range neighbours(c) {
+				j := f.at(n)
+				if j < 0 || blocked[j] {
+					continue
+				}
+				nd := d + g.cost(n)
+				if f.dist[j] >= 0 && int(f.dist[j]) <= nd {
+					continue
+				}
+				f.dist[j] = int32(nd)
+				for len(buckets) <= nd {
+					buckets = append(buckets, nil)
+				}
+				buckets[nd] = append(buckets[nd], n)
 			}
 		}
 	}
