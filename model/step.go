@@ -7,19 +7,52 @@ import (
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 )
 
+// OQ3: smaller Y means up pending a recorded vertical move.
+var directions = [...]struct {
+	name  string
+	delta Cell
+}{
+	{"right", Cell{1, 0}}, {"left", Cell{-1, 0}},
+	{"up", Cell{0, -1}}, {"down", Cell{0, 1}},
+}
+
 func heading(a, b Cell) string {
-	switch (Cell{b[0] - a[0], b[1] - a[1]}) {
-	case Cell{1, 0}:
-		return "right"
-	case Cell{-1, 0}:
-		return "left"
-	// OQ3: smaller Y means up; confirm with a recorded vertical move.
-	case Cell{0, -1}:
-		return "up"
-	case Cell{0, 1}:
-		return "down"
+	delta := Cell{b[0] - a[0], b[1] - a[1]}
+	for _, dir := range directions {
+		if delta == dir.delta {
+			return dir.name
+		}
 	}
 	return ""
+}
+
+// BallPath includes the starting cell of an active visible ball.
+func (w *World) BallPath(ball game.DtoVisibleTrap) []Cell {
+	if ball.Type != "ball" || !ball.Active || len(ball.Position) != 2 {
+		return nil
+	}
+	for _, dir := range directions {
+		if dir.name != ball.Facing {
+			continue
+		}
+		pos, delta := Cell(ball.Position), dir.delta
+		path := []Cell{pos}
+		for range 4 {
+			next := Cell{pos[0] + delta[0], pos[1] + delta[1]}
+			if w.Terrain[next] == Wall {
+				// OQ5: reverse and move in the same step.
+				delta = Cell{-delta[0], -delta[1]}
+				next = Cell{pos[0] + delta[0], pos[1] + delta[1]}
+				if w.Terrain[next] == Wall {
+					break
+				}
+			}
+			path = append(path, next)
+			pos = next
+		}
+		return path
+	}
+	return nil
 }
 
 // walk includes the start. Validate the entire route before clipping at walls.
@@ -87,12 +120,21 @@ func resolve(paths [][]Cell) {
 }
 
 // Step projects ordinary moves and turns on known terrain. Unknown cells
-// are tentatively passable. Other actors and hidden events are not simulated.
+// are tentatively passable. Visible balls move before the next observation.
 func Step(w *World, moves game.Moves, _ *rand.Rand) *World {
 	next := *w
 	next.State.TurnNo++
 	next.State.Moves = nil
 	next.State.TrapEvents = nil
+	next.State.Traps = slices.Clone(w.State.Traps)
+	for i, ball := range next.State.Traps {
+		path := w.BallPath(ball)
+		if n := len(path); n > 1 {
+			end := path[n-1]
+			next.State.Traps[i].Position = end[:]
+			next.State.Traps[i].Facing = heading(path[n-2], end)
+		}
+	}
 	next.State.Mice = slices.Clone(w.State.Mice)
 	commands := map[string]game.CommandMouse{}
 	if moves.RoundId == w.State.RoundId && moves.TurnNo == w.State.TurnNo &&

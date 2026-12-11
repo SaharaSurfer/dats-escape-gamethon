@@ -19,10 +19,20 @@ const (
 	Wall
 )
 
+type StationaryTrap struct {
+	Type      string
+	FiredTurn int
+}
+
+func (t StationaryTrap) Active(turn int) bool {
+	return turn >= t.FiredTurn+6
+}
+
 // State is the latest arena. Terrain also retains cells outside current vision.
 type World struct {
 	State   game.State
 	Terrain map[Cell]Terrain
+	Traps   map[Cell]StationaryTrap
 	// FirstSeen stores the first observed position in each current mouse life.
 	FirstSeen map[string]Cell
 }
@@ -75,6 +85,27 @@ func (w *World) Update(raw json.RawMessage) error {
 		}
 		first[mouse.Id] = p
 	}
-	*w = World{State: state, Terrain: terrain, FirstSeen: first}
+	traps := w.Traps
+	if reset {
+		traps = nil
+	}
+	if len(state.TrapEvents) > 0 {
+		traps = maps.Clone(traps)
+		if traps == nil {
+			traps = make(map[Cell]StationaryTrap)
+		}
+		for _, event := range state.TrapEvents {
+			if event.Type != "hatch" && event.Type != "teleport" {
+				continue
+			}
+			if len(event.Position) != 2 {
+				return fmt.Errorf("trap event must have two coordinates")
+			}
+			traps[Cell(event.Position)] = StationaryTrap{
+				Type: event.Type, FiredTurn: state.TurnNo - 1,
+			}
+		}
+	}
+	*w = World{State: state, Terrain: terrain, Traps: traps, FirstSeen: first}
 	return nil
 }

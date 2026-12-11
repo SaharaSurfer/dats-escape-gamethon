@@ -1,0 +1,67 @@
+package model
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/saharasurfer/dats-escape-gamethon/game"
+)
+
+func TestTrapMemory(t *testing.T) {
+	w := NewWorld()
+	update := func(raw string) {
+		t.Helper()
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	update(`{"roundId":"a","turnNo":8,"trapEvents":[
+		{"type":"teleport","position":[1,2]},
+		{"type":"hatch","position":[2,1]},
+		{"type":"ball","position":[1,2]}]}`)
+	before := *w
+	update(`{"roundId":"a","turnNo":13}`)
+	trap := w.Traps[Cell{1, 2}]
+	if trap.Type != "teleport" || trap.FiredTurn != 7 ||
+		trap.Active(12) || !trap.Active(13) || w.Traps[Cell{2, 1}].Type != "hatch" {
+		t.Fatal(w.Traps)
+	}
+	update(`{"roundId":"a","turnNo":14,"trapEvents":[
+		{"type":"teleport","position":[1,2]}]}`)
+	if w.Traps[Cell{1, 2}].FiredTurn != 13 || before.Traps[Cell{1, 2}] != trap {
+		t.Fatal("snapshot or latest firing lost")
+	}
+	update(`{"roundId":"b","turnNo":14}`)
+	if len(w.Traps) != 0 {
+		t.Fatal("traps leaked across rounds")
+	}
+}
+
+func TestBallSweep(t *testing.T) {
+	w := NewWorld()
+	if err := w.Update([]byte(`{"roundId":"a","turnNo":2,"walls":[[3,1]],
+		"traps":[{"type":"ball","active":true,"position":[1,1],"facing":"right"},
+		{"type":"ball","active":false,"position":[8,1],"facing":"left"}]
+	}`)); err != nil {
+		t.Fatal(err)
+	}
+	ball := w.State.Traps[0]
+	want := []Cell{{1, 1}, {2, 1}, {1, 1}, {0, 1}, {-1, 1}}
+	if got := w.BallPath(ball); !slices.Equal(got, want) {
+		t.Fatalf("sweep %v, want %v", got, want)
+	}
+	next := Step(w, game.Moves{}, nil)
+	active, off := next.State.Traps[0], next.State.Traps[1]
+	if Cell(active.Position) != want[4] || active.Facing != "left" ||
+		Cell(w.State.Traps[0].Position) != want[0] ||
+		w.State.Traps[0].Facing != "right" ||
+		len(w.BallPath(off)) != 0 || !slices.Equal(off.Position, []int{8, 1}) {
+		t.Fatal(next.State.Traps)
+	}
+	w.Terrain[Cell{0, 1}] = Wall
+	if got := w.BallPath(ball); !slices.Equal(got, []Cell{
+		{1, 1}, {2, 1}, {1, 1}, {2, 1}, {1, 1},
+	}) {
+		t.Fatal(got)
+	}
+}
