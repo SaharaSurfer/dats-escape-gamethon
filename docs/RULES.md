@@ -1,6 +1,6 @@
 # DatsEscape
 
-This is the mouse-maze event. The original PDF contains the sight diagrams, examples and tournament table. The static OpenAPI is available independently of a running round. These notes describe published rules; the first real recording will be our first server check. [PDF](../game_docs/DatsEscape.pdf) · [Extracted text](../contracts/rules-source.md) · [Wire schema](../contracts/openapi.yml)
+This is the mouse-maze event. The original PDF contains the sight diagrams, examples and tournament table. The static OpenAPI is available independently of a running round. These notes use the organisers’ rules revision of 11 December 2026 and observations from test rounds. [PDF](../game_docs/DatsEscape.pdf) · [Updated rules text](../contracts/rules-source.md) · [Wire schema](../contracts/openapi.yml)
 
 ## Round and commands
 
@@ -10,7 +10,7 @@ This is the mouse-maze event. The original PDF contains the sight diagrams, exam
 
 ## Map and movement
 
-- Five mice start together with 100 HP each (organisers, 2026-12-11; the rules text still says ten). The maze is circular, with peripheral spawns, two ring corridors and an exit in the centre. Mice cannot enter a spawn from outside. Remaining there from turn 11 costs 10% of max HP each turn. Leaving grants five turns of protection from other mice, ending on the mouse's first attack.
+- Five mice start together with 100 HP each. The maze is circular, with peripheral spawns, two ring corridors and an exit in the centre. Mice cannot enter a spawn from outside. Remaining there from turn 11 costs 10% of max HP each turn. Leaving grants five turns of protection from other mice, ending on the mouse's first attack.
 - Sight covers the forward 180°, including both sides. Walls and mice occlude what lies behind. A mouse facing along a wall edge also sees from the next cell forward. Only the resulting observation reveals terrain; intermediate positions on a route reveal nothing. `enemy[].seenBy` identifies the individual mice that can target each opponent.
 - A normal route has at most `speed` side-adjacent steps, base five. A gap, diagonal or excess length invalidates the entire route. A legal route stops before a wall, border or forbidden spawn. Mice can cross one another's intermediate cells. The final executed step sets facing; waiting keeps facing.
 - Resolve contested destinations simultaneously. Only a unique shortest remaining route keeps its endpoint. The others lose one step, or all contenders lose one on a tie for shortest. Repeat until stable. A stationary mouse keeps its cell. Resolve dashes separately from ordinary movement.
@@ -20,10 +20,16 @@ This is the mouse-maze event. The original PDF contains the sight diagrams, exam
 1. Trigger active stationary traps under mice, then apply spawn delay damage.
 2. Apply turns in place and healing. Cheese restores 50 HP per piece up to max HP. At full HP no cheese is spent.
 3. Resolve all dashes and their traps, then all hits simultaneously. A dash targets an enemy personally visible at the start. Its path ends with the original enemy cell, directly ahead of the attacker's preserved facing. Only steps to the stopping cell count toward range: eight normally, eleven for one cheese. Hits from front, side and rear deal 20, 30 and 50 HP. The next dash is available on N+4.
-4. Recall surviving mice if requested (PDF: at most three active at the start). Resolve ordinary movement and traps, then damage from rolling balls.
+4. Recall surviving mice if requested. Recall requires at most two of our mice on the map at the start of the turn. Resolve ordinary movement and traps, then damage from rolling balls.
 5. Survivors collect loot on their final cell, deposit coins on evacuation and leave the map. Finish expeditions, apply penalties, update timers and resources.
 
-Hatches interrupt movement and inflict 50% of max HP. Teleports interrupt and move the mouse to a free cell within radius ten. The PDF gives N+6 for rearming and four cells per turn for balls. The organisers confirm six cells per turn for balls, matching the first test round below. That round also supersedes the PDF hatch cooldown for the model. For balls, any intersection of the paths deals 75% of max HP. A cap absorbs one trap's damage, armor one enemy hit; boots add two steps, a belt adds two slots each for coins and cheese. Basic capacity is five coins and two cheese. A dead mouse drops its inventory in a bag. When no own mice remain, the squad waits five turns before attempting to respawn together.
+Hatches interrupt movement and inflict 50% of max HP. Teleports interrupt and move the mouse to a free cell within radius ten. The PDF gives N+6 for rearming. Balls move six cells per turn in both the current rules and the first test round below. That round also supersedes the PDF hatch cooldown for the model. For balls, any intersection of the paths deals 75% of max HP. A cap absorbs one trap's damage, armor one enemy hit; boots add two steps, a belt adds two slots each for coins and cheese. Basic capacity is five coins and two cheese. A dead mouse drops its inventory in a bag. When no own mice remain, the squad waits five turns before attempting to respawn together.
+
+## Arena observations
+
+- Each `coins` or `cheese` entry is one item at `[x, y]`. Ground equipment, including a single item, appears in `bags`. The current rules reveal a bag’s position from a distance and its remaining contents when one of our mice stands on it. Round `18513-cb8b3a` included zero-valued inventory fields on distant bags. Treat their contents as unknown until a mouse stands there.
+- Across 881 distinct recorded frames in that round, all 165 coin entries and 321 cheese entries had two coordinates. No frame included a top-level `boots`, `belts`, `armors` or `caps` field.
+- The server still sends `trapEvents` for traps triggered on the preceding move. For example, result frames 34, 57 and 60 of the same round carry ball events. Continue consuming the field when present and treat an omitted field as empty.
 
 ## Scoring and offline checks
 
