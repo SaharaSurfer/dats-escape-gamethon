@@ -986,6 +986,11 @@ func TestAWaypointOverridesPresetHealingAndLoot(t *testing.T) {
 		SetWaypoint("r66", cell{290, 300})
 		moves, _ := Plan(w, p, 100*time.Millisecond)
 		SetWaypoint("", cell{})
+		if _, debug := Plan(w, p, 100*time.Millisecond); !strings.Contains(
+			debug.Note, "waypoint [0,0] dropped") {
+			t.Fatalf("preset %v: note %q, want the dropped order named",
+				p, debug.Note)
+		}
 		if len(moves.Mice) != 1 || len(moves.Mice[0].Path) != 5 ||
 			moves.Mice[0].Path[4][0] != 295 || moves.Mice[0].Path[4][1] != 300 {
 			t.Fatalf("preset %v: moves %+v, want 5 steps west along row 300",

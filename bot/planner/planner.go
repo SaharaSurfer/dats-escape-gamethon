@@ -100,7 +100,10 @@ func Plan(
 		dest, destReach, destName = at, 0, "waypoint"
 		debug.Waypoint = at[:]
 	} else if p["raider"] != 0 {
-		return planRaider(w, p)
+		// The line that ends an order goes out with the raider's own.
+		moves, debug := planRaider(w, p)
+		debug.Note = note.String() + debug.Note
+		return moves, debug
 	}
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
