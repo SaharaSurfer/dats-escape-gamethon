@@ -103,7 +103,7 @@ func Plan(
 				f := newField(g, exit)
 				exitField = &f
 			}
-			path = exitField.descend(from, speed)
+			path = exitField.descend(g, from, speed)
 		}
 		if len(path) == 0 {
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
@@ -294,8 +294,10 @@ func newField(g grid, goal cell) field {
 }
 
 // descend is the path downhill from `from` toward the goal, up to steps
-// long, or nil when the goal is out of reach.
-func (f field) descend(from cell, steps int) []cell {
+// long, or nil when the goal is out of reach. Of equally short steps it
+// takes seen floor: an unseen side cell is often a wall, and a mouse
+// stopped by it stops the mice behind it too.
+func (f field) descend(g grid, from cell, steps int) []cell {
 	i := f.at(from)
 	if i < 0 {
 		return nil
@@ -306,17 +308,22 @@ func (f field) descend(from cell, steps int) []cell {
 	}
 	var path []cell
 	for c := from; len(path) < steps && d > 0; {
-		next := c
+		next, nd := c, d
 		for _, n := range neighbours(c) {
-			if j := f.at(n); j >= 0 && f.dist[j] >= 0 && f.dist[j] < d {
-				next, d = n, f.dist[j]
+			j := f.at(n)
+			if j < 0 || f.dist[j] < 0 || f.dist[j] >= d {
+				continue
+			}
+			if f.dist[j] < nd || next != c && f.dist[j] == nd &&
+				g.terrain[n] == model.Floor && g.terrain[next] != model.Floor {
+				next, nd = n, f.dist[j]
 			}
 		}
 		if next == c {
 			break
 		}
 		path = append(path, next)
-		c = next
+		c, d = next, nd
 	}
 	return path
 }

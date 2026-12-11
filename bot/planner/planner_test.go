@@ -95,3 +95,15 @@ func TestAvoidsBallSweep(t *testing.T) {
 		t.Fatal("mouse waits instead of walking around the sweep")
 	}
 }
+
+func TestPrefersSeenFloorOnTies(t *testing.T) {
+	// South of the exit, left and up are equally short. Up is seen floor;
+	// the unseen cell on the left proved a wall in round 18510-1e793d.
+	got := plan(t, `{"roundId":"r6","turnNo":1,
+		"mice":[{"id":"a","position":[460,500],"hp":100,"speed":5}],
+		"cells":[[460,499],[460,498]]}`)
+	path := got["a"]
+	if len(path) < 2 || path[0][0] != 460 || path[1][0] != 460 {
+		t.Fatalf("path %v, want two steps up the seen corridor first", path)
+	}
+}
