@@ -68,6 +68,8 @@ func (b *bot) run(ctx context.Context) {
 		send := time.Since(t)
 		if err != nil {
 			log.Printf("send: %v", err)
+		} else {
+			w.RecordMoves(moves)
 		}
 		played = a.turn
 

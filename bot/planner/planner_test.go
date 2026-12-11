@@ -61,3 +61,20 @@ func TestRimRadius(t *testing.T) {
 		}
 	}
 }
+
+func TestStepsOffBallLane(t *testing.T) {
+	// The mouse stands on the lane of a ball rolling right along row 50.
+	got := plan(t, `{"roundId":"r5","turnNo":1,
+		"mice":[{"id":"a","position":[52,50],"hp":100,"speed":5}],
+		"traps":[{"type":"ball","active":true,"position":[50,50],
+			"facing":"right"}]}`)
+	path := got["a"]
+	if len(path) == 0 {
+		t.Fatal("mouse waits on the ball's lane")
+	}
+	for _, c := range path {
+		if c[1] == 50 && c[0] >= 50 && c[0] <= 56 {
+			t.Fatalf("path %v stays on the lane", path)
+		}
+	}
+}

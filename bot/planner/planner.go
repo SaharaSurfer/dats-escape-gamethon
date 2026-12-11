@@ -163,6 +163,12 @@ func Plan(
 		}
 		moves.Mice = append(moves.Mice, cmd)
 	}
+	spawns.sent = map[string][]cell{}
+	for _, m := range moves.Mice {
+		for _, c := range m.Path {
+			spawns.sent[m.Id] = append(spawns.sent[m.Id], cell{c[0], c[1]})
+		}
+	}
 	return moves, Debug{Note: note.String()}
 }
 
@@ -173,17 +179,19 @@ type grid struct {
 	hazard  map[cell]bool
 }
 
-// hazards are the cells that hurt a mouse this turn. D14: a ball hits any
-// mouse whose path crosses its sweep, so the sweep is banned. D13: an armed
-// hatch or teleport we know of is banned.
+// hazards are the cells that hurt or stop a mouse this turn. D14: a ball
+// hits any mouse whose path crosses its sweep, seen or projected, so the
+// sweep is banned. D13: an armed hatch or teleport we know of is banned. A
+// spawn cell stops any mouse that has left its spawn.
 func hazards(w *model.World) map[cell]bool {
 	h := map[cell]bool{}
+	for _, b := range w.Balls {
+		for _, c := range w.BallDanger(b) {
+			h[c] = true
+		}
+	}
 	for _, t := range w.State.Traps {
-		if t.Type == "ball" {
-			for _, c := range w.BallPath(t) {
-				h[c] = true
-			}
-		} else if t.Active && len(t.Position) == 2 {
+		if t.Type != "ball" && t.Active && len(t.Position) == 2 {
 			h[cell(t.Position)] = true
 		}
 	}
@@ -192,7 +200,34 @@ func hazards(w *model.World) map[cell]bool {
 			h[c] = true
 		}
 	}
+	for c := range spawnCells(w) {
+		h[c] = true
+	}
 	return h
+}
+
+// spawns remembers, for one round, the spawn cells the server stopped our
+// mice at and the paths we sent last turn.
+var spawns struct {
+	round string
+	cells map[cell]bool
+	sent  map[string][]cell
+}
+
+// spawnCells are the cells a mouse that has left its spawn may not enter.
+// A move result with reason "spawn" after s steps names the cell at
+// index s of the path we sent that mouse.
+func spawnCells(w *model.World) map[cell]bool {
+	if spawns.round != w.State.RoundId {
+		spawns.round, spawns.cells = w.State.RoundId, map[cell]bool{}
+	}
+	for _, r := range w.State.Moves {
+		p := spawns.sent[r.MouseId]
+		if r.Reason == "spawn" && r.Steps < len(p) {
+			spawns.cells[p[r.Steps]] = true
+		}
+	}
+	return spawns.cells
 }
 
 // open reports whether a mouse may try to step on c: anything not known to
@@ -298,8 +333,12 @@ func (f field) descend(from cell, steps int) []cell {
 	if i < 0 {
 		return nil
 	}
+	d := f.dist[i]
+	if d < 0 {
+		d = math.MaxInt32 // on a hazard: any reachable neighbour is downhill
+	}
 	var path []cell
-	for c, d := from, f.dist[i]; len(path) < steps && d > 0; {
+	for c := from; len(path) < steps && d > 0; {
 		next := c
 		for _, n := range neighbours(c) {
 			if j := f.at(n); j >= 0 && f.dist[j] >= 0 && f.dist[j] < d {
