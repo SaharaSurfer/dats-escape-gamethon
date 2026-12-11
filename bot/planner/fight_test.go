@@ -53,35 +53,15 @@ func TestNoFrontalDashUnlessItKills(t *testing.T) {
 	}
 }
 
-func TestFlanksBehindAnEnemy(t *testing.T) {
-	// The attacker faces up from [20,20]; the mouse, facing down, is below
-	// and to the side, out of its view, and has no dash but a frontal one.
-	// It ends two cells below the enemy facing up.
-	got := planMoves(t, `{"roundId":"f3","turnNo":1,
-		"mice":[{"id":"a","position":[17,23],"hp":100,"speed":5,
-			"facing":"down","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[20,20],"hp":100,"facing":"up",
-			"dashCooldown":2,"seenBy":["a"]}]}`)
-	p := got["a"].Path
-	n := len(p)
-	if n < 2 || p[n-1][0] != 20 || p[n-1][1] <= 20 || p[n-2][1] != p[n-1][1]+1 {
-		t.Fatalf("path %v, want to end below [20,20] stepping up", p)
-	}
-	for _, c := range p {
-		if c[1] <= 20 {
-			t.Fatalf("path %v enters the enemy's view", p)
-		}
-	}
-}
-
-func TestCarrierDoesNotFight(t *testing.T) {
+func TestCarrierStrikesBackAtAnAttacker(t *testing.T) {
+	// D9: a carrier fights only to defend itself.
 	got := planMoves(t, `{"roundId":"f4","turnNo":1,
 		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1,"coins":3}}],
 		"enemy":[{"id":"x","position":[12,10],"hp":100,"facing":"right",
 			"dashCooldown":2,"seenBy":["a"]}]}`)
-	if got["a"].Target != "" {
-		t.Fatalf("carrier dashes: %+v", got["a"])
+	if got["a"].Target != "x" {
+		t.Fatalf("command %+v, want the carrier to strike back", got["a"])
 	}
 }
 
@@ -99,12 +79,13 @@ func TestLeavesAPassingEnemyAlone(t *testing.T) {
 }
 
 func TestDashesAtAnIdleEnemy(t *testing.T) {
-	// The enemy stands on [15,10] two turns running: a free kill.
+	// The enemy stands on [15,10] two turns running, and one hit in the
+	// back kills it: a free kill.
 	w := model.NewWorld()
 	const state = `{"roundId":"f6","turnNo":%d,
 		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+		"enemy":[{"id":"x","position":[15,10],"hp":50,"facing":"right",
 			"seenBy":["a"]}]}`
 	var moves game.Moves
 	for turn := 1; turn <= 2; turn++ {
@@ -131,5 +112,26 @@ func TestSideHitOnAnAttacker(t *testing.T) {
 	}
 	if a := planMoves(t, fmt.Sprintf(state, 2))["a"]; a.Target != "x" {
 		t.Fatalf("command %+v, want a side hit on the attacker", a)
+	}
+}
+
+func TestLeavesAnIdleEnemyItCannotKill(t *testing.T) {
+	// The enemy stands still with its back open, but one hit leaves it
+	// alive, so the mouse walks on.
+	w := model.NewWorld()
+	const state = `{"roundId":"f8","turnNo":%d,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+			"seenBy":["a"]}]}`
+	var moves game.Moves
+	for turn := 1; turn <= 2; turn++ {
+		if err := w.Update(json.RawMessage(fmt.Sprintf(state, turn))); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ = Plan(w, nil, 100*time.Millisecond)
+	}
+	if a := moves.Mice[0]; a.Target != "" {
+		t.Fatalf("command %+v, want no attack on a mouse it cannot kill", a)
 	}
 }

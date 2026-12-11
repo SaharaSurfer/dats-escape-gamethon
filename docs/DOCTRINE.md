@@ -41,7 +41,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:247`; a round is about 900 turns, `:64`.
 - Status: guess.
-- Served by: end-game stage (to build).
+- Served by: the planner heads for the exit first and takes cheese and coins only when the detour adds at most `lootDetour` cells, our human's call (2026-12-12); end-game stage (to build).
 
 ### The centre
 
@@ -55,7 +55,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:236` the penalty; `:98` the drop on death.
 - Status: guess. Open: a bag over a mouse's free capacity may be only partly picked up.
-- Served by: `fighter` in `bot/planner/fight.go` (no coins, over half HP); bag pickup term (to build).
+- Served by: `fighter` in `bot/planner/fight.go` (no coins, over half HP) takes free kills; any mouse over half HP strikes back at an attacker; bag pickup term (to build).
 
 **D7. Reach the exit in one move from cover, or dash there.** Dashes and hits resolve before ordinary moves, so a mouse cannot dodge a hit by moving that turn. A carrier waits out of every enemy's view within one move of the exit, then enters. Or it dashes at an enemy near the exit: a dash covers 8 cells, 11 with cheese, against a move's 5, so it lands next to the exit and escapes the next turn.
 
@@ -67,19 +67,19 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:177-180`; `:130`, `:139`; vision is 180° forward, `:79`.
 - Status: guess.
-- Served by: `flank` in `bot/planner/fight.go` walks out of the enemy's view to a cell behind it, arriving with its facing, and `dash` strikes only its back unless the hit kills; turn-to-threat move (to build).
+- Served by: `dash` in `bot/planner/fight.go` never strikes an attacker's front unless the hit kills; turn-to-threat move (to build). `flank` was removed on 2026-12-12: fights no longer pull mice off the way to the exit.
 
 **D9. Hunt in pairs from behind.** Two hits from behind kill in one turn; one mouse from the front needs five hits, with a cooldown of 4 turns between dashes.
 
 - Evidence: `:180-183`; `:231-233` the kill point goes to the team with the single largest damage.
 - Status: guess.
-- Served by: `dash` bans frontal dashes unless they kill, and side dashes unless they kill or strike an attacker; attack-together term (to build).
+- Served by: `dash` fights only to defend: it strikes an enemy attacking our mice, or an idle one only when the hit kills; attack-together term (to build).
 
 **D10. Hunt the loaded enemy, or the weakest one close by.** Score each target by the coins it carries, and by how few hits it needs when it is within reach.
 
 - Evidence: `:89` visible HP and cargo; `:98` the drop on death.
 - Status: guess.
-- Served by: `targets` leaves every enemy alone except one standing still since last turn (a free kill) or one that has dashed within reach of our mice (an attacker), our human's call (2026-12-12); `dash` prefers a kill, then the bigger hit, then the target carrying most coins.
+- Served by: `targets` leaves every enemy alone except one that has dashed within reach of our mice (an attacker) or one standing still since last turn (a free kill when the hit kills), our human's call (2026-12-12); `dash` prefers a kill, then the bigger hit, then the target carrying most coins.
 
 **D11. Armour and caps protect carriers first; fighters may wear armour.** Armour absorbs one hit from an enemy mouse, a cap one trap. On a carrier, either protects up to 105 points; on a fighter, armour wins a trade.
 

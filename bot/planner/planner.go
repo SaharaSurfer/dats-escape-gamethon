@@ -62,12 +62,10 @@ var exit = cell{game.ExitCenter, game.ExitCenter}
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
 //
-// An empty, healthy mouse fights only an idle enemy or one attacking our
-// mice: it dashes at its back, or flanks it to get there (D6, D8, D9, D10).
-// Each mouse stocks a piece of cheese (D16), then walks to the nearest
-// visible coin while it has room (D1). Otherwise the leader heads for the
-// exit and the squad follows it in one column (D17). D12: walking off at
-// once leaves the spawn.
+// The squad heads for the exit in one column behind its leader (D4, D17),
+// picking up cheese (D16) and coins (D1) only on the way. A healthy mouse
+// dashes only at an enemy attacking our mice, or at an idle one the hit
+// kills (D9, D10). D12: walking off at once leaves the spawn.
 func Plan(
 	w *model.World,
 	p Preset,
@@ -145,10 +143,18 @@ func Plan(
 		if speed == 0 {
 			speed = baseSpeed
 		}
+		toExit := func() *field {
+			if exitFields[carrier] == nil {
+				f := newField(mg, exit, game.ExitRadius)
+				exitFields[carrier] = &f
+			}
+			return exitFields[carrier]
+		}
 		var path []cell
 		var loot map[cell]bool
-		goal := "flank"
-		if fighter(mo) {
+		var goal string
+		// D9: fight only to defend, or for a free kill.
+		if mo.Hp > maxHP-cheeseHeal {
 			if cmd := dash(g, mo, from, targets, ends); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
@@ -160,17 +166,18 @@ func Plan(
 				moves.Mice = append(moves.Mice, *cmd)
 				continue
 			}
-			path = flank(g, from, targets)
 		}
-		// D17: the others keep their place in the column and pick up only
-		// loot beside it.
+		// D4: the exit comes first; loot only on the way there. D17: the
+		// others keep their place in the column and pick up only loot
+		// beside it.
 		reach := func(loot map[cell]bool) map[cell]bool {
+			loot = onTheWay(loot, *toExit(), from)
 			if isLeader {
 				return loot
 			}
 			return within(loot, leader, formationSpread)
 		}
-		if path == nil && mo.Pocket.Cheese == 0 {
+		if mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
 			path = nearest(mg, from, reach(cheese), lootSearchNodes) // D16
 		}
@@ -181,7 +188,7 @@ func Plan(
 		var end cell
 		if path != nil {
 			end = path[len(path)-1]
-			delete(loot, end) // D3: one mouse per coin or cheese; nil for a flank
+			delete(loot, end) // D3: one mouse per coin or cheese
 		} else if !isLeader {
 			goal, end = "follow", leader
 			path = nearest(mg, from, map[cell]bool{leader: true},
@@ -189,18 +196,14 @@ func Plan(
 		}
 		if path == nil {
 			goal, end = "exit", exit
-			if exitFields[carrier] == nil {
-				f := newField(mg, exit, game.ExitRadius)
-				exitFields[carrier] = &f
-			}
-			path = exitFields[carrier].descend(mg, from, speed)
+			path = toExit().descend(mg, from, speed)
 		}
 		if len(path) == 0 {
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
 			continue
 		}
 		path = path[:min(len(path), speed)]
-		if isLeader && lagging && goal != "flank" {
+		if isLeader && lagging {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
@@ -254,6 +257,28 @@ const (
 )
 
 func manhattan(a, b cell) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
+
+// lootDetour is how many cells longer than the straight way to the exit a
+// detour for loot may make the trip.
+const lootDetour = 6
+
+// onTheWay is the loot a mouse on from can pick up on its way to the exit
+// costing at most lootDetour more, judged by straight-line distance to it.
+func onTheWay(loot map[cell]bool, f field, from cell) map[cell]bool {
+	way := map[cell]bool{}
+	i := f.at(from)
+	if i < 0 || f.dist[i] < 0 {
+		return way
+	}
+	for l := range loot {
+		j := f.at(l)
+		if j >= 0 && f.dist[j] >= 0 &&
+			manhattan(from, l)+int(f.dist[j]-f.dist[i]) <= lootDetour {
+			way[l] = true
+		}
+	}
+	return way
+}
 
 // within is the loot no farther than r from c.
 func within(loot map[cell]bool, c cell, r int) map[cell]bool {

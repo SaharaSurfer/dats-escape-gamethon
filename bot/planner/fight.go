@@ -14,8 +14,6 @@ const (
 	frontHit   = 20
 	sideHit    = 30
 	backHit    = 50
-	// flankDepth is how many cells behind an enemy a flanker may stop.
-	flankDepth = 3
 )
 
 // dirs maps a facing to its unit step. Recordings of round 18510 confirm
@@ -54,9 +52,9 @@ var foes struct {
 	hostile map[string]bool
 }
 
-// targets are the enemies our mice may fight: one standing still since last
-// turn, a free kill, or one that has dashed within reach of our mice, so
-// is attacking them. Every other enemy is left alone.
+// targets are the enemies our mice may fight: one that has dashed within
+// reach of our mice, so is attacking them, or one standing still since last
+// turn, a free kill. Every other enemy is left alone.
 func targets(w *model.World) []game.DtoEnemyMouse {
 	s := &w.State
 	if foes.round != s.RoundId {
@@ -88,8 +86,7 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 
 // dash is the best dash attack mo can make this turn, or nil. The head
 // keeps its facing through a dash, so mo strikes from the cell just short
-// of the target along its own facing. D9: only a hit in the back or a kill,
-// or a side hit on an attacker; otherwise flank first.
+// of the target along its own facing. D9: only to defend, or for a kill.
 // D10: of equal hits, take the target that carries most coins.
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	ends map[cell]bool) *game.CommandMouse {
@@ -110,9 +107,10 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 		}
 		dmg := hit(mo.Facing, e.Facing)
 		kill := dmg >= e.Hp
-		// An attacker is struck back from any side but the front.
-		if dmg == frontHit && !kill ||
-			dmg == sideHit && !kill && !foes.hostile[e.Id] {
+		// An attacker is struck back from any side but the front; an idle
+		// enemy only by an empty mouse whose hit kills it (D6).
+		if foes.hostile[e.Id] && dmg == frontHit && !kill ||
+			!foes.hostile[e.Id] && (!kill || !fighter(mo)) {
 			continue
 		}
 		target := cell(e.Position)
@@ -143,50 +141,6 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 		best = &cmd
 	}
 	return best
-}
-
-// flank is the path toward a cell just behind the nearest visible enemy,
-// arriving with its facing, so the next turn's dash hits its back (D8).
-// The route avoids every cell the enemy sees within its dash range: its
-// forward half, sides included.
-func flank(g grid, from cell, enemies []game.DtoEnemyMouse) []cell {
-	seen := g
-	seen.hazard = map[cell]bool{}
-	for c := range g.hazard {
-		seen.hazard[c] = true
-	}
-	approach := map[cell]cell{} // cell before the last step -> the last
-	for _, e := range enemies {
-		d, ok := dirs[e.Facing]
-		if len(e.Position) != 2 || e.Hp <= 0 || !ok {
-			continue
-		}
-		t := cell(e.Position)
-		for dx := -dashRange - 1; dx <= dashRange+1; dx++ {
-			for dy := -dashRange - 1; dy <= dashRange+1; dy++ {
-				if abs(dx)+abs(dy) <= dashRange+1 && dx*d[0]+dy*d[1] >= 0 {
-					seen.hazard[cell{t[0] + dx, t[1] + dy}] = true
-				}
-			}
-		}
-		for k := 1; k <= flankDepth; k++ {
-			approach[add(t, d, -k-1)] = add(t, d, -k)
-		}
-	}
-	goals := map[cell]bool{}
-	for c, last := range approach {
-		if open(seen, c) && open(seen, last) {
-			goals[c] = true
-		}
-	}
-	if goals[from] {
-		return []cell{approach[from]}
-	}
-	path := nearest(seen, from, goals, lootSearchNodes)
-	if path == nil {
-		return nil
-	}
-	return append(path, approach[path[len(path)-1]])
 }
 
 func abs(x int) int {

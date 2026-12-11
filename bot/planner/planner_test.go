@@ -258,3 +258,20 @@ func TestCarrierKeepsToWalkedCells(t *testing.T) {
 		}
 	}
 }
+
+func TestPicksUpLootOnlyOnTheWay(t *testing.T) {
+	// D4: the exit lies south-east. A coin 10 cells behind is left; one
+	// ahead on the way is taken.
+	got := plan(t, `{"roundId":"r16","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,"pocket":{"cheese":1}}],
+		"coins":[[290,300,1]]}`)
+	if a := got["a"]; len(a) == 0 || a[0][0] < 300 {
+		t.Fatalf("path %v turns back for the coin", a)
+	}
+	got = plan(t, `{"roundId":"r17","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,"pocket":{"cheese":1}}],
+		"coins":[[290,300,1],[302,301,1]]}`)
+	if a := got["a"]; len(a) != 3 || a[2][0] != 302 || a[2][1] != 301 {
+		t.Fatalf("path %v, want 3 steps to the coin on [302,301]", a)
+	}
+}
