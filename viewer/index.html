@@ -63,6 +63,12 @@
       #mismatches {
         color: #ff8a80;
       }
+      #map {
+        cursor: grab;
+      }
+      #map.dragging {
+        cursor: grabbing;
+      }
       #timing {
         display: block;
         margin: 6px;
@@ -88,7 +94,10 @@
       <input id="slider" type="range" min="0" max="0" value="0" />
       <button id="live">follow live</button>
       <span id="turn"></span>
-      <span id="zoom" title="wheel: zoom, double click: reset"></span>
+      <span
+        id="zoom"
+        title="wheel: zoom, drag: pan, double click: reset"
+      ></span>
     </header>
     <main>
       <canvas id="map" width="800" height="800"></canvas>

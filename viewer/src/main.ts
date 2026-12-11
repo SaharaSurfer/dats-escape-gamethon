@@ -369,6 +369,37 @@ canvas.ondblclick = () => {
   view.center = undefined;
   show();
 };
+// Drag pans the viewport: the centre cell moves opposite the pointer by
+// the drag distance measured in cells, so the map follows the hand. With
+// no explicit centre yet, it starts from the bounds' middle, the same one
+// draw() would pick.
+let drag: { x: number; y: number } | undefined;
+canvas.onpointerdown = (e) => {
+  if (!memory.bounds()) return;
+  canvas.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY };
+  canvas.classList.add("dragging");
+};
+canvas.onpointermove = (e) => {
+  if (!drag) return;
+  const b = memory.bounds();
+  if (!b) return;
+  const rect = canvas.getBoundingClientRect();
+  const dx = ((e.clientX - drag.x) * canvas.width) / rect.width;
+  const dy = ((e.clientY - drag.y) * canvas.height) / rect.height;
+  drag = { x: e.clientX, y: e.clientY };
+  view.center ??= [b.minX + b.w / 2, b.minY + b.h / 2];
+  const { cell } = transform(canvas, b, view);
+  view.center[0] -= dx / cell;
+  view.center[1] -= dy / cell;
+  show();
+};
+const dragEnd = () => {
+  drag = undefined;
+  canvas.classList.remove("dragging");
+};
+canvas.onpointerup = dragEnd;
+canvas.onpointercancel = dragEnd;
 slider.oninput = () => {
   following = false;
   show();
