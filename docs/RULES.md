@@ -39,6 +39,11 @@ Hatches interrupt movement and inflict 50% of max HP. Teleports interrupt and mo
 - A ball moved six cells between frames 148 and 149 and between 241 and 242. The wall at [666,772] reflected a ball immediately: [667,772] facing left in 177 became [673,772] facing right in 178. The disarmed ball on row 824 changed position and facing between 194 and 197.
 - Ball-hit deaths appear in frames 180 at [671,764], 208 at [663,804] and 223 at [671,772]. The first two lanes had visible balls in the preceding frame. The third did not: row 772 was last observed in frame 178. The last known lane still matters when a ball disappears from `traps`.
 
+## Recorded identity and combat evidence
+
+- An enemy ID can reappear after a visibility gap. In round `18511-3736ab`, file `163719`, enemy `46ed243d` is visible in frames 729 and 731 and absent in 730. Nearby sightings can belong to different teams: `939497b0` at (381,22) in 723 and `3c006a27` at (383,21) in 724 have different team IDs. Use the actual IDs for visible targets and exact-ID reconnection. Position alone does not establish identity.
+- In `18512-a857d0`, plan 3 lost spawn immunity even though the dash stopped at a spawn boundary and missed (own counter 3→0). At plan 8 the enemy at (884,388) turned in place before the hit: the team log records a front hit for 20. The log gives incoming hit side, damage and source cell; identify the attacker separately when visible. [Combat ledger](../model/analysis/combat-18512.md)
+
 ## Open questions
 
 - **OQ1 — Round availability.** Which HTTP response/code identifies an inactive arena? BotZone provisionally treats a non-200 arena reply or a missing `roundId` as no playable round; transport, authentication and rate-limit failures can produce similar symptoms. Affects `bot/game.go`. Check with the first test round.
