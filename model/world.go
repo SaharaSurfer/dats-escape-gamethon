@@ -103,7 +103,7 @@ func (w *World) Update(raw json.RawMessage) error {
 	if err := next.observeWalked(); err != nil {
 		return err
 	}
-	next.updateBalls(w.State.TurnNo)
+	next.updateBalls(w)
 	*w = next
 	return nil
 }

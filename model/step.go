@@ -31,10 +31,22 @@ func (w *World) BallPath(ball game.DtoVisibleTrap) []Cell {
 	if ball.Type != "ball" || !ball.Active || len(ball.Position) != 2 {
 		return nil
 	}
-	return w.ballMotion(ball)
+	return w.ballMotion(ball, w.laneFor(ball))
 }
 
-func (w *World) ballMotion(ball game.DtoVisibleTrap) []Cell {
+func (w *World) laneFor(ball game.DtoVisibleTrap) *ballLane {
+	if ball.Type == "ball" && len(ball.Position) == 2 {
+		for _, t := range w.Balls {
+			if t.Current.Facing == ball.Facing &&
+				Cell(t.Current.Position) == Cell(ball.Position) {
+				return t.lane
+			}
+		}
+	}
+	return nil
+}
+
+func (w *World) ballMotion(ball game.DtoVisibleTrap, lane *ballLane) []Cell {
 	if ball.Type != "ball" || len(ball.Position) != 2 {
 		return nil
 	}
@@ -42,15 +54,16 @@ func (w *World) ballMotion(ball game.DtoVisibleTrap) []Cell {
 		if dir.name != ball.Facing {
 			continue
 		}
+		axis := laneAxis(dir.name)
 		pos, delta := Cell(ball.Position), dir.delta
 		path := []Cell{pos}
 		for range ballSpeed {
 			next := Cell{pos[0] + delta[0], pos[1] + delta[1]}
-			if w.Terrain[next] == Wall {
+			if lane.terrain(w, next, axis) == Wall {
 				// Confirmed at the wall on turns 177–178 of round 18510.
 				delta = Cell{-delta[0], -delta[1]}
 				next = Cell{pos[0] + delta[0], pos[1] + delta[1]}
-				if w.Terrain[next] == Wall {
+				if lane.terrain(w, next, axis) == Wall {
 					break
 				}
 			}
@@ -135,9 +148,9 @@ func Step(w *World, moves game.Moves, _ *rand.Rand) *World {
 	next.State.TrapEvents = nil
 	next.State.Traps = slices.Clone(w.State.Traps)
 	for i, ball := range next.State.Traps {
-		next.State.Traps[i] = w.advance(ball)
+		next.State.Traps[i] = w.advance(ball, w.laneFor(ball))
 	}
-	next.Balls = w.projectBalls(1)
+	next.Balls = w.projectBalls(w.State.TurnNo, next.State.TurnNo, nil)
 	next.State.Mice = slices.Clone(w.State.Mice)
 	commands := map[string]game.CommandMouse{}
 	if moves.RoundId == w.State.RoundId && moves.TurnNo == w.State.TurnNo &&

@@ -1,6 +1,7 @@
 package model
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
@@ -131,5 +132,102 @@ func TestUnseenBallLaneCrossesUnknownUntilWallOrReach(t *testing.T) {
 	}
 	if !slices.Equal(w.BallDanger(track), w.BallPath(b)) {
 		t.Fatal("widened a predictable sweep")
+	}
+}
+
+func TestResightedBallTurnaround(t *testing.T) {
+	// Round 18516: without the earlier downwards sighting at y=730,
+	// both y=723 (one bounce) and y=730 (three bounces) fit 656 -> 660.
+	for _, earlier := range []bool{false, true} {
+		w := NewWorld()
+		record := func(turn int, ball string) {
+			t.Helper()
+			raw := fmt.Sprintf(`{"roundId":"r","turnNo":%d,
+				"cells":[[255,733],[255,734],[255,735],[255,736],[255,737]],
+				"walls":[[255,738]],"traps":[%s]}`, turn, ball)
+			if err := w.Update([]byte(raw)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		sight := func(turn, y int, facing string) {
+			record(turn, fmt.Sprintf(`{"type":"ball","active":true,
+				"position":[255,%d],"facing":"%s"}`, y, facing))
+		}
+		if earlier {
+			sight(636, 730, "down")
+		}
+		sight(656, 736, "up")
+		sight(660, 734, "down")
+		if w.Balls[0].lane.closedLo != earlier {
+			t.Fatalf("bad inference %+v", w.Balls[0])
+		}
+		if !earlier {
+			continue
+		}
+		if w.Terrain[Cell{255, 722}] != Unknown {
+			t.Fatal("inferred wall in observed terrain")
+		}
+		record(663, "")
+		tr := w.Balls[0]
+		if Cell(tr.Current.Position) != (Cell{255, 724}) ||
+			tr.Current.Facing != "down" {
+			t.Fatal(tr.Current)
+		}
+		if slices.Contains(w.BallDanger(tr), Cell{255, 734}) {
+			t.Fatal(w.BallDanger(tr))
+		}
+	}
+}
+
+func TestBallCannotReturnThroughKnownFloorTooSoon(t *testing.T) {
+	w := NewWorld()
+	w.Terrain = map[Cell]Terrain{}
+	for x := 11; x <= 18; x++ {
+		w.Terrain[Cell{x, 20}] = Floor
+	}
+	w.State.TurnNo = 5
+	b := game.DtoVisibleTrap{Type: "ball", Position: []int{10, 20},
+		Facing: "right"}
+	p := w.BallDanger(BallTrack{LastSeen: b, SeenTurn: 4})
+	// It has 6..12 steps since the sighting. The earliest bounce is at x=18.
+	if len(p) != 9 || p[0] != (Cell{14, 20}) || p[8] != (Cell{22, 20}) {
+		t.Fatal(p)
+	}
+}
+
+func TestNewlySeenWallCorrectsProjectedBall(t *testing.T) {
+	w := NewWorld()
+	for _, raw := range []string{
+		`{"roundId":"r","turnNo":1,"traps":[{"type":"ball",
+			"position":[20,20],"active":true,"facing":"right"}]}`,
+		`{"roundId":"r","turnNo":2}`,
+		`{"roundId":"r","turnNo":3,"walls":[[24,20]]}`,
+	} {
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := w.Balls[0].Current
+	if Cell(got.Position) != (Cell{14, 20}) || got.Facing != "left" {
+		t.Fatal(got)
+	}
+}
+
+func TestAmbiguousBallMatchDoesNotTransferInferredEnd(t *testing.T) {
+	w := NewWorld()
+	for _, raw := range []string{
+		`{"roundId":"r","turnNo":8,"traps":[
+			{"type":"ball","facing":"right","position":[20,30]},
+			{"type":"ball","facing":"right","position":[24,30]}]}`,
+		`{"roundId":"r","turnNo":9,"traps":[
+			{"type":"ball","facing":"left","position":[22,30]}]}`,
+	} {
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	l := w.Balls[0].lane
+	if l.closedLo || l.closedHi || l.lo != 22 || l.hi != 23 {
+		t.Fatalf("ambiguous sighting inherited %+v", l)
 	}
 }
