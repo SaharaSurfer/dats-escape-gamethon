@@ -980,7 +980,8 @@ func remembered(s *game.State) (coins, bags map[cell]bool) {
 		}
 		body := game.DtoLootBag{Coins: mo.Pocket.Coins,
 			Cheese: mo.Pocket.Cheese, Armor: mo.Equipment.Armor,
-			Belt: mo.Equipment.Belt, Boots: mo.Equipment.Boots}
+			Belt: mo.Equipment.Belt, Boots: mo.Equipment.Boots,
+			Cap: mo.Equipment.Cap}
 		if at := cell(r.Position); !empty(body) {
 			seen.bags[at], seen.holds[at] = true, body
 			delete(seen.opened, at)
@@ -1002,7 +1003,7 @@ func remembered(s *game.State) (coins, bags map[cell]bool) {
 // empty is a bag that shows nothing in it: an emptied one, or one seen
 // from afar.
 func empty(b game.DtoLootBag) bool {
-	return b.Coins+b.Cheese+b.Armor+b.Belt+b.Boots == 0
+	return b.Coins+b.Cheese+b.Armor+b.Belt+b.Boots+b.Cap == 0
 }
 
 // wants is whether mo can use something of what the bag holds; a bag
@@ -1012,7 +1013,8 @@ func wants(mo game.DtoMouse, b game.DtoLootBag) bool {
 	return empty(b) ||
 		b.Coins > 0 && mo.Pocket.Coins < coinCapacity+beltBonus*e.Belt ||
 		b.Cheese > 0 && mo.Pocket.Cheese < cheeseCapacity+beltBonus*e.Belt ||
-		b.Armor > e.Armor || b.Belt > e.Belt || b.Boots > e.Boots
+		b.Armor > e.Armor || b.Belt > e.Belt || b.Boots > e.Boots ||
+		b.Cap > e.Cap
 }
 
 // trail remembers, for one round, the last turn our mice walked each cell.

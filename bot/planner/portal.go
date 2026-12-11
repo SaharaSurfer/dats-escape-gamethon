@@ -223,7 +223,8 @@ func portalLoot(s *game.State, m game.DtoMouse) map[cell]bool {
 	for _, bag := range s.Bags {
 		if len(bag.Position) == 2 && (wantCoins && bag.Coins > 0 ||
 			wantCheese && bag.Cheese > 0 || e.Armor == 0 && bag.Armor > 0 ||
-			e.Boots == 0 && bag.Boots > 0 || e.Belt == 0 && bag.Belt > 0) {
+			e.Boots == 0 && bag.Boots > 0 || e.Belt == 0 && bag.Belt > 0 ||
+			e.Cap == 0 && bag.Cap > 0) {
 			loot[cell(bag.Position)] = true
 		}
 	}

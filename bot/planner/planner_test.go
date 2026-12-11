@@ -999,6 +999,20 @@ func TestFittestMouseLeads(t *testing.T) {
 	}
 }
 
+func TestComesBackForACapInABag(t *testing.T) {
+	// A bag one of ours has stood on shows a cap alone: a mouse without
+	// one ends its move on it, a mouse wearing one walks on.
+	for capOn, steps := range map[int]int{0: 3, 1: 5} {
+		got := plan(t, fmt.Sprintf(`{"roundId":"r77-%d","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"coins":5,"cheese":2},"equipment":{"cap":%d}}],
+			"bags":[{"position":[301,302],"cap":1}]}`, capOn, capOn))
+		if a := got["a"]; len(a) != steps {
+			t.Fatalf("cap %d: path %v, want %d steps", capOn, a, steps)
+		}
+	}
+}
+
 func TestMostGearedMouseLeads(t *testing.T) {
 	// D17: b wears two pieces and leads, though a has more HP and c wears
 	// a cap alone.
