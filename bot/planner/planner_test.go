@@ -946,13 +946,16 @@ func TestLoneMoverWalksRoundItsMates(t *testing.T) {
 	}
 }
 
-func TestAWaypointOverridesPresetHealingAndLoot(t *testing.T) {
-	// A wounded mouse with cheese and a coin one cell aside walks
-	// straight to the waypoint, under RAIDER as under the column.
+func TestAWaypointOverridesPresetAndLootButNotHealing(t *testing.T) {
+	// A mouse with a coin one cell aside walks straight to the waypoint,
+	// under RAIDER as under the column; a wounded one with cheese eats
+	// first.
 	for _, p := range []Preset{nil, {"raider": 1}} {
 		w := model.NewWorld()
 		err := w.Update(json.RawMessage(`{"roundId":"r66","turnNo":1,
-			"mice":[{"id":"a","position":[300,300],"hp":50,"speed":5,
+			"mice":[{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":1}},
+				{"id":"b","position":[302,300],"hp":80,"speed":5,
 				"pocket":{"cheese":1}}],
 			"coins":[[299,301]]}`))
 		if err != nil {
@@ -966,10 +969,11 @@ func TestAWaypointOverridesPresetHealingAndLoot(t *testing.T) {
 			t.Fatalf("preset %v: note %q, want the dropped order named",
 				p, debug.Note)
 		}
-		if len(moves.Mice) != 1 || len(moves.Mice[0].Path) != 5 ||
-			moves.Mice[0].Path[4][0] != 295 || moves.Mice[0].Path[4][1] != 300 {
-			t.Fatalf("preset %v: moves %+v, want 5 steps west along row 300",
-				p, moves.Mice)
+		if len(moves.Mice) != 2 || len(moves.Mice[0].Path) != 5 ||
+			moves.Mice[0].Path[4][0] != 295 ||
+			moves.Mice[0].Path[4][1] != 300 || moves.Mice[1].Heal != 1 {
+			t.Fatalf("preset %v: moves %+v, want a 5 steps west along "+
+				"row 300 and b eating", p, moves.Mice)
 		}
 	}
 }

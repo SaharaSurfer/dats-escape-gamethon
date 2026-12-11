@@ -261,12 +261,12 @@ func Plan(
 		col := column[i]
 		isLeader := i == head[col]
 		leader := led[col]
-		// D16: a hatch takes half of max HP, so heal before the next one
-		// can kill; at this HP no piece of cheese is wasted.
+		// D16: a hatch takes half of max HP and a ball three quarters, so a
+		// mouse below full HP eats before it moves, under a waypoint order
+		// too (our human, 2026-12-12).
 		// D14: a ball crushes a mouse that eats on its sweep (same round,
 		// turn 827, twice), so there it moves first.
-		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 &&
-			!g.hazard[from] && !marching {
+		if mo.Hp < maxHP && mo.Pocket.Cheese > 0 && !g.hazard[from] {
 			ends[from] = true
 			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
 			moves.Mice = append(moves.Mice,
