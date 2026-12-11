@@ -420,9 +420,10 @@ func Plan(
 			path = nearest(mg, from, map[cell]bool{leader: true},
 				regroupSearchNodes)
 			rank[col]++
-			// At the exit the column closes up: every mouse must reach it.
-			if cut := (gap + 1) * rank[col]; gap > 0 && !marching &&
-				manhattan(leader, exit) > formationSpread {
+			// At the exit or a waypoint the column closes up: every mouse
+			// must reach it.
+			if cut := (gap + 1) * rank[col]; gap > 0 &&
+				manhattan(leader, dest) > formationSpread {
 				path = path[:max(0, len(path)-cut)]
 			}
 		}

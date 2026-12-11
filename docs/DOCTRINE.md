@@ -149,7 +149,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess; `stagger` not yet tried on the server, and it ran slower in the offline mazes (60 turns against 46, 4 mazes).
 - Served by: `careful`, `frailUntested`, `taken` and `fresh` in `Plan`.
 
-**D23. Members keep a gap in the column.** With `gap` set, each member leaves that many empty cells between it and the mouse ahead, so one ball sweep covers fewer mice and mates take each other's cells less. The column closes up at the exit and under a waypoint order.
+**D23. Members keep a gap in the column.** With `gap` set, each member leaves that many empty cells between it and the mouse ahead, so one ball sweep covers fewer mice and mates take each other's cells less. The column closes up at the exit and at a waypoint.
 
 - Evidence: round `18521-02c86e`, turn 826: a ball no mouse saw hit three mice in file. Round `18522-7a4240`, turns 1-320: 159 moves lost to a cell a mate had taken. Offline mazes (8 mazes, 4 mice): gap 2 took 13 turns against 12.
 - Status: guess; `column` plays gap 2 from 2026-12-12, not yet measured on the server.
