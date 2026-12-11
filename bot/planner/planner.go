@@ -93,7 +93,7 @@ func Plan(
 	recent := recentTrail(w)
 	// The way to the exit avoids only the hazards that stay put: a ball's
 	// sweep moves each turn and would swing the way from one corridor to
-	// another. A move stops short of the sweep instead.
+	// another. The move takes a downhill step clear of it, or stops.
 	still := standing(w)
 	coins, cheese := map[cell]bool{}, map[cell]bool{}
 	for _, c := range s.Coins {
@@ -228,12 +228,6 @@ func Plan(
 		if path == nil {
 			goal, end = "exit", exit
 			path = toExit().descend(mg, from, speed)
-			for i, c := range path {
-				if g.hazard[c] {
-					path = path[:i] // D14: let the ball pass
-					break
-				}
-			}
 			if len(path) == 0 && g.hazard[from] {
 				goal, path = "cover", nearest(g, from, cover(g, from, speed),
 					lootSearchNodes) // D14: step off the sweep
@@ -662,7 +656,8 @@ func newField(g grid, goal cell, reach int) field {
 // descend is the path downhill from `from` toward the goal, up to steps
 // long, or nil when the goal is out of reach. Of equally short steps it
 // takes seen floor: an unseen side cell is often a wall, and a mouse
-// stopped by it stops the mice behind it too.
+// stopped by it stops the mice behind it too. It never steps on a hazard
+// of g, even one the field ignores.
 func (f field) descend(g grid, from cell, steps int) []cell {
 	i := f.at(from)
 	if i < 0 {
@@ -677,8 +672,8 @@ func (f field) descend(g grid, from cell, steps int) []cell {
 		next, nd := c, d
 		for _, n := range neighbours(c) {
 			j := f.at(n)
-			if j < 0 || f.dist[j] < 0 || f.dist[j] >= d {
-				continue
+			if j < 0 || f.dist[j] < 0 || f.dist[j] >= d || g.hazard[n] {
+				continue // D14: a sweep the field ignores still bans the step
 			}
 			if f.dist[j] < nd || next != c && f.dist[j] == nd &&
 				g.terrain[n] == model.Floor && g.terrain[next] != model.Floor {

@@ -360,3 +360,15 @@ func TestWayToTheExitTriesNewGround(t *testing.T) {
 		t.Fatalf("path %v, want it to go left of the wall", p)
 	}
 }
+
+func TestTakesTheSafeOfTwoEqualSteps(t *testing.T) {
+	// From [440,440] east and south lie equally far from the exit; a
+	// ball's sweep covers the cell to the east, so the mouse steps south
+	// rather than waiting (round 18513-cb8b3a, turn 804).
+	g := grid{terrain: map[cell]model.Terrain{},
+		hazard: map[cell]bool{{441, 440}: true}}
+	f := newField(grid{terrain: g.terrain}, exit, game.ExitRadius)
+	if p := f.descend(g, cell{440, 440}, 1); len(p) != 1 || p[0][1] != 441 {
+		t.Fatalf("path %v, want the step south, clear of the sweep", p)
+	}
+}
