@@ -91,6 +91,11 @@ const EVENT_COLORS: Record<string, string> = {
   ball: "#ff8a80",
 };
 
+// The exit never moves (organisers, OQ2 answered in docs/RULES.md): the
+// arena's way out sits at (450, 450). The state never names it, so it is
+// drawn from this constant.
+const EXIT: [number, number] = [450, 450];
+
 function label(id: string | undefined): string {
   return id?.match(/(\d+)$/)?.[1] ?? (id ?? "?").slice(0, 2);
 }
@@ -250,6 +255,18 @@ export function draw(
     ctx.beginPath();
     ctx.arc(cx(x), cy(y), cell * 0.45, 0, Math.PI * 2);
     ctx.stroke();
+  }
+
+  // The exit, from the recorded constant: a green gate under everything
+  // that moves.
+  {
+    const [ex, ey] = EXIT;
+    const r = cell * 0.42;
+    ctx.strokeStyle = "#69f0ae";
+    ctx.lineWidth = Math.max(2, cell * 0.1);
+    ctx.strokeRect(cx(ex) - r, cy(ey) - r, r * 2, r * 2);
+    if (cell >= 14)
+      text(ctx, "exit", cx(ex), cy(ey) - cell * 0.62, cell * 0.26, "#69f0ae");
   }
 
   // The squad and the enemies it sees: body, facing, health, label.
