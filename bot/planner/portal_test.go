@@ -3,7 +3,6 @@ package planner
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
@@ -18,14 +17,10 @@ func TestPortalFiveFromSpawn(t *testing.T) {
 			Id: fmt.Sprint(i), Hp: 100, Speed: 5, Position: []int{100, 450},
 		})
 	}
-	presets, err := LoadPresets("../presets.json")
-	if err != nil {
-		t.Fatal(err)
-	}
 	found := false
 	for turn := 1; turn <= 4; turn++ {
 		w.State.TurnNo = turn
-		moves, _ := Plan(w, presets["portal"], time.Second)
+		moves, _ := planPortal(w, Preset{"untested": 2})
 		ends := map[cell]bool{}
 		for _, cmd := range moves.Mice {
 			if len(cmd.Path) == 0 || len(cmd.Path) > 5 || cmd.Target != "" {

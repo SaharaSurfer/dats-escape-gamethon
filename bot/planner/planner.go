@@ -76,9 +76,6 @@ func Plan(
 	if p["raider"] != 0 {
 		return planRaider(w, p)
 	}
-	if p["portalFirst"] != 0 {
-		return planPortal(w, p)
-	}
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
