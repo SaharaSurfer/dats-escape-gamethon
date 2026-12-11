@@ -24,14 +24,22 @@ type bot struct {
 }
 
 // run plays round after round. Between rounds it waits and polls.
+//
+// The round loop only fetches, plans and hands the moves to the sender, so
+// waiting for a move reply never delays the next turn's fetch.
 func (b *bot) run(ctx context.Context) {
+	jobs := make(chan job, 2)
+	done := make(chan struct{})
+	go func() {
+		b.send(ctx, jobs)
+		close(done)
+	}()
 	w := model.NewWorld()
 	round := ""
-	// last is the world before the latest game state and sent what we
-	// sent from it, for checking the prediction once the next one arrives.
-	var last *model.World
-	var sent game.Moves
 	for ctx.Err() == nil {
+		if b.client.waitTurn(ctx) != nil {
+			break
+		}
 		start := time.Now()
 		raw, r, refetches, err := b.client.fetchState(ctx)
 		fetch := time.Since(start)
@@ -44,10 +52,10 @@ func (b *bot) run(ctx context.Context) {
 			log.Printf("fetch: %v", err)
 			continue
 		}
-		if r != round {
+		fresh := r != round
+		if fresh {
 			round = r
 			w = model.NewWorld()
-			last = nil
 			b.startRound(round, start)
 		}
 		before := *w
@@ -61,40 +69,67 @@ func (b *bot) run(ctx context.Context) {
 		t := time.Now()
 		moves, debug := planner.Plan(w, preset, b.client.budget())
 		plan := time.Since(t)
-		t = time.Now()
-		reply, err := b.client.sendMoves(ctx, moves)
-		send := time.Since(t)
+		jobs <- job{
+			fresh:  fresh,
+			before: before,
+			after:  w.State,
+			moves:  moves,
+			turn: contracts.Turn{
+				Refetches: refetches,
+				Received:  start.Add(fetch),
+				State:     raw,
+				Moves:     mustJSON(moves),
+				Debug:     mustJSON(debug),
+				Preset:    name,
+				PresetBy:  by,
+				FetchMs:   ms(fetch),
+				PlanMs:    ms(plan),
+			},
+		}
+	}
+	close(jobs)
+	<-done
+	b.rec.close()
+}
+
+// job is one turn's moves on their way to the server, with what the sender
+// needs to check and record them.
+type job struct {
+	// fresh marks a round's first turn.
+	fresh bool
+	// before is the world the previous turn's moves were planned from;
+	// after is this turn's game state.
+	before model.World
+	after  game.State
+	moves  game.Moves
+	turn   contracts.Turn
+}
+
+// send sends each turn's moves in turn order, then checks the previous
+// turn's prediction against this turn's state and records the turn.
+func (b *bot) send(ctx context.Context, jobs <-chan job) {
+	// sent is what the server applied from the previous turn's moves;
+	// ok says whether it is known.
+	var sent game.Moves
+	ok := false
+	for j := range jobs {
+		t := time.Now()
+		reply, err := b.client.sendMoves(ctx, j.moves)
+		j.turn.SendMs = ms(time.Since(t))
+		j.turn.Reply = reply
 		if err != nil {
 			log.Printf("send: %v", err)
 		}
-
-		var misses []contracts.Mismatch
-		if last != nil {
-			misses = model.Check(last, sent, w.State)
+		if ok && !j.fresh {
+			j.turn.Mismatches = model.Check(&j.before, sent, j.after)
 		}
-		last = &before
-		sent, _, err = model.Applied(moves, reply, w.State.Turn)
-		if err != nil {
+		sent, _, err = model.Applied(j.moves, reply, j.after.Turn)
+		ok = err == nil
+		if !ok {
 			log.Printf("receipt: %v", err)
-			last = nil
 		}
-
-		b.publish(contracts.Turn{
-			Mismatches: misses,
-			Refetches:  refetches,
-			Received:   start.Add(fetch),
-			State:      raw,
-			Moves:      mustJSON(moves),
-			Reply:      reply,
-			Debug:      mustJSON(debug),
-			Preset:     name,
-			PresetBy:   by,
-			FetchMs:    ms(fetch),
-			PlanMs:     ms(plan),
-			SendMs:     ms(send),
-		})
+		b.publish(j.turn)
 	}
-	b.rec.close()
 }
 
 func (b *bot) startRound(round string, at time.Time) {

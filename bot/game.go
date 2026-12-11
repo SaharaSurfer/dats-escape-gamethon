@@ -55,15 +55,17 @@ func newClient(base, token string) *client {
 	}
 }
 
-// fetchState waits for the next turn, then returns its game state, the
-// name of its round and how many refetches it took, or errNoRound when the
-// server has no round for us.
+// waitTurn sleeps until the next turn starts.
+func (c *client) waitTurn(ctx context.Context) error {
+	return sleepUntil(ctx, c.nextTurn)
+}
+
+// fetchState returns the current turn's game state, the name of its round
+// and how many refetches it took, or errNoRound when the server has no
+// round for us.
 func (c *client) fetchState(
 	ctx context.Context,
 ) (raw json.RawMessage, round string, refetches int, err error) {
-	if err := sleepUntil(ctx, c.nextTurn); err != nil {
-		return nil, "", 0, err
-	}
 	var s struct {
 		Turn         int `json:"turn"`
 		TickRemainMs int `json:"tickRemainMs"`
