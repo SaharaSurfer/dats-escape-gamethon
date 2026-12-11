@@ -547,7 +547,7 @@ func TestFollowerStaysOffAWaitingLeader(t *testing.T) {
 			"pocket":{"cheese":1}}],
 		"traps":[{"type":"ball","active":true,
 			"position":[301,297],"facing":"down"}],
-		"walls":[[300,301],[300,299]]}`)
+		"cells":[[300,300]],"walls":[[300,301],[300,299]]}`)
 	if len(got["a"]) != 0 || len(got["b"]) != 0 {
 		t.Fatalf("paths %v, want both mice to stand", got)
 	}
@@ -1026,5 +1026,76 @@ func TestFittestMouseLeads(t *testing.T) {
 	if !strings.Contains(debug.Note, "b: exit") ||
 		!strings.Contains(debug.Note, "a: follow") {
 		t.Fatalf("note %q, want b to lead and a to follow", debug.Note)
+	}
+}
+
+func TestSplitMemberWalksToTheWaypointItself(t *testing.T) {
+	// Round 18525-68941e, turn 416: a teleport took the leader a off
+	// while b stood by the waypoint. With no floor known between them b
+	// walks to the waypoint itself and a does not slow for it; with the
+	// floor of row 300 seen, b follows a and a slows.
+	var row []string
+	for x := 296; x <= 306; x++ {
+		row = append(row, fmt.Sprintf("[%d,300]", x))
+	}
+	for _, tc := range []struct {
+		cells string
+		split bool
+	}{{"", true}, {strings.Join(row, ","), false}} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(`{"roundId":"r71","turnNo":1,
+			"mice":[{"id":"a","position":[296,300],"hp":100,"speed":5},
+				{"id":"b","position":[306,300],"hp":100,"speed":5}],
+			"cells":[` + tc.cells + `]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		SetWaypoint("r71", cell{306, 310})
+		moves, _ := Plan(w, nil, 100*time.Millisecond)
+		SetWaypoint("", cell{})
+		if len(moves.Mice) != 2 {
+			t.Fatalf("split %v: moves %+v, want two", tc.split, moves.Mice)
+		}
+		a, b := moves.Mice[0].Path, moves.Mice[1].Path
+		end := b[len(b)-1]
+		if alone := end[0] == 306 && end[1] == 305; alone != tc.split ||
+			(len(a) == 5) != tc.split {
+			t.Fatalf("split %v: a walks %v and b %v", tc.split, a, b)
+		}
+	}
+}
+
+func TestABallsSweepCutsNoMemberOff(t *testing.T) {
+	// Round 18525-68941e, turns 444-498: the leader a stood in a pocket
+	// whose only way out crossed a ball's lane. While the sweep covered
+	// that cell b counted as cut off and walked away toward the exit,
+	// south-east. It walks toward a instead.
+	got := plan(t, `{"roundId":"r72","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"b","position":[300,310],"hp":100,"speed":5}],
+		"walls":[[299,300],[301,300],[300,301]],
+		"traps":[{"type":"ball","position":[297,299],"facing":"right"}]}`)
+	b := got["b"]
+	if len(b) == 0 || b[len(b)-1][1] >= 310 || b[len(b)-1][0] > 302 {
+		t.Fatalf("b walks %v, want it to walk north toward a", b)
+	}
+}
+
+func TestLeavesACellBetweenTwoWalls(t *testing.T) {
+	// The exit lies due south. [450,301] is unseen between two seen
+	// walls: no way in this maze is one cell wide, so the mouse walks
+	// round it (round 18525-68941e, turn 831).
+	got := plan(t, `{"roundId":"r73","turnNo":1,"mice":[
+		{"id":"a","position":[450,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"walls":[[449,301],[451,301]]}`)
+	a := got["a"]
+	if len(a) == 0 {
+		t.Fatal("the mouse stands")
+	}
+	for _, c := range a {
+		if c[0] == 450 && c[1] == 301 {
+			t.Fatalf("path %v goes between the two walls", a)
+		}
 	}
 }

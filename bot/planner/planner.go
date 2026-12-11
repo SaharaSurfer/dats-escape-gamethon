@@ -189,15 +189,36 @@ func Plan(
 	// from it walk as a second column behind the first of them. Each
 	// column regroups: its leader slows while a member straggles, and
 	// waits while one is far behind.
+	// A ball's sweep cuts no mouse off: it moves on. In round
+	// 18525-68941e, turns 444-498, a ball's lane lay between the leader
+	// and its mate. The mate was cut off on 3 turns of 4 and walked away;
+	// on the fourth it was a straggler again, and the leader waited for
+	// it on the one turn it could cross the lane.
+	steady := g
+	steady.hazard = still
 	var led [2]cell // where each column's leader ends this turn
 	column := make([]int, len(live))
 	head := [2]int{0, -1}
+	// Under a waypoint order a member with no way to the leader over
+	// floor we know walks to the waypoint itself, and no leader waits
+	// for it: the squad meets there. Same round, turns 416-443: a
+	// teleport took the leader 15 cells off, and its mate, 3 cells from
+	// the waypoint, left it to chase the leader through walls it had not
+	// seen.
+	solo := make([]bool, len(live))
 	if len(live) > 0 {
 		led[0] = cell(live[0].Position)
+		known := steady
+		known.seenOnly, known.walked = true, w.Walked
 		for i, mo := range live[1:] {
 			at := cell(mo.Position)
-			if at != led[0] && nearest(g, at, map[cell]bool{led[0]: true},
-				regroupSearchNodes) == nil {
+			to := map[cell]bool{led[0]: true}
+			if at == led[0] {
+				continue
+			}
+			solo[i+1] = marching &&
+				nearest(known, at, to, lootSearchNodes) == nil
+			if nearest(steady, at, to, regroupSearchNodes) == nil {
 				column[i+1] = 1
 				if head[1] < 0 {
 					head[1], led[1] = i+1, at
@@ -218,6 +239,9 @@ func Plan(
 	var straggle [2]int // how far each column's last member is behind
 	for i, mo := range live {
 		d := manhattan(cell(mo.Position), led[column[i]])
+		if solo[i] {
+			continue
+		}
 		if scout > 0 && manhattan(cell(mo.Position), exit) <
 			manhattan(led[column[i]], exit) {
 			continue // a scout ahead of the leader is not behind it
@@ -412,10 +436,23 @@ func Plan(
 		if path != nil {
 			end = path[len(path)-1]
 			delete(loot, end) // D3: one mouse per coin or cheese
-		} else if !isLeader {
+		} else if !isLeader && !solo[i] {
+			// When the only way to the leader crosses a ball's lane,
+			// the member walks up to the sweep and crosses once it
+			// has moved on.
 			goal, end = "follow", leader
-			path = nearest(mg, from, map[cell]bool{leader: true},
-				regroupSearchNodes)
+			to := map[cell]bool{leader: true}
+			path = nearest(mg, from, to, regroupSearchNodes)
+			if path == nil {
+				fg := mg
+				fg.hazard = still
+				path = nearest(fg, from, to, regroupSearchNodes)
+				if k := slices.IndexFunc(path, func(c cell) bool {
+					return g.hazard[c]
+				}); k >= 0 {
+					path = path[:k]
+				}
+			}
 			rank[col]++
 			// At the exit or a waypoint the column closes up: every mouse
 			// must reach it.
@@ -637,6 +674,9 @@ type grid struct {
 	// lined holds the unseen cells a seen wall probably runs on into:
 	// doubtful is the extra price of each.
 	lined map[cell]bool
+	// seenOnly keeps a search to the cells we know are floor: those seen
+	// and those walked.
+	seenOnly bool
 }
 
 // cost is the price of standing on c on the way to a goal.
@@ -697,16 +737,28 @@ func across(c cell) (cell, bool) {
 	return c, false
 }
 
-// shut are the unseen passage cells beside a seen wall across the width:
-// a mouse heading for one finds a wall, so the searches price them out.
-// It is empty when over an eighth of the seen pairs break the rule: the
-// organisers may change how they build the maze.
+// shut are the unseen cells that are almost surely walls, so the searches
+// price them out. One kind is a passage cell beside a seen wall across the
+// width: a mouse heading for one finds a wall. That kind is left out when
+// over an eighth of the seen pairs break the rule: the organisers may
+// change how they build the maze. The other kind is a cell between two
+// seen walls on opposite sides: no way in this maze is one cell wide. Of
+// 1207 such cells seen later in 12 recordings to round 18527-d7235c, 1189
+// were walls; in round 18525-68941e, turn 831, a mouse spent two turns on
+// one that the pillar rule took for open.
 func shut(terrain map[cell]model.Terrain) map[cell]bool {
 	s := map[cell]bool{}
+	var squeezed []cell
 	walls, open := 0, 0
 	for c, t := range terrain {
 		if t != model.Wall {
 			continue
+		}
+		for _, d := range [2]cell{{1, 0}, {0, 1}} {
+			if m := add(c, d, 1); terrain[m] == model.Unknown &&
+				terrain[add(c, d, 2)] == model.Wall {
+				squeezed = append(squeezed, m)
+			}
 		}
 		m, ok := across(c)
 		if !ok {
@@ -722,7 +774,10 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 		}
 	}
 	if open*7 > walls {
-		return nil
+		clear(s)
+	}
+	for _, c := range squeezed {
+		s[c] = true
 	}
 	return s
 }
@@ -1120,7 +1175,9 @@ func spawnCells(w *model.World) map[cell]bool {
 // be a wall or a hazard. The server cuts a path short at a wall it did not
 // show us.
 func open(g grid, c cell) bool {
-	return c[0] >= 0 && c[1] >= 0 && g.terrain[c] != model.Wall && !g.hazard[c]
+	return c[0] >= 0 && c[1] >= 0 && g.terrain[c] != model.Wall &&
+		!g.hazard[c] &&
+		(!g.seenOnly || g.terrain[c] == model.Floor || g.walked[c])
 }
 
 func neighbours(c cell) [4]cell {
