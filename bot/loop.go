@@ -29,6 +29,7 @@ const turnMargin = 50 * time.Millisecond
 func (b *bot) run(ctx context.Context) {
 	w := model.NewWorld()
 	round, played := "", -1
+	var logs *logBook
 	for ctx.Err() == nil {
 		start := time.Now()
 		a, err := b.client.fetchState(ctx)
@@ -52,6 +53,7 @@ func (b *bot) run(ctx context.Context) {
 			log.Printf("restored to turn %d in %v",
 				w.State.TurnNo, time.Since(start))
 			b.startRound(round, start)
+			logs = openLogBook(b.rec.dir, b.server, round)
 		}
 		// A turn we already played: wait for the next one, no plan or send.
 		if a.turn == played {
@@ -90,6 +92,14 @@ func (b *bot) run(ctx context.Context) {
 			PlanMs:   ms(plan),
 			SendMs:   ms(send),
 		})
+		// After the hot path: keep the server's hit and trap log.
+		if a.turn%logEvery == 0 {
+			if entries, err := b.client.fetchLogs(ctx); err != nil {
+				log.Printf("logs: %v", err)
+			} else if err := logs.append(entries); err != nil {
+				log.Printf("logs: %v", err)
+			}
+		}
 		sleepUntilTurn(arrived, a.next)
 	}
 	b.rec.close()
