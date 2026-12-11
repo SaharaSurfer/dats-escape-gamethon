@@ -1,5 +1,5 @@
 import type { Header, Line, Control } from "./contracts.gen";
-import { draw, drawHud, score, transform, clampCenter, label } from "./draw";
+import { draw, drawHud, transform, clampCenter } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
@@ -74,14 +74,43 @@ function resetView(): void {
 }
 
 // The send reply is the server's PublicError: code 0 means accepted, a
-// code or error strings mean the moves were refused. Summarised here so
-// the info panel never shows raw JSON.
+// code or error strings mean the moves were refused. Summarised in the
+// viewer's own words so the info panel never shows raw JSON.
 function describeReply(reply: unknown): string {
-  if (reply == null) return "none";
+  if (reply == null) return "ответ сервера: нет";
   const r = reply as { code?: number; errors?: string[] };
-  if (r.errors?.length) return `refused: ${r.errors.join("; ")}`;
-  if (typeof r.code === "number" && r.code !== 0) return `code ${r.code}`;
-  return "ok";
+  if (r.errors?.length) return `ответ: отклонено — ${r.errors.join("; ")}`;
+  if (typeof r.code === "number" && r.code !== 0) return `ответ: код ${r.code}`;
+  return "ответ: принято";
+}
+
+// Why a move result stopped early, in the rules' own words (dto.MoveResult
+// reason): one Russian phrase each. An absent reason is a clean run.
+const REASON_RU: Record<string, string> = {
+  border: "граница",
+  wall: "стена",
+  spawn: "спавн",
+  collision: "столкновение",
+  trap: "ловушка",
+  teleport: "телепорт",
+  invalid: "отклонено",
+  noCheese: "без сыра",
+  dead: "погиб",
+  recalled: "отозван",
+};
+
+// The last turn's move results as one human line: how many mice ran clean
+// and what stopped the rest.
+function describeMoves(
+  moves: { reason?: string; completed?: boolean }[],
+): string {
+  if (moves.length === 0) return "ходы: данных нет";
+  const done = moves.filter((m) => !m.reason).length;
+  const counts = new Map<string, number>();
+  for (const m of moves)
+    if (m.reason) counts.set(m.reason, (counts.get(m.reason) ?? 0) + 1);
+  const rest = [...counts].map(([r, n]) => `${n} ${REASON_RU[r] ?? r}`);
+  return `ходы: ${done} ок` + (rest.length ? `, ${rest.join(", ")}` : "");
 }
 
 // Alarms fire on both live and offline views: silence only makes sense
@@ -99,7 +128,7 @@ function alarms(): void {
   const lines = [
     ...(quiet
       ? [
-          `silence: no live line for ${Math.round((Date.now() - state.lastLineAt) / 1000)} s`,
+          `тишина: живых строк нет ${Math.round((Date.now() - state.lastLineAt) / 1000)} с`,
         ]
       : []),
     ...state.driftMsg.split("\n").filter(Boolean),
@@ -124,7 +153,7 @@ function show(): void {
   const turnNo = (t?.state as { turnNo?: number } | undefined)?.turnNo;
   $("turn").textContent =
     turnNo !== undefined
-      ? `turn ${turnNo} (${Number(slider.value) + 1}/${state.turns.length})`
+      ? `ход ${turnNo} (${Number(slider.value) + 1}/${state.turns.length})`
       : `${slider.value} / ${state.turns.length}`;
   if (!t) return;
   // The camera can never point off the map, whatever a restored view or a
@@ -145,22 +174,52 @@ function show(): void {
     // any leftover failure visible.
     console.error("render failed", err);
     const el = $("alarm");
-    el.textContent = `render error: ${err instanceof Error ? err.message : String(err)}`;
+    el.textContent = `ошибка отрисовки: ${err instanceof Error ? err.message : String(err)}`;
     el.style.display = "block";
     return;
   }
   const ms = t.mismatches ?? [];
   $("mismatches").textContent = ms
-    .map((m) => `${m.rule} ${m.mouseId}`)
+    .map(
+      (m) => `${m.rule} ${m.mouseId ? state.memory.mouseNo(m.mouseId) : "?"}`,
+    )
     .join("\n");
+  // The state as the viewer reads it: who is where and how it stands —
+  // the bot's own diagnostics go last, small.
+  const arena = t.state as {
+    mice?: {
+      id?: string;
+      position?: number[];
+      hp?: number;
+      pocket?: { coins?: number; cheese?: number };
+      equipment?: MouseGear;
+    }[];
+    enemy?: { hp?: number; pocket?: { coins?: number } }[];
+    moves?: { reason?: string; completed?: boolean }[];
+  };
+  const mice = arena.mice ?? [];
+  const foe = arena.enemy ?? [];
+  const pocket = mice.reduce(
+    (a, m) => ({
+      coins: a.coins + (m.pocket?.coins ?? 0),
+      cheese: a.cheese + (m.pocket?.cheese ?? 0),
+    }),
+    { coins: 0, cheese: 0 },
+  );
   $("info").textContent = [
-    `server ${state.header?.server}  round ${state.header?.round}`,
-    `revision ${state.header?.revision}`,
-    `score ${score(t.state)}`,
-    `preset ${t.preset} (set by ${t.presetBy})`,
-    `fetch ${t.fetchMs} ms  plan ${t.planMs} ms  send ${t.sendMs} ms`,
-    `reply ${describeReply(t.reply)}`,
-    ...(ms.length ? [`mismatches ${ms.length}`] : []),
+    `сервер ${state.header?.server ?? "—"}  раунд ${state.header?.round ?? "—"}`,
+    `мышей на карте: ${mice.length}` +
+      (mice.length ? `, HP ${mice.map((m) => m.hp ?? 0).join("/")}` : ""),
+    `в карманах: ${pocket.coins} монет, ${pocket.cheese} сыра`,
+    `врагов видно: ${foe.length}` +
+      (foe.length
+        ? `, HP ${foe.map((e) => e.hp ?? 0).join("/")}, монет ${foe.reduce((a, e) => a + (e.pocket?.coins ?? 0), 0)}`
+        : ""),
+    describeMoves(arena.moves ?? []),
+    `пресет ${t.preset} (задал ${t.presetBy})`,
+    describeReply(t.reply),
+    `задержки: приём ${t.fetchMs} · план ${t.planMs} · отправка ${t.sendMs} мс`,
+    ...(ms.length ? [`расхождений с предсказанием: ${ms.length}`] : []),
   ].join("\n");
   const d = t.debug as { note?: string } | null;
   $("debug").textContent = d?.note ?? "";
@@ -177,36 +236,29 @@ function show(): void {
     const st = stats.roundStats(state.turns);
     const counts = (xs: Record<string, number>) =>
       Object.entries(xs)
-        .map(([k, n]) => `${k} ${n}`)
+        .map(([k, n]) => `${n} ${REASON_RU[k] ?? k}`)
         .join(", ");
     $("round").textContent = [
-      `round ${state.header?.round}  rev ${state.header?.revision}`,
-      `turns ${st.turns}  interval ${(stats.medianGap(state.turns) / 1000).toFixed(2)} s  missed ${st.missed}  slow ${st.slow}`,
-      `moves: ${counts(st.reasons) || "none"}`,
-      `pockets at last observation: ${st.coins} coins, ${st.cheese} cheese`,
-      `mismatches ${st.mismatchTurns}/${st.turns} turns` +
-        (Object.keys(st.rules).length ? ` (${counts(st.rules)})` : ""),
+      `раунд ${state.header?.round ?? "—"}  сборка ${state.header?.revision ?? "—"}`,
+      `ходов ${st.turns}  шаг ${(stats.medianGap(state.turns) / 1000).toFixed(2)} с  пропущено ${st.missed}  поздних ${st.slow}`,
+      `результаты ходов: ${counts(st.reasons) || "нет"}`,
+      `карманы на последнем наблюдении: ${st.coins} монет, ${st.cheese} сыра`,
+      `расхождения: ${st.mismatchTurns}/${st.turns} ходов` +
+        (Object.keys(st.rules).length
+          ? ` (${Object.keys(st.rules).join(", ")})`
+          : ""),
     ].join("\n");
   }
   const rules = timing.drift(state.turns);
   state.driftMsg = rules.length
-    ? rules.map((r) => `drift: "${r}" now mismatches often`).join("\n")
+    ? rules
+        .map((r) => `дрейф: правило "${r}" стало часто расходиться`)
+        .join("\n")
     : "";
   alarms();
   // One card per live mouse: the button aims the view's centre at that
   // mouse's cell for the drawn turn, and the line under it reads that
   // mouse's pocket (coins, cheese) and worn equipment.
-  const mice =
-    (
-      t.state as {
-        mice?: {
-          id?: string;
-          position?: number[];
-          pocket?: { coins?: number; cheese?: number };
-          equipment?: MouseGear;
-        }[];
-      }
-    ).mice ?? [];
   const ABBR: [keyof MouseGear, string][] = [
     ["boots", "bo"],
     ["belt", "be"],
@@ -217,9 +269,10 @@ function show(): void {
     ...mice.map((m) => {
       const card = document.createElement("div");
       card.className = "mouse-card";
+      const no = state.memory.mouseNo(m.id);
       const b = document.createElement("button");
-      b.textContent = label(m.id);
-      b.title = `центр карты на мыши ${label(m.id)}`;
+      b.textContent = no;
+      b.title = `центр карты на мыши ${no}`;
       b.onclick = () => {
         if (!m.position) return;
         state.view.center = [m.position[0] + 0.5, m.position[1] + 0.5];

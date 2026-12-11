@@ -469,7 +469,7 @@ export function draw(
         if (cell >= 16)
           text(
             ctx,
-            `k${label(kill.by)}`,
+            `k${opts.memory.mouseNo(kill.by)}`,
             cx(x),
             cy(y) + r + cell * 0.28,
             cell * 0.24,
@@ -604,7 +604,8 @@ export function draw(
   };
   for (const m of s.mice ?? []) {
     const coins = (m as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
-    unit(m, MOUSE_COLOR, `${label(m.id)}${coins ? ` ${coins}c` : ""}`);
+    const no = opts.memory?.mouseNo(m.id) ?? label(m.id);
+    unit(m, MOUSE_COLOR, `${no}${coins ? ` ${coins}c` : ""}`);
   }
   for (const e of s.enemy ?? []) {
     const coins = (e as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
@@ -687,10 +688,4 @@ export function drawHud(canvas: HTMLCanvasElement, hud: HudLine[]): void {
   lines.forEach((l, i) =>
     ctx.fillText(l, 14, 6 + 8 + i * (size + 6) + size / 2),
   );
-}
-
-// The arena state carries no team score: evacuated mice simply leave mice[]
-// with their coins. Nothing to read here until a score source exists.
-export function score(_raw: unknown): undefined {
-  return undefined;
 }

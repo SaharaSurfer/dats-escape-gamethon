@@ -98,6 +98,11 @@ export class Memory {
   deaths = new Map<string, number>();
   // Where our mice killed an enemy, cell -> the kill.
   kills = new Map<string, KillSite>();
+  // Server mouse id -> its name in the viewer: 1, 2, 3..., assigned in
+  // first-sighting order. The name sticks to the id for the whole round,
+  // so a respawn keeps it and the state's order cannot renumber the
+  // squad. The server's own ids are unreadable hashes.
+  mouseNames = new Map<string, number>();
   // Dashes awaiting their verdict: the target vanished from view and never
   // came back within the alias window, which is what a dead enemy does.
   private dashPend: {
@@ -190,6 +195,7 @@ export class Memory {
       traps?: { position?: number[]; type?: string }[];
       trapEvents?: { position?: number[]; type?: string }[];
       enemy?: { id?: string; position?: number[] }[];
+      mice?: { id?: string }[];
       coins?: number[][];
       cheese?: number[][];
       boots?: number[][];
@@ -198,6 +204,7 @@ export class Memory {
       caps?: number[][];
       bags?: { position?: number[] }[];
     };
+    for (const m of s.mice ?? []) if (m.id) this.mouseNo(m.id);
     for (const [x, y] of s.cells ?? []) this.put(x, y, "floor", turn);
     for (const [x, y] of s.walls ?? []) this.put(x, y, "wall", turn);
     for (const t of s.traps ?? []) {
@@ -232,6 +239,19 @@ export class Memory {
     const old = this.items.get(key);
     if (old) old.lastSeen = turn;
     else this.items.set(key, { type, firstSeen: turn, lastSeen: turn });
+  }
+
+  // The viewer's name for a mouse: its number as a string. Registering
+  // happens on first call; remember() feeds every state through it, so
+  // the numbering follows the recording order.
+  mouseNo(id: string | undefined): string {
+    if (!id) return "?";
+    let n = this.mouseNames.get(id);
+    if (n === undefined) {
+      n = this.mouseNames.size + 1;
+      this.mouseNames.set(id, n);
+    }
+    return String(n);
   }
 
   // The track key an enemy id belongs to, for the ghost drawing to know
