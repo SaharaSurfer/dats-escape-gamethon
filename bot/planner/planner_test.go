@@ -540,6 +540,8 @@ func TestFollowerStaysOffAWaitingLeader(t *testing.T) {
 	// leader's only way on, so it waited. Its follower sent a path onto
 	// the leader's cell each turn, the server answered "collision", and
 	// the jam rule then held the three others too.
+	// Walls beside b close the way back: a mouse's own cell is known floor
+	// (ModelZone: 6f7e56a), and D18 leaves the step west of it.
 	got := plan(t, `{"roundId":"r39","turnNo":1,"mice":[
 		{"id":"a","position":[300,300],"hp":100,"speed":5,
 			"pocket":{"cheese":1}},
@@ -547,7 +549,8 @@ func TestFollowerStaysOffAWaitingLeader(t *testing.T) {
 			"pocket":{"cheese":1}}],
 		"traps":[{"type":"ball","active":true,
 			"position":[301,297],"facing":"down"}],
-		"cells":[[300,300]],"walls":[[300,301],[300,299]]}`)
+		"cells":[[300,300]],"walls":[[300,301],[300,299],
+			[299,301],[299,299]]}`)
 	if len(got["a"]) != 0 || len(got["b"]) != 0 {
 		t.Fatalf("paths %v, want both mice to stand", got)
 	}
