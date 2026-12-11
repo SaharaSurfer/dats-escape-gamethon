@@ -47,11 +47,14 @@
         outline: 2px solid #4c4;
       }
       #mice {
+        max-width: 100%;
+        overflow-x: auto;
         display: flex;
         gap: 6px;
         align-items: stretch;
       }
       #mice .mouse-card {
+        flex: 0 0 auto;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -84,20 +87,28 @@
         background: #2e5566;
       }
       #mice .inv {
-        display: flex;
-        gap: 5px;
-        align-items: center;
-        font-size: 11px;
-        color: #cfd8dc;
-        white-space: nowrap;
+        display: grid;
+        justify-items: center;
+        gap: 3px;
       }
-      #mice .inv .chip {
-        background: #16202a;
-        border: 1px solid #2e4a56;
-        color: #b0bec5;
-        border-radius: 4px;
-        padding: 0 3px;
-        font-size: 10px;
+      .inv .item-row,
+      .inv .item {
+        display: inline-flex;
+        align-items: center;
+      }
+      .inv .item-row {
+        gap: 5px;
+      }
+      .inv .item {
+        gap: 2px;
+        color: #e7edf3;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .inv svg {
+        width: 19px;
+        height: 19px;
+        display: block;
       }
       #slider {
         width: 400px;
@@ -359,6 +370,118 @@
     </style>
   </head>
   <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+      style="position: absolute"
+    >
+      <symbol id="item-coin" viewBox="0 0 24 24">
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="#ecaa35"
+          stroke="#ffe095"
+          stroke-width="2"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="6.3"
+          fill="none"
+          stroke="#a86413"
+          stroke-width="1.5"
+        />
+        <path d="m12 7 3 5-3 5-3-5z" fill="#fff1a7" />
+      </symbol>
+      <symbol id="item-cheese" viewBox="0 0 24 24">
+        <path d="m2 11 13-7 7 6-20 4z" fill="#ffe38b" />
+        <path d="m2 12 20-3v4a2 2 0 0 0 0 4v2L2 21z" fill="#f3b84c" />
+        <g fill="#a96c23">
+          <circle cx="7" cy="16.5" r="1.5" />
+          <circle cx="14" cy="14" r="1.3" />
+          <circle cx="17" cy="17.5" r="1" />
+        </g>
+      </symbol>
+      <symbol id="item-boots" viewBox="0 0 24 24">
+        <path
+          d="M3 3h8v9l3 2v3H2v-5l1-2z"
+          fill="#b87953"
+          stroke="#ffbf8a"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M10 6h7v8l4 2q2 1 1 4H9v-6l1-2z"
+          fill="#df955d"
+          stroke="#ffd0a1"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M9 20h13M10 9h6"
+          fill="none"
+          stroke="#70492f"
+          stroke-width="2"
+        />
+      </symbol>
+      <symbol id="item-belt" viewBox="0 0 24 24">
+        <path
+          d="M2 7q10 3 20 0v9q-10 3-20 0z"
+          fill="#ad7553"
+          stroke="#e0aa7d"
+          stroke-width="1.5"
+        />
+        <rect
+          x="7.5"
+          y="8.5"
+          width="8"
+          height="8"
+          rx="1.2"
+          fill="#5e4133"
+          stroke="#ffd170"
+          stroke-width="2"
+        />
+        <path d="M12 12.5h5" stroke="#ffd170" stroke-width="2" />
+        <circle cx="19.5" cy="12" r="1" fill="#462e25" />
+      </symbol>
+      <symbol id="item-armor" viewBox="0 0 24 24">
+        <path
+          d="m5 3 4 1q3 5 6 0l4-1 3 6-4 3v7l-6 3-6-3v-7L2 9z"
+          fill="#86b5cd"
+          stroke="#dcf2ff"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m8 11 4 2 4-2m-4 2v6"
+          stroke="#40677e"
+          stroke-width="1.6"
+          fill="none"
+        />
+      </symbol>
+      <symbol id="item-cap" viewBox="0 0 24 24">
+        <path
+          d="M2 15v-3a8 8 0 0 1 16 0v2l-5 3z"
+          fill="#74c1aa"
+          stroke="#baf0d9"
+          stroke-width="1.4"
+        />
+        <path
+          d="M11 5q4 3 3 9"
+          fill="none"
+          stroke="#448a79"
+          stroke-width="1.5"
+        />
+        <path
+          d="m2 15 14-2 6 3q1 2-3 2l-6-1-8 1z"
+          fill="#4a9788"
+          stroke="#a0e3ca"
+          stroke-width="1.3"
+        />
+      </symbol>
+    </svg>
     <div id="banner">
       FINAL BOT: preset switches change what plays the finals
     </div>

@@ -21,13 +21,33 @@ localStorage.setItem("name", me);
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
-// What a mouse wears: counts per slot (dto.MouseEquipment).
-type MouseGear = {
-  boots?: number;
-  belt?: number;
-  armor?: number;
-  cap?: number;
+const equipmentKeys = ["boots", "belt", "armor", "cap"] as const;
+const itemNames = {
+  coin: "Монеты",
+  cheese: "Сыр",
+  boots: "Сапоги",
+  belt: "Пояс",
+  armor: "Броня",
+  cap: "Кепка",
 };
+
+function itemIcon(item: keyof typeof itemNames, count: number) {
+  const part = document.createElement("span");
+  part.className = "item";
+  part.title = `${itemNames[item]} · ${count}`;
+  part.setAttribute("role", "img");
+  part.setAttribute("aria-label", part.title);
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(icon.namespaceURI, "use");
+  use.setAttribute("href", `#item-${item}`);
+  icon.append(use);
+  part.append(icon);
+  if (item === "coin" || item === "cheese" || count > 1)
+    part.append(String(count));
+  return part;
+}
+
 const botSel = $<HTMLSelectElement>("bot");
 const roundSel = $<HTMLSelectElement>("rounds");
 const slider = $<HTMLInputElement>("slider");
@@ -427,12 +447,6 @@ function show(): void {
   // One card per live mouse: the button aims the view's centre at that
   // mouse's cell for the drawn turn, and the line under it reads that
   // mouse's pocket (coins, cheese) and worn equipment.
-  const ABBR: [keyof MouseGear, string][] = [
-    ["boots", "bo"],
-    ["belt", "be"],
-    ["armor", "ar"],
-    ["cap", "ca"],
-  ];
   $("mice").replaceChildren(
     ...mice.map((m) => {
       const card = document.createElement("div");
@@ -450,17 +464,20 @@ function show(): void {
       };
       const inv = document.createElement("div");
       inv.className = "inv";
-      const parts = [
-        `<span><i class="sw coin"></i>${m.pocket?.coins ?? 0}</span>`,
-        `<span><i class="sw cheese"></i>${m.pocket?.cheese ?? 0}</span>`,
-      ];
-      const gear = m.equipment ?? {};
-      for (const [k, ab] of ABBR) {
-        const n = gear[k] ?? 0;
-        if (n > 0)
-          parts.push(`<span class="chip">${ab}${n > 1 ? n : ""}</span>`);
+      const pocket = document.createElement("div");
+      pocket.className = "item-row";
+      pocket.append(
+        itemIcon("coin", m.pocket?.coins ?? 0),
+        itemIcon("cheese", m.pocket?.cheese ?? 0),
+      );
+      inv.append(pocket);
+      const equipped = document.createElement("div");
+      equipped.className = "item-row";
+      for (const key of equipmentKeys) {
+        const count = m.equipment?.[key] ?? 0;
+        if (count > 0) equipped.append(itemIcon(key, count));
       }
-      inv.innerHTML = parts.join("");
+      if (equipped.childElementCount) inv.append(equipped);
       card.append(b, inv);
       return card;
     }),
