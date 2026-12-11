@@ -102,6 +102,7 @@ func Plan(
 	for _, c := range s.Cheese {
 		cheese[cell{c[0], c[1]}] = true
 	}
+	bags := unopened(s)
 	ends := map[cell]bool{} // end cells already claimed this turn
 	var note strings.Builder
 	var live []game.DtoMouse
@@ -113,9 +114,15 @@ func Plan(
 	// D17: the squad walks as one column. Its leader plans first; the others
 	// walk to where it ends this turn, and stop short of claimed cells, so
 	// they fall in single file behind it on the cells it has just tried.
-	// D13: the leader scouts, so the mouse carrying fewest coins leads, the
-	// lowest ID of equals.
+	// D13: the leader scouts, so a mouse a hatch would not kill leads; of
+	// those, the one carrying fewest coins, the lowest ID of equals.
 	slices.SortFunc(live, func(a, b game.DtoMouse) int {
+		if frail(a) != frail(b) {
+			if frail(a) {
+				return 1
+			}
+			return -1
+		}
 		if a.Pocket.Coins != b.Pocket.Coins {
 			return a.Pocket.Coins - b.Pocket.Coins
 		}
@@ -215,6 +222,10 @@ func Plan(
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
 			path = nearest(mg, from, reach(coins), lootSearchNodes)
+		}
+		if path == nil {
+			goal, loot = "bag", bags
+			path = nearest(mg, from, reach(bags), lootSearchNodes) // D2
 		}
 		var end cell
 		if path != nil {
@@ -430,6 +441,36 @@ const (
 	retread    = 2
 	trailTurns = 30
 )
+
+// frail is a mouse the next hatch kills.
+func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }
+
+// opened remembers, for one round, the bags our mice have stood on.
+var opened struct {
+	round string
+	at    map[cell]bool
+}
+
+// unopened are the bags worth a visit. D2: from afar a bag shows only its
+// position, and it may be a belt, boots or a dead mouse's coins. A mouse
+// standing on one has taken what it can carry, so that bag is done.
+func unopened(s *game.State) map[cell]bool {
+	if opened.round != s.RoundId {
+		opened.round, opened.at = s.RoundId, map[cell]bool{}
+	}
+	for _, mo := range s.Mice {
+		if len(mo.Position) == 2 {
+			opened.at[cell(mo.Position)] = true
+		}
+	}
+	bags := map[cell]bool{}
+	for _, b := range s.Bags {
+		if len(b.Position) == 2 && !opened.at[cell(b.Position)] {
+			bags[cell(b.Position)] = true
+		}
+	}
+	return bags
+}
 
 // trail remembers, for one round, the last turn our mice walked each cell.
 var trail struct {

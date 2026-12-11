@@ -372,3 +372,45 @@ func TestTakesTheSafeOfTwoEqualSteps(t *testing.T) {
 		t.Fatalf("path %v, want the step south, clear of the sweep", p)
 	}
 }
+
+func TestHealthyMouseLeads(t *testing.T) {
+	// a has the lower ID but one hatch would kill it, so b leads toward
+	// the exit and a follows.
+	got := plan(t, `{"roundId":"r30","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":50,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"b","position":[300,310],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}]}`)
+	b := got["b"]
+	if len(b) == 0 || b[len(b)-1][1] < 310 {
+		t.Fatalf("b path %v walks back to a, want it to lead", b)
+	}
+}
+
+func TestStopsOnABagOnTheWay(t *testing.T) {
+	// From afar a bag shows only its position: it may hold a belt or a
+	// dead mouse's coins, so even a full carrier ends its move on it.
+	bag := `"bags":[{"position":[301,302],"coins":0,"cheese":0,"boots":0,
+		"belt":0,"armor":0,"cap":0}]`
+	got := plan(t, `{"roundId":"r31","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"coins":5,"cheese":1}}],`+bag+`}`)
+	a := got["a"]
+	if len(a) != 3 || a[2][0] != 301 || a[2][1] != 302 {
+		t.Fatalf("path %v, want 3 steps onto the bag at [301,302]", a)
+	}
+	// Standing on it, the mouse has taken what it can: it walks on, and
+	// does not come back for what is left.
+	got = plan(t, `{"roundId":"r31","turnNo":2,"mice":[
+		{"id":"a","position":[301,302],"hp":100,"speed":5,
+			"pocket":{"coins":5,"cheese":1}}],`+bag+`}`)
+	if a := got["a"]; len(a) != 5 {
+		t.Fatalf("path %v, want 5 steps on toward the exit", a)
+	}
+	got = plan(t, `{"roundId":"r31","turnNo":3,"mice":[
+		{"id":"a","position":[302,303],"hp":100,"speed":5,
+			"pocket":{"coins":5,"cheese":1}}],`+bag+`}`)
+	if a := got["a"]; len(a) != 5 {
+		t.Fatalf("path %v, want 5 steps on, not back to the bag", a)
+	}
+}
