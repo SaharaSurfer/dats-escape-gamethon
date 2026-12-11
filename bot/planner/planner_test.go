@@ -57,3 +57,36 @@ func TestExitGuess(t *testing.T) {
 		}
 	}
 }
+
+func TestMiceOnOnePathEndApart(t *testing.T) {
+	// Both mice route up the same corridor; equal paths to one end cell
+	// would cost both every step.
+	got := plan(t, `{"roundId":"r3","turnNo":1,
+		"mice":[{"id":"a","position":[100,1],"hp":100,"speed":5},
+			{"id":"b","position":[100,1],"hp":100,"speed":5}],
+		"walls":[[99,0],[101,0],[99,1],[101,1]]}`)
+	a, b := got["a"], got["b"]
+	if len(a) == 0 || len(b) == 0 {
+		t.Fatalf("paths %v and %v, want both to move", a, b)
+	}
+	if a[len(a)-1][0] == b[len(b)-1][0] && a[len(a)-1][1] == b[len(b)-1][1] {
+		t.Fatalf("paths %v and %v end on one cell", a, b)
+	}
+}
+
+func TestAvoidsBallSweep(t *testing.T) {
+	// A ball at (10,8) rolls right across row 8; the coin lies beyond it.
+	got := plan(t, `{"roundId":"r4","turnNo":1,
+		"mice":[{"id":"a","position":[12,10],"hp":100,"speed":5}],
+		"traps":[{"type":"ball","active":true,"position":[10,8],
+			"facing":"right"}],
+		"coins":[[12,6,1]]}`)
+	for _, c := range got["a"] {
+		if c[1] == 8 && c[0] >= 10 && c[0] <= 14 {
+			t.Fatalf("path %v crosses the ball's sweep", got["a"])
+		}
+	}
+	if len(got["a"]) == 0 {
+		t.Fatal("mouse waits instead of walking around the sweep")
+	}
+}

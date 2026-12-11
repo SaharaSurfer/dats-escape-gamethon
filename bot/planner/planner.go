@@ -76,10 +76,12 @@ func Plan(
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
+	g := grid{w.Terrain, hazards(w)}
 	coins := map[cell]bool{}
 	for _, c := range s.Coins {
 		coins[cell{c[0], c[1]}] = true
 	}
+	ends := map[cell]bool{} // end cells already claimed this turn
 	var note strings.Builder
 	for _, mo := range s.Mice {
 		if mo.Hp <= 0 || len(mo.Position) != 2 {
@@ -90,12 +92,13 @@ func Plan(
 		var path []cell
 		goal := "exit"
 		if mo.Pocket.Coins < capacity {
-			path = nearest(w.Terrain, from, coins, coinSearchNodes)
+			path = nearest(g, from, coins, coinSearchNodes)
 			goal = "coin"
 		}
 		if path == nil {
 			goal = "exit"
-			path = route(w.Terrain, from, exitGuess(w.FirstSeen[mo.Id]), exitSearchNodes)
+			path = route(g, from, exitGuess(w.FirstSeen[mo.Id]),
+				exitSearchNodes)
 		}
 		if len(path) == 0 {
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
@@ -110,6 +113,17 @@ func Plan(
 			speed = baseSpeed
 		}
 		path = path[:min(len(path), speed)]
+		// Ties for an end cell cost every claimant a step, so two mice on
+		// one path never move: stop short of a claimed cell.
+		for len(path) > 0 && ends[path[len(path)-1]] {
+			path = path[:len(path)-1]
+		}
+		if len(path) == 0 {
+			ends[from] = true
+			fmt.Fprintf(&note, "%s: blocked at %s\n", mo.Id, str(from))
+			continue
+		}
+		ends[path[len(path)-1]] = true
 		fmt.Fprintf(&note, "%s: %s %s via %s\n",
 			mo.Id, goal, str(end), str(path[len(path)-1]))
 		cmd := game.CommandMouse{Id: mo.Id}
@@ -121,10 +135,40 @@ func Plan(
 	return moves, Debug{Note: note.String()}
 }
 
+// grid is what the searches step over: the known terrain and the cells a
+// mouse must not enter this turn.
+type grid struct {
+	terrain map[cell]model.Terrain
+	hazard  map[cell]bool
+}
+
+// hazards are the cells that hurt a mouse this turn. D14: a ball hits any
+// mouse whose path crosses its sweep, so the sweep is banned. D13: an armed
+// hatch or teleport we know of is banned.
+func hazards(w *model.World) map[cell]bool {
+	h := map[cell]bool{}
+	for _, t := range w.State.Traps {
+		if t.Type == "ball" {
+			for _, c := range w.BallPath(t) {
+				h[c] = true
+			}
+		} else if t.Active && len(t.Position) == 2 {
+			h[cell(t.Position)] = true
+		}
+	}
+	for c, t := range w.Traps {
+		if t.Active(w.State.TurnNo) {
+			h[c] = true
+		}
+	}
+	return h
+}
+
 // open reports whether a mouse may try to step on c: anything not known to
-// be a wall. The server cuts a path short at a wall it did not show us.
-func open(t map[cell]model.Terrain, c cell) bool {
-	return c[0] >= 0 && c[1] >= 0 && t[c] != model.Wall
+// be a wall or a hazard. The server cuts a path short at a wall it did not
+// show us.
+func open(g grid, c cell) bool {
+	return c[0] >= 0 && c[1] >= 0 && g.terrain[c] != model.Wall && !g.hazard[c]
 }
 
 func neighbours(c cell) [4]cell {
@@ -137,7 +181,7 @@ func neighbours(c cell) [4]cell {
 // nearest is the shortest path from `from` to the closest goal cell, or nil
 // when none is within limit searched cells.
 func nearest(
-	t map[cell]model.Terrain,
+	g grid,
 	from cell,
 	goals map[cell]bool,
 	limit int,
@@ -154,7 +198,7 @@ func nearest(
 			return unwind(prev, from, c)
 		}
 		for _, n := range neighbours(c) {
-			if _, seen := prev[n]; !seen && open(t, n) {
+			if _, seen := prev[n]; !seen && open(g, n) {
 				prev[n] = c
 				queue = append(queue, n)
 			}
@@ -165,9 +209,9 @@ func nearest(
 
 // route is a shortest path from `from` to `to` by A*, or the path to the
 // searched cell closest to `to` when the search runs out of limit cells.
-func route(t map[cell]model.Terrain, from, to cell, limit int) []cell {
+func route(g grid, from, to cell, limit int) []cell {
 	dist := func(c cell) int { return abs(c[0]-to[0]) + abs(c[1]-to[1]) }
-	g := map[cell]int{from: 0}
+	cost := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
 	h := &heap{}
 	h.push(item{from, dist(from)})
@@ -181,15 +225,15 @@ func route(t map[cell]model.Terrain, from, to cell, limit int) []cell {
 			break
 		}
 		for _, n := range neighbours(c) {
-			if !open(t, n) {
+			if !open(g, n) {
 				continue
 			}
-			if old, seen := g[n]; seen && old <= g[c]+1 {
+			if old, seen := cost[n]; seen && old <= cost[c]+1 {
 				continue
 			}
-			g[n] = g[c] + 1
+			cost[n] = cost[c] + 1
 			prev[n] = c
-			h.push(item{n, g[n] + dist(n)})
+			h.push(item{n, cost[n] + dist(n)})
 		}
 	}
 	return unwind(prev, from, best)
