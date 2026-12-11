@@ -6,7 +6,7 @@ Use `POST /api/move` with the team credential in the `X-Auth-Token` header. Send
 
 On 11 December 2026 both ModelZone and BotZone observed HTTP 200 on `games.datsteam.dev`. At turn 3280 the bot saw three stationary length-one snakes, a 180 × 180 × 60 map and a 60-second respawn timeout. On the same check `games-test.datsteam.dev` returned HTTP 400 with error code 23 and reported no active or upcoming game. These are observations of this demo round. Read sizes, timers and snake counts from each state.
 
-During training round `snake3d-open-training-4353`, BotZone measured warm request round trips of 50–1000 ms, with a median around 400 ms. Its move reply carried the same turn number as the observation. The bot spaced requests 350 ms apart; the organisers did not specify a rate limit in the available sources. The bot reported 332 points and zero deaths by turn 3538.
+During training round `snake3d-open-training-4353`, BotZone measured warm request round trips of 50–1000 ms, with a median around 400 ms. The move receipt contains the turn that actually received the command. In the first recording the move issued on observation 3499 arrived on turn 3500, so all three heads were still stationary on observation 3500. The command issued and received on 3500 took effect by observation 3501. Compare turn numbers before attributing a missed move to physics. The bot spaced requests 350 ms apart; the organisers did not specify a rate limit in the available sources. The bot reported 332 points and zero deaths by turn 3538.
 
 ## Movement, visibility and scoring
 
