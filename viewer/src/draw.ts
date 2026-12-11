@@ -5,7 +5,7 @@
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
 import type { components } from "./game.gen";
 import type { HudLine, Mark } from "./debug";
-import type { Memory } from "./world";
+import { STATIONARY, type Memory } from "./world";
 
 export interface DrawOpts {
   marks?: Mark[];
@@ -267,6 +267,67 @@ export function draw(
     ctx.strokeRect(cx(ex) - r, cy(ey) - r, r * 2, r * 2);
     if (cell >= 14)
       text(ctx, "exit", cx(ex), cy(ey) - cell * 0.62, cell * 0.26, "#69f0ae");
+  }
+
+  // Remembered knowledge, dimmer than what the state shows this turn:
+  // trap sites out of the current view, and enemy ghosts at where each
+  // enemy was last seen. Both anchor to the same transform. A scrubbed
+  // recording shows each ghost at its latest position, not the one known
+  // by that turn: the memory keeps one sighting per enemy. A ball strike
+  // draws as a small dot (it marks a line the ball travels, D14), a hatch
+  // or teleport as a ring (a cell that re-arms, D13).
+  if (opts.memory) {
+    const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
+    const seenNow = new Set<string>();
+    for (const t of (s.traps ?? []) as { position?: number[]; type?: string }[])
+      if (t.position && STATIONARY.has(t.type ?? ""))
+        seenNow.add(`${t.position[0]},${t.position[1]}:${t.type}`);
+    for (const e of (s.trapEvents ?? []) as {
+      position?: number[];
+      type?: string;
+    }[])
+      if (e.position)
+        seenNow.add(`${e.position[0]},${e.position[1]}:${e.type ?? ""}`);
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    for (const [key, site] of opts.memory.traps) {
+      if (site.firstSeen > asOf) continue;
+      const [x, y] = key.split(",").map(Number);
+      if (seenNow.has(`${x},${y}:${site.type}`)) continue;
+      ctx.fillStyle = EVENT_COLORS[site.type] ?? "#ff5252";
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = Math.max(2, cell * 0.08);
+      ctx.beginPath();
+      if (site.type === "ball") {
+        ctx.arc(cx(x), cy(y), cell * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    const here = new Set((s.enemy ?? []).map((e) => e.id));
+    for (const [id, sight] of opts.memory.enemies) {
+      if (sight.lastSeen > asOf || here.has(id)) continue;
+      const [x, y] = sight.pos;
+      ctx.strokeStyle = "#ef5350";
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = Math.max(1, cell * 0.06);
+      ctx.beginPath();
+      ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (cell >= 14 && opts.turn !== undefined)
+        text(
+          ctx,
+          `t-${opts.turn - sight.lastSeen}`,
+          cx(x),
+          cy(y) + cell * 0.48,
+          cell * 0.24,
+          "#ef5350",
+        );
+    }
+    ctx.restore();
   }
 
   // The squad and the enemies it sees: body, facing, health, label.

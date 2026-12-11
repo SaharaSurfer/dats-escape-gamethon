@@ -1,10 +1,12 @@
-// The offline fixture: a two-turn sample round shaped exactly like the wire
-// types, with values taken from contracts/openapi.yml's examples (roundId
-// "7-3f9a1c") and laid out as the two ring corridors the rules describe. The
-// middle of the map is left unseen on purpose: the state never says where
-// the exit is. Turn 125 carries the planner's note in bot/planner's format:
-// four mice claim the four visible coins in id order, the rest head for the
-// guessed exit.
+// The offline fixture: a three-turn sample round shaped exactly like the
+// wire types, with values taken from contracts/openapi.yml's examples
+// (roundId "7-3f9a1c") and laid out as the two ring corridors the rules
+// describe. The middle of the map is left unseen on purpose: the state
+// never says where the exit is. Turn 125 carries the planner's note in
+// bot/planner's format: four mice claim the four visible coins in id
+// order, the rest head for the guessed exit. Turn 127 drops the hatch
+// event and the second enemy, so the map shows both memories: the dim trap
+// site and the enemy ghost.
 import type { Header, Line, Turn } from "./contracts.gen";
 import type { components } from "./game.gen";
 
@@ -229,6 +231,16 @@ const stateB: State = {
   trapEvents: [{ mouseId: "mouse-8", position: at(5, 4), type: "hatch" }],
 };
 
+// Turn 127: the hatch fired last turn and is out of sight now, and one
+// enemy left the squad's view — both stay on the map as dim memories.
+const stateC: State = {
+  ...stateB,
+  turnNo: 127,
+  moves: undefined,
+  trapEvents: [],
+  enemy: enemyA.slice(0, 1),
+};
+
 const header: Header = {
   revision: "sample",
   server: "offline",
@@ -289,4 +301,5 @@ export const lines: Line[] = [
   // One fabricated mismatch, to exercise the mismatch panel and the red
   // tick on the timing strip.
   { turn: turn(126, stateB, [{ rule: "ball-sweep", mouseId: "mouse-5" }]) },
+  { turn: turn(127, stateC) },
 ];
