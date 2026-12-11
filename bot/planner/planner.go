@@ -79,7 +79,7 @@ func Plan(
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
-	g := grid{terrain: w.Terrain, hazard: hazards(w)}
+	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain)}
 	// D13: a carrier pays extra for a cell no mouse has walked, since only
 	// such a cell can hide a hatch that never fired. The paths its empty
 	// teammates plan this turn count as walked: they go first.
@@ -418,6 +418,9 @@ type grid struct {
 	// trail holds the cells our mice walked lately: retread is the extra
 	// price of each, so the way to the exit turns to new ground.
 	trail map[cell]bool
+	// shut holds the unseen cells that are almost surely walls: unlikely
+	// is the extra price of each.
+	shut map[cell]bool
 }
 
 // cost is the price of standing on c on the way to a goal.
@@ -425,6 +428,9 @@ func (g grid) cost(c cell) int {
 	price := 1
 	if g.trail[c] {
 		price += retread
+	}
+	if g.shut[c] {
+		price += unlikely
 	}
 	if g.untested == 0 || g.walked[c] {
 		return price
@@ -441,6 +447,66 @@ const (
 	retread    = 2
 	trailTurns = 30
 )
+
+// unlikely is the extra price of a cell in shut: enough that a mouse walks
+// 40 cells round before it tries one.
+const unlikely = 40
+
+// The maze is a lattice with a period of 4 cells: rooms of 2x2 cells where
+// both coordinates are 0 or 3 mod 4, and between two rooms a passage 2
+// cells wide. A wall closes a passage over its full width: beside a wall
+// cell in a passage, the cell across the width was a wall 1990 times of
+// 2015 in round 18513-cb8b3a and 690 of 709 in 18514-4d0d4b.
+
+// roomLine reports whether the rooms lie on coordinate v.
+func roomLine(v int) bool { return v%4 == 0 || v%4 == 3 }
+
+// across is the cell beside c over the width of the passage c lies in.
+func across(c cell) (cell, bool) {
+	mate := func(v int) int {
+		if v%4 == 3 {
+			return v + 1
+		}
+		return v - 1
+	}
+	switch xr, yr := roomLine(c[0]), roomLine(c[1]); {
+	case xr && !yr:
+		return cell{mate(c[0]), c[1]}, true
+	case yr && !xr:
+		return cell{c[0], mate(c[1])}, true
+	}
+	return c, false
+}
+
+// shut are the unseen passage cells beside a seen wall across the width:
+// a mouse heading for one finds a wall, so the searches price them out.
+// It is empty when over an eighth of the seen pairs break the rule: the
+// organisers may change how they build the maze.
+func shut(terrain map[cell]model.Terrain) map[cell]bool {
+	s := map[cell]bool{}
+	walls, open := 0, 0
+	for c, t := range terrain {
+		if t != model.Wall {
+			continue
+		}
+		m, ok := across(c)
+		if !ok {
+			continue
+		}
+		switch terrain[m] {
+		case model.Unknown:
+			s[m] = true
+		case model.Wall:
+			walls++
+		default:
+			open++
+		}
+	}
+	if open*7 > walls {
+		return nil
+	}
+	return s
+}
 
 // frail is a mouse the next hatch kills.
 func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }

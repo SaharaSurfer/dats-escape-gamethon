@@ -27,12 +27,12 @@ func plan(t *testing.T, state string) map[string][][]int {
 func TestWalksToNearestCoinAroundWall(t *testing.T) {
 	// The coin is two cells right, with a wall between.
 	got := plan(t, `{"roundId":"r1","turnNo":3,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5}],
-		"walls":[[11,10]],
-		"coins":[[12,10,1]]}`)
+		"mice":[{"id":"a","position":[12,12],"hp":100,"speed":5}],
+		"walls":[[13,12]],
+		"coins":[[14,12,1]]}`)
 	path := got["a"]
-	if len(path) != 4 || path[3][0] != 12 || path[3][1] != 10 {
-		t.Fatalf("path %v, want 4 steps around the wall to [12,10]", path)
+	if len(path) != 4 || path[3][0] != 14 || path[3][1] != 12 {
+		t.Fatalf("path %v, want 4 steps around the wall to [14,12]", path)
 	}
 }
 
@@ -412,5 +412,20 @@ func TestStopsOnABagOnTheWay(t *testing.T) {
 			"pocket":{"coins":5,"cheese":1}}],`+bag+`}`)
 	if a := got["a"]; len(a) != 5 {
 		t.Fatalf("path %v, want 5 steps on, not back to the bag", a)
+	}
+}
+
+func TestLeavesAPassageHalfSeenAsWall(t *testing.T) {
+	// The exit lies south-east. South is walled; the passage east shows a
+	// wall in one of its two cells, [301,299], and [301,300] is unseen.
+	// Walls close a passage over its full width, so the mouse takes
+	// another way rather than try the unseen half.
+	got := plan(t, `{"roundId":"r32","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"walls":[[301,299],[299,301],[300,301]]}`)
+	a := got["a"]
+	if len(a) == 0 || (a[0][0] == 301 && a[0][1] == 300) {
+		t.Fatalf("path %v, want a way that avoids [301,300]", a)
 	}
 }
