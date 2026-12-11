@@ -11,6 +11,7 @@ import (
 )
 
 func planPortal(w *model.World, p Preset) (game.Moves, Debug) {
+	locateExit(&w.State)
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 	g := grid{terrain: w.Terrain, hazard: hazards(w), walked: w.Walked}

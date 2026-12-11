@@ -10,10 +10,12 @@ import (
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
-// Seven test maps: all 6,547 observed cells at radius [436,438) from
-// (455,455) were floor. The portal uses a different centre.
+// Seven maps of 911 cells: all 6,547 observed cells at radius [436,438)
+// from (455,455) were floor. The map of 823 cells has the ring at radius
+// 393 from (411,411): 18 cells inside the rim both times.
 func patrolAhead(from cell) cell {
-	const centre, radius = 455, 437
+	centre := exit[0]
+	radius := float64(centre - 18)
 	x, y := float64(from[0]-centre), float64(from[1]-centre)
 	angle := math.Atan2(y, x) + 20.0/radius
 	return cell{centre + int(math.Round(radius*math.Cos(angle))),

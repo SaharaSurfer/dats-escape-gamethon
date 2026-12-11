@@ -506,3 +506,49 @@ func TestWalksRoundAnEnemy(t *testing.T) {
 		}
 	}
 }
+
+func TestForgetsABallNotSeenForLong(t *testing.T) {
+	// A ball seen once rolls down column 301, the mouse's only way on
+	// (a wall closes the south). Unseen, its danger zone grows over the
+	// whole lane; after staleBall turns the mouse crosses.
+	w := model.NewWorld()
+	for turn := 1; turn <= staleBall+2; turn++ {
+		traps := ""
+		if turn == 1 {
+			traps = `"traps":[{"type":"ball","active":true,
+				"position":[301,290],"facing":"down"}],`
+		}
+		state := fmt.Sprintf(`{"roundId":"r37","turnNo":%d,%s"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":1}}],
+			"walls":[[300,301]]}`, turn, traps)
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, nil, 100*time.Millisecond)
+		crosses := false
+		for _, m := range moves.Mice {
+			for _, c := range m.Path {
+				crosses = crosses || c[0] == 301
+			}
+		}
+		if turn == 1 {
+			continue // seen this turn, its sweep ends at [301,296]
+		}
+		if want := turn > staleBall+1; crosses != want {
+			t.Fatalf("turn %d: crosses the lane %v, want %v", turn, crosses, want)
+		}
+	}
+}
+
+func TestExitIsTheCentreOfTheMap(t *testing.T) {
+	// On a map of 823 cells the exit zone is the 5×5 square round
+	// [411,411]: the mouse stops on entering it.
+	got := plan(t, `{"roundId":"r38","turnNo":1,"size":[823,823],"mice":[
+		{"id":"a","position":[405,411],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}]}`)
+	a := got["a"]
+	if len(a) != 4 || a[3][0] != 409 || a[3][1] != 411 {
+		t.Fatalf("path %v, want 4 steps east to [409,411]", a)
+	}
+}

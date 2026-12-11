@@ -56,10 +56,14 @@ type cell = model.Cell
 // str writes a cell as the API does, [x,y].
 func str(c cell) string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
 
-// exit is the centre of the evacuation zone. OQ2: the organisers say it
-// never moves; test round 18510-1e793d puts the rim at radius 450.4 around
-// it (cell [664,847]) and every cell seen within [0, 900].
-var exit = cell{game.ExitCenter, game.ExitCenter}
+// exit is the centre of the evacuation zone. OQ2: assumes it is the centre
+// of the map, read from each state: the outer ring fits centre (455,455) on
+// the maps of 911 cells and (411,411) on the map of 823 (ModelZone, round
+// 18516-6b9e20). No mouse of ours has come within 250 cells of it yet. A
+// state without a size keeps the first guess, (450,450).
+var exit = cell(game.MapCenter(nil))
+
+func locateExit(s *game.State) { exit = cell(game.MapCenter(s.Size)) }
 
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
@@ -73,6 +77,7 @@ func Plan(
 	p Preset,
 	budget time.Duration,
 ) (game.Moves, Debug) {
+	locateExit(&w.State)
 	if p["raider"] != 0 {
 		return planRaider(w, p)
 	}
@@ -665,11 +670,21 @@ func hazards(w *model.World) map[cell]bool {
 	return h
 }
 
+// staleBall is how many turns after its last sighting a ball still bans
+// cells. The danger zone of an unseen ball grows 6 cells a turn each way
+// through unseen cells, so an old one bans its whole lane: in round
+// 18516-6b9e20 a leader stood from turn 294 past turn 387 between two
+// lanes last seen 23 and 47 turns before.
+const staleBall = 5
+
 // sweeps are the cells a ball crosses this turn. D14: a ball hits any mouse
 // whose path crosses its sweep, seen or projected, so the sweep is banned.
 func sweeps(w *model.World) map[cell]bool {
 	h := map[cell]bool{}
 	for _, b := range w.Balls {
+		if w.State.TurnNo-b.SeenTurn > staleBall {
+			continue
+		}
 		for _, c := range w.BallDanger(b) {
 			h[c] = true
 		}
