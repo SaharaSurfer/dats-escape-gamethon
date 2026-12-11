@@ -1008,3 +1008,23 @@ func TestMembersKeepAGapInTheColumn(t *testing.T) {
 		}
 	}
 }
+
+func TestFittestMouseLeads(t *testing.T) {
+	// D17: of mice close together the one with most HP leads, and of
+	// those the one with most cheese: b, though a has the lower ID and c
+	// more cheese.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r71","turnNo":1,
+		"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5},
+			{"id":"b","position":[450,399],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+			{"id":"c","position":[450,398],"hp":70,"speed":5}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, debug := Plan(w, nil, 100*time.Millisecond)
+	if !strings.Contains(debug.Note, "b: exit") ||
+		!strings.Contains(debug.Note, "a: follow") {
+		t.Fatalf("note %q, want b to lead and a to follow", debug.Note)
+	}
+}

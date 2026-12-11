@@ -143,14 +143,17 @@ func Plan(
 	// D17: the squad walks as one column. Its leader plans first; the others
 	// walk to where it ends this turn, and stop short of claimed cells, so
 	// they fall in single file behind it on the cells it has just tried.
-	// D13: the leader scouts, so the mouse carrying fewest coins leads,
-	// the lowest ID of equals. A mouse the next hatch kills gives the lead
-	// to a healthy one, but only to one close by: the others walk to the
-	// leader, and a lead passing between mice far apart turns them round.
+	// D13: the leader scouts and meets the traps first. A mouse gives the
+	// lead to one with more HP, or with the same HP and more cheese to
+	// heal with, but only to one close by: the others walk to the leader,
+	// and a lead passing between mice far apart turns them round. Of the
+	// rest the mouse carrying fewest coins leads, the lowest ID of equals.
 	relieved := map[string]bool{}
 	for _, a := range live {
 		for _, b := range live {
-			if frail(a) && !frail(b) && manhattan(cell(a.Position),
+			fitter := b.Hp > a.Hp ||
+				b.Hp == a.Hp && b.Pocket.Cheese > a.Pocket.Cheese
+			if fitter && manhattan(cell(a.Position),
 				cell(b.Position)) <= regroupSpread {
 				relieved[a.Id] = true
 			}
