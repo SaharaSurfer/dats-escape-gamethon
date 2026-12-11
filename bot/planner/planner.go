@@ -3,6 +3,7 @@
 package planner
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -144,16 +145,16 @@ func Plan(
 	// walk to where it ends this turn, and stop short of claimed cells, so
 	// they fall in single file behind it on the cells it has just tried.
 	// D13: the leader scouts and meets the traps first. A mouse gives the
-	// lead to one with more HP, or with the same HP and more cheese to
-	// heal with, but only to one close by: the others walk to the leader,
-	// and a lead passing between mice far apart turns them round. Of the
-	// rest the mouse carrying fewest coins leads, the lowest ID of equals.
+	// lead to one fitter to meet them: one with more gear, of equals one
+	// wearing a cap (D11: it takes one trap's damage), then one with more
+	// HP, then one with more cheese to heal with. It gives it only to one
+	// close by: the others walk to the leader, and a lead passing between
+	// mice far apart turns them round. Of the rest the most geared leads,
+	// then the mouse carrying fewest coins, the lowest ID of equals.
 	relieved := map[string]bool{}
 	for _, a := range live {
 		for _, b := range live {
-			fitter := b.Hp > a.Hp ||
-				b.Hp == a.Hp && b.Pocket.Cheese > a.Pocket.Cheese
-			if fitter && manhattan(cell(a.Position),
+			if fitter(b, a) > 0 && manhattan(cell(a.Position),
 				cell(b.Position)) <= regroupSpread {
 				relieved[a.Id] = true
 			}
@@ -166,25 +167,9 @@ func Plan(
 			}
 			return -1
 		}
-		if a.Pocket.Coins != b.Pocket.Coins {
-			return a.Pocket.Coins - b.Pocket.Coins
-		}
-		return strings.Compare(a.Id, b.Id)
+		return cmp.Or(gear(b)-gear(a), a.Pocket.Coins-b.Pocket.Coins,
+			strings.Compare(a.Id, b.Id))
 	})
-	// D11: a cap takes one trap's damage, hatch or ball, so a mouse
-	// wearing one leads instead, if it is close by.
-	if len(live) > 0 && live[0].Equipment.Cap == 0 {
-		at := cell(live[0].Position)
-		i := slices.IndexFunc(live, func(mo game.DtoMouse) bool {
-			return mo.Equipment.Cap > 0 &&
-				manhattan(cell(mo.Position), at) <= regroupSpread
-		})
-		if i > 0 {
-			capped := live[i]
-			copy(live[1:i+1], live[:i])
-			live[0] = capped
-		}
-	}
 	// A teleport can drop the leader beyond a wall. The members cut off
 	// from it walk as a second column behind the first of them. Each
 	// column regroups: its leader slows while a member straggles, and
@@ -888,10 +873,23 @@ func jammed(s *game.State) bool {
 	return tied
 }
 
+// gear is how many pieces of equipment a mouse wears.
+func gear(mo game.DtoMouse) int {
+	e := mo.Equipment
+	return e.Armor + e.Belt + e.Boots + e.Cap
+}
+
+// fitter is positive when a is fitter to lead than b (D17), negative when
+// b is fitter than a.
+func fitter(a, b game.DtoMouse) int {
+	return cmp.Or(gear(a)-gear(b), min(a.Equipment.Cap, 1)-min(b.Equipment.Cap, 1),
+		a.Hp-b.Hp, a.Pocket.Cheese-b.Pocket.Cheese)
+}
+
 // reserveCheese keeps each visible piece of cheese for the mouse that
 // needs it most. D16: a wounded mouse with none in its pocket cannot heal,
-// so the most wounded chooses its nearest piece first, and the others
-// neither fetch that piece nor end a move on it.
+// so the most wounded chooses its nearest piece first, of equals the most
+// geared, and the others neither fetch that piece nor end a move on it.
 func reserveCheese(
 	g grid,
 	live []game.DtoMouse,
@@ -904,7 +902,7 @@ func reserveCheese(
 		}
 	}
 	slices.SortStableFunc(needy, func(a, b game.DtoMouse) int {
-		return a.Hp - b.Hp
+		return cmp.Or(a.Hp-b.Hp, gear(b)-gear(a))
 	})
 	left := maps.Clone(cheese)
 	kept := map[cell]string{}

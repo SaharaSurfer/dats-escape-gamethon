@@ -1042,6 +1042,46 @@ func TestFittestMouseLeads(t *testing.T) {
 	}
 }
 
+func TestMostGearedMouseLeads(t *testing.T) {
+	// D17: b wears two pieces and leads, though a has more HP and c wears
+	// a cap alone.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r74","turnNo":1,
+		"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+			{"id":"b","position":[450,399],"hp":100,"speed":5,
+			"pocket":{"cheese":1},"equipment":{"armor":1,"boots":1}},
+			{"id":"c","position":[450,398],"hp":100,"speed":5,
+			"pocket":{"cheese":1},"equipment":{"cap":1}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, debug := Plan(w, nil, 100*time.Millisecond)
+	if !strings.Contains(debug.Note, "b: exit") ||
+		!strings.Contains(debug.Note, "a: follow") ||
+		!strings.Contains(debug.Note, "c: follow") {
+		t.Fatalf("note %q, want b to lead a and c", debug.Note)
+	}
+}
+
+func TestCheeseGoesToTheMostGearedOfEquals(t *testing.T) {
+	// Both mice are at 50 HP with no cheese, and a is nearer the only
+	// piece. It is kept for b, which wears armour.
+	got := plan(t, `{"roundId":"r75","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":50,"speed":5},
+		{"id":"b","position":[298,300],"hp":50,"speed":5,
+			"equipment":{"armor":1}}],
+		"cheese":[[301,301]]}`)
+	if p := got["a"]; len(p) > 0 && p[len(p)-1][0] == 301 &&
+		p[len(p)-1][1] == 301 {
+		t.Fatalf("a ends on the cheese: %v", p)
+	}
+	if p := got["b"]; len(p) == 0 || p[len(p)-1][0] != 301 ||
+		p[len(p)-1][1] != 301 {
+		t.Fatalf("b's path %v, want it to end on the cheese", p)
+	}
+}
+
 func TestSplitMemberWalksToTheWaypointItself(t *testing.T) {
 	// Round 18525-68941e, turn 416: a teleport took the leader a off
 	// while b stood by the waypoint. With no floor known between them b
