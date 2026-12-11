@@ -1,5 +1,6 @@
 import type { Header, Line, Turn, Control } from "./contracts.gen";
 import { draw, score } from "./draw";
+import { lines as sampleLines } from "./sample";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
 const host = import.meta.env.VITE_BOT_HOST || location.hostname;
@@ -88,6 +89,7 @@ async function loadBot(): Promise<void> {
   document.body.classList.toggle("final", botSel.value === "final");
   following = true;
   roundSel.length = 1;
+  roundSel.add(new Option("sample (offline)", "sample"));
   connect();
   const names: string[] = await (await fetch(`${base()}/presets`)).json();
   $("presets").replaceChildren(
@@ -105,7 +107,11 @@ async function loadBot(): Promise<void> {
 roundSel.onchange = async () => {
   header = undefined;
   turns = [];
-  if (roundSel.value) {
+  if (roundSel.value === "sample") {
+    for (const l of sampleLines) take(l);
+    following = false;
+    slider.value = "0";
+  } else if (roundSel.value) {
     const text = await (
       await fetch(`${base()}/recordings/${roundSel.value}`)
     ).text();
