@@ -679,7 +679,7 @@ func sweeps(w *model.World) map[cell]bool {
 
 // standing are the hazards that stay put. D13: an armed hatch or teleport
 // we know of is banned. A spawn cell stops any mouse that has left its
-// spawn.
+// spawn, and so does the cell an enemy stands on.
 func standing(w *model.World) map[cell]bool {
 	h := map[cell]bool{}
 	for _, t := range w.State.Traps {
@@ -690,6 +690,11 @@ func standing(w *model.World) map[cell]bool {
 	for c, t := range w.Traps {
 		if t.Active(w.State.TurnNo) {
 			h[c] = true
+		}
+	}
+	for _, e := range w.State.Enemy {
+		if len(e.Position) == 2 {
+			h[cell(e.Position)] = true
 		}
 	}
 	for c := range spawnCells(w) {

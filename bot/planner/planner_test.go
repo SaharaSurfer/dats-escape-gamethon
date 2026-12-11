@@ -485,3 +485,24 @@ func TestLeavesUnseenPillarCellsOnceTheMazeShowsThem(t *testing.T) {
 		t.Fatalf("path %v, want a first step west to [300,300]", a)
 	}
 }
+
+func TestWalksRoundAnEnemy(t *testing.T) {
+	// The exit lies south-east. A wall closes the south, and an enemy
+	// stands on the cell to the east: in round 18516-6b9e20, turns
+	// 134–144, three mice sent paths through an idle enemy and stood
+	// still.
+	got := plan(t, `{"roundId":"r36","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"enemy":[{"id":"e","position":[301,300],"hp":100}],
+		"walls":[[300,301]]}`)
+	a := got["a"]
+	if len(a) == 0 {
+		t.Fatal("no path, want a way round the enemy")
+	}
+	for _, c := range a {
+		if c[0] == 301 && c[1] == 300 {
+			t.Fatalf("path %v crosses the enemy at [301,300]", a)
+		}
+	}
+}
