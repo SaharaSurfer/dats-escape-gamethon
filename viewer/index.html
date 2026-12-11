@@ -11,6 +11,9 @@
           sans-serif;
         background: #111;
         color: #ddd;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
       }
       header {
         display: flex;
@@ -46,19 +49,49 @@
         width: 400px;
       }
       main {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+      #map {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #overlay {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        bottom: 6px;
         display: flex;
+        flex-direction: column;
         gap: 8px;
-        padding: 6px;
-        flex-wrap: wrap;
+        max-width: 340px;
+        overflow-y: auto;
+      }
+      #side,
+      #legend {
+        background: rgba(10, 10, 14, 0.78);
+        border-radius: 4px;
+        padding: 6px 8px;
       }
       #legend {
         font-size: 12px;
         line-height: 1.7;
-        max-width: 230px;
       }
       #legend b {
         display: block;
         margin-bottom: 2px;
+      }
+      #timing {
+        position: absolute;
+        left: 6px;
+        bottom: 6px;
+        width: min(560px, calc(100% - 12px));
+        height: 110px;
+        border-radius: 4px;
       }
       .sw {
         display: inline-block;
@@ -119,15 +152,21 @@
       .sw.wall {
         background: #4a4a56;
       }
+      .sw.dark {
+        background: #0e0e12;
+        border: 1px solid #26262e;
+      }
       #side {
         display: flex;
         flex-direction: column;
         gap: 8px;
       }
       pre {
-        margin: 0;
-        max-width: 360px;
+        margin: 0 0 6px;
         white-space: pre-wrap;
+      }
+      #side pre:last-child {
+        margin-bottom: 0;
       }
       #mismatches {
         color: #ff8a80;
@@ -170,49 +209,52 @@
     </header>
     <main>
       <canvas id="map" width="800" height="800"></canvas>
-      <div id="side">
-        <pre id="info"></pre>
-        <pre id="mismatches"></pre>
-        <pre id="round"></pre>
-        <pre id="debug"></pre>
+      <div id="overlay">
+        <div id="side">
+          <pre id="info"></pre>
+          <pre id="mismatches"></pre>
+          <pre id="round"></pre>
+          <pre id="debug"></pre>
+        </div>
+        <div id="legend">
+          <b>Легенда</b>
+          <div>
+            <i class="sw mouse"></i> мышь: номер, полоска HP, черта — взгляд
+          </div>
+          <div><i class="sw enemy"></i> враг — виден сейчас</div>
+          <div>
+            <i class="sw ghost"></i> где врага видели последний раз (t-N — ходов
+            назад)
+          </div>
+          <div>
+            <i class="sw trap"></i> сработал люк/телепорт (тускло — вне вида)
+          </div>
+          <div><i class="sw ball"></i> удар шара — его линия</div>
+          <div>
+            <i class="sw balllive"></i> шар виден: серый, черта — куда катится
+          </div>
+          <div>
+            <i class="sw cheese"></i> сыр &nbsp;<i class="sw coin"></i> монета
+            (число — сколько)
+          </div>
+          <div>
+            <i class="sw gear"></i> снаряжение: сапоги bo, пояс be, броня ar,
+            шапка ca, сумка ?
+          </div>
+          <div>
+            <i class="sw exit"></i> портал — выход 5×5; вне экрана — стрелка на
+            краю
+          </div>
+          <div>
+            <i class="sw mem"></i> тусклое — запомнено; яркое — видно сейчас
+          </div>
+          <div><i class="sw wall"></i> стена; тёмнее — увидена раньше</div>
+          <div><i class="sw dark"></i> чёрный фон — не разведано</div>
+          <div>колесо — зум, тянуть — сдвиг, двойной клик — сброс</div>
+        </div>
       </div>
-      <div id="legend">
-        <b>Легенда</b>
-        <div>
-          <i class="sw mouse"></i> мышь: номер, полоска HP, черта — взгляд
-        </div>
-        <div><i class="sw enemy"></i> враг — виден сейчас</div>
-        <div>
-          <i class="sw ghost"></i> где врага видели последний раз (t-N — ходов
-          назад)
-        </div>
-        <div>
-          <i class="sw trap"></i> сработал люк/телепорт (тускло — вне вида)
-        </div>
-        <div><i class="sw ball"></i> удар шара — его линия</div>
-        <div>
-          <i class="sw balllive"></i> шар виден: серый, черта — куда катится
-        </div>
-        <div>
-          <i class="sw cheese"></i> сыр &nbsp;<i class="sw coin"></i> монета
-          (число — сколько)
-        </div>
-        <div>
-          <i class="sw gear"></i> снаряжение: сапоги bo, пояс be, броня ar,
-          шапка ca, сумка ?
-        </div>
-        <div>
-          <i class="sw exit"></i> портал — выход 5×5; вне экрана — стрелка на
-          краю
-        </div>
-        <div>
-          <i class="sw mem"></i> тусклое — запомнено; яркое — видно сейчас
-        </div>
-        <div><i class="sw wall"></i> стена; тёмнее — увидена раньше</div>
-        <div>колесо — зум, тянуть — сдвиг, двойной клик — сброс</div>
-      </div>
+      <canvas id="timing" width="1200" height="110"></canvas>
     </main>
-    <canvas id="timing" width="1200" height="110"></canvas>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

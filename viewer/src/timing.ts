@@ -84,7 +84,7 @@ export function render(
   current: number,
 ): void {
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#15151c";
+  ctx.fillStyle = "#0e0e12";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (turns.length === 0) return;
   const hs = health(turns);

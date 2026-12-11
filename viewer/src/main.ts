@@ -481,6 +481,21 @@ botSel.onchange = () => {
   void loadBot();
 };
 
+// The map fills the window: the canvas buffer matches its CSS size times
+// the device pixel ratio, so the drawing stays crisp and the transform
+// math keeps working in real pixels.
+function resize(): void {
+  const dpr = window.devicePixelRatio || 1;
+  const map = $("map") as HTMLCanvasElement;
+  map.width = Math.max(200, Math.floor(map.clientWidth * dpr));
+  map.height = Math.max(200, Math.floor(map.clientHeight * dpr));
+  const t = $("timing") as HTMLCanvasElement;
+  t.width = Math.max(200, Math.floor(t.clientWidth * dpr));
+  t.height = Math.floor(110 * dpr);
+  show();
+}
+window.onresize = resize;
+
 // Accept hot updates of this module and its dependencies: vite re-runs
 // this file instead of reloading the page, and the state in store.ts
 // survives, so a landed feature never wipes the map.
@@ -489,10 +504,12 @@ if (import.meta.hot?.data.ran) {
   // A hot update, not a boot: the handlers above are rebound already.
   // Reconnect the socket so its handlers use the new code and repaint
   // from the kept state; a live round refills from its recording file.
+  resize();
   if (roundSel.value === "") connect();
   show();
 } else {
   if (import.meta.hot) import.meta.hot.data.ran = true;
+  resize();
   if (saved.bot === "test" || saved.bot === "final") botSel.value = saved.bot;
   void loadBot();
 }

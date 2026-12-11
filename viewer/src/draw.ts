@@ -220,7 +220,9 @@ export function draw(
 ): void {
   const s = raw as State;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#15151c";
+  // Unexplored space is the darkest thing on the map; seen cells, walls
+  // and their remembered copies sit clearly above it.
+  ctx.fillStyle = "#0e0e12";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // The view's bounds come from the memory when there is one: it only
@@ -240,16 +242,16 @@ export function draw(
     for (const [key, c] of opts.memory.cells) {
       if (c.firstSeen > asOf) continue;
       const [x, y] = key.split(",").map(Number);
-      ctx.fillStyle = c.kind === "wall" ? "#34343e" : "#1d1d25";
+      ctx.fillStyle = c.kind === "wall" ? "#40404e" : "#242430";
       ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
     }
   }
 
   // Floor and walls the state saw this turn, bright over the memory.
-  ctx.fillStyle = "#26262e";
+  ctx.fillStyle = "#2e2e3a";
   for (const [x, y] of s.cells ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
-  ctx.fillStyle = "#4a4a56";
+  ctx.fillStyle = "#5a5a68";
   for (const [x, y] of s.walls ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
 
