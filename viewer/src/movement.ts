@@ -85,7 +85,12 @@ export function movement(previous: Turn | undefined, turn: Turn) {
 // only up to the selected frame, so later moves never leak into a replay.
 let recording: Turn[] | undefined;
 let last = -1;
-const trails = new Map<string, Path2D>();
+const trails: { turn: number; paths: Map<string, Path2D> }[] = [];
+const turnAt = (turns: Turn[], i: number) =>
+  (turns[i].state as State).turnNo ?? i;
+
+export const trailOpacity = (age: number, lifetime: number) =>
+  lifetime > 0 && age >= 0 ? 0.6 * Math.max(0, 1 - age / lifetime) : 0;
 let entrances: Path2D;
 let landings: Path2D;
 function trace(path: Path2D, cells: number[][]) {
@@ -105,22 +110,25 @@ export function drawMovement(
   ox: number,
   oy: number,
   mouseNo: (id: string) => string,
+  lifetime: number,
 ) {
   if (recording !== turns || index < last) {
     recording = turns;
     last = -1;
-    trails.clear();
+    trails.length = 0;
     entrances = new Path2D();
     landings = new Path2D();
   }
   for (; last < index;) {
     last++;
     const frame = movement(turns[last - 1], turns[last]);
+    const paths = new Map<string, Path2D>();
+    trails.push({ turn: turnAt(turns, last), paths });
     for (const { id, cells } of frame.visited) {
-      let path = trails.get(id);
+      let path = paths.get(id);
       if (!path) {
         path = new Path2D();
-        trails.set(id, path);
+        paths.set(id, path);
       }
       if (cells.length === 1) {
         const [x, y] = cells[0];
@@ -145,10 +153,17 @@ export function drawMovement(
   ctx.lineCap = "round";
   const colour = (id: string) => trailColour(mouseNo(id));
   ctx.lineWidth = Math.max(0.14, 0.8 / cell);
-  ctx.globalAlpha = 0.6;
-  for (const [id, path] of trails) {
-    ctx.strokeStyle = colour(id);
-    ctx.stroke(path);
+  const now = turnAt(turns, index);
+  let first = index;
+  while (first > 0 && now - trails[first - 1].turn < lifetime) first--;
+  for (let i = first; i <= index; i++) {
+    const opacity = trailOpacity(now - trails[i].turn, lifetime);
+    if (!opacity) continue;
+    ctx.globalAlpha = opacity;
+    for (const [id, path] of trails[i].paths) {
+      ctx.strokeStyle = colour(id);
+      ctx.stroke(path);
+    }
   }
   ctx.globalAlpha = 1;
   ctx.lineWidth = Math.max(0.09, 1 / cell);

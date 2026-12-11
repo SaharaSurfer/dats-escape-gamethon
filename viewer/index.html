@@ -110,6 +110,20 @@
         height: 19px;
         display: block;
       }
+      .trail-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      #trail-life {
+        width: 95px;
+        accent-color: #65d4ff;
+      }
+      #trail-value {
+        min-width: 3ch;
+        font-variant-numeric: tabular-nums;
+      }
       #slider {
         width: 400px;
       }
@@ -511,6 +525,11 @@
       <input id="slider" type="range" min="0" max="0" value="0" />
       <button id="live">follow live</button>
       <span id="turn"></span>
+      <label class="trail-control" for="trail-life"
+        >Длина следа, ходов
+        <input id="trail-life" type="range" min="0" max="200" value="35" />
+        <output for="trail-life" id="trail-value">35</output>
+      </label>
       <span
         id="zoom"
         title="wheel: zoom, drag: pan, double click: reset"

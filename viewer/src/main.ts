@@ -62,10 +62,23 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   round?: string;
   turn?: number;
   following?: boolean;
+  trailLifetime?: number;
   zoom?: number;
   center?: [number, number];
 };
 const persist = () => localStorage.setItem("watch", JSON.stringify(saved));
+
+const trailLife = $<HTMLInputElement>("trail-life");
+const trailValue = $<HTMLOutputElement>("trail-value");
+if (typeof saved.trailLifetime === "number")
+  trailLife.value = String(saved.trailLifetime);
+trailValue.value = trailLife.value;
+trailLife.oninput = () => {
+  saved.trailLifetime = trailLife.valueAsNumber;
+  trailValue.value = trailLife.value;
+  persist();
+  show();
+};
 
 function restoreView(): void {
   if (!state.bootRestore) return;
@@ -428,6 +441,7 @@ function show(): void {
     draw(canvas, t.state, {
       deaths,
       turns: state.turns,
+      trailLifetime: trailLife.valueAsNumber,
       marks,
       memory: state.memory,
       turn: Number(slider.value),

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Turn } from "../src/contracts.gen";
-import { movement, routes } from "../src/movement";
+import { movement, routes, trailOpacity } from "../src/movement";
 
 const mouse = "scout";
 function frame(
@@ -93,4 +93,12 @@ test("a dash excludes the enemy target cell", () => {
     [1, 0],
     [2, 0],
   ]);
+});
+
+test("walked trails age by arena turns and can be hidden", () => {
+  expect(trailOpacity(0, 20)).toBe(0.6);
+  expect(trailOpacity(10, 20)).toBe(0.3);
+  expect(trailOpacity(20, 20)).toBe(0);
+  expect(trailOpacity(50, 20)).toBe(0);
+  expect(trailOpacity(0, 0)).toBe(0);
 });

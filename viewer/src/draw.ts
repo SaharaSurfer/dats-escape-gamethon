@@ -21,6 +21,7 @@ export interface DrawOpts {
   // The turn being drawn, so a scrubbed recording shows only what was
   // known by then. Live view omits it: everything remembered counts.
   turn?: number;
+  trailLifetime?: number;
   // The viewport: zoom over the fit scale, centred on a cell (the bounds'
   // middle when unset). The canvas keeps its size; the scale inside it
   // changes.
@@ -243,8 +244,15 @@ export function draw(
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
 
   if (opts.turns && opts.turn !== undefined && opts.memory)
-    drawMovement(ctx, opts.turns, opts.turn, cell, ox, oy, (id) =>
-      opts.memory!.mouseNo(id),
+    drawMovement(
+      ctx,
+      opts.turns,
+      opts.turn,
+      cell,
+      ox,
+      oy,
+      (id) => opts.memory!.mouseNo(id),
+      opts.trailLifetime ?? 35,
     );
 
   // Ground loot: coins and cheese carry an amount, the rest are singletons.
