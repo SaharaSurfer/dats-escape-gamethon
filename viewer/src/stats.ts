@@ -40,9 +40,10 @@ export function parseRecording(text: string): {
 }
 
 // A move received in a later tick cannot change the end of the observed tick
-// (model/checker's movesForTick).
-function wasLate(t: Turn, turn: number): boolean {
+// (model/checker's rule for a late move receipt).
+export function lateReceipt(t: Turn): boolean {
   const reply = (t.reply ?? {}) as { turn?: number };
+  const turn = ((t.state ?? {}) as State).turn ?? 0;
   return typeof reply.turn === "number" && reply.turn > turn;
 }
 
@@ -96,7 +97,7 @@ export function analyze(header: Header | undefined, turns: Turn[]): RoundStats {
       }
     }
     prevTurn = turn;
-    prevReplyLate = wasLate(t, turn);
+    prevReplyLate = lateReceipt(t);
     s.lastTurn = turn;
     s.lastScore = st.points ?? 0;
   }

@@ -2,6 +2,7 @@ import type { Control, Header, Line, Turn } from "./contracts.gen";
 import { demoState } from "./demo";
 import { draw, score } from "./draw";
 import { analyze, parseRecording, type RoundStats } from "./stats";
+import { drawTiming } from "./timing";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
 // The team opens the viewer from their own machines, so the default host is
@@ -18,6 +19,7 @@ const $ = <T extends HTMLElement>(id: string) =>
 const botSel = $<HTMLSelectElement>("bot");
 const slider = $<HTMLInputElement>("slider");
 const canvas = $<HTMLCanvasElement>("map");
+const timings = $<HTMLCanvasElement>("timings");
 const roundsBody = $<HTMLTableSectionElement>("roundsBody");
 
 let header: Header | undefined;
@@ -92,10 +94,12 @@ function show(): void {
   if (!t) {
     // Nothing live or recorded yet: show the openapi example state.
     draw(canvas, demoState());
+    drawTiming(timings, [], -1);
     $("info").textContent = "demo state from the openapi example";
     return;
   }
   draw(canvas, t.state);
+  drawTiming(timings, turns, Number(slider.value));
   $("info").textContent = [
     `server ${header?.server}  round ${header?.round}`,
     `revision ${header?.revision}`,
