@@ -33,9 +33,12 @@ func TestWalkedFromRecording(t *testing.T) {
 	for _, p := range []Cell{
 		{0, 1}, {8, 1}, {1, 1}, {3, 2}, {9, 2}, {3, 3}, {4, 3},
 	} {
-		if !w.Walked[p] {
+		if !w.Walked[p] || w.Terrain[p] != Floor {
 			t.Errorf("missing %v", p)
 		}
+	}
+	if before.Terrain[Cell{1, 1}] != Unknown || w.Terrain[Cell{5, 3}] != Unknown {
+		t.Fatal("snapshot or unconfirmed step marked as floor")
 	}
 	if len(w.Walked) != 7 || len(before.Walked) != 2 {
 		t.Fatalf("walked %v, snapshot %v", w.Walked, before.Walked)

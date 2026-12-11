@@ -6,10 +6,17 @@ import (
 )
 
 // Walked records observations only. Predicted steps never establish safe floor.
-func (w *World) observeWalked() error {
+func (w *World) observeWalked(terrainPrivate bool) error {
 	private := false
 	mark := func(p []int) {
 		cell := Cell(p)
+		if w.Terrain[cell] == Unknown {
+			if !terrainPrivate {
+				w.Terrain = maps.Clone(w.Terrain)
+				terrainPrivate = true
+			}
+			w.Terrain[cell] = Floor
+		}
 		if w.Walked[cell] {
 			return
 		}

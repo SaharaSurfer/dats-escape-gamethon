@@ -100,7 +100,7 @@ func (w *World) Update(raw json.RawMessage) error {
 	if err := next.observeTraps(w); err != nil {
 		return err
 	}
-	if err := next.observeWalked(); err != nil {
+	if err := next.observeWalked(private); err != nil {
 		return err
 	}
 	next.updateBalls(w)
