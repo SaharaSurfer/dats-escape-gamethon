@@ -61,7 +61,9 @@ var exit = cell{game.ExitCenter, game.ExitCenter}
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
 //
-// Each mouse stocks a piece of cheese (D16), then walks to the nearest
+// An empty, healthy mouse dashes at an enemy it can hit from behind or the
+// side, or flanks a visible enemy to get behind it (D6, D8, D9). Each mouse
+// stocks a piece of cheese (D16), then walks to the nearest
 // visible coin while it has room (D1). Otherwise a team leader heads for
 // the exit and its followers walk behind it (D17). D12: walking off at
 // once leaves the spawn.
@@ -135,8 +137,24 @@ func Plan(
 			speed = baseSpeed
 		}
 		var path []cell
-		goal, loot := "cheese", cheese
-		if mo.Pocket.Cheese == 0 {
+		var loot map[cell]bool
+		goal := "flank"
+		if fighter(mo) {
+			if cmd := dash(g, mo, from, s.Enemy, ends); cmd != nil {
+				t := cmd.Path[len(cmd.Path)-1]
+				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
+				ends[strike] = true
+				if isLeader {
+					led[team[mo.Id]] = strike
+				}
+				fmt.Fprintf(&note, "%s: dash at %s\n", mo.Id, cmd.Target)
+				moves.Mice = append(moves.Mice, *cmd)
+				continue
+			}
+			path = flank(g, from, s.Enemy)
+		}
+		if path == nil && mo.Pocket.Cheese == 0 {
+			goal, loot = "cheese", cheese
 			path = nearest(g, from, cheese, lootSearchNodes) // D16
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
@@ -146,7 +164,7 @@ func Plan(
 		var end cell
 		if path != nil {
 			end = path[len(path)-1]
-			delete(loot, end) // D3: one mouse per coin or cheese
+			delete(loot, end) // D3: one mouse per coin or cheese; nil for a flank
 		} else if !isLeader {
 			goal, end = "follow", leader
 			path = nearest(g, from, map[cell]bool{leader: true},

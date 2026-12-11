@@ -1,0 +1,85 @@
+package planner
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/saharasurfer/dats-escape-gamethon/game"
+	"github.com/saharasurfer/dats-escape-gamethon/model"
+)
+
+func planMoves(t *testing.T, state string) map[string]game.CommandMouse {
+	t.Helper()
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(state)); err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	got := map[string]game.CommandMouse{}
+	for _, m := range moves.Mice {
+		got[m.Id] = m
+	}
+	return got
+}
+
+func TestDashesIntoAnEnemysBack(t *testing.T) {
+	// Both face right; the enemy is 5 cells ahead, so a hit lands on its
+	// back: walk 4 cells and strike its cell.
+	got := planMoves(t, `{"roundId":"f1","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+			"seenBy":["a"]}]}`)
+	a := got["a"]
+	if a.Target != "x" || len(a.Path) != 5 || a.Path[4][0] != 15 || a.Boost {
+		t.Fatalf("command %+v, want a 4-step dash striking [15,10]", a)
+	}
+}
+
+func TestNoFrontalDashUnlessItKills(t *testing.T) {
+	// D9: face to face, a hit does 20 and invites the reply.
+	state := `{"roundId":"f2","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[13,10],"hp":%d,"facing":"left",
+			"seenBy":["a"]}]}`
+	if a := planMoves(t, fmt.Sprintf(state, 100))["a"]; a.Target != "" {
+		t.Fatalf("command %+v, want no frontal dash", a)
+	}
+	if a := planMoves(t, fmt.Sprintf(state, 20))["a"]; a.Target != "x" {
+		t.Fatalf("command %+v, want the killing dash", a)
+	}
+}
+
+func TestFlanksBehindAnEnemy(t *testing.T) {
+	// The enemy faces up from [20,20]; the mouse is below and to the side,
+	// out of its view. It ends two cells below the enemy facing up.
+	got := planMoves(t, `{"roundId":"f3","turnNo":1,
+		"mice":[{"id":"a","position":[17,23],"hp":100,"speed":5,
+			"facing":"left","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[20,20],"hp":100,"facing":"up",
+			"seenBy":["a"]}]}`)
+	p := got["a"].Path
+	n := len(p)
+	if n < 2 || p[n-1][0] != 20 || p[n-1][1] <= 20 || p[n-2][1] != p[n-1][1]+1 {
+		t.Fatalf("path %v, want to end below [20,20] stepping up", p)
+	}
+	for _, c := range p {
+		if c[1] <= 20 {
+			t.Fatalf("path %v enters the enemy's view", p)
+		}
+	}
+}
+
+func TestCarrierDoesNotFight(t *testing.T) {
+	got := planMoves(t, `{"roundId":"f4","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1,"coins":3}}],
+		"enemy":[{"id":"x","position":[12,10],"hp":100,"facing":"right",
+			"seenBy":["a"]}]}`)
+	if got["a"].Target != "" {
+		t.Fatalf("carrier dashes: %+v", got["a"])
+	}
+}
