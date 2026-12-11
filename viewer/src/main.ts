@@ -35,12 +35,38 @@ let lastLineAt = 0;
 const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   bot?: string;
   round?: string;
+  turn?: number;
+  following?: boolean;
+  zoom?: number;
+  center?: [number, number];
 };
 const persist = () => localStorage.setItem("watch", JSON.stringify(saved));
 // The viewport belongs to the person watching: zoom survives round and bot
 // switches, the centre goes back to auto so a differently sized map is
 // still found.
 const view: View = { zoom: 1 };
+
+// A reload restores the whole view once: zoom, centre and, for offline
+// rounds, the turn position. Later round switches start fresh instead of
+// jumping back to where the last session was.
+let bootRestore = true;
+
+function restoreView(): void {
+  if (!bootRestore) return;
+  bootRestore = false;
+  view.zoom = saved.zoom ?? 1;
+  if (saved.center) view.center = [...saved.center];
+  if (roundSel.value && !saved.following && typeof saved.turn === "number") {
+    following = false;
+    slider.value = String(Math.min(saved.turn, Number(slider.max)));
+  }
+}
+
+function persistView(): void {
+  saved.zoom = view.zoom;
+  saved.center = view.center ? [...view.center] : undefined;
+  persist();
+}
 
 const base = () => `http://${host}:${ports[botSel.value]}`;
 
@@ -293,6 +319,7 @@ async function replayLive(h: Header): Promise<void> {
     if (!last || Date.parse(l.turn.received) > Date.parse(last)) take(l);
   }
   pending = [];
+  restoreView();
   show();
 }
 
@@ -302,6 +329,7 @@ function loadRound(): void {
     for (const l of sampleLines) take(l);
     following = false;
     slider.value = "0";
+    restoreView();
   } else if (roundSel.value) {
     void (async () => {
       const text = await (
@@ -310,6 +338,7 @@ function loadRound(): void {
       for (const l of text.split("\n")) if (l) take(JSON.parse(l));
       following = false;
       slider.value = "0";
+      restoreView();
       show();
     })();
   } else {
@@ -317,6 +346,9 @@ function loadRound(): void {
     lastLineAt = Date.now(); // grace before the silence alarm
     connect();
   }
+  saved.turn = Number(slider.value);
+  saved.following = following;
+  persist();
   show();
 }
 
@@ -362,11 +394,13 @@ canvas.onwheel = (e) => {
     (canvas.width / 2 - (px - gx * cell2)) / cell2,
     (canvas.height / 2 - (py - gy * cell2)) / cell2,
   ];
+  persistView();
   show();
 };
 canvas.ondblclick = () => {
   view.zoom = 1;
   view.center = undefined;
+  persistView();
   show();
 };
 // Drag pans the viewport: the centre cell moves opposite the pointer by
@@ -397,15 +431,21 @@ canvas.onpointermove = (e) => {
 const dragEnd = () => {
   drag = undefined;
   canvas.classList.remove("dragging");
+  persistView();
 };
 canvas.onpointerup = dragEnd;
 canvas.onpointercancel = dragEnd;
 slider.oninput = () => {
   following = false;
+  saved.turn = Number(slider.value);
+  saved.following = false;
+  persist();
   show();
 };
 $("live").onclick = () => {
   following = true;
+  saved.following = true;
+  persist();
   show();
 };
 botSel.onchange = () => {
