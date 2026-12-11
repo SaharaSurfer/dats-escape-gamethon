@@ -1,10 +1,11 @@
-import type { Header, Line, Turn, Control } from "./contracts.gen";
-import { draw, drawHud, score, transform, type View } from "./draw";
+import type { Header, Line, Control } from "./contracts.gen";
+import { draw, drawHud, score, transform } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
 import { Memory } from "./world";
 import { lines as sampleLines } from "./sample";
+import { state } from "./store";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
 const host = import.meta.env.VITE_BOT_HOST || location.hostname;
@@ -21,13 +22,6 @@ const roundSel = $<HTMLSelectElement>("rounds");
 const slider = $<HTMLInputElement>("slider");
 const canvas = $<HTMLCanvasElement>("map");
 
-let header: Header | undefined;
-let turns: Turn[] = [];
-let memory = new Memory();
-let following = true;
-let ws: WebSocket | undefined;
-let driftMsg = "";
-let lastLineAt = 0;
 // The watching choices survive a page refresh through localStorage; the
 // map data itself comes back from the bot: a recording re-fetches, and the
 // live round replays its recording file over HTTP, since the stream hands
@@ -41,30 +35,21 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   center?: [number, number];
 };
 const persist = () => localStorage.setItem("watch", JSON.stringify(saved));
-// The viewport belongs to the person watching: zoom survives round and bot
-// switches, the centre goes back to auto so a differently sized map is
-// still found.
-const view: View = { zoom: 1 };
-
-// A reload restores the whole view once: zoom, centre and, for offline
-// rounds, the turn position. Later round switches start fresh instead of
-// jumping back to where the last session was.
-let bootRestore = true;
 
 function restoreView(): void {
-  if (!bootRestore) return;
-  bootRestore = false;
-  view.zoom = saved.zoom ?? 1;
-  if (saved.center) view.center = [...saved.center];
+  if (!state.bootRestore) return;
+  state.bootRestore = false;
+  state.view.zoom = saved.zoom ?? 1;
+  if (saved.center) state.view.center = [...saved.center];
   if (roundSel.value && !saved.following && typeof saved.turn === "number") {
-    following = false;
+    state.following = false;
     slider.value = String(Math.min(saved.turn, Number(slider.max)));
   }
 }
 
 function persistView(): void {
-  saved.zoom = view.zoom;
-  saved.center = view.center ? [...view.center] : undefined;
+  saved.zoom = state.view.zoom;
+  saved.center = state.view.center ? [...state.view.center] : undefined;
   persist();
 }
 
@@ -73,10 +58,10 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 // One reset for every mode switch: a new bot, a new round, a return to the
 // sample. The map memory belongs to the view's round, so it resets too.
 function resetView(): void {
-  header = undefined;
-  turns = [];
-  memory = new Memory();
-  view.center = undefined;
+  state.header = undefined;
+  state.turns = [];
+  state.memory = new Memory();
+  state.view.center = undefined;
 }
 
 // The send reply is the server's PublicError: code 0 means accepted, a
@@ -100,33 +85,38 @@ const SILENCE_MS = 10_000;
 function alarms(): void {
   const quiet =
     roundSel.value === "" &&
-    lastLineAt > 0 &&
-    Date.now() - lastLineAt > SILENCE_MS;
+    state.lastLineAt > 0 &&
+    Date.now() - state.lastLineAt > SILENCE_MS;
   const lines = [
     ...(quiet
       ? [
-          `silence: no live line for ${Math.round((Date.now() - lastLineAt) / 1000)} s`,
+          `silence: no live line for ${Math.round((Date.now() - state.lastLineAt) / 1000)} s`,
         ]
       : []),
-    ...driftMsg.split("\n").filter(Boolean),
+    ...state.driftMsg.split("\n").filter(Boolean),
   ];
   const el = $("alarm");
   el.textContent = lines.join("\n");
   el.style.display = lines.length ? "block" : "none";
 }
-setInterval(alarms, 1000);
+// One timer per page, hot updates included: a re-run of this module must
+// not stack a second interval.
+if (!import.meta.hot?.data.alarmsOn) {
+  if (import.meta.hot) import.meta.hot.data.alarmsOn = true;
+  setInterval(alarms, 1000);
+}
 
 function show(): void {
-  slider.max = String(Math.max(turns.length - 1, 0));
-  if (following) slider.value = slider.max;
-  const t = turns[Number(slider.value)];
-  $("turn").textContent = `${slider.value} / ${turns.length}`;
+  slider.max = String(Math.max(state.turns.length - 1, 0));
+  if (state.following) slider.value = slider.max;
+  const t = state.turns[Number(slider.value)];
+  $("turn").textContent = `${slider.value} / ${state.turns.length}`;
   if (!t) return;
   draw(canvas, t.state, {
     marks: marksOf(t.debug),
-    memory,
+    memory: state.memory,
     turn: Number(slider.value),
-    view,
+    view: state.view,
   });
   drawHud(canvas, hudOf(t.debug));
   const ms = t.mismatches ?? [];
@@ -134,8 +124,8 @@ function show(): void {
     .map((m) => `${m.rule} ${m.mouseId}`)
     .join("\n");
   $("info").textContent = [
-    `server ${header?.server}  round ${header?.round}`,
-    `revision ${header?.revision}`,
+    `server ${state.header?.server}  round ${state.header?.round}`,
+    `revision ${state.header?.revision}`,
     `score ${score(t.state)}`,
     `preset ${t.preset} (set by ${t.presetBy})`,
     `fetch ${t.fetchMs} ms  plan ${t.planMs} ms  send ${t.sendMs} ms`,
@@ -144,25 +134,30 @@ function show(): void {
   ].join("\n");
   const d = t.debug as { note?: string } | null;
   $("debug").textContent = d?.note ?? "";
-  $("zoom").textContent = view.zoom === 1 ? "" : `${view.zoom.toFixed(1)}×`;
-  timing.render($("timing") as HTMLCanvasElement, turns, Number(slider.value));
-  if (turns.length) {
-    const st = stats.roundStats(turns);
+  $("zoom").textContent =
+    state.view.zoom === 1 ? "" : `${state.view.zoom.toFixed(1)}×`;
+  timing.render(
+    $("timing") as HTMLCanvasElement,
+    state.turns,
+    Number(slider.value),
+  );
+  if (state.turns.length) {
+    const st = stats.roundStats(state.turns);
     const counts = (xs: Record<string, number>) =>
       Object.entries(xs)
         .map(([k, n]) => `${k} ${n}`)
         .join(", ");
     $("round").textContent = [
-      `round ${header?.round}  rev ${header?.revision}`,
-      `turns ${st.turns}  interval ${(stats.medianGap(turns) / 1000).toFixed(2)} s  missed ${st.missed}  slow ${st.slow}`,
+      `round ${state.header?.round}  rev ${state.header?.revision}`,
+      `turns ${st.turns}  interval ${(stats.medianGap(state.turns) / 1000).toFixed(2)} s  missed ${st.missed}  slow ${st.slow}`,
       `moves: ${counts(st.reasons) || "none"}`,
       `pockets at last observation: ${st.coins} coins, ${st.cheese} cheese`,
       `mismatches ${st.mismatchTurns}/${st.turns} turns` +
         (Object.keys(st.rules).length ? ` (${counts(st.rules)})` : ""),
     ].join("\n");
   }
-  const rules = timing.drift(turns);
-  driftMsg = rules.length
+  const rules = timing.drift(state.turns);
+  state.driftMsg = rules.length
     ? rules.map((r) => `drift: "${r}" now mismatches often`).join("\n")
     : "";
   alarms();
@@ -176,27 +171,27 @@ function show(): void {
 function take(line: Line): void {
   if (line.header) {
     resetView();
-    header = line.header;
+    state.header = line.header;
   }
   if (line.turn) {
-    memory.remember(line.turn.state, turns.length);
-    turns.push(line.turn);
+    state.memory.remember(line.turn.state, state.turns.length);
+    state.turns.push(line.turn);
   }
 }
 
 function connect(): void {
-  ws?.close();
+  state.ws?.close();
   const sock = new WebSocket(`ws://${host}:${ports[botSel.value]}/ws`);
-  ws = sock;
+  state.ws = sock;
   sock.onopen = () => ($("status").textContent = "connected");
   sock.onclose = () => {
-    if (ws !== sock) return;
+    if (state.ws !== sock) return;
     $("status").textContent = "disconnected, retrying";
     setTimeout(connect, 2000);
   };
   sock.onmessage = (e) => {
     if (roundSel.value) return;
-    lastLineAt = Date.now();
+    state.lastLineAt = Date.now();
     const line = JSON.parse(e.data) as Line;
     if (restoring) {
       pending.push(line);
@@ -216,12 +211,12 @@ function setPreset(name: string): void {
     return;
   }
   const msg: Control = { setPreset: { name, by: me } };
-  ws?.send(JSON.stringify(msg));
+  state.ws?.send(JSON.stringify(msg));
 }
 
 async function loadBot(): Promise<void> {
   document.body.classList.toggle("final", botSel.value === "final");
-  following = true;
+  state.following = true;
   roundSel.length = 1;
   roundSel.add(new Option("sample (offline)", "sample"));
   // Clearing belongs to the mode switch, not to connect(): the socket's
@@ -229,6 +224,7 @@ async function loadBot(): Promise<void> {
   // the user is watching, offline frames included.
   resetView();
   connect();
+  void fillIdle();
   const names: string[] = await (await fetch(`${base()}/presets`)).json();
   $("presets").replaceChildren(
     ...names.map((n) => {
@@ -280,34 +276,42 @@ let pending: Line[] = [];
 // newest turn, so a page refresh or a socket drop loses the round's
 // history. The bot is writing the same round to its recordings; find that
 // file over HTTP, replay it, then apply whatever the socket sent meanwhile.
+// Right after a round starts the file may not be listed yet, so the search
+// retries before giving up.
 async function replayLive(h: Header): Promise<void> {
   restoring = true;
   pending = [];
   try {
-    const files: string[] = await (await fetch(`${base()}/recordings`)).json();
-    const heads = await Promise.all(
-      files.map(async (f) => ({
-        f,
-        h: stats.headerOf(
-          await (
-            await fetch(`${base()}/recordings/${f}`, {
-              headers: { Range: "bytes=0-300" },
-            })
-          ).text(),
-        ),
-      })),
-    );
-    // The newest file is the current round's; match on the header the
-    // stream sent, so a just-rolled round finds nothing and stays live.
-    const match = heads.find(
-      (x) => x.h?.round === h.round && x.h?.started === h.started,
-    );
-    if (match) {
-      const text = await (
-        await fetch(`${base()}/recordings/${match.f}`)
-      ).text();
-      resetView();
-      for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const files: string[] = await (
+        await fetch(`${base()}/recordings`)
+      ).json();
+      const heads = await Promise.all(
+        files.map(async (f) => ({
+          f,
+          h: stats.headerOf(
+            await (
+              await fetch(`${base()}/recordings/${f}`, {
+                headers: { Range: "bytes=0-300" },
+              })
+            ).text(),
+          ),
+        })),
+      );
+      // The newest file is the current round's; match on the header the
+      // stream sent, so a just-rolled round keeps looking.
+      const match = heads.find(
+        (x) => x.h?.round === h.round && x.h?.started === h.started,
+      );
+      if (match) {
+        const text = await (
+          await fetch(`${base()}/recordings/${match.f}`)
+        ).text();
+        resetView();
+        for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+        break;
+      }
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 1200));
     }
   } catch {
     // discovery failed; the socket's own lines keep the view alive
@@ -315,7 +319,7 @@ async function replayLive(h: Header): Promise<void> {
   restoring = false;
   for (const l of pending) {
     if (!l.turn) continue; // the live header is already ours
-    const last = turns.at(-1)?.received;
+    const last = state.turns.at(-1)?.received;
     if (!last || Date.parse(l.turn.received) > Date.parse(last)) take(l);
   }
   pending = [];
@@ -323,11 +327,32 @@ async function replayLive(h: Header): Promise<void> {
   show();
 }
 
+// Between rounds the bot streams nothing: a page that (re)connects in the
+// gap sits blank until the next round starts. Fill the view from the
+// newest recording on disk instead; the next live header takes over when
+// the round begins.
+async function fillIdle(): Promise<void> {
+  await new Promise((r) => setTimeout(r, 700));
+  if (roundSel.value !== "" || restoring || state.turns.length > 0) return;
+  try {
+    const files: string[] = await (await fetch(`${base()}/recordings`)).json();
+    const f = files.at(-1);
+    if (!f) return;
+    const text = await (await fetch(`${base()}/recordings/${f}`)).text();
+    if (roundSel.value !== "" || state.turns.length > 0) return;
+    for (const l of text.split("\n")) if (l) take(JSON.parse(l));
+    restoreView();
+    show();
+  } catch {
+    // stay as-is until the bot talks
+  }
+}
+
 function loadRound(): void {
   resetView();
   if (roundSel.value === "sample") {
     for (const l of sampleLines) take(l);
-    following = false;
+    state.following = false;
     slider.value = "0";
     restoreView();
   } else if (roundSel.value) {
@@ -336,18 +361,19 @@ function loadRound(): void {
         await fetch(`${base()}/recordings/${roundSel.value}`)
       ).text();
       for (const l of text.split("\n")) if (l) take(JSON.parse(l));
-      following = false;
+      state.following = false;
       slider.value = "0";
       restoreView();
       show();
     })();
   } else {
-    following = true;
-    lastLineAt = Date.now(); // grace before the silence alarm
+    state.following = true;
+    state.lastLineAt = Date.now(); // grace before the silence alarm
     connect();
+    void fillIdle();
   }
   saved.turn = Number(slider.value);
-  saved.following = following;
+  saved.following = state.following;
   persist();
   show();
 }
@@ -360,11 +386,11 @@ roundSel.onchange = () => {
 $("timing").onclick = (e) => {
   const i = timing.turnAt(
     $("timing") as HTMLCanvasElement,
-    turns,
+    state.turns,
     (e as MouseEvent).offsetX,
   );
   if (i === undefined) return;
-  following = false;
+  state.following = false;
   slider.value = String(i);
   show();
 };
@@ -372,25 +398,25 @@ $("timing").onclick = (e) => {
 // stays put, so the wheel doubles as panning. Double click returns to the
 // fit view.
 const ZOOM_STEP = 1.25;
-const ZOOM_MIN = 0.2;
+const ZOOM_MIN = 0.02;
 const ZOOM_MAX = 20;
 canvas.onwheel = (e) => {
   e.preventDefault();
-  const b = memory.bounds();
+  const b = state.memory.bounds();
   if (!b) return;
-  const { cell, ox, oy } = transform(canvas, b, view);
+  const { cell, ox, oy } = transform(canvas, b, state.view);
   const rect = canvas.getBoundingClientRect();
   const px = ((e.clientX - rect.left) * canvas.width) / rect.width;
   const py = ((e.clientY - rect.top) * canvas.height) / rect.height;
   const gx = (px - ox) / cell;
   const gy = (py - oy) / cell;
   const f = e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
-  view.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, view.zoom * f));
+  state.view.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, state.view.zoom * f));
   const { cell: cell2 } = transform(canvas, b, {
-    zoom: view.zoom,
+    zoom: state.view.zoom,
     center: [0, 0],
   });
-  view.center = [
+  state.view.center = [
     (canvas.width / 2 - (px - gx * cell2)) / cell2,
     (canvas.height / 2 - (py - gy * cell2)) / cell2,
   ];
@@ -398,8 +424,8 @@ canvas.onwheel = (e) => {
   show();
 };
 canvas.ondblclick = () => {
-  view.zoom = 1;
-  view.center = undefined;
+  state.view.zoom = 1;
+  state.view.center = undefined;
   persistView();
   show();
 };
@@ -409,23 +435,23 @@ canvas.ondblclick = () => {
 // draw() would pick.
 let drag: { x: number; y: number } | undefined;
 canvas.onpointerdown = (e) => {
-  if (!memory.bounds()) return;
+  if (!state.memory.bounds()) return;
   canvas.setPointerCapture(e.pointerId);
   drag = { x: e.clientX, y: e.clientY };
   canvas.classList.add("dragging");
 };
 canvas.onpointermove = (e) => {
   if (!drag) return;
-  const b = memory.bounds();
+  const b = state.memory.bounds();
   if (!b) return;
   const rect = canvas.getBoundingClientRect();
   const dx = ((e.clientX - drag.x) * canvas.width) / rect.width;
   const dy = ((e.clientY - drag.y) * canvas.height) / rect.height;
   drag = { x: e.clientX, y: e.clientY };
-  view.center ??= [b.minX + b.w / 2, b.minY + b.h / 2];
-  const { cell } = transform(canvas, b, view);
-  view.center[0] -= dx / cell;
-  view.center[1] -= dy / cell;
+  state.view.center ??= [b.minX + b.w / 2, b.minY + b.h / 2];
+  const { cell } = transform(canvas, b, state.view);
+  state.view.center[0] -= dx / cell;
+  state.view.center[1] -= dy / cell;
   show();
 };
 const dragEnd = () => {
@@ -436,14 +462,14 @@ const dragEnd = () => {
 canvas.onpointerup = dragEnd;
 canvas.onpointercancel = dragEnd;
 slider.oninput = () => {
-  following = false;
+  state.following = false;
   saved.turn = Number(slider.value);
   saved.following = false;
   persist();
   show();
 };
 $("live").onclick = () => {
-  following = true;
+  state.following = true;
   saved.following = true;
   persist();
   show();
@@ -453,5 +479,19 @@ botSel.onchange = () => {
   persist();
   void loadBot();
 };
-if (saved.bot === "test" || saved.bot === "final") botSel.value = saved.bot;
-void loadBot();
+
+// Accept hot updates of this module and its dependencies: vite re-runs
+// this file instead of reloading the page, and the state in store.ts
+// survives, so a landed feature never wipes the map.
+if (import.meta.hot) import.meta.hot.accept();
+if (import.meta.hot?.data.ran) {
+  // A hot update, not a boot: the handlers above are rebound already.
+  // Reconnect the socket so its handlers use the new code and repaint
+  // from the kept state; a live round refills from its recording file.
+  if (roundSel.value === "") connect();
+  show();
+} else {
+  if (import.meta.hot) import.meta.hot.data.ran = true;
+  if (saved.bot === "test" || saved.bot === "final") botSel.value = saved.bot;
+  void loadBot();
+}
