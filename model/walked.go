@@ -1,0 +1,65 @@
+package model
+
+import (
+	"fmt"
+	"maps"
+)
+
+// Walked records observations only. Predicted steps never establish safe floor.
+func (w *World) observeWalked() error {
+	private := false
+	mark := func(p []int) {
+		cell := Cell(p)
+		if w.Walked[cell] {
+			return
+		}
+		if !private {
+			if w.Walked == nil {
+				w.Walked = make(map[Cell]bool)
+			} else {
+				w.Walked = maps.Clone(w.Walked)
+			}
+			private = true
+		}
+		w.Walked[cell] = true
+	}
+	for _, m := range w.State.Mice {
+		mark(m.Position) // validated by Update
+	}
+	for _, e := range w.State.Enemy {
+		if len(e.Position) != 2 {
+			return fmt.Errorf("enemy %s must have two coordinates", e.Id)
+		}
+		mark(e.Position)
+	}
+	cmd := w.command
+	if cmd.RoundId != w.State.RoundId || cmd.TurnNo+1 != w.State.TurnNo {
+		return nil
+	}
+	for _, r := range w.State.Moves {
+		if (r.Action != "move" && r.Action != "dash") || r.Steps <= 0 {
+			continue
+		}
+		for _, m := range cmd.Mice {
+			if m.Id != r.MouseId || r.Steps > len(m.Path) ||
+				(r.Action == "dash" && r.Steps == len(m.Path)) {
+				continue
+			}
+			last := r.Steps
+			if r.Reason != "teleport" && (len(r.Position) != 2 ||
+				len(m.Path[last-1]) != 2 || Cell(m.Path[last-1]) != Cell(r.Position)) {
+				continue
+			}
+			if r.Reason == "trap" || r.Reason == "teleport" {
+				last--
+			}
+			for _, p := range m.Path[:last] {
+				if len(p) != 2 {
+					return fmt.Errorf("walked path must have two coordinates")
+				}
+				mark(p)
+			}
+		}
+	}
+	return nil
+}

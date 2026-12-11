@@ -34,6 +34,7 @@ func (t StationaryTrap) Active(turn int) bool {
 type World struct {
 	State   game.State
 	Terrain map[Cell]Terrain
+	Walked  map[Cell]bool
 	Traps   map[Cell]StationaryTrap
 	Balls   []BallTrack
 	command game.Moves
@@ -91,11 +92,15 @@ func (w *World) Update(raw json.RawMessage) error {
 	}
 	next := World{State: state, Terrain: terrain, FirstSeen: first}
 	if !reset {
+		next.Walked = w.Walked
 		next.Traps = w.Traps
 		next.Balls = w.Balls
 		next.command = w.command
 	}
 	if err := next.observeTraps(w); err != nil {
+		return err
+	}
+	if err := next.observeWalked(); err != nil {
 		return err
 	}
 	next.updateBalls(w.State.TurnNo)
