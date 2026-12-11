@@ -86,7 +86,7 @@ func Plan(
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
-		pillars: pillars(w.Terrain)}
+		pillars: pillars(w.Terrain), lined: lined(w.Terrain)}
 	// D13: a carrier pays extra for a cell no mouse has walked, since only
 	// such a cell can hide a hatch that never fired. The paths its empty
 	// teammates plan this turn count as walked: they go first.
@@ -544,6 +544,9 @@ type grid struct {
 	// pillars knows where the unseen cells between four rooms are almost
 	// surely walls too, at the same price.
 	pillars pillarSight
+	// lined holds the unseen cells a seen wall probably runs on into:
+	// doubtful is the extra price of each.
+	lined map[cell]bool
 }
 
 // cost is the price of standing on c on the way to a goal.
@@ -554,6 +557,9 @@ func (g grid) cost(c cell) int {
 	}
 	if g.shut[c] || g.terrain[c] == model.Unknown && g.pillars.wall(c) {
 		price += unlikely
+	}
+	if g.lined[c] {
+		price += doubtful
 	}
 	if g.untested == 0 || g.walked[c] {
 		return price
@@ -629,6 +635,43 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 		return nil
 	}
 	return s
+}
+
+// A mouse walking along a wall sees the floor far ahead and the wall only
+// a cell ahead: the nearer wall cells hide the farther ones. So a wall
+// seen to stand beside floor probably runs on beside that floor: of the
+// unseen cells up to wallRun along such a line, 8961 of 13219 turned out
+// walls in 12 recordings to round 18521-02c86e, against 3 in 10 of the
+// other unseen cells beside floor, and 409 of the 482 moves a wall cut
+// were cut on one. A mouse walks doubtful cells round before it tries one.
+const (
+	wallRun  = 12
+	doubtful = 5
+)
+
+func lined(terrain map[cell]model.Terrain) map[cell]bool {
+	l := map[cell]bool{}
+	for w, t := range terrain {
+		if t != model.Wall {
+			continue
+		}
+		for _, side := range neighbours(cell{}) {
+			if terrain[add(w, side, 1)] != model.Floor {
+				continue
+			}
+			for _, along := range [2]cell{{side[1], side[0]}, {-side[1], -side[0]}} {
+				for k := 1; k <= wallRun; k++ {
+					c := add(w, along, k)
+					if terrain[c] != model.Unknown ||
+						terrain[add(c, side, 1)] != model.Floor {
+						break
+					}
+					l[c] = true
+				}
+			}
+		}
+	}
+	return l
 }
 
 // pillarSight is what the seen cells between four rooms, where neither

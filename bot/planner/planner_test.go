@@ -791,3 +791,34 @@ func TestMouseWithACapLeads(t *testing.T) {
 		}
 	}
 }
+
+func TestWalksOnBesideAWallSeenToStart(t *testing.T) {
+	// Round 18521-02c86e, turns 269-272: a column walked up a corridor
+	// with a wall on its east side, of which it saw only the cells beside
+	// it. The leader stood to the north-east, so each turn the followers
+	// turned east into the first unseen cell of that wall and lost the
+	// rest of the move. The wall seen at [301,299] and [301,300] probably
+	// runs on beside the seen floor, so the follower keeps to the corridor.
+	var cells []string
+	for y := 290; y <= 300; y++ {
+		for x := 298; x <= 300; x++ {
+			cells = append(cells, fmt.Sprintf("[%d,%d]", x, y))
+		}
+	}
+	got := plan(t, fmt.Sprintf(`{"roundId":"r41","turnNo":1,"mice":[
+		{"id":"a","position":[307,286],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"b","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"cells":[%s],"walls":[[301,299],[301,300]]}`,
+		strings.Join(cells, ",")))
+	b := got["b"]
+	if len(b) != 5 {
+		t.Fatalf("b's path %v, want 5 steps", b)
+	}
+	for _, c := range b {
+		if c[0] == 301 {
+			t.Fatalf("b's path %v turns into the wall's line", b)
+		}
+	}
+}
