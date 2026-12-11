@@ -161,6 +161,11 @@
       #overlay h3 {
         font-size: 15px;
       }
+      #waypoint-status {
+        color: #ffce75;
+        margin: 6px 0 0;
+        font-size: 13px;
+      }
       #context {
         color: #aac0cf;
         font-size: 12px;
@@ -513,7 +518,12 @@
       <span id="mice" title="center the view on a mouse"></span>
     </header>
     <main>
-      <canvas id="map" width="800" height="800"></canvas>
+      <canvas
+        id="map"
+        width="800"
+        height="800"
+        aria-label="Карта лабиринта"
+      ></canvas>
       <aside id="overlay" aria-labelledby="squad-title">
         <h2 id="squad-title">Отряд</h2>
         <div id="context">Ожидаем данные игры</div>
@@ -543,6 +553,7 @@
                 <dd id="strategy"></dd>
               </div>
             </dl>
+            <p id="waypoint-status" role="status"></p>
           </section>
           <section>
             <h3>Итог движения</h3>

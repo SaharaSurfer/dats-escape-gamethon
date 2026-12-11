@@ -3,7 +3,7 @@ import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
 import type { State } from "./draw";
-import { hudOf, marksOf } from "./debug";
+import { hudOf, marksOf, waypointOf, waypointResult } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
 import { Memory } from "./world";
@@ -90,6 +90,7 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 // sample. The map memory belongs to the view's round, so it resets too.
 function resetView(): void {
   liveReceived = "";
+  waypointFeedback = undefined;
   deathLog = { url: "", retry: 0, events: [] };
   $("panel-content").hidden = true;
   $("context").textContent = "Ожидаем данные игры";
@@ -320,19 +321,26 @@ const recallButton = $<HTMLButtonElement>("recall");
 let liveReceived = "";
 let recallSentFor = "";
 
-function recallSquad() {
+let waypointFeedback: { text: string; turn: number } | undefined;
+
+function liveTurn() {
   const latest = state.turns.at(-1);
   if (
     !latest ||
     !liveReceived ||
     latest.received !== liveReceived ||
-    recallSentFor === liveReceived ||
     !state.following ||
     roundSel.value ||
     state.ws?.readyState !== WebSocket.OPEN ||
     Date.now() - state.lastLineAt > SILENCE_MS
   )
     return;
+  return latest;
+}
+
+function recallSquad() {
+  const latest = liveTurn();
+  if (!latest || recallSentFor === liveReceived) return;
   const alive = ((latest.state as State).mice ?? []).filter(
     (m) => (m.hp ?? 0) > 0,
   );
@@ -407,11 +415,20 @@ function show(): void {
   // drag tried.
   const b = state.memory.bounds();
   if (b) clampCenter(canvas, b, state.view);
+  const result = waypointResult(t.debug);
+  const target = result ? undefined : waypointOf(t.debug);
+  const marks = marksOf(t.debug);
+  if (target)
+    marks.push({
+      position: target,
+      shape: "flag",
+      colour: "#ffce75",
+    });
   try {
     draw(canvas, t.state, {
       deaths,
       turns: state.turns,
-      marks: marksOf(t.debug),
+      marks,
       memory: state.memory,
       turn: Number(slider.value),
       view: state.view,
@@ -429,6 +446,30 @@ function show(): void {
   }
   const arena = t.state as State;
   const mice = arena.mice ?? [];
+  const feedback =
+    waypointFeedback &&
+    state.following &&
+    !roundSel.value &&
+    (turnNo ?? 0) <= waypointFeedback.turn + 2
+      ? waypointFeedback.text
+      : "";
+  const lastResult =
+    result ||
+    (!target &&
+      state.turns
+        .slice(Math.max(0, index - 2), index)
+        .reverse()
+        .map((frame) => waypointResult(frame.debug))
+        .find(Boolean));
+  $("waypoint-status").textContent =
+    result ||
+    feedback ||
+    lastResult ||
+    (target
+      ? `Отряд идёт к точке (${target.join(", ")}).`
+      : liveTurn()
+        ? "ПКМ по карте — направить отряд."
+        : "");
   showPanel(t, arena, index, deaths);
   $("zoom").textContent =
     state.view.zoom === 1
@@ -816,16 +857,59 @@ $("timing").onclick = (e) => {
 const ZOOM_STEP = 1.25;
 const ZOOM_MIN = 0.02;
 const ZOOM_MAX = 20;
-canvas.onwheel = (e) => {
-  e.preventDefault();
-  const b = state.memory.bounds();
-  if (!b) return;
+function mapPoint(e: MouseEvent, b: NonNullable<ReturnType<Memory["bounds"]>>) {
   const { cell, ox, oy } = transform(canvas, b, state.view);
   const rect = canvas.getBoundingClientRect();
   const px = ((e.clientX - rect.left) * canvas.width) / rect.width;
   const py = ((e.clientY - rect.top) * canvas.height) / rect.height;
-  const gx = (px - ox) / cell;
-  const gy = (py - oy) / cell;
+  return { px, py, gx: (px - ox) / cell, gy: (py - oy) / cell };
+}
+
+canvas.oncontextmenu = (e) => {
+  e.preventDefault();
+  const t = liveTurn();
+  const arena = t?.state as State | undefined;
+  const bounds = state.memory.bounds();
+  if (
+    !arena?.roundId ||
+    !bounds ||
+    !arena.mice?.some((m) => (m.hp ?? 0) > 0) ||
+    !t ||
+    Date.now() - Date.parse(t.received) > SILENCE_MS
+  ) {
+    $("waypoint-status").textContent =
+      "Приказ доступен в прямом эфире, когда отряд на карте.";
+    return;
+  }
+  const { gx, gy } = mapPoint(e, bounds);
+  const position: [number, number] = [Math.floor(gx), Math.floor(gy)];
+  const [x, y] = position;
+  const kind = state.memory.cells.get(position.join(","))?.kind;
+  let text: string;
+  if (
+    x < 0 ||
+    y < 0 ||
+    (arena.size && (x >= arena.size[0] || y >= arena.size[1]))
+  ) {
+    text = "Выбери клетку внутри карты.";
+  } else if (kind === "wall" || kind === "spawn") {
+    text = "В эту клетку нельзя войти. Выбери проход.";
+  } else {
+    const msg: Control = {
+      waypoint: { round: arena.roundId, position, by: me },
+    };
+    state.ws!.send(JSON.stringify(msg));
+    text = `Приказ отправлен: (${x}, ${y}).`;
+  }
+  waypointFeedback = { text, turn: arena.turnNo ?? 0 };
+  $("waypoint-status").textContent = text;
+};
+
+canvas.onwheel = (e) => {
+  e.preventDefault();
+  const b = state.memory.bounds();
+  if (!b) return;
+  const { px, py, gx, gy } = mapPoint(e, b);
   const f = e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
   state.view.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, state.view.zoom * f));
   const { cell: cell2 } = transform(canvas, b, {
@@ -852,7 +936,7 @@ canvas.ondblclick = () => {
 // draw() would pick.
 let drag: { x: number; y: number } | undefined;
 canvas.onpointerdown = (e) => {
-  if (!state.memory.bounds()) return;
+  if (e.button !== 0 || !state.memory.bounds()) return;
   canvas.setPointerCapture(e.pointerId);
   drag = { x: e.clientX, y: e.clientY };
   canvas.classList.add("dragging");

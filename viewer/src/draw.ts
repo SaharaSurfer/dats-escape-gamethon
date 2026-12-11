@@ -692,6 +692,20 @@ export function draw(
       );
       ctx.closePath();
       ctx.fill();
+    } else if (m.shape === "flag") {
+      const px = cx(x),
+        py = cy(y);
+      const h = Math.max(
+        12 * (canvas.width / (canvas.clientWidth || canvas.width)),
+        Math.min(cell, 32),
+      );
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, py - h);
+      ctx.lineTo(px + h * 0.72, py - h * 0.76);
+      ctx.lineTo(px, py - h * 0.48);
+      ctx.fill();
+      ctx.stroke();
     } else if (m.shape === "dot") {
       ctx.beginPath();
       ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
