@@ -891,31 +891,6 @@ func TestMemberKeepsToWalkedCells(t *testing.T) {
 	}
 }
 
-func TestStaggeredMemberStopsShortOfNewGround(t *testing.T) {
-	// D22: the leader a walks 5 new cells toward the exit; b, two cells
-	// behind it, follows onto them, and with stagger stops at a's cell.
-	for _, tc := range []struct {
-		stagger float64
-		want    int
-	}{{0, 403}, {5, 400}} {
-		w := model.NewWorld()
-		err := w.Update(json.RawMessage(`{"roundId":"r63","turnNo":1,
-			"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5},
-				{"id":"b","position":[450,398],"hp":100,"speed":5}]}`))
-		if err != nil {
-			t.Fatal(err)
-		}
-		moves, _ := Plan(w, Preset{"stagger": tc.stagger},
-			100*time.Millisecond)
-		for _, m := range moves.Mice {
-			if end := m.Path[len(m.Path)-1]; m.Id == "b" && end[1] != tc.want {
-				t.Fatalf("stagger %v: b walks %v, want its end on row %d",
-					tc.stagger, m.Path, tc.want)
-			}
-		}
-	}
-}
-
 func TestWalksToAWaypointUntilItArrives(t *testing.T) {
 	// Our human sends the squad west along row 300, away from the exit at
 	// [450,450]. The order ends once a mouse stands on the cell, and

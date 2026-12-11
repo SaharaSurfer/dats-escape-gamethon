@@ -202,19 +202,13 @@ func Plan(
 			}
 		}
 	}
-	// D22: with stagger set, members stop short of the cells their leader
-	// first tries this turn, so a ball no mouse saw hits the leader alone
-	// (round 18521-02c86e, turn 826: one such ball hit three in file). The
-	// column is that many cells longer before the leader slows for it.
-	stagger := int(p["stagger"])
-	fresh := map[cell]bool{}
 	// D23: with gap set, each member leaves that many empty cells between
 	// it and the one ahead, so one ball sweep covers fewer of them and
 	// mates block each other less (round 18522-7a4240: 159 moves lost to
 	// a mate's cell in 320 turns). The column is that much longer before
 	// the leader slows for it.
 	gap := int(p["gap"])
-	slack := stagger + gap*(len(live)-1)
+	slack := gap * (len(live) - 1)
 	var rank [2]int // the members planned so far, per column
 	scout := int(p["scout"])
 	var scouted []cell  // the frontier cells scouts have taken this turn
@@ -451,11 +445,6 @@ func Plan(
 		// one path never move: stop short of a claimed cell.
 		// A move that ends on cheese picks it up, so it also stops short
 		// of a piece kept for a mate.
-		if i := slices.IndexFunc(path, func(c cell) bool {
-			return fresh[c]
-		}); i >= 0 && !isLeader {
-			path = path[:i]
-		}
 		// A trap fires under a mouse standing on it when it is armed again
 		// (same round, turn 398), so no move ends on one armed by then.
 		taken := func(c cell) bool {
@@ -504,9 +493,6 @@ func Plan(
 		}
 		if isLeader {
 			led[col] = path[len(path)-1]
-			for _, c := range path {
-				fresh[c] = stagger > 0 && !w.Walked[c]
-			}
 		}
 		fmt.Fprintf(&note, "%s: %s %s via %s\n",
 			mo.Id, goal, str(end), str(path[len(path)-1]))
