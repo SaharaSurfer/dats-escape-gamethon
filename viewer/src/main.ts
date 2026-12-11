@@ -373,7 +373,7 @@ $("timing").onclick = (e) => {
 // fit view.
 const ZOOM_STEP = 1.25;
 const ZOOM_MIN = 0.2;
-const ZOOM_MAX = 10;
+const ZOOM_MAX = 20;
 canvas.onwheel = (e) => {
   e.preventDefault();
   const b = memory.bounds();

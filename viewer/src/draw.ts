@@ -33,7 +33,9 @@ export function transform(
   view: View,
 ): { cell: number; ox: number; oy: number } {
   const base = Math.floor(Math.min(canvas.width / b.w, canvas.height / b.h));
-  const cell = Math.max(2, Math.min(96, Math.floor(base * view.zoom)));
+  // The 120 px ceiling lets the wheel reach a 20x zoom on the 147-cell
+  // arena; small maps top out earlier, which is fine.
+  const cell = Math.max(2, Math.min(120, Math.floor(base * view.zoom)));
   const cx = view.center?.[0] ?? b.minX + b.w / 2;
   const cy = view.center?.[1] ?? b.minY + b.h / 2;
   return {
@@ -128,10 +130,11 @@ const ITEM_GLYPHS: Record<string, string> = {
   bag: "?",
 };
 
-// The exit never moves (organisers, OQ2 answered in docs/RULES.md): the
-// arena's way out sits at (450, 450). The state never names it, so it is
-// drawn from this constant.
-const EXIT: [number, number] = [450, 450];
+// The evacuation portal: a 5x5 square centred on (450, 450) that never
+// moves (OQ2 in docs/RULES.md; the constants live in game/game.go). The
+// state never names it, so it is drawn from here — and it stays findable
+// from any view: off-screen it clamps to the canvas edge as an arrow.
+const EXIT = { center: [450, 450] as [number, number], radius: 2 };
 
 function label(id: string | undefined): string {
   return id?.match(/(\d+)$/)?.[1] ?? (id ?? "?").slice(0, 2);
@@ -296,16 +299,42 @@ export function draw(
     ctx.stroke();
   }
 
-  // The exit, from the recorded constant: a green gate under everything
-  // that moves.
+  // The portal, from the recorded constants: a green 5x5 gate under
+  // everything that moves. Off-screen it clamps to the canvas edge with an
+  // arrow pointing at the true direction, so the way out shows in every
+  // view.
   {
-    const [ex, ey] = EXIT;
-    const r = cell * 0.42;
-    ctx.strokeStyle = "#69f0ae";
-    ctx.lineWidth = Math.max(2, cell * 0.1);
-    ctx.strokeRect(cx(ex) - r, cy(ey) - r, r * 2, r * 2);
-    if (cell >= 14)
-      text(ctx, "exit", cx(ex), cy(ey) - cell * 0.62, cell * 0.26, "#69f0ae");
+    const [ex, ey] = EXIT.center;
+    const r = (EXIT.radius + 0.5) * cell;
+    const sx = ox + (ex + 0.5) * cell;
+    const sy = oy + (ey + 0.5) * cell;
+    const onScreen =
+      sx >= 0 && sx <= canvas.width && sy >= 0 && sy <= canvas.height;
+    if (onScreen) {
+      ctx.strokeStyle = "#69f0ae";
+      ctx.lineWidth = Math.max(2, cell * 0.1);
+      ctx.strokeRect(sx - r, sy - r, r * 2, r * 2);
+      if (cell >= 14)
+        text(ctx, "exit", sx, sy - r - cell * 0.2, cell * 0.26, "#69f0ae");
+    } else {
+      const m = 20;
+      const px = Math.min(canvas.width - m, Math.max(m, sx));
+      const py = Math.min(canvas.height - m, Math.max(m, sy));
+      const ang = Math.atan2(sy - py, sx - px);
+      ctx.strokeStyle = "#69f0ae";
+      ctx.fillStyle = "#69f0ae";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px + 7 * Math.cos(ang), py + 7 * Math.sin(ang));
+      ctx.lineTo(px + 15 * Math.cos(ang - 0.5), py + 15 * Math.sin(ang - 0.5));
+      ctx.lineTo(px + 15 * Math.cos(ang + 0.5), py + 15 * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fill();
+      text(ctx, "exit", px, py - 14, 11, "#69f0ae");
+    }
   }
 
   // Remembered knowledge, dimmer than what the state shows this turn:
