@@ -163,18 +163,25 @@ func TestRecallsTheLastEmptyMouse(t *testing.T) {
 	}
 }
 
-func TestLastCarrierKeepsGoing(t *testing.T) {
-	// A recall burns the coins; a carrier walks on to the exit.
-	w := model.NewWorld()
-	err := w.Update(json.RawMessage(`{"roundId":"r11","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
-			"pocket":{"coins":2}}]}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	moves, _ := Plan(w, nil, 100*time.Millisecond)
-	if moves.Recall || len(moves.Mice) != 1 {
-		t.Fatalf("moves %+v, want the carrier to walk on", moves)
+func TestLastCarrierNearTheExitKeepsGoing(t *testing.T) {
+	// A recall burns the coins: a carrier near the exit walks on to it, a
+	// far one is recalled so the squad respawns.
+	for _, tc := range []struct {
+		at     string
+		recall bool
+	}{{"[450,420]", false}, {"[10,10]", true}} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(`{"roundId":"r11","turnNo":1,
+			"mice":[{"id":"a","position":` + tc.at + `,"hp":100,"speed":5,
+				"pocket":{"coins":2}}]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, nil, 100*time.Millisecond)
+		if moves.Recall != tc.recall {
+			t.Fatalf("carrier at %s: recall %v, want %v",
+				tc.at, moves.Recall, tc.recall)
+		}
 	}
 }
 
@@ -210,12 +217,18 @@ func TestEmptyMouseLeadsTheCarrier(t *testing.T) {
 }
 
 func TestLeaderWaitsForTheColumn(t *testing.T) {
-	// e is far behind, so leader a slows to let the column close up.
-	got := plan(t, `{"roundId":"r14","turnNo":1,"mice":[
-		{"id":"a","position":[300,300],"hp":100,"speed":5},
-		{"id":"e","position":[280,300],"hp":100,"speed":5}]}`)
-	if a := got["a"]; len(a) != leaderPace {
-		t.Fatalf("leader path %v, want %d steps", a, leaderPace)
+	// e straggles, so leader a slows to let the column close up; once e
+	// is far behind, a waits for it.
+	for _, tc := range []struct {
+		e     string
+		steps int
+	}{{"[290,300]", leaderPace}, {"[280,300]", 0}} {
+		got := plan(t, `{"roundId":"r14","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5},
+			{"id":"e","position":`+tc.e+`,"hp":100,"speed":5}]}`)
+		if a := got["a"]; len(a) != tc.steps {
+			t.Fatalf("e at %s: leader path %v, want %d steps", tc.e, a, tc.steps)
+		}
 	}
 }
 

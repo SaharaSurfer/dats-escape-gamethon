@@ -47,6 +47,8 @@ const (
 // Search limits keep one mouse's planning cheap.
 const (
 	lootSearchNodes = 4000
+	// regroupSearchNodes reaches a leader a teleport put far around a wall.
+	regroupSearchNodes = 40000
 )
 
 type cell = model.Cell
@@ -115,26 +117,29 @@ func Plan(
 		return strings.Compare(a.Id, b.Id)
 	})
 	// A teleport can drop the leader beyond a wall. The members cut off
-	// from it walk as a second column behind the first of them; only the
-	// members that can still reach the leader slow it down.
+	// from it walk as a second column behind the first of them. Each
+	// column regroups: its leader slows while a member straggles, and
+	// waits while one is far behind.
 	var led [2]cell // where each column's leader ends this turn
 	column := make([]int, len(live))
 	head := [2]int{0, -1}
-	lagging := false
 	if len(live) > 0 {
 		led[0] = cell(live[0].Position)
 		for i, mo := range live[1:] {
 			at := cell(mo.Position)
 			if at != led[0] && nearest(g, at, map[cell]bool{led[0]: true},
-				lootSearchNodes) == nil {
+				regroupSearchNodes) == nil {
 				column[i+1] = 1
 				if head[1] < 0 {
 					head[1], led[1] = i+1, at
 				}
-				continue
 			}
-			lagging = lagging || manhattan(at, led[0]) > formationSpread
 		}
+	}
+	var straggle [2]int // how far each column's last member is behind
+	for i, mo := range live {
+		d := manhattan(cell(mo.Position), led[column[i]])
+		straggle[column[i]] = max(straggle[column[i]], d)
 	}
 	targets := targets(w)
 	for i, mo := range live {
@@ -210,7 +215,7 @@ func Plan(
 		} else if !isLeader {
 			goal, end = "follow", leader
 			path = nearest(mg, from, map[cell]bool{leader: true},
-				lootSearchNodes)
+				regroupSearchNodes)
 		}
 		if path == nil {
 			goal, end = "exit", exit
@@ -221,7 +226,9 @@ func Plan(
 			continue
 		}
 		path = path[:min(len(path), speed)]
-		if isLeader && col == 0 && lagging {
+		if isLeader && straggle[col] > regroupSpread {
+			path = nil // wait for the column to regroup
+		} else if isLeader && straggle[col] > formationSpread {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
@@ -252,9 +259,10 @@ func Plan(
 		moves.Mice = append(moves.Mice, cmd)
 	}
 	// D15: a whole squad respawns only once none of ours is left, so recall
-	// the last mouse unless it carries coins, which a recall burns. The
-	// server skips its path.
-	if len(live) == 1 && live[0].Pocket.Coins == 0 {
+	// the last mouse, unless it carries coins, which a recall burns, and is
+	// close enough to deliver them. The server skips its path.
+	if len(live) == 1 && (live[0].Pocket.Coins == 0 ||
+		manhattan(cell(live[0].Position), exit) > loneCarrierReach) {
 		moves.Recall = true
 		fmt.Fprintf(&note, "recall the last mouse\n")
 	}
@@ -276,7 +284,13 @@ func rememberPaths(moves game.Moves) {
 const (
 	formationSpread = 6
 	leaderPace      = 2
+	// regroupSpread is how far behind a member makes its leader wait.
+	regroupSpread = 18
 )
+
+// loneCarrierReach is how near the exit, in cells, a last mouse carrying
+// coins must be to walk on rather than be recalled (D15).
+const loneCarrierReach = 50
 
 func manhattan(a, b cell) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
 
