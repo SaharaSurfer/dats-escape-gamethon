@@ -51,10 +51,13 @@ type cell = model.Cell
 // str writes a cell as the API does, [x,y].
 func str(c cell) string { return fmt.Sprintf("[%d,%d]", c[0], c[1]) }
 
-// exit is the evacuation teleport at the map centre. OQ2: the organisers
-// say it never moves; test round 18510-1e793d puts the rim at radius 450.4
-// around it (cell [664,847]) and every cell seen within [0, 900].
+// exit is the centre of the evacuation zone. OQ2: the organisers say it
+// never moves; test round 18510-1e793d puts the rim at radius 450.4 around
+// it (cell [664,847]) and every cell seen within [0, 900]. The zone is 5x5
+// (organisers), so any cell within exitReach of the centre evacuates.
 var exit = cell{450, 450}
+
+const exitReach = 2
 
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
@@ -100,7 +103,7 @@ func Plan(
 		} else {
 			goal, end = "exit", exit
 			if exitField == nil {
-				f := newField(g, exit)
+				f := newField(g, exit, exitReach)
 				exitField = &f
 			}
 			path = exitField.descend(g, from, speed)
@@ -254,9 +257,9 @@ func (f field) at(c cell) int {
 	return c[1]*f.size + c[0]
 }
 
-// newField runs one breadth-first search out from goal, the map centre
-// (R, R).
-func newField(g grid, goal cell) field {
+// newField runs one breadth-first search out from every cell within reach
+// of goal, the map centre (R, R).
+func newField(g grid, goal cell, reach int) field {
 	f := field{size: 2*goal[0] + 1}
 	f.dist = make([]int32, f.size*f.size)
 	blocked := make([]bool, len(f.dist))
@@ -273,12 +276,16 @@ func newField(g grid, goal cell) field {
 	for i := range f.dist {
 		f.dist[i] = -1
 	}
-	i := f.at(goal)
-	if i < 0 {
-		return f
+	var queue []cell
+	for dx := -reach; dx <= reach; dx++ {
+		for dy := -reach; dy <= reach; dy++ {
+			c := cell{goal[0] + dx, goal[1] + dy}
+			if i := f.at(c); i >= 0 && !blocked[i] {
+				f.dist[i] = 0
+				queue = append(queue, c)
+			}
+		}
 	}
-	f.dist[i] = 0
-	queue := []cell{goal}
 	for len(queue) > 0 {
 		c := queue[0]
 		queue = queue[1:]

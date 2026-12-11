@@ -107,3 +107,14 @@ func TestPrefersSeenFloorOnTies(t *testing.T) {
 		t.Fatalf("path %v, want two steps up the seen corridor first", path)
 	}
 }
+
+func TestStopsOnEnteringExitZone(t *testing.T) {
+	// The 5x5 exit zone starts at y=448; any of its cells evacuates.
+	got := plan(t, `{"roundId":"r7","turnNo":1,
+		"mice":[{"id":"a","position":[450,445],"hp":100,"speed":5,
+			"pocket":{"coins":5}}]}`)
+	path := got["a"]
+	if len(path) != 3 || path[2][1] != 448 {
+		t.Fatalf("path %v, want 3 steps to the zone edge [450,448]", path)
+	}
+}
