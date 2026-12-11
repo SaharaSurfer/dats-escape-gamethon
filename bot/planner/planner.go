@@ -709,11 +709,27 @@ func across(c cell) (cell, bool) {
 // 1207 such cells seen later in 12 recordings to round 18527-d7235c, 1189
 // were walls; in round 18525-68941e, turn 831, a mouse spent two turns on
 // one that the pillar rule took for open.
+// The same holds for a step from seen floor into an unseen cell where a
+// seen wall stands on each side of the step, beside either cell: the gap
+// stepped through is one cell wide. Of 579 such cells in those recordings
+// 526 were walls; in round 18528-fa04ec, turn 76, the leader walked into
+// one round a corridor's end.
 func shut(terrain map[cell]model.Terrain) map[cell]bool {
 	s := map[cell]bool{}
 	var squeezed []cell
 	walls, open := 0, 0
+	wall := func(c cell) bool { return terrain[c] == model.Wall }
 	for c, t := range terrain {
+		if t == model.Floor {
+			for _, d := range [4]cell{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+				u, side := add(c, d, 1), cell{d[1], d[0]}
+				if terrain[u] == model.Unknown &&
+					(wall(add(u, side, 1)) || wall(add(c, side, 1))) &&
+					(wall(add(u, side, -1)) || wall(add(c, side, -1))) {
+					squeezed = append(squeezed, u)
+				}
+			}
+		}
 		if t != model.Wall {
 			continue
 		}

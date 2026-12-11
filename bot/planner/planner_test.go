@@ -1109,3 +1109,23 @@ func TestLeavesACellBetweenTwoWalls(t *testing.T) {
 		}
 	}
 }
+
+func TestLeavesAStepThroughAOneCellGap(t *testing.T) {
+	// The exit lies due south. A wall stands west of the unseen
+	// [450,301] and another east of the mouse's own cell, so the step
+	// south squeezes through a gap one cell wide: the mouse walks round
+	// (round 18528-fa04ec, turn 76, [376,41]).
+	got := plan(t, `{"roundId":"r76","turnNo":1,"mice":[
+		{"id":"a","position":[450,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"cells":[[450,300]],"walls":[[449,301],[451,300]]}`)
+	a := got["a"]
+	if len(a) == 0 {
+		t.Fatal("the mouse stands")
+	}
+	for _, c := range a {
+		if c[0] == 450 && c[1] == 301 {
+			t.Fatalf("path %v squeezes through the gap", a)
+		}
+	}
+}
