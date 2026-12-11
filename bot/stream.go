@@ -61,6 +61,10 @@ func (h *hub) serveWS(p *presets) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		c, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 			OriginPatterns: []string{"*"},
+			// A turn is ~250 KB of JSON that repeats between turns; remote
+			// viewers need it compressed. Clients that do not offer
+			// permessage-deflate get plain frames.
+			CompressionMode: websocket.CompressionContextTakeover,
 		})
 		if err != nil {
 			return
