@@ -29,9 +29,17 @@ export interface Header {
   started: string;
 }
 /**
+ * Mismatch records a deterministic rule contradicted by a mouse's move result.
+ */
+export interface Mismatch {
+  rule: string;
+  mouseId: string;
+}
+/**
  * Turn is one game state and what the bot did with it.
  */
 export interface Turn {
+  mismatches?: Mismatch[];
   received: string;
   /**
    * State is the game state exactly as the server sent it.

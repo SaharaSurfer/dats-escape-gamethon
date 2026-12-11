@@ -30,9 +30,16 @@ type Header struct {
 	Started time.Time `json:"started"`
 }
 
+// Mismatch records a deterministic rule contradicted by a mouse's move result.
+type Mismatch struct {
+	Rule    string `json:"rule"`
+	MouseID string `json:"mouseId"`
+}
+
 // Turn is one game state and what the bot did with it.
 type Turn struct {
-	Received time.Time `json:"received"`
+	Mismatches []Mismatch `json:"mismatches,omitempty"`
+	Received   time.Time  `json:"received"`
 	// State is the game state exactly as the server sent it.
 	State json.RawMessage `json:"state"`
 	// Moves is what the bot sent, Reply what the server answered.

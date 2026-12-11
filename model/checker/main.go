@@ -1,18 +1,13 @@
-// Checker replays recordings through model.Step and reports, per field of
-// the game state, how often the prediction disagreed with the server.
+// Checker reports recording statistics and deterministic movement mismatches.
 //
-//	go run ./model/checker recordings/*.jsonl
-//	go run ./model/checker http://bot-machine:8081/recordings/<file>
+//	go run ./model/checker model/testdata/wall.jsonl
 package main
 
 import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"math/rand/v2"
 	"os"
-	"reflect"
-	"slices"
 
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
@@ -20,65 +15,122 @@ import (
 )
 
 func main() {
-	misses := map[string]int{}
-	pairs := 0
 	for _, src := range os.Args[1:] {
 		_, turns, err := contracts.ReadRecording(src)
 		if err != nil {
+			log.Fatal(err)
+		}
+		if err := report(src, turns); err != nil {
 			log.Fatalf("%s: %v", src, err)
 		}
-		w := model.NewWorld()
-		// Kickoff: skip pairs that are not one game turn apart, by the turn
-		// number in game.State. A bot that misses turns (slow plan, real-time
-		// game) would otherwise count correct predictions as misses.
-		for i := 0; i+1 < len(turns); i++ {
-			if err := w.Update(turns[i].State); err != nil {
-				log.Fatalf("%s turn %d: %v", src, i, err)
-			}
-			var next game.State
-			var moves game.Moves
-			mustDecode(turns[i+1].State, &next)
-			mustDecode(turns[i].Moves, &moves)
-			got := model.Step(w, moves, rand.New(rand.NewPCG(1, 2)))
-			for _, f := range diff(got.State, next) {
-				misses[f]++
-			}
-			pairs++
-		}
-	}
-
-	fields := make([]string, 0, len(misses))
-	for f := range misses {
-		fields = append(fields, f)
-	}
-	slices.SortFunc(fields, func(a, b string) int {
-		return misses[b] - misses[a]
-	})
-	fmt.Printf("%d predictions\n", pairs)
-	for _, f := range fields {
-		fmt.Printf("%6d  %5.1f%%  %s\n",
-			misses[f], 100*float64(misses[f])/float64(pairs), f)
 	}
 }
 
-// diff names the top-level fields where a and b differ. Coarse on purpose:
-// it ranks which rule Step lacks most, which is all the checker is for.
-func diff(a, b game.State) []string {
-	va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
-	var fields []string
-	for i := range va.NumField() {
-		if !reflect.DeepEqual(va.Field(i).Interface(), vb.Field(i).Interface()) {
-			fields = append(fields, va.Type().Field(i).Name)
-		}
-	}
-	return fields
+type expeditionStats struct {
+	evacuated, cargo, dead, recalled, unknown int
 }
 
-func mustDecode(raw json.RawMessage, v any) {
-	if len(raw) == 0 || string(raw) == "null" {
-		return
+// OQ4: a disappearing survivor with a non-recall result reached the exit.
+// Previous pocket contents are the last observation before the deposit.
+func (s *expeditionStats) observe(before, after game.State) {
+	active := map[string]bool{}
+	for _, mouse := range after.Mice {
+		active[mouse.Id] = true
 	}
-	if err := json.Unmarshal(raw, v); err != nil {
-		log.Fatal(err)
+	outcomes := map[string]game.DtoMoveResult{}
+	for _, m := range after.Moves {
+		outcomes[m.MouseId] = m
 	}
+	for _, m := range before.Mice {
+		if active[m.Id] {
+			continue
+		}
+		r := outcomes[m.Id]
+		switch {
+		case r.Reason == "dead":
+			s.dead++
+		case r.Reason == "recalled" || r.Action == "recall":
+			s.recalled++
+		case r.Alive:
+			s.evacuated++
+			s.cargo += m.Pocket.Coins
+		default:
+			s.unknown++
+		}
+	}
+}
+
+// A recording is one round. Results for skipped observations still describe
+// the previous game tick, but those commands cannot be reconstructed here.
+func report(src string, turns []contracts.Turn) error {
+	w := model.NewWorld()
+	reasons := map[string]int{}
+	misses := map[string]int{}
+	var first, skipped, pairs, results int
+	var trips expeditionStats
+	for i, t := range turns {
+		prev := *w
+		if err := w.Update(t.State); err != nil {
+			return fmt.Errorf("frame %d: %w", i, err)
+		}
+		repeat := i > 0 && w.State.TurnNo == prev.State.TurnNo
+		if i > 0 && (w.State.RoundId != prev.State.RoundId ||
+			w.State.TurnNo < prev.State.TurnNo) {
+			return fmt.Errorf("frame %d changes round or rewinds", i)
+		}
+		if !repeat {
+			for _, r := range w.State.Moves {
+				if r.Reason != "" {
+					reasons[r.Reason]++
+				}
+				results++
+			}
+		}
+		if i == 0 {
+			first = w.State.TurnNo
+			continue
+		}
+		gap := w.State.TurnNo - prev.State.TurnNo
+		skipped += max(0, gap-1)
+		if gap != 1 {
+			continue
+		}
+		trips.observe(prev.State, w.State)
+		if len(turns[i-1].Moves) == 0 {
+			continue
+		}
+		var cmd game.Moves
+		if err := json.Unmarshal(turns[i-1].Moves, &cmd); err != nil {
+			return fmt.Errorf("frame %d command: %w", i-1, err)
+		}
+		if cmd.RoundId != prev.State.RoundId || cmd.TurnNo != prev.State.TurnNo {
+			continue
+		}
+		pairs++
+		rules := map[string]bool{}
+		for _, m := range model.Check(&prev, cmd, w.State) {
+			rules[m.Rule] = true
+		}
+		for rule := range rules {
+			misses[rule]++
+		}
+	}
+	fmt.Printf("%s: %d frames\n", src, len(turns))
+	if len(turns) == 0 {
+		return nil
+	}
+	coins := 0
+	for _, m := range w.State.Mice {
+		coins += m.Pocket.Coins
+	}
+	fmt.Printf("round %s turns %d..%d, skipped %d, carried coins %d\n",
+		w.State.RoundId, first, w.State.TurnNo, skipped, coins)
+	fmt.Printf("inferred evacuations %d, estimated coins delivered %d\n",
+		trips.evacuated, trips.cargo)
+	fmt.Printf("observed deaths %d, recalls %d, unclassified exits %d\n",
+		trips.dead, trips.recalled, trips.unknown)
+	fmt.Printf("%d move results, reasons %v\n", results, reasons)
+	fmt.Printf("mismatching pairs by rule %v / %d adjacent command pairs\n",
+		misses, pairs)
+	return nil
 }
