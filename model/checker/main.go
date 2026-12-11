@@ -47,10 +47,10 @@ func (s *expeditionStats) observe(before, after game.State) {
 		}
 		r := outcomes[m.Id]
 		switch {
-		case r.Reason == "dead":
-			s.dead++
 		case r.Reason == "recalled" || r.Action == "recall":
 			s.recalled++
+		case r.Reason == "dead" || (!r.Alive && r.Reason == "trap"):
+			s.dead++
 		case r.Alive:
 			s.evacuated++
 			s.cargo += m.Pocket.Coins
