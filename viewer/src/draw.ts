@@ -32,11 +32,13 @@ export function transform(
   b: { minX: number; minY: number; w: number; h: number },
   view: View,
 ): { cell: number; ox: number; oy: number } {
-  const base = Math.floor(Math.min(canvas.width / b.w, canvas.height / b.h));
-  // The 120 px ceiling lets the wheel reach a 20x zoom on the 147-cell
-  // arena; the 1 px floor lets it pull back far enough to see the whole
-  // arena at once. Small maps top out earlier, which is fine.
-  const cell = Math.max(1, Math.min(120, Math.floor(base * view.zoom)));
+  // The fit scale stays unrounded: once the seen map outgrows the canvas
+  // (the arena is taller than 800 px), a floored base hits zero and pins
+  // the cell at its clamp — the map shrank to nothing and the wheel went
+  // dead at every zoom level. Unrounded, fit shows the whole seen map and
+  // every zoom step changes the picture.
+  const base = Math.min(canvas.width / b.w, canvas.height / b.h);
+  const cell = Math.min(120, Math.max(0.01, base * view.zoom));
   const cx = view.center?.[0] ?? b.minX + b.w / 2;
   const cy = view.center?.[1] ?? b.minY + b.h / 2;
   return {
