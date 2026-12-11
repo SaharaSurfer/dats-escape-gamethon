@@ -143,6 +143,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess; not yet tried on the server.
 - Served by: `remembered` and `wants` in `bot/planner`.
 
+**D22. Members keep to tried cells and never rest on a sweep.** Every mouse but the leader pays extra for a cell no mouse has walked, and a frail one pays 20, so it walks round. A mouse standing on a ball's sweep steps off before it heals, waits or follows. No move ends on a hatch that is armed again by the next turn. With `stagger` set, members also stop short of the cells their leader first tries this turn, so a ball no mouse saw hits the leader alone; the column is then that many cells longer.
+
+- Evidence: round `18521-02c86e`, replayed against the team log. Of 34 hatch falls 15 were members or mice on a loot detour, off the cells the leader had tried; 4 of the 7 hatch deaths were such mice at 50 HP. Turn 827: two mice at 25 HP ate cheese on a ball's lane and it crushed both. Turns 795 and 797: a member stood blocked on a sweep. Turn 398: a hatch fired under a mouse standing on it as it was armed again. Turn 826: a ball no mouse saw hit three mice in file.
+- Status: guess; `stagger` not yet tried on the server, and it ran slower in the offline mazes (60 turns against 46, 4 mazes).
+- Served by: `careful`, `frailUntested`, `taken` and `fresh` in `Plan`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.

@@ -87,16 +87,18 @@ func Plan(
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
 		pillars: pillars(w.Terrain), lined: lined(w.Terrain)}
-	// D13: a carrier pays extra for a cell no mouse has walked, since only
-	// such a cell can hide a hatch that never fired. The paths its empty
-	// teammates plan this turn count as walked: they go first.
+	// D13: every mouse but the leader pays extra for a cell no mouse has
+	// walked, since only such a cell can hide a hatch that never fired. In
+	// round 18521-02c86e 15 of 34 hatch falls were members off the cells
+	// their leader had tried. The paths empty teammates plan this turn
+	// count as walked: they go first.
 	careful := g
 	careful.walked = maps.Clone(w.Walked)
 	if careful.walked == nil {
 		careful.walked = map[cell]bool{}
 	}
 	careful.untested = int(p["untested"])
-	exitFields := map[bool]*field{} // by carrier
+	exitFields := map[int]*field{} // by the price of an untested cell
 	recent := recentTrail(w)
 	// The way to the exit avoids only the hazards that stay put: a ball's
 	// sweep moves each turn and would swing the way from one corridor to
@@ -185,6 +187,12 @@ func Plan(
 			}
 		}
 	}
+	// D22: with stagger set, members stop short of the cells their leader
+	// first tries this turn, so a ball no mouse saw hits the leader alone
+	// (round 18521-02c86e, turn 826: one such ball hit three in file). The
+	// column is that many cells longer before the leader slows for it.
+	stagger := int(p["stagger"])
+	fresh := map[cell]bool{}
 	scout := int(p["scout"])
 	var scouted []cell  // the frontier cells scouts have taken this turn
 	var straggle [2]int // how far each column's last member is behind
@@ -220,7 +228,10 @@ func Plan(
 		leader := led[col]
 		// D16: a hatch takes half of max HP, so heal before the next one
 		// can kill; at this HP no piece of cheese is wasted.
-		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 {
+		// D14: a ball crushes a mouse that eats on its sweep (same round,
+		// turn 827, twice), so there it moves first.
+		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 &&
+			!g.hazard[from] {
 			ends[from] = true
 			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
 			moves.Mice = append(moves.Mice,
@@ -229,8 +240,13 @@ func Plan(
 		}
 		carrier := mo.Pocket.Coins > 0
 		mg := g
-		if carrier {
+		if carrier || !isLeader {
 			mg = careful
+		}
+		if frail(mo) && !isLeader {
+			// The next hatch kills it: 4 of the 7 mice hatches killed
+			// in that round were frail members off tried cells.
+			mg.untested = max(mg.untested, frailUntested)
 		}
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		speed := mo.Speed
@@ -238,13 +254,13 @@ func Plan(
 			speed = baseSpeed
 		}
 		toExit := func() *field {
-			if exitFields[carrier] == nil {
+			if exitFields[mg.untested] == nil {
 				eg := mg
 				eg.hazard, eg.trail = still, recent
 				f := newField(eg, exit, game.ExitRadius)
-				exitFields[carrier] = &f
+				exitFields[mg.untested] = &f
 			}
-			return exitFields[carrier]
+			return exitFields[mg.untested]
 		}
 		var path []cell
 		var loot map[cell]bool
@@ -314,7 +330,7 @@ func Plan(
 				t, trap := w.Traps[c]
 				if wants(mo, seen.holds[c]) && !mg.hazard[c] && (!trap ||
 					manhattan(from, c) <=
-						speed*(t.FiredTurn+trapRest-s.TurnNo)) {
+						speed*(t.FiredTurn+trapRest-1-s.TurnNo)) {
 					loot[c] = true
 				}
 			}
@@ -322,7 +338,7 @@ func Plan(
 			if path != nil {
 				end := path[len(path)-1]
 				if t, ok := w.Traps[end]; ok && len(path) >
-					speed*(t.FiredTurn+trapRest-s.TurnNo) {
+					speed*(t.FiredTurn+trapRest-1-s.TurnNo) {
 					path = nil
 				} else {
 					delete(bags, end)
@@ -366,20 +382,12 @@ func Plan(
 			} else {
 				path = toExit().descend(mg, from, speed)
 			}
-			if len(path) == 0 && g.hazard[from] {
-				goal, path = "cover", nearest(g, from, cover(g, from, speed),
-					lootSearchNodes) // D14: step off the sweep
-			}
 		}
-		if len(path) == 0 {
-			ends[from] = true // or a follower walks into this mouse
-			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
-			continue
-		}
+		planned := len(path) > 0
 		path = path[:min(len(path), speed)]
 		if isLeader && waiting[col] {
 			path = nil // wait for the column to regroup
-		} else if isLeader && straggle[col] > formationSpread &&
+		} else if isLeader && straggle[col] > formationSpread+stagger &&
 			straggle[col] <= regroupSpread {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
@@ -387,16 +395,49 @@ func Plan(
 		// one path never move: stop short of a claimed cell.
 		// A move that ends on cheese picks it up, so it also stops short
 		// of a piece kept for a mate.
+		if i := slices.IndexFunc(path, func(c cell) bool {
+			return fresh[c]
+		}); i >= 0 && !isLeader {
+			path = path[:i]
+		}
+		// A trap fires under a mouse standing on it when it is armed again
+		// (same round, turn 398), so no move ends on one armed by then.
 		taken := func(c cell) bool {
 			id, ok := kept[c]
-			return ends[c] || ok && id != mo.Id
+			t, trap := w.Traps[c]
+			return ends[c] || ok && id != mo.Id ||
+				trap && t.Active(s.TurnNo+1)
 		}
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
 		}
+		if len(path) == 0 && g.hazard[from] {
+			// D14: step off the sweep, whatever the mouse was doing. In
+			// that round, turns 795 and 797, a member stood blocked on a
+			// sweep it had 5 steps to leave.
+			safe := cover(g, from, speed)
+			for c := range safe {
+				if taken(c) {
+					delete(safe, c)
+				}
+			}
+			goal, path = "cover", nearest(g, from, safe, lootSearchNodes)
+			path = path[:min(len(path), speed)]
+			for len(path) > 0 && taken(path[len(path)-1]) {
+				path = path[:len(path)-1]
+			}
+			end = from
+			if len(path) > 0 {
+				end = path[len(path)-1]
+			}
+		}
 		if len(path) == 0 {
-			ends[from] = true
-			fmt.Fprintf(&note, "%s: blocked at %s\n", mo.Id, str(from))
+			ends[from] = true // or a follower walks into this mouse
+			state := "wait"
+			if planned {
+				state = "blocked"
+			}
+			fmt.Fprintf(&note, "%s: %s at %s\n", mo.Id, state, str(from))
 			continue
 		}
 		ends[path[len(path)-1]] = true
@@ -407,6 +448,9 @@ func Plan(
 		}
 		if isLeader {
 			led[col] = path[len(path)-1]
+			for _, c := range path {
+				fresh[c] = stagger > 0 && !w.Walked[c]
+			}
 		}
 		fmt.Fprintf(&note, "%s: %s %s via %s\n",
 			mo.Id, goal, str(end), str(path[len(path)-1]))
@@ -817,6 +861,9 @@ func frontier(g grid, f field, leader cell, r int, taken []cell) map[cell]bool {
 	}
 	return out
 }
+
+// frailUntested is the price of an untested cell to a frail member.
+const frailUntested = 20
 
 // frail is a mouse the next hatch kills.
 func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }

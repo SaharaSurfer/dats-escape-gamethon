@@ -826,3 +826,92 @@ func TestWalksOnBesideAWallSeenToStart(t *testing.T) {
 		}
 	}
 }
+
+func TestLeavesASweepBeforeHealing(t *testing.T) {
+	// Round 18521-02c86e, turn 827: two mice at 25 HP ate cheese on the
+	// lane of the ball that had just hit them, and it crushed both.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r60","turnNo":1,
+		"mice":[{"id":"a","position":[52,50],"hp":25,"speed":5,
+			"pocket":{"cheese":1}}],
+		"traps":[{"type":"ball","position":[50,50],"facing":"right"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	if len(moves.Mice) != 1 || len(moves.Mice[0].Path) == 0 {
+		t.Fatalf("moves %+v, want a step off the lane", moves.Mice)
+	}
+	for _, c := range moves.Mice[0].Path {
+		if c[1] == 50 {
+			t.Fatalf("path %v stays on the ball's lane", moves.Mice[0].Path)
+		}
+	}
+}
+
+func TestBlockedMemberStepsOffASweep(t *testing.T) {
+	// Same round, turn 795: a member stood on a ball's sweep and the
+	// cell it followed its leader to was taken, so it stood and was hit.
+	// Here the leader a is walled in on the cell b would step to.
+	got := plan(t, `{"roundId":"r61","turnNo":1,
+		"mice":[{"id":"a","position":[51,52],"hp":100,"speed":5},
+			{"id":"b","position":[52,52],"hp":100,"speed":5}],
+		"walls":[[50,52],[51,51],[51,53]],
+		"traps":[{"type":"ball","position":[52,49],"facing":"down"}]}`)
+	path := got["b"]
+	if len(path) == 0 {
+		t.Fatal("b stands on the ball's sweep")
+	}
+	if end := path[len(path)-1]; end[0] == 52 {
+		t.Fatalf("path %v ends on the ball's lane", path)
+	}
+}
+
+func TestMemberKeepsToWalkedCells(t *testing.T) {
+	// Same round: 15 of 34 hatch falls were members off the cells their
+	// leader had tried. The leader a went round by column 449; the member
+	// b follows it there rather than straight down its own column.
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r62","turnNo":1,
+		"mice":[{"id":"a","position":[450,410],"hp":100,"speed":5},
+			{"id":"b","position":[450,400],"hp":100,"speed":5}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Walked = map[model.Cell]bool{}
+	for y := 400; y <= 410; y++ {
+		w.Walked[model.Cell{449, y}] = true
+	}
+	moves, _ := Plan(w, Preset{"untested": 2}, 100*time.Millisecond)
+	for _, m := range moves.Mice {
+		if m.Id == "b" && (len(m.Path) == 0 || m.Path[0][0] != 449) {
+			t.Fatalf("b walks %v, want its first step onto column 449",
+				m.Path)
+		}
+	}
+}
+
+func TestStaggeredMemberStopsShortOfNewGround(t *testing.T) {
+	// D22: the leader a walks 5 new cells toward the exit; b, two cells
+	// behind it, follows onto them, and with stagger stops at a's cell.
+	for _, tc := range []struct {
+		stagger float64
+		want    int
+	}{{0, 403}, {5, 400}} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(`{"roundId":"r63","turnNo":1,
+			"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5},
+				{"id":"b","position":[450,398],"hp":100,"speed":5}]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, Preset{"stagger": tc.stagger},
+			100*time.Millisecond)
+		for _, m := range moves.Mice {
+			if end := m.Path[len(m.Path)-1]; m.Id == "b" && end[1] != tc.want {
+				t.Fatalf("stagger %v: b walks %v, want its end on row %d",
+					tc.stagger, m.Path, tc.want)
+			}
+		}
+	}
+}
