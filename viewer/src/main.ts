@@ -133,7 +133,7 @@ function connect(): void {
   sock.onopen = () => ($("status").textContent = "connected");
   sock.onclose = () => {
     if (ws !== sock) return;
-    $("status").textContent = "disconnected, retrying";
+    $("status").textContent = `no stream at ${sock.url}, retrying`;
     setTimeout(connect, 2000);
   };
   sock.onmessage = (e) => {
@@ -157,9 +157,14 @@ function setPreset(name: string): void {
 async function loadRecording(name: string): Promise<void> {
   selected = name;
   markActive();
-  const text = await (await fetch(`${base()}/recordings/${name}`)).text();
-  if (selected !== name) return;
-  ({ header, turns } = parseRecording(text));
+  try {
+    const text = await (await fetch(`${base()}/recordings/${name}`)).text();
+    if (selected !== name) return;
+    ({ header, turns } = parseRecording(text));
+  } catch (e) {
+    $("status").textContent = `cannot load ${name}: ${e}`;
+    return;
+  }
   following = false;
   slider.value = "0";
   show();
@@ -205,11 +210,24 @@ async function loadBot(): Promise<void> {
   roundsBody.replaceChildren();
   addRow("", "live");
   connect();
-  const names: string[] = await (await fetch(`${base()}/recordings`)).json();
-  if (selected) return;
-  for (const f of names) addRow(f);
-  markActive();
-  void scanStats(names);
+  try {
+    const presets: string[] = await (await fetch(`${base()}/presets`)).json();
+    $("presets").replaceChildren(
+      ...presets.map((n) => {
+        const b = document.createElement("button");
+        b.textContent = n;
+        b.onclick = () => setPreset(n);
+        return b;
+      }),
+    );
+    const names: string[] = await (await fetch(`${base()}/recordings`)).json();
+    if (selected) return;
+    for (const f of names) addRow(f);
+    markActive();
+    void scanStats(names);
+  } catch (e) {
+    $("status").textContent = `bot unreachable at ${base()}: ${e}`;
+  }
 }
 
 slider.oninput = () => {
