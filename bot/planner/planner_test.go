@@ -84,18 +84,22 @@ func TestMiceOnOnePathEndApart(t *testing.T) {
 
 func TestAvoidsBallSweep(t *testing.T) {
 	// A ball at (10,8) rolls right across row 8; the coin lies beyond it.
-	got := plan(t, `{"roundId":"r4","turnNo":1,
-		"mice":[{"id":"a","position":[12,10],"hp":100,"speed":5}],
-		"traps":[{"type":"ball","active":true,"position":[10,8],
-			"facing":"right"}],
-		"coins":[[12,6,1]]}`)
-	for _, c := range got["a"] {
-		if c[1] == 8 && c[0] >= 10 && c[0] <= 14 {
-			t.Fatalf("path %v crosses the ball's sweep", got["a"])
+	// Since round 18520-fa89b5 the server sends balls without `active`:
+	// such a ball took 75 HP in round 18521-02c86e, turn 357.
+	for i, active := range []string{`"active":true,`, ""} {
+		got := plan(t, fmt.Sprintf(`{"roundId":"r4-%d","turnNo":1,
+			"mice":[{"id":"a","position":[12,10],"hp":100,"speed":5}],
+			"traps":[{"type":"ball",%s"position":[10,8],
+				"facing":"right"}],
+			"coins":[[12,6,1]]}`, i, active))
+		for _, c := range got["a"] {
+			if c[1] == 8 && c[0] >= 10 && c[0] <= 14 {
+				t.Fatalf("path %v crosses the ball's sweep", got["a"])
+			}
 		}
-	}
-	if len(got["a"]) == 0 {
-		t.Fatal("mouse waits instead of walking around the sweep")
+		if len(got["a"]) == 0 {
+			t.Fatal("mouse waits instead of walking around the sweep")
+		}
 	}
 }
 

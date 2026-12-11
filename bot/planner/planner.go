@@ -971,6 +971,11 @@ func sweeps(w *model.World) map[cell]bool {
 		if w.State.TurnNo-b.SeenTurn > staleBall {
 			continue
 		}
+		// Since round 18520-fa89b5 the server sends balls without
+		// `active`, and the model takes a ball seen this turn without it
+		// as disarmed: one took 75 HP in round 18521-02c86e, turn 357.
+		// Every ball counts as armed.
+		b.Current.Active = true
 		for _, c := range w.BallDanger(b) {
 			h[c] = true
 		}
