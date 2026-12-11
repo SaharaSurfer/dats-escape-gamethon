@@ -90,6 +90,11 @@ func Plan(
 	}
 	careful.untested = int(p["untested"])
 	exitFields := map[bool]*field{} // by carrier
+	recent := recentTrail(w)
+	// The way to the exit avoids only the hazards that stay put: a ball's
+	// sweep moves each turn and would swing the way from one corridor to
+	// another. A move stops short of the sweep instead.
+	still := standing(w)
 	coins, cheese := map[cell]bool{}, map[cell]bool{}
 	for _, c := range s.Coins {
 		coins[cell{c[0], c[1]}] = true
@@ -141,6 +146,7 @@ func Plan(
 		d := manhattan(cell(mo.Position), led[column[i]])
 		straggle[column[i]] = max(straggle[column[i]], d)
 	}
+	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
@@ -168,7 +174,9 @@ func Plan(
 		}
 		toExit := func() *field {
 			if exitFields[carrier] == nil {
-				f := newField(mg, exit, game.ExitRadius)
+				eg := mg
+				eg.hazard, eg.trail = still, recent
+				f := newField(eg, exit, game.ExitRadius)
 				exitFields[carrier] = &f
 			}
 			return exitFields[carrier]
@@ -220,15 +228,26 @@ func Plan(
 		if path == nil {
 			goal, end = "exit", exit
 			path = toExit().descend(mg, from, speed)
+			for i, c := range path {
+				if g.hazard[c] {
+					path = path[:i] // D14: let the ball pass
+					break
+				}
+			}
+			if len(path) == 0 && g.hazard[from] {
+				goal, path = "cover", nearest(g, from, cover(g, from, speed),
+					lootSearchNodes) // D14: step off the sweep
+			}
 		}
 		if len(path) == 0 {
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
 			continue
 		}
 		path = path[:min(len(path), speed)]
-		if isLeader && straggle[col] > regroupSpread {
+		if isLeader && waiting[col] {
 			path = nil // wait for the column to regroup
-		} else if isLeader && straggle[col] > formationSpread {
+		} else if isLeader && straggle[col] > formationSpread &&
+			straggle[col] <= regroupSpread {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
@@ -288,6 +307,60 @@ const (
 	regroupSpread = 18
 )
 
+// cover is the cells within steps of from that no hazard touches.
+func cover(g grid, from cell, steps int) map[cell]bool {
+	safe := map[cell]bool{}
+	for dx := -steps; dx <= steps; dx++ {
+		for dy := abs(dx) - steps; dy <= steps-abs(dx); dy++ {
+			if c := (cell{from[0] + dx, from[1] + dy}); open(g, c) {
+				safe[c] = true
+			}
+		}
+	}
+	return safe
+}
+
+// regroupPatience is how many turns a leader waits for a gap that does not
+// close: the way back to it may run through dead ends the followers have
+// yet to see (round 18513-cb8b3a, turns 551-625).
+const regroupPatience = 5
+
+// regroup remembers, per column, the narrowest gap behind its leader since
+// the column began to regroup, and the turn it last narrowed.
+var regroup struct {
+	round  string
+	leader [2]string
+	best   [2]int
+	turn   [2]int
+}
+
+// regrouping reports, per column, whether its leader waits for the column:
+// a member is over regroupSpread behind and the gap has narrowed within
+// regroupPatience turns.
+func regrouping(
+	round string,
+	turn int,
+	live []game.DtoMouse,
+	head [2]int,
+	straggle [2]int,
+) (wait [2]bool) {
+	if regroup.round != round {
+		regroup.round, regroup.leader = round, [2]string{}
+	}
+	for col, i := range head {
+		if i < 0 || straggle[col] <= regroupSpread {
+			regroup.leader[col] = ""
+			continue
+		}
+		if regroup.leader[col] != live[i].Id || straggle[col] < regroup.best[col] {
+			regroup.leader[col] = live[i].Id
+			regroup.best[col], regroup.turn[col] = straggle[col], turn
+		}
+		wait[col] = turn-regroup.turn[col] < regroupPatience
+	}
+	return wait
+}
+
 // loneCarrierReach is how near the exit, in cells, a last mouse carrying
 // coins must be to walk on rather than be recalled (D15).
 const loneCarrierReach = 50
@@ -337,27 +410,88 @@ type grid struct {
 	// cell; zero prices every cell alike.
 	walked   map[cell]bool
 	untested int
+	// trail holds the cells our mice walked lately: retread is the extra
+	// price of each, so the way to the exit turns to new ground.
+	trail map[cell]bool
 }
 
 // cost is the price of standing on c on the way to a goal.
 func (g grid) cost(c cell) int {
-	if g.untested == 0 || g.walked[c] {
-		return 1
+	price := 1
+	if g.trail[c] {
+		price += retread
 	}
-	return 1 + g.untested
+	if g.untested == 0 || g.walked[c] {
+		return price
+	}
+	return price + g.untested
 }
 
-// hazards are the cells that hurt or stop a mouse this turn. D14: a ball
-// hits any mouse whose path crosses its sweep, seen or projected, so the
-// sweep is banned. D13: an armed hatch or teleport we know of is banned. A
-// spawn cell stops any mouse that has left its spawn.
+// A mouse that takes unseen cells as open sees a wall at the end of a
+// corridor, turns back for the other way, and returns once that one shows
+// a wall too; ModelZone counted 146 such retreading steps in round
+// 18513-cb8b3a. The way to the exit prices the cells our mice walked in
+// the last trailTurns turns retread more, so it tries new ground.
+const (
+	retread    = 2
+	trailTurns = 30
+)
+
+// trail remembers, for one round, the last turn our mice walked each cell.
+var trail struct {
+	round string
+	at    map[cell]int
+}
+
+// recentTrail records the cells our mice walked last turn, the paths we
+// sent cut to the steps the server let them take, and returns the cells
+// walked within trailTurns.
+func recentTrail(w *model.World) map[cell]bool {
+	if trail.round != w.State.RoundId {
+		trail.round, trail.at = w.State.RoundId, map[cell]int{}
+	}
+	for _, r := range w.State.Moves {
+		p := spawns.sent[r.MouseId]
+		for _, c := range p[:min(r.Steps, len(p))] {
+			trail.at[c] = w.State.TurnNo
+		}
+	}
+	recent := map[cell]bool{}
+	for c, t := range trail.at {
+		if w.State.TurnNo-t <= trailTurns {
+			recent[c] = true
+		} else {
+			delete(trail.at, c)
+		}
+	}
+	return recent
+}
+
+// hazards are the cells that hurt or stop a mouse this turn: the ball
+// sweeps and the standing hazards.
 func hazards(w *model.World) map[cell]bool {
+	h := standing(w)
+	maps.Copy(h, sweeps(w))
+	return h
+}
+
+// sweeps are the cells a ball crosses this turn. D14: a ball hits any mouse
+// whose path crosses its sweep, seen or projected, so the sweep is banned.
+func sweeps(w *model.World) map[cell]bool {
 	h := map[cell]bool{}
 	for _, b := range w.Balls {
 		for _, c := range w.BallDanger(b) {
 			h[c] = true
 		}
 	}
+	return h
+}
+
+// standing are the hazards that stay put. D13: an armed hatch or teleport
+// we know of is banned. A spawn cell stops any mouse that has left its
+// spawn.
+func standing(w *model.World) map[cell]bool {
+	h := map[cell]bool{}
 	for _, t := range w.State.Traps {
 		if t.Type != "ball" && t.Active && len(t.Position) == 2 {
 			h[cell(t.Position)] = true

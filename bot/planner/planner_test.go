@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
@@ -300,5 +301,62 @@ func TestPicksUpLootOnlyOnTheWay(t *testing.T) {
 		"coins":[[290,300,1],[302,301,1]]}`)
 	if a := got["a"]; len(a) != 3 || a[2][0] != 302 || a[2][1] != 301 {
 		t.Fatalf("path %v, want 3 steps to the coin on [302,301]", a)
+	}
+}
+
+func TestLeaderStopsWaitingForAGapThatDoesNotClose(t *testing.T) {
+	// e stays 20 cells behind turn after turn: a waits regroupPatience
+	// turns, then walks on.
+	w := model.NewWorld()
+	for turn := 1; turn <= regroupPatience+1; turn++ {
+		state := fmt.Sprintf(`{"roundId":"r17","turnNo":%d,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5},
+			{"id":"e","position":[280,300],"hp":100,"speed":5}]}`, turn)
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, nil, 100*time.Millisecond)
+		var a [][]int
+		for _, m := range moves.Mice {
+			if m.Id == "a" {
+				a = m.Path
+			}
+		}
+		if waits := turn <= regroupPatience; waits != (len(a) == 0) {
+			t.Fatalf("turn %d: leader path %v, want waiting %v", turn, a, waits)
+		}
+	}
+}
+
+func TestStopsShortOfABallsSweep(t *testing.T) {
+	// A ball rolls down column 452 across the mouse's way south: the
+	// mouse keeps its way and stops short of the sweep.
+	got := plan(t, `{"roundId":"r18","turnNo":1,
+		"mice":[{"id":"a","position":[452,400],"hp":100,"speed":5}],
+		"traps":[{"type":"ball","active":true,"position":[448,403],
+			"facing":"right"}]}`)
+	if a := got["a"]; len(a) != 2 || a[1][0] != 452 {
+		t.Fatalf("path %v, want 2 steps south to [452,402]", a)
+	}
+	for _, c := range got["a"] {
+		if c[1] == 403 && c[0] >= 448 && c[0] <= 454 {
+			t.Fatalf("path %v crosses the sweep", got["a"])
+		}
+	}
+}
+
+func TestWayToTheExitTriesNewGround(t *testing.T) {
+	// Two ways lead from a around a wall, equally long; our mice walked
+	// the right one lately, so the way takes the left.
+	g := grid{terrain: map[cell]model.Terrain{}, trail: map[cell]bool{}}
+	for y := 300; y <= 302; y++ {
+		g.terrain[cell{450, y}] = model.Wall
+	}
+	for y := 299; y <= 303; y++ {
+		g.trail[cell{451, y}] = true
+	}
+	f := newField(g, exit, game.ExitRadius)
+	if p := f.descend(g, cell{450, 299}, 2); p[1][0] != 449 {
+		t.Fatalf("path %v, want it to go left of the wall", p)
 	}
 }

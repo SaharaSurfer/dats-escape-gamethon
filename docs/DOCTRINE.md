@@ -105,7 +105,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:219-221` (the PDF says 4); organisers and round `18510-1e793d` say 6 (`docs/RULES.md`).
 - Status: guess.
-- Served by: ball danger term, from `Step`'s ball prediction (to build).
+- Served by: `sweeps` in `bot/planner`, from `BallDanger`: a move stops short of a sweep, and a mouse standing in one steps to cover. The way to the exit ignores sweeps, since a moving sweep swung it between corridors (round `18513-cb8b3a`, turns 305–307, ModelZone).
 
 **D16. Heal at half HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire. A mouse at 50 HP or below with cheese eats one piece before it moves again: at that HP no cheese is wasted. Every mouse without cheese fetches the nearest visible piece before coins or the exit, so it can heal when a hatch fires.
 
@@ -113,7 +113,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
 - Served by: heal rule and cheese goal in `bot/planner`.
 
-**D17. Walk as one column.** The whole squad walks together. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it, and leave the column only for loot within 6 cells of the leader. When a member falls more than 6 cells behind, the leader slows to 2 steps a turn; more than 18 behind, it waits until the column regroups, our human's call (2026-12-12): small groups are less safe. Members a teleport has cut off from the leader (no way to it) walk as a second column behind the first of them, and do not slow the leader.
+**D17. Walk as one column.** The whole squad walks together. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it, and leave the column only for loot within 6 cells of the leader. When a member falls more than 6 cells behind, the leader slows to 2 steps a turn; more than 18 behind, it waits until the column regroups, our human's call (2026-12-12): small groups are less safe. It stops waiting when the gap has not narrowed for 5 turns: in round `18513-cb8b3a` a leader waited from turn 551 to 625 on followers lost in dead ends. Members a teleport has cut off from the leader (no way to it) walk as a second column behind the first of them, and do not slow the leader.
 
 - Evidence: our human's call (2026-12-12), replacing two teams of 2 + 3. Round 18511: a leader carrying coins died alone on a first entry while its empty teammate followed (`model/analysis/d17-first-squad-18511.md`). Round `18513-cb8b3a`, turns 15–35: a teleport put the leader beyond a wall; the four others lost the way to it and walked off alone while it crawled at 2 steps (ModelZone).
 - Status: guess.
