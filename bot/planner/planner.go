@@ -122,11 +122,7 @@ func Plan(
 	// sweep moves each turn and would swing the way from one corridor to
 	// another. The move takes a downhill step clear of it, or stops.
 	still := standing(w)
-	cheese := map[cell]bool{}
-	for _, c := range s.Cheese {
-		cheese[cell{c[0], c[1]}] = true
-	}
-	coins, bags := remembered(s)
+	coins, cheese, bags := remembered(s)
 	ends := map[cell]bool{} // end cells already claimed this turn
 	// A mouse walks through any other mouse (round 18510-1e793d, turn
 	// 496), but a standing one keeps its cell: a move that ends on an
@@ -206,7 +202,7 @@ func Plan(
 			}
 		}
 	}
-	// D23: with gap set, each member leaves that many empty cells between
+	// D24: with gap set, each member leaves that many empty cells between
 	// it and the one ahead, so one ball sweep covers fewer of them and
 	// mates block each other less (round 18522-7a4240: 159 moves lost to
 	// a mate's cell in 320 turns). The column is that much longer before
@@ -228,9 +224,6 @@ func Plan(
 		g.hazard[c], still[c] = true, true
 	}
 	kept := reserveCheese(g, live, cheese)
-	hungry := slices.ContainsFunc(live, func(mo game.DtoMouse) bool {
-		return mo.Pocket.Cheese == 0
-	})
 	alone := jammed(s)
 	if alone {
 		// The others stand this turn, so the one mover ends off them and
@@ -318,11 +311,13 @@ func Plan(
 		// D4: the exit comes first; loot only on the way there. D17: the
 		// others keep their place in the column and pick up only loot
 		// beside it.
-		reach := func(loot map[cell]bool, detour int) []cell {
+		// D24: cheese and bags within near cells are fetched off the way
+		// too, by a member as well.
+		reach := func(all map[cell]bool, detour, near int) []cell {
 			if marching {
 				return nil
 			}
-			loot = onTheWay(loot, *toExit(), from, detour)
+			loot := onTheWay(all, *toExit(), from, detour)
 			if !isLeader {
 				// Loot beside the mouse itself is one move away, even
 				// for a member far behind its leader.
@@ -331,6 +326,11 @@ func Plan(
 						manhattan(l, from) > formationSpread {
 						delete(loot, l)
 					}
+				}
+			}
+			for l := range all {
+				if manhattan(l, from) <= near {
+					loot[l] = true
 				}
 			}
 			// The straight line may hide a wall: a long way round is
@@ -349,7 +349,7 @@ func Plan(
 		}
 		if mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
-			path = reach(free, lootDetour) // D16
+			path = reach(free, lootDetour, lootNear) // D16
 			if path == nil && frail(mo) && !marching {
 				// The next hatch kills it: it leaves the way and the
 				// column for the piece kept for it.
@@ -359,6 +359,13 @@ func Plan(
 				}
 				path = nearest(mg, from, own, lootSearchNodes)
 			}
+		}
+		// D24: a second piece heals a second hatch, so a mouse with room
+		// takes a free one before any bag.
+		if path == nil &&
+			mo.Pocket.Cheese < cheeseCapacity+beltBonus*mo.Equipment.Belt {
+			goal, loot = "cheese", cheese
+			path = reach(free, lootDetour, lootNear)
 		}
 		if path == nil {
 			// D2. D21: a body lies where a trap fired, so its bag is
@@ -373,7 +380,7 @@ func Plan(
 					loot[c] = true
 				}
 			}
-			path = reach(loot, bagDetour)
+			path = reach(loot, bagDetour, lootNear)
 			if path != nil {
 				end := path[len(path)-1]
 				if t, ok := w.Traps[end]; ok && len(path) >
@@ -386,14 +393,7 @@ func Plan(
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
-			path = reach(coins, lootDetour)
-		}
-		// A second piece heals a second hatch: a mouse with room takes
-		// one beside its way once no mate is without any.
-		if path == nil && !hungry &&
-			mo.Pocket.Cheese < cheeseCapacity+beltBonus*mo.Equipment.Belt {
-			goal, loot = "cheese", cheese
-			path = reach(free, lootDetour)
+			path = reach(coins, lootDetour, 0)
 		}
 		var end cell
 		if path != nil {
@@ -587,9 +587,12 @@ func manhattan(a, b cell) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
 // lootDetour is how many cells longer than the straight way to the exit a
 // detour for a coin or cheese may make the trip, bagDetour one for a bag:
 // it may hold a belt or boots (D2).
+// D24: lootNear is how far off, in any direction, a mouse goes for cheese
+// or a bag it can use.
 const (
 	lootDetour = 12
 	bagDetour  = 24
+	lootNear   = 12
 )
 
 // onTheWay is the loot a mouse on from can pick up on its way to the exit
@@ -880,10 +883,12 @@ func fitter(a, b game.DtoMouse) int {
 		a.Hp-b.Hp, a.Pocket.Cheese-b.Pocket.Cheese)
 }
 
-// reserveCheese keeps each visible piece of cheese for the mouse that
+// reserveCheese keeps each known piece of cheese for the mouse that
 // needs it most. D16: a wounded mouse with none in its pocket cannot heal,
 // so the most wounded chooses its nearest piece first, of equals the most
-// geared, and the others neither fetch that piece nor end a move on it.
+// geared, and the others neither fetch that piece nor end a move on it. A
+// healthy mouse with none keeps a piece it can fetch, ahead of a mate's
+// second one (D24).
 func reserveCheese(
 	g grid,
 	live []game.DtoMouse,
@@ -891,7 +896,7 @@ func reserveCheese(
 ) map[cell]string {
 	var needy []game.DtoMouse
 	for _, mo := range live {
-		if mo.Hp < maxHP && mo.Pocket.Cheese == 0 {
+		if mo.Pocket.Cheese == 0 {
 			needy = append(needy, mo)
 		}
 	}
@@ -902,7 +907,7 @@ func reserveCheese(
 	kept := map[cell]string{}
 	for _, mo := range needy {
 		path := nearest(g, cell(mo.Position), left, lootSearchNodes)
-		if len(path) == 0 {
+		if len(path) == 0 || mo.Hp == maxHP && len(path) > 2*lootDetour {
 			continue
 		}
 		end := path[len(path)-1]
@@ -922,28 +927,31 @@ func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }
 // again (model.StationaryTrap.Active).
 const trapRest = 5
 
-// seen remembers, for one round, the coins and bags our mice have seen,
+// seen remembers, for one round, the coins, cheese and bags our mice saw,
 // what the bags hold where we know it, and the bags they have emptied:
 // sight is the forward half only, so loot a mouse has turned from drops
 // out of the game state.
 var seen struct {
-	round       string
-	coins, bags map[cell]bool
-	holds       map[cell]game.DtoLootBag
-	opened      map[cell]bool
-	mice        map[string]game.DtoMouse // alive last turn
+	round               string
+	coins, cheese, bags map[cell]bool
+	holds               map[cell]game.DtoLootBag
+	opened              map[cell]bool
+	mice                map[string]game.DtoMouse // alive last turn
 }
 
-// remembered are the coins and the bags worth a visit, those in sight and
-// those seen earlier. D2: from afar a bag shows only its position, and it
+// remembered are the coins, the cheese and the bags worth a visit, those
+// in sight and those seen earlier. D2: from afar a bag shows only its
+// position, and it
 // may be a belt, boots or a dead mouse's coins. A mouse standing on one
 // has taken what it can carry and sees what is left. D21: a mouse of ours
 // that dies leaves what it carried in a bag where it fell. A coin is
-// forgotten once a mouse of ours stands on its cell: taken, or gone before.
-func remembered(s *game.State) (coins, bags map[cell]bool) {
+// forgotten once a mouse of ours stands on its cell: taken, or gone before;
+// so is a piece of cheese, unless it is still in sight there.
+func remembered(s *game.State) (coins, cheese, bags map[cell]bool) {
 	if seen.round != s.RoundId {
 		seen.round = s.RoundId
 		seen.coins, seen.bags = map[cell]bool{}, map[cell]bool{}
+		seen.cheese = map[cell]bool{}
 		seen.holds = map[cell]game.DtoLootBag{}
 		seen.opened = map[cell]bool{}
 		seen.mice = map[string]game.DtoMouse{}
@@ -966,6 +974,7 @@ func remembered(s *game.State) (coins, bags map[cell]bool) {
 		alive[mo.Id] = mo
 		at := cell(mo.Position)
 		delete(seen.coins, at)
+		delete(seen.cheese, at)
 		if empty(listed[at]) {
 			seen.opened[at] = true
 			delete(seen.holds, at)
@@ -991,13 +1000,16 @@ func remembered(s *game.State) (coins, bags map[cell]bool) {
 	for _, c := range s.Coins {
 		seen.coins[cell{c[0], c[1]}] = true
 	}
+	for _, c := range s.Cheese {
+		seen.cheese[cell{c[0], c[1]}] = true
+	}
 	coins, bags = maps.Clone(seen.coins), map[cell]bool{}
 	for c := range seen.bags {
 		if !seen.opened[c] {
 			bags[c] = true
 		}
 	}
-	return coins, bags
+	return coins, maps.Clone(seen.cheese), bags
 }
 
 // empty is a bag that shows nothing in it: an emptied one, or one seen

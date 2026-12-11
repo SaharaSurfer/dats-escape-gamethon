@@ -603,13 +603,13 @@ func TestCheeseGoesToTheWoundedMouse(t *testing.T) {
 }
 
 func TestFrailMouseLeavesTheWayForCheese(t *testing.T) {
-	// The exit lies south-east and the cheese 12 cells north-west, far
-	// over lootDetour. A healthy mouse walks on; one at half HP fetches
-	// it, since the next hatch would kill it.
+	// The exit lies south-east and the cheese 20 cells north-west, far
+	// over lootDetour and lootNear. A healthy mouse walks on; one at half
+	// HP fetches it, since the next hatch would kill it.
 	for hp, fetch := range map[int]bool{100: false, 50: true} {
 		got := plan(t, fmt.Sprintf(`{"roundId":"r42","turnNo":1,"mice":[
 			{"id":"a","position":[300,300],"hp":%d,"speed":5}],
-			"cheese":[[294,294]]}`, hp))
+			"cheese":[[290,290]]}`, hp))
 		a := got["a"]
 		if len(a) == 0 {
 			t.Fatalf("hp %d: no path", hp)
@@ -952,7 +952,7 @@ func TestAWaypointOverridesPresetAndLootButNotHealing(t *testing.T) {
 }
 
 func TestMembersKeepAGapInTheColumn(t *testing.T) {
-	// D23: a leads toward the exit with b and c in file behind it; with
+	// D24: a leads toward the exit with b and c in file behind it; with
 	// gap 2 each leaves two empty cells before the mouse ahead.
 	for _, tc := range []struct {
 		gap  float64
@@ -1144,5 +1144,49 @@ func TestLeavesAStepThroughAOneCellGap(t *testing.T) {
 		if c[0] == 450 && c[1] == 301 {
 			t.Fatalf("path %v squeezes through the gap", a)
 		}
+	}
+}
+
+func TestFetchesCloseCheeseAndBagsOffTheWay(t *testing.T) {
+	// D24. The exit lies south-east; the loot lies 8 cells north-west,
+	// off the way. A mouse with room for cheese fetches the piece, before
+	// the bag; one with a full pocket fetches the bag.
+	for held, want := range map[int][2]int{1: {296, 296}, 2: {297, 295}} {
+		got := plan(t, fmt.Sprintf(`{"roundId":"r60-%d","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":%d}},
+			{"id":"b","position":[300,299],"hp":100,"speed":5,
+				"pocket":{"cheese":2},"equipment":{"cap":1}}],
+			"cheese":[[296,296]],
+			"bags":[{"position":[297,295],"cap":1}]}`, held, held))
+		a := got["a"]
+		if len(a) == 0 {
+			t.Fatalf("held %d: no path", held)
+		}
+		e := a[len(a)-1]
+		if abs(e[0]-want[0])+abs(e[1]-want[1]) >= 8 {
+			t.Fatalf("held %d: path %v, want one towards %v", held, a, want)
+		}
+	}
+}
+
+func TestRemembersCheeseOutOfSight(t *testing.T) {
+	// D24. The piece seen on turn 1 is not in the state of turn 2: the
+	// mouse has turned from it. It still goes there.
+	plan(t, `{"roundId":"r61","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5}],
+		"cheese":[[296,296]]}`)
+	a := plan(t, `{"roundId":"r61","turnNo":2,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5}]}`)["a"]
+	if len(a) == 0 || a[len(a)-1][0]+a[len(a)-1][1] >= 600 {
+		t.Fatalf("path %v, want one towards the remembered piece", a)
+	}
+	// Standing on its cell with nothing in sight there forgets it.
+	plan(t, `{"roundId":"r61","turnNo":3,"mice":[
+		{"id":"a","position":[296,296],"hp":100,"speed":5}]}`)
+	a = plan(t, `{"roundId":"r61","turnNo":4,"mice":[
+		{"id":"a","position":[297,297],"hp":100,"speed":5}]}`)["a"]
+	if len(a) == 0 || a[len(a)-1][0]+a[len(a)-1][1] <= 594 {
+		t.Fatalf("path %v, want one away from the piece that is gone", a)
 	}
 }

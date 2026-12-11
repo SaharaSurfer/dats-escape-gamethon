@@ -107,7 +107,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: `sweeps` in `bot/planner`, from `BallDanger`: a move stops short of a sweep, and a mouse standing in one steps to cover. A ball not seen for over 6 turns (`staleBall`) bans nothing: its danger zone had grown over whole lanes, and in round `18516-6b9e20` a leader stood between two of them from turn 294 past turn 387. The way to the exit ignores sweeps, since a moving sweep swung it between corridors (round `18513-cb8b3a`, turns 305–307, ModelZone).
 
-**D16. Heal to full HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire; a ball takes 75. A mouse below full HP with cheese eats one piece before it moves again, under a waypoint order too (our human, 2026-12-12: traps cost more than the cheese a part-used piece wastes). Every mouse without cheese fetches the nearest visible piece before coins or the exit, so it can heal when a hatch fires. When pieces are short the most wounded mouse chooses first, and of mice with the same HP the most geared (our human, 2026-12-12). A mouse with room for another piece (2, or 4 with a belt) takes one beside its way, after coins, once no mate is without any.
+**D16. Heal to full HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire; a ball takes 75. A mouse below full HP with cheese eats one piece before it moves again, under a waypoint order too (our human, 2026-12-12: traps cost more than the cheese a part-used piece wastes). Every mouse without cheese fetches the nearest known piece before coins or the exit, so it can heal when a hatch fires (D24 sets how far it goes). When pieces are short the most wounded mouse chooses first, and of mice with the same HP the most geared (our human, 2026-12-12). A mouse with room for another piece (2, or 4 with a belt) takes a free one too (D24).
 
 - Evidence: `:201`, `:216`; round `18510-1e793d`: 22 of 28 deaths were hatches, and four mice died at 50 HP with cheese in the pocket (`model/analysis/18510-1e793d.md`).
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
@@ -153,6 +153,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Evidence: round `18521-02c86e`, turn 826: a ball no mouse saw hit three mice in file. Round `18522-7a4240`, turns 1-320: 159 moves lost to a cell a mate had taken. Offline mazes (8 mazes, 4 mice): gap 2 took 13 turns against 12.
 - Status: guess; `column` plays gap 2 from 2026-12-12, not yet measured on the server.
 - Served by: `gap` and `rank` in `Plan`.
+
+**D24. Stock up on cheese and gear that lies close.** A mouse goes for cheese it has room for, and for a bag it can use, when it lies within `lootNear` (12) cells in any direction, not only beside its way to the exit; a member leaves the column for it too. Cheese comes before bags, and bags before coins. A mouse with no cheese keeps its nearest piece ahead of a mate's second one. Cheese is remembered like coins: a piece seen earlier counts until a mouse of ours has stood on its cell.
+
+- Evidence: 88 test recordings, about 50,000 mouse-turns: 8.88 deaths per 1,000 turns with no cheese in the pocket, 2.38 with one piece, 2.14 with two or more; 0.76 with a cap, and all 33 trap hits on a capped mouse cost 0 HP. Correlation only.
+- Status: guess (our human, 2026-12-12); not yet measured on the server.
+- Served by: `lootNear`, `reach` and `reserveCheese` in `Plan`, `seen.cheese` in `remembered`.
 
 ### Squad cycle
 
