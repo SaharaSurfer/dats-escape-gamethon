@@ -202,7 +202,7 @@ func Plan(
 			}
 		}
 	}
-	// D24: with gap set, each member leaves that many empty cells between
+	// D23: with gap set, each member leaves that many empty cells between
 	// it and the one ahead, so one ball sweep covers fewer of them and
 	// mates block each other less (round 18522-7a4240: 159 moves lost to
 	// a mate's cell in 320 turns). The column is that much longer before
@@ -405,15 +405,25 @@ func Plan(
 			// has moved on.
 			goal, end = "follow", leader
 			to := map[cell]bool{leader: true}
-			path = nearest(mg, from, to, regroupSearchNodes)
-			if path == nil {
+			// The leader walked there, so a way over seen floor comes
+			// before a shorter one through unseen cells, even one a
+			// sweep lies across: in round 18529-a773f4, turn 41, two
+			// members took a gap one cell wide that was a wall.
+			for _, seenOnly := range [2]bool{true, false} {
 				fg := mg
+				fg.seenOnly = seenOnly
+				if path = nearest(fg, from, to, regroupSearchNodes); path != nil {
+					break
+				}
 				fg.hazard = still
 				path = nearest(fg, from, to, regroupSearchNodes)
 				if k := slices.IndexFunc(path, func(c cell) bool {
 					return g.hazard[c]
 				}); k >= 0 {
 					path = path[:k]
+				}
+				if path != nil {
+					break
 				}
 			}
 			rank[col]++

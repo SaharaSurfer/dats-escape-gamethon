@@ -952,7 +952,7 @@ func TestAWaypointOverridesPresetAndLootButNotHealing(t *testing.T) {
 }
 
 func TestMembersKeepAGapInTheColumn(t *testing.T) {
-	// D24: a leads toward the exit with b and c in file behind it; with
+	// D23: a leads toward the exit with b and c in file behind it; with
 	// gap 2 each leaves two empty cells before the mouse ahead.
 	for _, tc := range []struct {
 		gap  float64
@@ -1188,5 +1188,24 @@ func TestRemembersCheeseOutOfSight(t *testing.T) {
 		{"id":"a","position":[297,297],"hp":100,"speed":5}]}`)["a"]
 	if len(a) == 0 || a[len(a)-1][0]+a[len(a)-1][1] <= 594 {
 		t.Fatalf("path %v, want one away from the piece that is gone", a)
+	}
+}
+
+func TestFollowerKeepsToSeenFloor(t *testing.T) {
+	// Round 18529-a773f4, turn 41. The straight way to the leader a is
+	// two unseen cells; the way over seen floor is one cell longer.
+	b := plan(t, `{"roundId":"r62","turnNo":1,"mice":[
+		{"id":"a","position":[303,300],"hp":100,"speed":5,
+			"pocket":{"cheese":2},"equipment":{"cap":1}},
+		{"id":"b","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":2},"equipment":{"cap":1}}],
+		"cells":[[300,301],[301,301],[302,301],[303,301]]}`)["b"]
+	if len(b) == 0 {
+		t.Fatal("b stands")
+	}
+	for _, c := range b {
+		if c[1] == 300 && (c[0] == 301 || c[0] == 302) {
+			t.Fatalf("path %v crosses unseen cells", b)
+		}
 	}
 }
