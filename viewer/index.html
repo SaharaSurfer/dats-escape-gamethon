@@ -49,6 +49,75 @@
         display: flex;
         gap: 8px;
         padding: 6px;
+        flex-wrap: wrap;
+      }
+      #legend {
+        font-size: 12px;
+        line-height: 1.7;
+        max-width: 230px;
+      }
+      #legend b {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .sw {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        vertical-align: -1px;
+        margin-right: 3px;
+      }
+      .sw.mouse {
+        border-radius: 50%;
+        background: #4fc3f7;
+        border: 1px solid #111;
+      }
+      .sw.enemy {
+        border-radius: 50%;
+        background: #ef5350;
+      }
+      .sw.ghost {
+        border-radius: 50%;
+        border: 2px dashed #ef5350;
+      }
+      .sw.trap {
+        border-radius: 50%;
+        border: 2px solid #ff5252;
+        opacity: 0.45;
+      }
+      .sw.ball {
+        border-radius: 50%;
+        background: #ff8a80;
+        width: 7px;
+        height: 7px;
+        opacity: 0.45;
+      }
+      .sw.balllive {
+        border-radius: 50%;
+        background: #bdbdbd;
+      }
+      .sw.cheese {
+        background: #fff3c4;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+      .sw.coin {
+        border-radius: 50%;
+        background: #ffd54f;
+        width: 7px;
+        height: 7px;
+      }
+      .sw.gear {
+        background: #64b5f6;
+      }
+      .sw.exit {
+        border: 2px solid #69f0ae;
+      }
+      .sw.mem {
+        background: #888;
+        opacity: 0.45;
+      }
+      .sw.wall {
+        background: #4a4a56;
       }
       #side {
         display: flex;
@@ -106,6 +175,41 @@
         <pre id="mismatches"></pre>
         <pre id="round"></pre>
         <pre id="debug"></pre>
+      </div>
+      <div id="legend">
+        <b>Легенда</b>
+        <div>
+          <i class="sw mouse"></i> мышь: номер, полоска HP, черта — взгляд
+        </div>
+        <div><i class="sw enemy"></i> враг — виден сейчас</div>
+        <div>
+          <i class="sw ghost"></i> где врага видели последний раз (t-N — ходов
+          назад)
+        </div>
+        <div>
+          <i class="sw trap"></i> сработал люк/телепорт (тускло — вне вида)
+        </div>
+        <div><i class="sw ball"></i> удар шара — его линия</div>
+        <div>
+          <i class="sw balllive"></i> шар виден: серый, черта — куда катится
+        </div>
+        <div>
+          <i class="sw cheese"></i> сыр &nbsp;<i class="sw coin"></i> монета
+          (число — сколько)
+        </div>
+        <div>
+          <i class="sw gear"></i> снаряжение: сапоги bo, пояс be, броня ar,
+          шапка ca, сумка ?
+        </div>
+        <div>
+          <i class="sw exit"></i> портал — выход 5×5; вне экрана — стрелка на
+          краю
+        </div>
+        <div>
+          <i class="sw mem"></i> тусклое — запомнено; яркое — видно сейчас
+        </div>
+        <div><i class="sw wall"></i> стена; тёмнее — увидена раньше</div>
+        <div>колесо — зум, тянуть — сдвиг, двойной клик — сброс</div>
       </div>
     </main>
     <canvas id="timing" width="1200" height="110"></canvas>

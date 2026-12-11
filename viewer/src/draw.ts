@@ -46,6 +46,26 @@ export function transform(
   };
 }
 
+// Keeps the view's centre within reach of the map: a saved centre from an
+// older session, or a wild drag, must never point the camera at empty
+// space, where nothing draws and zoom looks dead. The centre may wander
+// half a viewport past the bounds, no further.
+export function clampCenter(
+  canvas: HTMLCanvasElement,
+  b: { minX: number; minY: number; w: number; h: number },
+  view: View,
+): void {
+  const { cell } = transform(canvas, b, view);
+  const vw = canvas.width / cell;
+  const vh = canvas.height / cell;
+  const cx = view.center?.[0] ?? b.minX + b.w / 2;
+  const cy = view.center?.[1] ?? b.minY + b.h / 2;
+  view.center = [
+    Math.min(b.minX + b.w - 1 + vw / 2, Math.max(b.minX - vw / 2, cx)),
+    Math.min(b.minY + b.h - 1 + vh / 2, Math.max(b.minY - vh / 2, cy)),
+  ];
+}
+
 function boundsOf(
   pts: number[][],
 ): { minX: number; minY: number; w: number; h: number } | undefined {

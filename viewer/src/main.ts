@@ -1,5 +1,5 @@
 import type { Header, Line, Control } from "./contracts.gen";
-import { draw, drawHud, score, transform } from "./draw";
+import { draw, drawHud, score, transform, clampCenter } from "./draw";
 import { hudOf, marksOf } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
@@ -112,6 +112,10 @@ function show(): void {
   const t = state.turns[Number(slider.value)];
   $("turn").textContent = `${slider.value} / ${state.turns.length}`;
   if (!t) return;
+  // The camera can never point off the map, whatever a restored view or a
+  // drag tried.
+  const b = state.memory.bounds();
+  if (b) clampCenter(canvas, b, state.view);
   try {
     draw(canvas, t.state, {
       marks: marksOf(t.debug),
@@ -250,22 +254,15 @@ async function loadBot(): Promise<void> {
   const files: string[] = await (await fetch(`${base()}/recordings`)).json();
   for (const f of files.reverse()) {
     const opt = new Option(f, f);
+    // The name carries the stamp and the round id; the bot's revision
+    // would need a Range request, which the file server's CORS does not
+    // admit yet, so the label stays name-derived for now.
+    const m = f.match(/^(test|final)-(\d{8})-(\d{6})-\d+-(.+)\.jsonl$/);
+    if (m) {
+      opt.label = `${m[2].slice(4)}.${m[3].slice(0, 2)}:${m[3].slice(2)} ${m[4]}`;
+      opt.title = f;
+    }
     roundSel.add(opt);
-    // Label every recording from its first bytes: the file server honours
-    // HTTP Range, so the header line costs one small request, not a
-    // download.
-    void fetch(`${base()}/recordings/${f}`, {
-      headers: { Range: "bytes=0-300" },
-    })
-      .then((r) => r.text())
-      .then((chunk) => {
-        const h = stats.headerOf(chunk);
-        if (!h) return;
-        opt.label =
-          `${f.replace(/^test-/, "").slice(0, 15)} ` +
-          `${h.revision.slice(0, 7)} ${new Date(h.started).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-      })
-      .catch(() => {}); // the file name stays the label
   }
 
   // Restore what was being watched before the refresh, now that every
@@ -287,10 +284,10 @@ let pending: Line[] = [];
 
 // The stream hands a fresh connection only the current header and the
 // newest turn, so a page refresh or a socket drop loses the round's
-// history. The bot is writing the same round to its recordings; find that
-// file over HTTP, replay it, then apply whatever the socket sent meanwhile.
-// Right after a round starts the file may not be listed yet, so the search
-// retries before giving up.
+// history. The bot writes the round id into the file name, so the file is
+// found by name alone — a Range-based header read would need a CORS
+// preflight the file server does not answer yet. Right after a round
+// starts the file may not be listed yet, so the search retries.
 async function replayLive(h: Header): Promise<void> {
   restoring = true;
   pending = [];
@@ -299,26 +296,10 @@ async function replayLive(h: Header): Promise<void> {
       const files: string[] = await (
         await fetch(`${base()}/recordings`)
       ).json();
-      const heads = await Promise.all(
-        files.map(async (f) => ({
-          f,
-          h: stats.headerOf(
-            await (
-              await fetch(`${base()}/recordings/${f}`, {
-                headers: { Range: "bytes=0-300" },
-              })
-            ).text(),
-          ),
-        })),
-      );
-      // The newest file is the current round's; match on the header the
-      // stream sent, so a just-rolled round keeps looking.
-      const match = heads.find(
-        (x) => x.h?.round === h.round && x.h?.started === h.started,
-      );
+      const match = files.find((f) => f.includes(`-${h.round}.jsonl`));
       if (match) {
         const text = await (
-          await fetch(`${base()}/recordings/${match.f}`)
+          await fetch(`${base()}/recordings/${match}`)
         ).text();
         resetView();
         for (const l of text.split("\n")) if (l) take(JSON.parse(l));
@@ -433,6 +414,7 @@ canvas.onwheel = (e) => {
     (canvas.width / 2 - (px - gx * cell2)) / cell2,
     (canvas.height / 2 - (py - gy * cell2)) / cell2,
   ];
+  clampCenter(canvas, b, state.view);
   persistView();
   show();
 };
