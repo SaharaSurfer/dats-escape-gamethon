@@ -110,7 +110,13 @@ function show(): void {
   slider.max = String(Math.max(state.turns.length - 1, 0));
   if (state.following) slider.value = slider.max;
   const t = state.turns[Number(slider.value)];
-  $("turn").textContent = `${slider.value} / ${state.turns.length}`;
+  // The label shows the arena's turn number, not the slider index: a
+  // recording starts mid-round, so index 0 can be turn 405.
+  const turnNo = (t?.state as { turnNo?: number } | undefined)?.turnNo;
+  $("turn").textContent =
+    turnNo !== undefined
+      ? `turn ${turnNo} (${Number(slider.value) + 1}/${state.turns.length})`
+      : `${slider.value} / ${state.turns.length}`;
   if (!t) return;
   // The camera can never point off the map, whatever a restored view or a
   // drag tried.
