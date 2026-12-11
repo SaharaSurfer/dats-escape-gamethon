@@ -552,3 +552,21 @@ func TestExitIsTheCentreOfTheMap(t *testing.T) {
 		t.Fatalf("path %v, want 4 steps east to [409,411]", a)
 	}
 }
+
+func TestFollowerStaysOffAWaitingLeader(t *testing.T) {
+	// Round 18516-6b9e20, turns 639–735: a ball's lane closed the
+	// leader's only way on, so it waited. Its follower sent a path onto
+	// the leader's cell each turn, the server answered "collision", and
+	// the jam rule then held the three others too.
+	got := plan(t, `{"roundId":"r39","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"b","position":[299,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"traps":[{"type":"ball","active":true,
+			"position":[301,297],"facing":"down"}],
+		"walls":[[300,301],[300,299]]}`)
+	if len(got["a"]) != 0 || len(got["b"]) != 0 {
+		t.Fatalf("paths %v, want both mice to stand", got)
+	}
+}

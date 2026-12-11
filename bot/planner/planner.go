@@ -267,6 +267,7 @@ func Plan(
 			}
 		}
 		if len(path) == 0 {
+			ends[from] = true // or a follower walks into this mouse
 			fmt.Fprintf(&note, "%s: wait at %s\n", mo.Id, str(from))
 			continue
 		}
