@@ -372,6 +372,14 @@ export interface components {
        * @example 7-3f9a1c
        */
       roundId?: string;
+      /**
+       * @description Map dimensions [width, height], when supplied by the arena
+       * @example [
+       *       823,
+       *       823
+       *     ]
+       */
+      size?: number[];
       /** @description traps your mice triggered on the last turn */
       trapEvents?: components["schemas"]["dto.TrapEvent"][];
       /** @description visible rolling balls; hatches and teleports are hidden */

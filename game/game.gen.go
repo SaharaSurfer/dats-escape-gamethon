@@ -193,6 +193,11 @@ type DtoPlayerResponse struct {
 	// Example: 7-3f9a1c
 	RoundId string `json:"roundId,omitempty"`
 
+	// Size Map dimensions [width, height], when supplied by the arena
+	//
+	// Example: [823,823]
+	Size []int `json:"size,omitempty"`
+
 	// TrapEvents traps your mice triggered on the last turn
 	TrapEvents []DtoTrapEvent `json:"trapEvents,omitempty"`
 

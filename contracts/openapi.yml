@@ -392,6 +392,14 @@ components:
           type: string
           description: Round of this state; a new map gets a new id
           example: 7-3f9a1c
+        size:
+          type: array
+          description: Map dimensions [width, height], when supplied by the arena
+          minItems: 2
+          maxItems: 2
+          items:
+            type: integer
+          example: [823, 823]
         trapEvents:
           type: array
           description: traps your mice triggered on the last turn
