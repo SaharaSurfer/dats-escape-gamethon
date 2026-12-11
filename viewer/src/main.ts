@@ -4,7 +4,9 @@ import { draw, score } from "./draw";
 import { analyze, parseRecording, type RoundStats } from "./stats";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
-const host = import.meta.env.VITE_BOT_HOST || location.hostname;
+// The team opens the viewer from their own machines, so the default host is
+// the bot machine's name; VITE_BOT_HOST overrides it.
+const host = import.meta.env.VITE_BOT_HOST || "am-hub";
 const ports: Record<string, number> = { test: 8081, final: 8082 };
 const me =
   localStorage.getItem("name") ||
