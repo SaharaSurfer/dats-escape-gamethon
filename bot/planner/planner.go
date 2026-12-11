@@ -309,7 +309,11 @@ func Plan(
 		}
 		if path == nil {
 			goal, end = "exit", exit
-			path = toExit().descend(mg, from, speed)
+			if margin := int(p["frontier"]); margin > 0 && isLeader {
+				path = frontierPath(mg, *toExit(), from, speed, margin)
+			} else {
+				path = toExit().descend(mg, from, speed)
+			}
 			if len(path) == 0 && g.hazard[from] {
 				goal, path = "cover", nearest(g, from, cover(g, from, speed),
 					lootSearchNodes) // D14: step off the sweep

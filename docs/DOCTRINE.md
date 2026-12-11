@@ -131,6 +131,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess; not yet tried on the server.
 - Served by: `frontier` in `bot/planner`, switched on by `scout` (the radius) in the `scouts` preset.
 
+**D20. The leader works the frontier in front of it.** The plain way to the exit takes unseen cells as open and turns back as soon as another way looks one step shorter. After FPAS (Choi et al., arXiv 2606.22838, `game_docs/2606.22838v1.pdf`) the leader instead walks over seen floor to the frontier within 12 steps whose unseen side lies nearest the exit, and ends its move on that unseen cell, facing it. It turns back for a frontier it left behind only when none is local, or when that one makes the whole way shorter by more than the preset's margin.
+
+- Evidence: `TestMazeRuns` in `bot/planner`, mazes of 60 × 60 rooms with no traps or loot. One mouse, 12 mazes: 323 turns plain, 302 and 330 with margins 1 and 20 where no passage loops; 175, 150 and 162 where 3% loop. Squad of 4, 8 mazes: 315 plain, 303 margin 20; 195 and 171. Single mazes differ by a factor of 2 either way, so the gain of 5–15% is within noise.
+- Status: guess; not yet tried on the server.
+- Served by: `frontierPath` in `bot/planner`, switched on by `frontier` (the margin) in the `frontier` preset.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. When one mouse is left, recall it: the penalty is small. A recall burns the coins it carries, so a carrier within 50 cells of the exit walks on to deliver them; our human's call (2026-12-12) is to recall rather than wait on a lone mouse.

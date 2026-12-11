@@ -1,0 +1,62 @@
+package planner
+
+import (
+	"testing"
+
+	"github.com/saharasurfer/dats-escape-gamethon/game"
+	"github.com/saharasurfer/dats-escape-gamethon/model"
+)
+
+// A corridor runs north from [500,450] to [500,435] between seen walls.
+// Its south end has unseen ground to the west, toward the exit at
+// [450,450]; its north end has unseen ground farther north.
+func corridor() (grid, field) {
+	exit = cell{450, 450}
+	g := grid{terrain: map[cell]model.Terrain{}}
+	for y := 435; y <= 450; y++ {
+		g.terrain[cell{500, y}] = model.Floor
+		g.terrain[cell{501, y}] = model.Wall
+		if y < 450 {
+			g.terrain[cell{499, y}] = model.Wall
+		}
+	}
+	g.terrain[cell{500, 451}] = model.Wall
+	return g, newField(g, exit, game.ExitRadius)
+}
+
+func TestFrontierPathStaysWithTheLocalFrontier(t *testing.T) {
+	// From the north end the way on by the south end, 14 steps back, is
+	// 1 step shorter.
+	// A small margin turns the mouse back; a larger one keeps it going.
+	g, f := corridor()
+	from := cell{500, 436}
+	if p := frontierPath(g, f, from, 5, 1); len(p) == 0 || p[0][1] != 437 {
+		t.Fatalf("margin 1: want a step south, got %v", p)
+	}
+	p := frontierPath(g, f, from, 5, 20)
+	if len(p) < 2 || p[0] != (cell{500, 435}) || p[1] != (cell{500, 434}) {
+		t.Fatalf("margin 20: want the unseen cell north, got %v", p)
+	}
+}
+
+func TestFrontierPathLeavesADeadEnd(t *testing.T) {
+	// The north end is walled: no frontier is local, so the mouse walks
+	// back to the one it left behind, whatever the margin.
+	g, f := corridor()
+	g.terrain[cell{500, 434}] = model.Wall
+	p := frontierPath(g, f, cell{500, 435}, 5, 1000)
+	if len(p) < 5 || p[4] != (cell{500, 440}) {
+		t.Fatalf("want 5 steps south, got %v", p)
+	}
+}
+
+func TestFrontierPathEndsFacingTheUnseen(t *testing.T) {
+	// At the south end the field leads west into the unseen cell: the
+	// path steps onto it.
+	g, f := corridor()
+	p := frontierPath(g, f, cell{500, 448}, 3, 20)
+	want := []cell{{500, 449}, {500, 450}, {499, 450}}
+	if len(p) < 3 || p[0] != want[0] || p[1] != want[1] || p[2] != want[2] {
+		t.Fatalf("want %v, got %v", want, p)
+	}
+}
