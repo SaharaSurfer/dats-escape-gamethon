@@ -62,11 +62,11 @@ var exit = cell{game.ExitCenter, game.ExitCenter}
 // Plan returns the moves for the current turn. It does no network I/O and
 // returns its best plan once budget has passed.
 //
-// An empty, healthy mouse dashes at an enemy it can hit from behind or the
-// side, or flanks a visible enemy to get behind it (D6, D8, D9). Each mouse
-// stocks a piece of cheese (D16), then walks to the nearest
-// visible coin while it has room (D1). Otherwise a team leader heads for
-// the exit and its followers walk behind it (D17). D12: walking off at
+// An empty, healthy mouse fights only an idle enemy or one attacking our
+// mice: it dashes at its back, or flanks it to get there (D6, D8, D9, D10).
+// Each mouse stocks a piece of cheese (D16), then walks to the nearest
+// visible coin while it has room (D1). Otherwise the leader heads for the
+// exit and the squad follows it in one column (D17). D12: walking off at
 // once leaves the spawn.
 func Plan(
 	w *model.World,
@@ -102,40 +102,30 @@ func Plan(
 			live = append(live, mo)
 		}
 	}
-	// Each team's leader plans first; its followers walk to where it ends
-	// this turn.
-	team := teamOf(s.RoundId, live)
+	// D17: the squad walks as one column. Its leader plans first; the others
+	// walk to where it ends this turn, and stop short of claimed cells, so
+	// they fall in single file behind it on the cells it has just tried.
+	// D13: the leader scouts, so the mouse carrying fewest coins leads, the
+	// lowest ID of equals.
 	slices.SortFunc(live, func(a, b game.DtoMouse) int {
+		if a.Pocket.Coins != b.Pocket.Coins {
+			return a.Pocket.Coins - b.Pocket.Coins
+		}
 		return strings.Compare(a.Id, b.Id)
 	})
-	// D13: the leader scouts the cells its followers step on next, so the
-	// member carrying fewest coins leads, the lowest ID of equals.
-	leaders := map[int]string{}
-	cargo := map[int]int{}
-	for _, mo := range live {
-		t := team[mo.Id]
-		if _, ok := leaders[t]; !ok || mo.Pocket.Coins < cargo[t] {
-			leaders[t], cargo[t] = mo.Id, mo.Pocket.Coins
+	var led cell // where the leader ends this turn
+	lagging := false
+	if len(live) > 0 {
+		led = cell(live[0].Position)
+		for _, mo := range live[1:] {
+			lagging = lagging || manhattan(cell(mo.Position), led) > formationSpread
 		}
 	}
-	slices.SortStableFunc(live, func(a, b game.DtoMouse) int {
-		la, lb := leaders[team[a.Id]] == a.Id, leaders[team[b.Id]] == b.Id
-		switch {
-		case la && !lb:
-			return -1
-		case lb && !la:
-			return 1
-		}
-		return 0
-	})
-	led := map[int]cell{} // where each team's leader ends this turn
-	for _, mo := range live {
+	targets := targets(w)
+	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
-		isLeader := leaders[team[mo.Id]] == mo.Id
-		if isLeader {
-			led[team[mo.Id]] = from // until it plans a path
-		}
-		leader := led[team[mo.Id]]
+		isLeader := i == 0
+		leader := led
 		// D16: a hatch takes half of max HP, so heal before the next one
 		// can kill; at this HP no piece of cheese is wasted.
 		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese > 0 {
@@ -159,26 +149,34 @@ func Plan(
 		var loot map[cell]bool
 		goal := "flank"
 		if fighter(mo) {
-			if cmd := dash(g, mo, from, s.Enemy, ends); cmd != nil {
+			if cmd := dash(g, mo, from, targets, ends); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
 				ends[strike] = true
 				if isLeader {
-					led[team[mo.Id]] = strike
+					led = strike
 				}
 				fmt.Fprintf(&note, "%s: dash at %s\n", mo.Id, cmd.Target)
 				moves.Mice = append(moves.Mice, *cmd)
 				continue
 			}
-			path = flank(g, from, s.Enemy)
+			path = flank(g, from, targets)
+		}
+		// D17: the others keep their place in the column and pick up only
+		// loot beside it.
+		reach := func(loot map[cell]bool) map[cell]bool {
+			if isLeader {
+				return loot
+			}
+			return within(loot, leader, formationSpread)
 		}
 		if path == nil && mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
-			path = nearest(mg, from, cheese, lootSearchNodes) // D16
+			path = nearest(mg, from, reach(cheese), lootSearchNodes) // D16
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
-			path = nearest(mg, from, coins, lootSearchNodes)
+			path = nearest(mg, from, reach(coins), lootSearchNodes)
 		}
 		var end cell
 		if path != nil {
@@ -202,6 +200,9 @@ func Plan(
 			continue
 		}
 		path = path[:min(len(path), speed)]
+		if isLeader && lagging && goal != "flank" {
+			path = path[:min(len(path), leaderPace)] // let the column close up
+		}
 		// Ties for an end cell cost every claimant a step, so two mice on
 		// one path never move: stop short of a claimed cell.
 		for len(path) > 0 && ends[path[len(path)-1]] {
@@ -219,7 +220,7 @@ func Plan(
 			}
 		}
 		if isLeader {
-			led[team[mo.Id]] = path[len(path)-1]
+			led = path[len(path)-1]
 		}
 		fmt.Fprintf(&note, "%s: %s %s via %s\n",
 			mo.Id, goal, str(end), str(path[len(path)-1]))
@@ -245,38 +246,24 @@ func Plan(
 	return moves, Debug{Note: note.String()}
 }
 
-// firstTeam is how many mice walk in the first team; the rest of the squad
-// forms the second.
-const firstTeam = 2
+// formationSpread is how far, in cells, a member strays from the leader
+// for loot; a member farther off slows the leader to leaderPace steps.
+const (
+	formationSpread = 6
+	leaderPace      = 2
+)
 
-// teams remembers each mouse's team for one round. A squad respawns with
-// the same IDs, so a mouse keeps its team across trips.
-var teams struct {
-	round string
-	of    map[string]int
-}
+func manhattan(a, b cell) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
 
-// teamOf splits the squad by ID once its mice first appear: the lowest
-// firstTeam IDs form team 0, the rest team 1.
-func teamOf(round string, live []game.DtoMouse) map[string]int {
-	if teams.round != round {
-		teams.round, teams.of = round, map[string]int{}
-	}
-	var ids []string
-	fresh := false
-	for _, mo := range live {
-		ids = append(ids, mo.Id)
-		if _, ok := teams.of[mo.Id]; !ok {
-			fresh = true
+// within is the loot no farther than r from c.
+func within(loot map[cell]bool, c cell, r int) map[cell]bool {
+	near := map[cell]bool{}
+	for l := range loot {
+		if manhattan(l, c) <= r {
+			near[l] = true
 		}
 	}
-	if fresh {
-		slices.Sort(ids)
-		for i, id := range ids {
-			teams.of[id] = min(i/firstTeam, 1)
-		}
-	}
-	return teams.of
+	return near
 }
 
 // grid is what the searches step over: the known terrain and the cells a

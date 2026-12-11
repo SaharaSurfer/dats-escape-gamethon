@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/saharasurfer/dats-escape-gamethon/game"
+	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
 // Dash rules, from contracts/rules-source.md :164-183.
@@ -44,10 +45,51 @@ func fighter(mo game.DtoMouse) bool {
 	return mo.Pocket.Coins == 0 && mo.Hp > maxHP-cheeseHeal
 }
 
+// foes remembers, for one round, where each enemy stood last turn and
+// which enemies have attacked near our mice.
+var foes struct {
+	round   string
+	turn    int
+	at      map[string]cell
+	hostile map[string]bool
+}
+
+// targets are the enemies our mice may fight: one standing still since last
+// turn, a free kill, or one that has dashed within reach of our mice, so
+// is attacking them. Every other enemy is left alone.
+func targets(w *model.World) []game.DtoEnemyMouse {
+	s := &w.State
+	if foes.round != s.RoundId {
+		foes.round, foes.at, foes.hostile =
+			s.RoundId, map[string]cell{}, map[string]bool{}
+	}
+	var fair []game.DtoEnemyMouse
+	at := map[string]cell{}
+	for _, e := range s.Enemy {
+		if len(e.Position) != 2 {
+			continue
+		}
+		c := cell(e.Position)
+		at[e.Id] = c
+		for _, mo := range s.Mice {
+			if e.DashCooldown > 0 && mo.Hp > 0 && len(mo.Position) == 2 &&
+				manhattan(c, cell(mo.Position)) <= boostRange+1 {
+				foes.hostile[e.Id] = true
+			}
+		}
+		last, seen := foes.at[e.Id]
+		if foes.hostile[e.Id] || seen && last == c && foes.turn == s.TurnNo-1 {
+			fair = append(fair, e)
+		}
+	}
+	foes.turn, foes.at = s.TurnNo, at
+	return fair
+}
+
 // dash is the best dash attack mo can make this turn, or nil. The head
 // keeps its facing through a dash, so mo strikes from the cell just short
-// of the target along its own facing. D9: only a hit in the back or a kill;
-// otherwise flank first.
+// of the target along its own facing. D9: only a hit in the back or a kill,
+// or a side hit on an attacker; otherwise flank first.
 // D10: of equal hits, take the target that carries most coins.
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	ends map[cell]bool) *game.CommandMouse {
@@ -68,7 +110,9 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 		}
 		dmg := hit(mo.Facing, e.Facing)
 		kill := dmg >= e.Hp
-		if dmg != backHit && !kill {
+		// An attacker is struck back from any side but the front.
+		if dmg == frontHit && !kill ||
+			dmg == sideHit && !kill && !foes.hostile[e.Id] {
 			continue
 		}
 		target := cell(e.Position)

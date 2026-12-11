@@ -31,7 +31,7 @@ func TestDashesIntoAnEnemysBack(t *testing.T) {
 		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
 		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
-			"seenBy":["a"]}]}`)
+			"dashCooldown":2,"seenBy":["a"]}]}`)
 	a := got["a"]
 	if a.Target != "x" || len(a.Path) != 5 || a.Path[4][0] != 15 || a.Boost {
 		t.Fatalf("command %+v, want a 4-step dash striking [15,10]", a)
@@ -44,7 +44,7 @@ func TestNoFrontalDashUnlessItKills(t *testing.T) {
 		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
 		"enemy":[{"id":"x","position":[13,10],"hp":%d,"facing":"left",
-			"seenBy":["a"]}]}`
+			"dashCooldown":2,"seenBy":["a"]}]}`
 	if a := planMoves(t, fmt.Sprintf(state, 100))["a"]; a.Target != "" {
 		t.Fatalf("command %+v, want no frontal dash", a)
 	}
@@ -54,13 +54,14 @@ func TestNoFrontalDashUnlessItKills(t *testing.T) {
 }
 
 func TestFlanksBehindAnEnemy(t *testing.T) {
-	// The enemy faces up from [20,20]; the mouse is below and to the side,
-	// out of its view. It ends two cells below the enemy facing up.
+	// The attacker faces up from [20,20]; the mouse, facing down, is below
+	// and to the side, out of its view, and has no dash but a frontal one.
+	// It ends two cells below the enemy facing up.
 	got := planMoves(t, `{"roundId":"f3","turnNo":1,
 		"mice":[{"id":"a","position":[17,23],"hp":100,"speed":5,
-			"facing":"left","pocket":{"cheese":1}}],
+			"facing":"down","pocket":{"cheese":1}}],
 		"enemy":[{"id":"x","position":[20,20],"hp":100,"facing":"up",
-			"seenBy":["a"]}]}`)
+			"dashCooldown":2,"seenBy":["a"]}]}`)
 	p := got["a"].Path
 	n := len(p)
 	if n < 2 || p[n-1][0] != 20 || p[n-1][1] <= 20 || p[n-2][1] != p[n-1][1]+1 {
@@ -78,8 +79,57 @@ func TestCarrierDoesNotFight(t *testing.T) {
 		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1,"coins":3}}],
 		"enemy":[{"id":"x","position":[12,10],"hp":100,"facing":"right",
-			"seenBy":["a"]}]}`)
+			"dashCooldown":2,"seenBy":["a"]}]}`)
 	if got["a"].Target != "" {
 		t.Fatalf("carrier dashes: %+v", got["a"])
+	}
+}
+
+func TestLeavesAPassingEnemyAlone(t *testing.T) {
+	// The enemy has not attacked and is seen for the first time: no fight,
+	// though its back is open.
+	got := planMoves(t, `{"roundId":"f5","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+			"seenBy":["a"]}]}`)
+	if a := got["a"]; a.Target != "" {
+		t.Fatalf("command %+v, want the passing enemy left alone", a)
+	}
+}
+
+func TestDashesAtAnIdleEnemy(t *testing.T) {
+	// The enemy stands on [15,10] two turns running: a free kill.
+	w := model.NewWorld()
+	const state = `{"roundId":"f6","turnNo":%d,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+			"seenBy":["a"]}]}`
+	var moves game.Moves
+	for turn := 1; turn <= 2; turn++ {
+		if err := w.Update(json.RawMessage(fmt.Sprintf(state, turn))); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ = Plan(w, nil, 100*time.Millisecond)
+	}
+	if a := moves.Mice[0]; a.Target != "x" {
+		t.Fatalf("command %+v, want a dash at the idle enemy", a)
+	}
+}
+
+func TestSideHitOnAnAttacker(t *testing.T) {
+	// The enemy faces up, across our facing: a side hit, taken only because
+	// it is attacking.
+	state := `{"roundId":"f7","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[14,10],"hp":100,"facing":"up",
+			"dashCooldown":%d,"seenBy":["a"]}]}`
+	if a := planMoves(t, fmt.Sprintf(state, 0))["a"]; a.Target != "" {
+		t.Fatalf("command %+v, want no side hit on a bystander", a)
+	}
+	if a := planMoves(t, fmt.Sprintf(state, 2))["a"]; a.Target != "x" {
+		t.Fatalf("command %+v, want a side hit on the attacker", a)
 	}
 }

@@ -179,37 +179,57 @@ func TestLastCarrierKeepsGoing(t *testing.T) {
 }
 
 func TestFollowerTrailsItsLeader(t *testing.T) {
-	// Squad a..e splits into teams {a,b} and {c,d,e}. Leader a walks to
-	// the exit and ends on [305,300]; b, ahead of it, falls back behind it
-	// instead of walking on alone.
+	// D17: one column. Leader a walks to the exit and ends on [305,300];
+	// b, just ahead of it, waits for it instead of walking on alone.
 	got := plan(t, `{"roundId":"r12","turnNo":1,"mice":[
-		{"id":"b","position":[310,300],"hp":100,"speed":5},
+		{"id":"b","position":[306,300],"hp":100,"speed":5},
 		{"id":"a","position":[300,300],"hp":100,"speed":5},
-		{"id":"c","position":[100,100],"hp":100,"speed":5},
-		{"id":"d","position":[100,104],"hp":100,"speed":5},
-		{"id":"e","position":[100,108],"hp":100,"speed":5}]}`)
+		{"id":"c","position":[300,302],"hp":100,"speed":5},
+		{"id":"d","position":[300,304],"hp":100,"speed":5},
+		{"id":"e","position":[302,302],"hp":100,"speed":5}]}`)
 	a, b := got["a"], got["b"]
 	if len(a) == 0 || a[len(a)-1][0] != 305 {
 		t.Fatalf("leader path %v, want it to end on [305,300]", a)
 	}
-	if len(b) == 0 || b[len(b)-1][0] != 306 || b[len(b)-1][1] != 300 {
-		t.Fatalf("follower path %v, want it to end on [306,300]", b)
+	if len(b) != 0 {
+		t.Fatalf("follower path %v, want it to wait on [306,300]", b)
 	}
 }
 
 func TestEmptyMouseLeadsTheCarrier(t *testing.T) {
-	// Team {a,b}: a carries a coin, so empty b leads and a follows it.
+	// a carries coins, so empty b leads and a follows it.
 	got := plan(t, `{"roundId":"r13","turnNo":1,"mice":[
-		{"id":"a","position":[310,300],"hp":100,"speed":5,
+		{"id":"a","position":[296,300],"hp":100,"speed":5,
 			"pocket":{"coins":5,"cheese":1}},
 		{"id":"b","position":[300,300],"hp":100,"speed":5,
-			"pocket":{"cheese":1}},
-		{"id":"c","position":[100,100],"hp":100,"speed":5},
-		{"id":"d","position":[100,104],"hp":100,"speed":5},
-		{"id":"e","position":[100,108],"hp":100,"speed":5}]}`)
+			"pocket":{"cheese":1}}]}`)
 	a := got["a"]
-	if len(a) == 0 || a[len(a)-1][0] != 306 || a[len(a)-1][1] != 300 {
-		t.Fatalf("carrier path %v, want it behind leader b at [306,300]", a)
+	if len(a) != 5 || a[4][0] != 301 || a[4][1] != 300 {
+		t.Fatalf("carrier path %v, want it to follow leader b to [301,300]", a)
+	}
+}
+
+func TestLeaderWaitsForTheColumn(t *testing.T) {
+	// e is far behind, so leader a slows to let the column close up.
+	got := plan(t, `{"roundId":"r14","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"e","position":[280,300],"hp":100,"speed":5}]}`)
+	if a := got["a"]; len(a) != leaderPace {
+		t.Fatalf("leader path %v, want %d steps", a, leaderPace)
+	}
+}
+
+func TestFollowerTakesOnlyLootBesideTheColumn(t *testing.T) {
+	// Full leader a heads for the exit; the coin lies 10 cells behind it,
+	// so follower b, with a belt's room, stays in line.
+	got := plan(t, `{"roundId":"r15","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"coins":5,"cheese":1}},
+		{"id":"b","position":[300,301],"hp":100,"speed":5,
+			"equipment":{"belt":1},"pocket":{"coins":5,"cheese":1}}],
+		"coins":[[290,301,1]]}`)
+	if b := got["b"]; len(b) > 0 && b[len(b)-1][0] < 300 {
+		t.Fatalf("follower path %v leaves the column for the coin", b)
 	}
 }
 

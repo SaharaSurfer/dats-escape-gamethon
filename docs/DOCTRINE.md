@@ -73,13 +73,13 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:180-183`; `:231-233` the kill point goes to the team with the single largest damage.
 - Status: guess.
-- Served by: `dash` bans frontal and side dashes unless they kill; attack-together term (to build).
+- Served by: `dash` bans frontal dashes unless they kill, and side dashes unless they kill or strike an attacker; attack-together term (to build).
 
 **D10. Hunt the loaded enemy, or the weakest one close by.** Score each target by the coins it carries, and by how few hits it needs when it is within reach.
 
 - Evidence: `:89` visible HP and cargo; `:98` the drop on death.
 - Status: guess.
-- Served by: `dash` prefers a kill, then the bigger hit, then the target carrying most coins.
+- Served by: `targets` leaves every enemy alone except one standing still since last turn (a free kill) or one that has dashed within reach of our mice (an attacker), our human's call (2026-12-12); `dash` prefers a kill, then the bigger hit, then the target carrying most coins.
 
 **D11. Armour and caps protect carriers first; fighters may wear armour.** Armour absorbs one hit from an enemy mouse, a cap one trap. On a carrier, either protects up to 105 points; on a fighter, armour wins a trade.
 
@@ -113,11 +113,11 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
 - Served by: heal rule and cheese goal in `bot/planner`.
 
-**D17. Walk in two teams, 2 + 3.** The two lowest mouse IDs form one team, the rest the other; a respawned squad keeps its IDs, so the teams hold for the round. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it. Loot detours stay per mouse.
+**D17. Walk as one column.** The whole squad walks together. The member carrying fewest coins leads (lowest ID of equals), so the mouse with least to lose scouts for the carriers (D13); the others walk to where it ends each turn, single file behind it, and leave the column only for loot within 6 cells of the leader. When a member falls more than 6 cells behind, the leader slows to 2 steps a turn.
 
-- Evidence: our human's call (2026-12-11); pairs make D9's hunts possible. Round 18511: a leader carrying coins died alone on a first entry while its empty teammate followed (`model/analysis/d17-first-squad-18511.md`).
+- Evidence: our human's call (2026-12-12), replacing two teams of 2 + 3. Round 18511: a leader carrying coins died alone on a first entry while its empty teammate followed (`model/analysis/d17-first-squad-18511.md`).
 - Status: guess.
-- Served by: team leader and follow goal in `bot/planner`.
+- Served by: leader, follow goal, `formationSpread` and `leaderPace` in `bot/planner`.
 
 ### Squad cycle
 
