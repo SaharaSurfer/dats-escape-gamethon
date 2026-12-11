@@ -11,6 +11,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/saharasurfer/dats-escape-gamethon/bot/planner"
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 )
 
@@ -135,6 +136,10 @@ func readControls(
 		if r := m.Recall; r != nil {
 			p.recall(r.By)
 			log.Printf("recall asked by %s", r.By)
+		}
+		if wp := m.Waypoint; wp != nil {
+			planner.SetWaypoint(wp.Round, wp.Position)
+			log.Printf("waypoint %v set by %s", wp.Position, wp.By)
 		}
 	}
 }

@@ -70,6 +70,20 @@ export interface Turn {
 export interface Control {
   setPreset?: SetPreset;
   recall?: Recall;
+  waypoint?: Waypoint;
+}
+/**
+ * Waypoint sends the squad of the named round to a cell, over the preset
+ * in play. The order ends when one mouse stands on the cell with the others
+ * within 6 cells of it (or 10 turns after the first stood there), when no
+ * mouse is left on the map, or when the bot knows no way there; a new one
+ * replaces it. The
+ * bot shows the standing order as `waypoint` in each turn's debug output.
+ */
+export interface Waypoint {
+  round: string;
+  position: number /* int */[];
+  by: string;
 }
 /**
  * Recall makes the live bot recall its squad with the next moves it sends.

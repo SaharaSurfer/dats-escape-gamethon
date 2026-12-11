@@ -915,3 +915,35 @@ func TestStaggeredMemberStopsShortOfNewGround(t *testing.T) {
 		}
 	}
 }
+
+func TestWalksToAWaypointUntilItArrives(t *testing.T) {
+	// Our human sends the squad west along row 300, away from the exit at
+	// [450,450]. The order ends once a mouse stands on the cell, and
+	// one for another round is dropped.
+	w := model.NewWorld()
+	step := func(round string, x int) (game.Moves, Debug) {
+		err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+			"turnNo":1,"mice":[{"id":"a","position":[%d,300],"hp":100,
+			"speed":5}]}`, round, x)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return Plan(w, nil, 100*time.Millisecond)
+	}
+	SetWaypoint("r64", cell{290, 300})
+	moves, debug := step("r64", 300)
+	if p := moves.Mice[0].Path; len(p) != 5 || p[4][0] != 295 ||
+		len(debug.Waypoint) != 2 || debug.Waypoint[0] != 290 {
+		t.Fatalf("path %v, debug %+v: want 5 steps west", p, debug)
+	}
+	moves, debug = step("r64", 290)
+	if p := moves.Mice[0].Path; p[0][0] < 290 || debug.Waypoint != nil ||
+		!strings.Contains(debug.Note, "waypoint [290,300] reached") {
+		t.Fatalf("path %v, debug %+v: want the way to the exit", p, debug)
+	}
+	SetWaypoint("r64", cell{290, 300})
+	if _, debug = step("r65", 300); debug.Waypoint != nil ||
+		!strings.Contains(debug.Note, "dropped") {
+		t.Fatalf("debug %+v: want the other round's order dropped", debug)
+	}
+}

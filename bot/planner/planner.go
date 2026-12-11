@@ -33,6 +33,9 @@ func LoadPresets(path string) (map[string]Preset, error) {
 // Debug is what the planner tells the viewer about its choice.
 type Debug struct {
 	Note string `json:"note"`
+	// Waypoint is where our human has sent the squad, while that order
+	// stands.
+	Waypoint []int `json:"waypoint,omitempty"`
 }
 
 // Rules constants, from contracts/rules-source.md.
@@ -124,6 +127,14 @@ func Plan(
 		if mo.Hp > 0 && len(mo.Position) == 2 {
 			live = append(live, mo)
 		}
+	}
+	// A waypoint from the viewer stands in for the exit until a mouse
+	// arrives there.
+	dest, destReach, destName := exit, game.ExitRadius, "exit"
+	var debug Debug
+	if at, ok := ordered(s, live, &note); ok {
+		dest, destReach, destName = at, 0, "waypoint"
+		debug.Waypoint = at[:]
 	}
 	// D17: the squad walks as one column. Its leader plans first; the others
 	// walk to where it ends this turn, and stop short of claimed cells, so
@@ -257,7 +268,7 @@ func Plan(
 			if exitFields[mg.untested] == nil {
 				eg := mg
 				eg.hazard, eg.trail = still, recent
-				f := newField(eg, exit, game.ExitRadius)
+				f := newField(eg, dest, destReach)
 				exitFields[mg.untested] = &f
 			}
 			return exitFields[mg.untested]
@@ -376,7 +387,10 @@ func Plan(
 				regroupSearchNodes)
 		}
 		if path == nil {
-			goal, end = "exit", exit
+			goal, end = destName, dest
+			if isLeader && dest != exit && toExit().distance(from) < 0 {
+				dropWaypoint(&note, dest, "dropped: no known way there")
+			}
 			if margin := int(p["frontier"]); margin > 0 && isLeader {
 				path = frontierPath(mg, *toExit(), from, speed, margin)
 			} else {
@@ -461,7 +475,8 @@ func Plan(
 		moves.Mice = append(moves.Mice, cmd)
 	}
 	rememberPaths(moves)
-	return moves, Debug{Note: note.String()}
+	debug.Note = note.String()
+	return moves, debug
 }
 
 func rememberPaths(moves game.Moves) {
@@ -1140,10 +1155,10 @@ func (f field) at(c cell) int {
 	return c[1]*f.size + c[0]
 }
 
-// newField prices the way to every cell within reach of goal, the map
-// centre (R, R), searching out from that zone.
+// newField prices the way to every cell within reach of goal, searching
+// out from that zone over the square that holds the map.
 func newField(g grid, goal cell, reach int) field {
-	f := field{size: 2*goal[0] + 1}
+	f := field{size: 2*exit[0] + 1}
 	f.dist = make([]int32, f.size*f.size)
 	blocked := make([]bool, len(f.dist))
 	for c, t := range g.terrain {
