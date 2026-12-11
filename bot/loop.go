@@ -22,13 +22,16 @@ type bot struct {
 	presets  *presets
 }
 
+// turnMargin is how long after a turn starts the bot wakes to fetch it.
+const turnMargin = 50 * time.Millisecond
+
 // run plays round after round. Between rounds it waits and polls.
 func (b *bot) run(ctx context.Context) {
 	w := model.NewWorld()
-	round := ""
+	round, played := "", -1
 	for ctx.Err() == nil {
 		start := time.Now()
-		raw, r, err := b.client.fetchState(ctx)
+		a, err := b.client.fetchState(ctx)
 		fetch := time.Since(start)
 		if errors.Is(err, errNoRound) {
 			round = ""
@@ -39,12 +42,18 @@ func (b *bot) run(ctx context.Context) {
 			log.Printf("fetch: %v", err)
 			continue
 		}
-		if r != round {
-			round = r
+		arrived := start.Add(fetch)
+		if a.round != round {
+			round, played = a.round, -1
 			w = model.NewWorld()
 			b.startRound(round, start)
 		}
-		if err := w.Update(raw); err != nil {
+		// A turn we already played: wait for the next one, no plan or send.
+		if a.turn == played {
+			sleepUntilTurn(arrived, a.next)
+			continue
+		}
+		if err := w.Update(a.raw); err != nil {
 			log.Printf("update: %v", err)
 			continue
 		}
@@ -60,10 +69,11 @@ func (b *bot) run(ctx context.Context) {
 		if err != nil {
 			log.Printf("send: %v", err)
 		}
+		played = a.turn
 
 		b.publish(contracts.Turn{
-			Received: start.Add(fetch),
-			State:    raw,
+			Received: arrived,
+			State:    a.raw,
 			Moves:    mustJSON(moves),
 			Reply:    reply,
 			Debug:    mustJSON(debug),
@@ -73,8 +83,16 @@ func (b *bot) run(ctx context.Context) {
 			PlanMs:   ms(plan),
 			SendMs:   ms(send),
 		})
+		sleepUntilTurn(arrived, a.next)
 	}
 	b.rec.close()
+}
+
+// sleepUntilTurn sleeps until turnMargin after the next turn starts, next
+// after the state arrived, and never longer than one turn period.
+func sleepUntilTurn(arrived time.Time, next time.Duration) {
+	d := time.Until(arrived.Add(next + turnMargin))
+	time.Sleep(min(d, turnPeriod+turnMargin))
 }
 
 func (b *bot) startRound(round string, at time.Time) {

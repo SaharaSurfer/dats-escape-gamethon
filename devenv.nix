@@ -38,7 +38,6 @@ in {
 
     # Both run prebuilt binaries, so a restart is instant and a failed build
     # never stops a live bot; see deploy and promotion in docs/ZONES.md.
-    # Kickoff: confirm the game server URLs (these are past events').
     bot-test.exec = ''
       exec bin/bot-test -server test \
         -base https://games-test.datsteam.dev -addr :8081
