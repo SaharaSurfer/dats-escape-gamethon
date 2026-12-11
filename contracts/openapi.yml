@@ -209,6 +209,8 @@ components:
           type: integer
         boots:
           type: integer
+        cap:
+          type: integer
         cheese:
           type: integer
         coins:

@@ -4,424 +4,425 @@
  */
 
 export interface paths {
-  "/api/move": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue mouse actions
+         * @description One action per mouse (id from GET /arena mice[]):
+         *     - move: "path" lists every cell of the route in order, each adjacent by side to the previous one, at most speed cells. From [187,50] to [187,52] send [[187,51],[187,52]], not the end cell alone;
+         *     - turn in place: "facing" without a path;
+         *     - heal: "heal" = cheese pieces to eat, without path or facing;
+         *     - dash: "target" = enemy id from enemy[], "path" ends on the target's cell and the attacker stops right before it, head unchanged; "boost": true spends cheese for a longer dash.
+         *     "equip" goes with any action. A mouse that is not listed waits. A command is rejected only when it is invalid (bad format, unknown mouse id, another round or turn); actions skipped or cut during the turn, dead mice included, are reported in moves[] of GET /arena and in /logs.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Mouse actions for the next turn */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["command.Player"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["gamesdk.PublicError"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["gamesdk.PublicError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Queue mouse actions
-     * @description One action per mouse (id from GET /arena mice[]):
-     *     - move: "path" lists every cell of the route in order, each adjacent by side to the previous one, at most speed cells. From [187,50] to [187,52] send [[187,51],[187,52]], not the end cell alone;
-     *     - turn in place: "facing" without a path;
-     *     - heal: "heal" = cheese pieces to eat, without path or facing;
-     *     - dash: "target" = enemy id from enemy[], "path" ends on the target's cell and the attacker stops right before it, head unchanged; "boost": true spends cheese for a longer dash.
-     *     "equip" goes with any action. A mouse that is not listed waits. A command is rejected only when it is invalid (bad format, unknown mouse id, another round or turn); actions skipped or cut during the turn, dead mice included, are reported in moves[] of GET /arena and in /logs.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      /** @description Mouse actions for the next turn */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["command.Player"];
+    "/api/arena": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["gamesdk.PublicError"];
-          };
+        /** Own mice, what they see and the results of the last turn */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["dto.PlayerResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["gamesdk.PublicError"];
+                    };
+                };
+            };
         };
-        /** @description Bad Request */
-        400: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["gamesdk.PublicError"];
-          };
-        };
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/arena": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Own mice, what they see and the results of the last turn */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["dto.PlayerResponse"];
-          };
+    "/api/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        /** @description Bad Request */
-        400: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["gamesdk.PublicError"];
-          };
+        /** Player logs */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["player.LogMessage"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["gamesdk.PublicError"];
+                    };
+                };
+            };
         };
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/logs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Player logs */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["player.LogMessage"][];
-          };
-        };
-        /** @description Bad Request */
-        400: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["gamesdk.PublicError"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    "command.Mouse": {
-      /** @description Boost spends dash.boostCost cheese to extend this dash to dash.boostedRange. */
-      boost?: boolean;
-      /**
-       * @description Equip lists item kinds (boots | belt | armor | cap) the mouse takes in place of what it wears in that slot, if such an item lies on the cell it ends this turn on; the worn one is left there. Empty slots fill on their own. It goes with any action, or alone for a mouse that stays put.
-       * @example [
-       *       "cap"
-       *     ]
-       */
-      equip?: string[];
-      /**
-       * @description Facing turns the head in place (up | down | left | right). It is ignored with a path: a move turns the head along its steps.
-       * @example left
-       */
-      facing?: string;
-      /**
-       * @description Heal eats this many cheese pieces instead of moving or turning; each restores cheese.healHP up to max HP, the excess is lost.
-       * @example 1
-       */
-      heal?: number;
-      /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
-      id?: string;
-      /** @description Path lists every cell of the route in order, each adjacent by side to the previous one, not just the destination: from [187,50] to [187,52] it is [[187,51],[187,52]]. At most speed steps; the head follows the steps. */
-      path?: number[][];
-      /**
-       * @description Target makes this a dash attack on a visible enemy (its id from enemy[]); the path ends on the target's cell, the attacker stops on the cell before it and strikes; the head keeps its facing, so that last step must match it. The range counts the steps before the target's cell.
-       * @example 5f0c2e9a7b1d4c3e8a6f0b2d4c6e8a1f
-       */
-      target?: string;
+    schemas: {
+        "command.Mouse": {
+            /** @description Boost spends dash.boostCost cheese to extend this dash to dash.boostedRange. */
+            boost?: boolean;
+            /**
+             * @description Equip lists item kinds (boots | belt | armor | cap) the mouse takes in place of what it wears in that slot, if such an item lies on the cell it ends this turn on; the worn one is left there. Empty slots fill on their own. It goes with any action, or alone for a mouse that stays put.
+             * @example [
+             *       "cap"
+             *     ]
+             */
+            equip?: string[];
+            /**
+             * @description Facing turns the head in place (up | down | left | right). It is ignored with a path: a move turns the head along its steps.
+             * @example left
+             */
+            facing?: string;
+            /**
+             * @description Heal eats this many cheese pieces instead of moving or turning; each restores cheese.healHP up to max HP, the excess is lost.
+             * @example 1
+             */
+            heal?: number;
+            /** @example a1b2c3d4-e5f6-7890-abcd-ef1234567890 */
+            id?: string;
+            /** @description Path lists every cell of the route in order, each adjacent by side to the previous one, not just the destination: from [187,50] to [187,52] it is [[187,51],[187,52]]. At most speed steps; the head follows the steps. */
+            path?: number[][];
+            /**
+             * @description Target makes this a dash attack on a visible enemy (its id from enemy[]); the path ends on the target's cell, the attacker stops on the cell before it and strikes; the head keeps its facing, so that last step must match it. The range counts the steps before the target's cell.
+             * @example 5f0c2e9a7b1d4c3e8a6f0b2d4c6e8a1f
+             */
+            target?: string;
+        };
+        /**
+         * @example {
+         *       "mice": [
+         *         {
+         *           "heal": 1,
+         *           "id": "mouse-1"
+         *         },
+         *         {
+         *           "id": "mouse-2",
+         *           "path": [
+         *             [
+         *               10,
+         *               5
+         *             ],
+         *             [
+         *               11,
+         *               5
+         *             ]
+         *           ]
+         *         },
+         *         {
+         *           "facing": "left",
+         *           "id": "mouse-3"
+         *         },
+         *         {
+         *           "boost": true,
+         *           "id": "mouse-4",
+         *           "path": [
+         *             [
+         *               20,
+         *               7
+         *             ],
+         *             [
+         *               21,
+         *               7
+         *             ]
+         *           ],
+         *           "target": "5f0c2e9a7b1d4c3e8a6f0b2d4c6e8a1f"
+         *         },
+         *         {
+         *           "equip": [
+         *             "cap"
+         *           ],
+         *           "id": "mouse-5",
+         *           "path": [
+         *             [
+         *               188,
+         *               51
+         *             ],
+         *             [
+         *               189,
+         *               51
+         *             ],
+         *             [
+         *               190,
+         *               51
+         *             ]
+         *           ]
+         *         }
+         *       ],
+         *       "roundId": "7-3f9a1c",
+         *       "turnNo": 125
+         *     }
+         */
+        "command.Player": {
+            changeRespawn?: boolean;
+            mice?: components["schemas"]["command.Mouse"][];
+            /** @description Recall takes every active mouse of the squad off the map after this turn's hits, while fewer than recallThreshold are active. Their own actions are skipped; undelivered coins, cheese and equipment are lost. */
+            recall?: boolean;
+            /**
+             * @description RoundID and TurnNo, when given, must match GET /arena; a command built for another round or an old state is rejected instead of being applied.
+             * @example 7-3f9a1c
+             */
+            roundId?: string;
+            /** @example 125 */
+            turnNo?: number;
+        };
+        "dto.EnemyMouse": {
+            /** @description turns until a dash is allowed again, 0 = ready next turn */
+            dashCooldown?: number;
+            equipment?: components["schemas"]["dto.MouseEquipment"];
+            /**
+             * @description up | down | left | right
+             * @example up
+             */
+            facing?: string;
+            hp?: number;
+            id?: string;
+            /** @description upcoming turns still protected from hits after leaving the spawn */
+            immunityTurns?: number;
+            pocket?: components["schemas"]["dto.MousePocket"];
+            position?: number[];
+            /** @description own mice whose personal vision covers this enemy */
+            seenBy?: string[];
+            /** @description effective steps per turn, boots included */
+            speed?: number;
+            teamId?: string;
+        };
+        "dto.LootBag": {
+            armor?: number;
+            belt?: number;
+            boots?: number;
+            cap?: number;
+            cheese?: number;
+            coins?: number;
+            position?: number[];
+        };
+        "dto.Mouse": {
+            /** @description turns until a dash is allowed again, 0 = ready next turn */
+            dashCooldown?: number;
+            equipment?: components["schemas"]["dto.MouseEquipment"];
+            /**
+             * @description up | down | left | right
+             * @example up
+             */
+            facing?: string;
+            hp?: number;
+            id?: string;
+            /** @description upcoming turns still protected from hits after leaving the spawn */
+            immunityTurns?: number;
+            pocket?: components["schemas"]["dto.MousePocket"];
+            position?: number[];
+            /** @description effective steps per turn, boots included */
+            speed?: number;
+        };
+        "dto.MouseEquipment": {
+            armor?: number;
+            belt?: number;
+            boots?: number;
+            cap?: number;
+        };
+        "dto.MousePocket": {
+            cheese?: number;
+            coins?: number;
+        };
+        "dto.MoveResult": {
+            /**
+             * @description move | dash | turn | heal | wait | recall
+             * @example move
+             */
+            action?: string;
+            alive?: boolean;
+            /** @description true when nothing cut the action short */
+            completed?: boolean;
+            facing?: string;
+            mouseId?: string;
+            /** @description cell after all movement */
+            position?: number[];
+            /** @description Reason is why the action stopped early: border | wall | spawn (the path hit an obstacle), collision (another mouse took the cell), trap | teleport (a trap fired), invalid (the command for this mouse was rejected, see /logs), noCheese (a boosted dash could not be paid), dead, recalled. */
+            reason?: string;
+            /** @description path steps asked for */
+            requested?: number;
+            /** @description path steps actually done */
+            steps?: number;
+        };
+        "dto.PlayerResponse": {
+            /** @description visible armor on the ground */
+            armors?: number[][];
+            /** @description visible loot bags on the ground */
+            bags?: components["schemas"]["dto.LootBag"][];
+            /** @description visible belts on the ground */
+            belts?: number[][];
+            /** @description visible boots on the ground */
+            boots?: number[][];
+            /** @description visible caps on the ground */
+            caps?: number[][];
+            /** @description visible walkable cells, e.g. [[220,111]] */
+            cells?: number[][];
+            /** @description visible cheese on the ground, each [x, y, amount] */
+            cheese?: number[][];
+            /** @description visible coins on the ground, each [x, y, amount] */
+            coins?: number[][];
+            /** @description other players' mice you can see */
+            enemy?: components["schemas"]["dto.EnemyMouse"][];
+            mice?: components["schemas"]["dto.Mouse"][];
+            /** @description outcome of the last turn for every mouse you commanded */
+            moves?: components["schemas"]["dto.MoveResult"][];
+            /**
+             * @description Time until the next turn in seconds
+             * @example 0
+             */
+            nextTurnIn?: number;
+            /**
+             * @description Round of this state; a new map gets a new id
+             * @example 7-3f9a1c
+             */
+            roundId?: string;
+            /**
+             * @description Map dimensions [width, height], when supplied by the arena
+             * @example [
+             *       823,
+             *       823
+             *     ]
+             */
+            size?: number[];
+            /** @description traps your mice triggered on the last turn */
+            trapEvents?: components["schemas"]["dto.TrapEvent"][];
+            /** @description visible rolling balls; hatches and teleports are hidden */
+            traps?: components["schemas"]["dto.VisibleTrap"][];
+            /**
+             * @description Current turn number
+             * @example 0
+             */
+            turnNo?: number;
+            /** @description visible walls this turn, e.g. [[221,112]] */
+            walls?: number[][];
+        };
+        "dto.TrapEvent": {
+            mouseId?: string;
+            /** @description trap cell; for a teleport, its entrance */
+            position?: number[];
+            /** @description hatch | ball | teleport */
+            type?: string;
+        };
+        "dto.VisibleTrap": {
+            /** @description false while a ball that struck a mouse is disarmed */
+            active?: boolean;
+            /** @description ball movement direction */
+            facing?: string;
+            position?: number[];
+            /** @description ball */
+            type?: string;
+        };
+        "gamesdk.PublicError": {
+            code?: number;
+            errors?: string[];
+        };
+        "player.LogMessage": {
+            message?: string;
+            time?: string;
+        };
     };
-    /**
-     * @example {
-     *       "mice": [
-     *         {
-     *           "heal": 1,
-     *           "id": "mouse-1"
-     *         },
-     *         {
-     *           "id": "mouse-2",
-     *           "path": [
-     *             [
-     *               10,
-     *               5
-     *             ],
-     *             [
-     *               11,
-     *               5
-     *             ]
-     *           ]
-     *         },
-     *         {
-     *           "facing": "left",
-     *           "id": "mouse-3"
-     *         },
-     *         {
-     *           "boost": true,
-     *           "id": "mouse-4",
-     *           "path": [
-     *             [
-     *               20,
-     *               7
-     *             ],
-     *             [
-     *               21,
-     *               7
-     *             ]
-     *           ],
-     *           "target": "5f0c2e9a7b1d4c3e8a6f0b2d4c6e8a1f"
-     *         },
-     *         {
-     *           "equip": [
-     *             "cap"
-     *           ],
-     *           "id": "mouse-5",
-     *           "path": [
-     *             [
-     *               188,
-     *               51
-     *             ],
-     *             [
-     *               189,
-     *               51
-     *             ],
-     *             [
-     *               190,
-     *               51
-     *             ]
-     *           ]
-     *         }
-     *       ],
-     *       "roundId": "7-3f9a1c",
-     *       "turnNo": 125
-     *     }
-     */
-    "command.Player": {
-      changeRespawn?: boolean;
-      mice?: components["schemas"]["command.Mouse"][];
-      /** @description Recall takes every active mouse of the squad off the map after this turn's hits, while fewer than recallThreshold are active. Their own actions are skipped; undelivered coins, cheese and equipment are lost. */
-      recall?: boolean;
-      /**
-       * @description RoundID and TurnNo, when given, must match GET /arena; a command built for another round or an old state is rejected instead of being applied.
-       * @example 7-3f9a1c
-       */
-      roundId?: string;
-      /** @example 125 */
-      turnNo?: number;
-    };
-    "dto.EnemyMouse": {
-      /** @description turns until a dash is allowed again, 0 = ready next turn */
-      dashCooldown?: number;
-      equipment?: components["schemas"]["dto.MouseEquipment"];
-      /**
-       * @description up | down | left | right
-       * @example up
-       */
-      facing?: string;
-      hp?: number;
-      id?: string;
-      /** @description upcoming turns still protected from hits after leaving the spawn */
-      immunityTurns?: number;
-      pocket?: components["schemas"]["dto.MousePocket"];
-      position?: number[];
-      /** @description own mice whose personal vision covers this enemy */
-      seenBy?: string[];
-      /** @description effective steps per turn, boots included */
-      speed?: number;
-      teamId?: string;
-    };
-    "dto.LootBag": {
-      armor?: number;
-      belt?: number;
-      boots?: number;
-      cheese?: number;
-      coins?: number;
-      position?: number[];
-    };
-    "dto.Mouse": {
-      /** @description turns until a dash is allowed again, 0 = ready next turn */
-      dashCooldown?: number;
-      equipment?: components["schemas"]["dto.MouseEquipment"];
-      /**
-       * @description up | down | left | right
-       * @example up
-       */
-      facing?: string;
-      hp?: number;
-      id?: string;
-      /** @description upcoming turns still protected from hits after leaving the spawn */
-      immunityTurns?: number;
-      pocket?: components["schemas"]["dto.MousePocket"];
-      position?: number[];
-      /** @description effective steps per turn, boots included */
-      speed?: number;
-    };
-    "dto.MouseEquipment": {
-      armor?: number;
-      belt?: number;
-      boots?: number;
-      cap?: number;
-    };
-    "dto.MousePocket": {
-      cheese?: number;
-      coins?: number;
-    };
-    "dto.MoveResult": {
-      /**
-       * @description move | dash | turn | heal | wait | recall
-       * @example move
-       */
-      action?: string;
-      alive?: boolean;
-      /** @description true when nothing cut the action short */
-      completed?: boolean;
-      facing?: string;
-      mouseId?: string;
-      /** @description cell after all movement */
-      position?: number[];
-      /** @description Reason is why the action stopped early: border | wall | spawn (the path hit an obstacle), collision (another mouse took the cell), trap | teleport (a trap fired), invalid (the command for this mouse was rejected, see /logs), noCheese (a boosted dash could not be paid), dead, recalled. */
-      reason?: string;
-      /** @description path steps asked for */
-      requested?: number;
-      /** @description path steps actually done */
-      steps?: number;
-    };
-    "dto.PlayerResponse": {
-      /** @description visible armor on the ground */
-      armors?: number[][];
-      /** @description visible loot bags on the ground */
-      bags?: components["schemas"]["dto.LootBag"][];
-      /** @description visible belts on the ground */
-      belts?: number[][];
-      /** @description visible boots on the ground */
-      boots?: number[][];
-      /** @description visible caps on the ground */
-      caps?: number[][];
-      /** @description visible walkable cells, e.g. [[220,111]] */
-      cells?: number[][];
-      /** @description visible cheese on the ground, each [x, y, amount] */
-      cheese?: number[][];
-      /** @description visible coins on the ground, each [x, y, amount] */
-      coins?: number[][];
-      /** @description other players' mice you can see */
-      enemy?: components["schemas"]["dto.EnemyMouse"][];
-      mice?: components["schemas"]["dto.Mouse"][];
-      /** @description outcome of the last turn for every mouse you commanded */
-      moves?: components["schemas"]["dto.MoveResult"][];
-      /**
-       * @description Time until the next turn in seconds
-       * @example 0
-       */
-      nextTurnIn?: number;
-      /**
-       * @description Round of this state; a new map gets a new id
-       * @example 7-3f9a1c
-       */
-      roundId?: string;
-      /**
-       * @description Map dimensions [width, height], when supplied by the arena
-       * @example [
-       *       823,
-       *       823
-       *     ]
-       */
-      size?: number[];
-      /** @description traps your mice triggered on the last turn */
-      trapEvents?: components["schemas"]["dto.TrapEvent"][];
-      /** @description visible rolling balls; hatches and teleports are hidden */
-      traps?: components["schemas"]["dto.VisibleTrap"][];
-      /**
-       * @description Current turn number
-       * @example 0
-       */
-      turnNo?: number;
-      /** @description visible walls this turn, e.g. [[221,112]] */
-      walls?: number[][];
-    };
-    "dto.TrapEvent": {
-      mouseId?: string;
-      /** @description trap cell; for a teleport, its entrance */
-      position?: number[];
-      /** @description hatch | ball | teleport */
-      type?: string;
-    };
-    "dto.VisibleTrap": {
-      /** @description false while a ball that struck a mouse is disarmed */
-      active?: boolean;
-      /** @description ball movement direction */
-      facing?: string;
-      position?: number[];
-      /** @description ball */
-      type?: string;
-    };
-    "gamesdk.PublicError": {
-      code?: number;
-      errors?: string[];
-    };
-    "player.LogMessage": {
-      message?: string;
-      time?: string;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

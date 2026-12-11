@@ -83,6 +83,7 @@ type DtoLootBag struct {
 	Armor    int   `json:"armor,omitempty"`
 	Belt     int   `json:"belt,omitempty"`
 	Boots    int   `json:"boots,omitempty"`
+	Cap      int   `json:"cap,omitempty"`
 	Cheese   int   `json:"cheese,omitempty"`
 	Coins    int   `json:"coins,omitempty"`
 	Position []int `json:"position,omitempty"`
