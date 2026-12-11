@@ -58,8 +58,6 @@ function take(line: Line): void {
 
 function connect(): void {
   ws?.close();
-  header = undefined;
-  turns = [];
   const sock = new WebSocket(`ws://${host}:${ports[botSel.value]}/ws`);
   ws = sock;
   sock.onopen = () => ($("status").textContent = "connected");
@@ -91,6 +89,11 @@ async function loadBot(): Promise<void> {
   following = true;
   roundSel.length = 1;
   roundSel.add(new Option("sample (offline)", "sample"));
+  // Clearing belongs to the mode switch, not to connect(): the socket's
+  // retry loop calls connect() every two seconds and must keep whatever
+  // the user is watching, offline frames included.
+  header = undefined;
+  turns = [];
   connect();
   const names: string[] = await (await fetch(`${base()}/presets`)).json();
   $("presets").replaceChildren(
