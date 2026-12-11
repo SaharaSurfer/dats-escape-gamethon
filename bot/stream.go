@@ -1,8 +1,10 @@
 package main
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -146,10 +148,41 @@ func routes(h *hub, p *presets, dir string) http.Handler {
 	mux.HandleFunc("GET /presets", listPresets(p))
 	mux.HandleFunc("GET /recordings", listRecordings(dir))
 	mux.Handle("GET /recordings/",
-		http.StripPrefix("/recordings/", http.FileServer(http.Dir(dir))))
+		http.StripPrefix("/recordings/", gzipFiles(http.Dir(dir))))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		mux.ServeHTTP(w, r)
+	})
+}
+
+// gzipFiles serves files gzipped to clients that accept it: recordings are
+// tens of MB of JSON that shrink about 3x, and remote viewers fetch them
+// over a slow link. Other clients get the plain file server, ranges included.
+func gzipFiles(dir http.Dir) http.Handler {
+	plain := http.FileServer(dir)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			plain.ServeHTTP(w, r)
+			return
+		}
+		f, err := dir.Open(r.URL.Path)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer func() { _ = f.Close() }()
+		if st, err := f.Stat(); err != nil || st.IsDir() {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson")
+		w.Header().Set("Content-Encoding", "gzip")
+		w.Header().Set("Vary", "Accept-Encoding")
+		z, _ := gzip.NewWriterLevel(w, gzip.BestSpeed)
+		if _, err := io.Copy(z, f); err != nil {
+			return
+		}
+		_ = z.Close()
 	})
 }
 
