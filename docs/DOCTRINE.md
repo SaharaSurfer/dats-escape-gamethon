@@ -127,11 +127,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on recordings; not yet measured on the server.
 - Served by: `shut`, `pillars` and `unlikely` in `bot/planner`. `shut` switches itself off when over an eighth of the seen pairs break it. `pillars` judges each tile of 32 cells by the cells seen in it, since a whole-map count kept it off for all of round `18515-c97240` (ModelZone: 1 058 walls to 331 floors).
 
-**D19. Scouts fan out to unseen ground.** A column sees one corridor at a time: every member looks where the leader looks. A healthy member with no coins walks instead to seen floor beside unseen cells, within 12 cells of the leader, about as near the exit as the leader or nearer, and at least 4 cells from the leader and from each other scout's goal. It may walk ahead of the leader. Carriers and mice at half HP or below keep to the column. The price: a scout walks cells no mouse has tested, so it meets more hatches (D13), and the squad is looser than D17 asks.
-
-- Evidence: our human's call (2026-12-12). Round `18514-4d0d4b`, turns 576–760: the column spent about 100 turns in a box of 40 × 30 cells probing passages one by one.
-- Status: guess; not yet tried on the server.
-- Served by: `frontier` in `bot/planner`, switched on by `scout` (the radius) in the `scouts` preset.
+**D19. Scouts fan out to unseen ground.** Dropped (our human, 2026-12-12): the `scouts` preset and its code are removed, with the `column` and `RAIDER` presets; the bot plays `frontier` only (D20). The belief was that a healthy member with no coins should walk to unseen ground of its own, since a column sees one corridor at a time. It was never tried on the server.
 
 **D20. The leader works the frontier in front of it.** The plain way to the exit takes unseen cells as open and turns back as soon as another way looks one step shorter. After FPAS (Choi et al., arXiv 2606.22838, `game_docs/2606.22838v1.pdf`) the leader instead walks over seen floor to the frontier within 12 steps whose unseen side lies nearest the exit, and ends its move on that unseen cell, facing it. It turns back for a frontier it left behind only when none is local, or when that one makes the whole way shorter by more than the preset's margin.
 

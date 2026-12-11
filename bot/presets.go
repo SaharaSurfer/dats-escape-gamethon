@@ -23,7 +23,7 @@ type presets struct {
 
 func newPresets(path string) (*presets, error) {
 	p := &presets{path: path}
-	return p, p.set("column", "start")
+	return p, p.set("frontier", "start")
 }
 
 func (p *presets) set(name, by string) error {

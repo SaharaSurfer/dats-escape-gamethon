@@ -249,9 +249,6 @@ func TestMazeRuns(t *testing.T) {
 	}
 	const limit = 1000
 	for name, p := range presets {
-		if p["raider"] != 0 {
-			continue
-		}
 		total := 0
 		var each []string
 		for seed := 1; seed <= seeds; seed++ {

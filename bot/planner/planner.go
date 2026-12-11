@@ -93,18 +93,13 @@ func Plan(
 	}
 	// A waypoint from the viewer stands in for the exit until the squad
 	// arrives there, over every preset: the mice walk there round walls
-	// and hazards, and neither heal, fight, scout nor pick up loot.
+	// and hazards, and neither fight nor pick up loot.
 	dest, destReach, destName := exit, game.ExitRadius, "exit"
 	var debug Debug
 	at, marching := ordered(s, live, &note)
 	if marching {
 		dest, destReach, destName = at, 0, "waypoint"
 		debug.Waypoint = at[:]
-	} else if p["raider"] != 0 {
-		// The line that ends an order goes out with the raider's own.
-		moves, debug := planRaider(w, p)
-		debug.Note = note.String() + debug.Note
-		return moves, debug
 	}
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
@@ -218,18 +213,12 @@ func Plan(
 	// the leader slows for it.
 	gap := int(p["gap"])
 	slack := gap * (len(live) - 1)
-	var rank [2]int // the members planned so far, per column
-	scout := int(p["scout"])
-	var scouted []cell  // the frontier cells scouts have taken this turn
+	var rank [2]int     // the members planned so far, per column
 	var straggle [2]int // how far each column's last member is behind
 	for i, mo := range live {
 		d := manhattan(cell(mo.Position), led[column[i]])
 		if solo[i] {
 			continue
-		}
-		if scout > 0 && manhattan(cell(mo.Position), exit) <
-			manhattan(led[column[i]], exit) {
-			continue // a scout ahead of the leader is not behind it
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
 	}
@@ -405,17 +394,6 @@ func Plan(
 			mo.Pocket.Cheese < cheeseCapacity+beltBonus*mo.Equipment.Belt {
 			goal, loot = "cheese", cheese
 			path = reach(free, lootDetour)
-		}
-		// D19: a healthy empty member walks to unseen ground of its own.
-		if path == nil && !isLeader && scout > 0 && !carrier && !frail(mo) &&
-			!marching {
-			path = nearest(mg, from,
-				frontier(mg, *toExit(), leader, scout, scouted),
-				lootSearchNodes)
-			if path != nil {
-				goal, loot = "scout", nil
-				scouted = append(scouted, path[len(path)-1])
-			}
 		}
 		var end cell
 		if path != nil {
@@ -916,49 +894,6 @@ func reserveCheese(
 		delete(left, end)
 	}
 	return kept
-}
-
-// scoutApart is how far, in cells, a scout's goal lies from the leader and
-// from every other scout's goal; scoutSlack is how much farther from the
-// exit than the leader that goal may be.
-const (
-	scoutApart = 3
-	scoutSlack = 4
-)
-
-// frontier holds the goals for a scout: seen floor beside an unseen cell
-// that may be open, within r cells of the leader, about as near the exit
-// as the leader or nearer, and apart from the goals in taken.
-func frontier(g grid, f field, leader cell, r int, taken []cell) map[cell]bool {
-	i := f.at(leader)
-	if i < 0 || f.dist[i] < 0 {
-		return nil
-	}
-	out := map[cell]bool{}
-	for dx := -r; dx <= r; dx++ {
-	next:
-		for dy := abs(dx) - r; dy <= r-abs(dx); dy++ {
-			c := cell{leader[0] + dx, leader[1] + dy}
-			j := f.at(c)
-			if g.terrain[c] != model.Floor || g.hazard[c] || j < 0 ||
-				f.dist[j] < 0 || f.dist[j] > f.dist[i]+scoutSlack ||
-				manhattan(c, leader) <= scoutApart {
-				continue
-			}
-			for _, t := range taken {
-				if manhattan(c, t) <= scoutApart {
-					continue next
-				}
-			}
-			for _, n := range neighbours(c) {
-				if g.terrain[n] == model.Unknown && !g.shut[n] &&
-					!g.pillars.wall(n) {
-					out[c] = true
-				}
-			}
-		}
-	}
-	return out
 }
 
 // frailUntested is the price of an untested cell to a frail member.
