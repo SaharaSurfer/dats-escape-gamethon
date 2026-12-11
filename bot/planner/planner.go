@@ -151,6 +151,20 @@ func Plan(
 		}
 		return strings.Compare(a.Id, b.Id)
 	})
+	// D11: a cap takes one trap's damage, hatch or ball, so a mouse
+	// wearing one leads instead, if it is close by.
+	if len(live) > 0 && live[0].Equipment.Cap == 0 {
+		at := cell(live[0].Position)
+		i := slices.IndexFunc(live, func(mo game.DtoMouse) bool {
+			return mo.Equipment.Cap > 0 &&
+				manhattan(cell(mo.Position), at) <= regroupSpread
+		})
+		if i > 0 {
+			capped := live[i]
+			copy(live[1:i+1], live[:i])
+			live[0] = capped
+		}
+	}
 	// A teleport can drop the leader beyond a wall. The members cut off
 	// from it walk as a second column behind the first of them. Each
 	// column regroups: its leader slows while a member straggles, and

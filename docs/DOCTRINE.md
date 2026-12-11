@@ -85,7 +85,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:205-206`; equip with a move, `CommandMouse.Equip` in `contracts/openapi.yml`.
 - Status: guess.
-- Served by: equip choice by role (to build).
+- Served by: a mouse wearing a cap leads its column, since the leader is the one that meets hatches and balls first (`Plan` in `bot/planner`, our human's call of 2026-12-12); equip choice by role (to build).
 
 ### Getting there alive
 

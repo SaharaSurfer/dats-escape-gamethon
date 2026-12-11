@@ -3,6 +3,7 @@ package planner
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -765,6 +766,28 @@ func TestComesBackForAMatesBody(t *testing.T) {
 		path := moves.Mice[0].Path
 		if back := path[len(path)-1][0] < 308; back != tc.back {
 			t.Fatalf("case %d: path %v, back want %v", i, path, tc.back)
+		}
+	}
+}
+
+func TestMouseWithACapLeads(t *testing.T) {
+	// Both are empty, so a would lead by its ID. b wears a cap, which
+	// takes one trap's damage: b leads and a follows it.
+	for capOn, want := range map[int]string{0: "a: exit", 1: "b: exit"} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r53-%d",
+			"turnNo":1,"mice":[
+			{"id":"a","position":[296,300],"hp":100,"speed":5,
+				"pocket":{"cheese":1}},
+			{"id":"b","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":1},"equipment":{"cap":%d}}]}`,
+			capOn, capOn)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, debug := Plan(w, nil, 100*time.Millisecond)
+		if !strings.Contains(debug.Note, want) {
+			t.Fatalf("cap %d: note %q, want %q", capOn, debug.Note, want)
 		}
 	}
 }
