@@ -45,7 +45,7 @@ const (
 
 // Search limits keep one mouse's planning cheap.
 const (
-	coinSearchNodes = 4000
+	lootSearchNodes = 4000
 )
 
 type cell = model.Cell
@@ -74,9 +74,12 @@ func Plan(
 
 	g := grid{w.Terrain, hazards(w)}
 	var exitField *field
-	coins := map[cell]bool{}
+	coins, cheese := map[cell]bool{}, map[cell]bool{}
 	for _, c := range s.Coins {
 		coins[cell{c[0], c[1]}] = true
+	}
+	for _, c := range s.Cheese {
+		cheese[cell{c[0], c[1]}] = true
 	}
 	ends := map[cell]bool{} // end cells already claimed this turn
 	var note strings.Builder
@@ -100,14 +103,18 @@ func Plan(
 			speed = baseSpeed
 		}
 		var path []cell
-		goal := "coin"
-		var end cell
-		if mo.Pocket.Coins < capacity {
-			path = nearest(g, from, coins, coinSearchNodes)
+		goal, loot := "cheese", cheese
+		if mo.Hp <= maxHP-cheeseHeal && mo.Pocket.Cheese == 0 {
+			path = nearest(g, from, cheese, lootSearchNodes) // D16
 		}
+		if path == nil && mo.Pocket.Coins < capacity {
+			goal, loot = "coin", coins
+			path = nearest(g, from, coins, lootSearchNodes)
+		}
+		var end cell
 		if path != nil {
 			end = path[len(path)-1]
-			delete(coins, end) // D3: one mouse per coin
+			delete(loot, end) // D3: one mouse per coin or cheese
 		} else {
 			goal, end = "exit", exit
 			if exitField == nil {

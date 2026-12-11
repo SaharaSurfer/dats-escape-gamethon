@@ -107,11 +107,11 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: ball danger term, from `Step`'s ball prediction (to build).
 
-**D16. Heal at half HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire. A mouse at 50 HP or below with cheese eats one piece before it moves again: at that HP no cheese is wasted.
+**D16. Heal at half HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire. A mouse at 50 HP or below with cheese eats one piece before it moves again: at that HP no cheese is wasted. Without cheese, it fetches the nearest visible piece before coins or the exit.
 
 - Evidence: `:201`, `:216`; round `18510-1e793d`: 22 of 28 deaths were hatches, and four mice died at 50 HP with cheese in the pocket (`model/analysis/18510-1e793d.md`).
 - Status: tested on the server's death log; the turn spent healing is not yet weighed against it.
-- Served by: heal rule in `bot/planner`.
+- Served by: heal rule and cheese goal in `bot/planner`.
 
 ### Squad cycle
 

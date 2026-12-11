@@ -134,3 +134,15 @@ func TestHealsAtHalfHP(t *testing.T) {
 		t.Fatalf("moves %+v, want one heal of 1 cheese", moves.Mice)
 	}
 }
+
+func TestHurtMouseFetchesCheese(t *testing.T) {
+	// At 50 HP with no cheese, the cheese comes before the nearer coin.
+	got := plan(t, `{"roundId":"r9","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":50,"speed":5}],
+		"coins":[[11,10,1]],
+		"cheese":[[10,13]]}`)
+	path := got["a"]
+	if len(path) != 3 || path[2][0] != 10 || path[2][1] != 13 {
+		t.Fatalf("path %v, want 3 steps to the cheese at [10,13]", path)
+	}
+}
