@@ -13,6 +13,7 @@ const SERIES: { key: "fetchMs" | "planMs" | "sendMs"; color: string }[] = [
   { key: "sendMs", color: "#f472b6" },
 ];
 const ON_TIME = "#14532d";
+const REFETCHED = "#22d3ee";
 const LATE = "#eab308";
 const MISSED = "#ef4444";
 
@@ -114,11 +115,12 @@ export function drawTiming(
 
   // The health strip: one cell per observed turn. A gap over one means the
   // server ticked we did not see; a late receipt means our move landed in a
-  // later tick.
+  // later tick; refetches mean the state repeated a turn we already played.
   for (const [i, t] of shown.entries()) {
     let color = ON_TIME;
     if (i > 0 && turnNo(t) - turnNo(shown[i - 1]) > 1) color = MISSED;
     else if (i > 0 && lateReceipt(shown[i - 1])) color = LATE;
+    else if ((t.refetches ?? 0) > 0) color = REFETCHED;
     ctx.fillStyle = color;
     ctx.fillRect(x(i) - 0.5, canvas.height - strip, 1.5, strip);
   }

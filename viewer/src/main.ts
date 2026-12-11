@@ -28,8 +28,6 @@ let following = true;
 let ws: WebSocket | undefined;
 // "" follows the live stream; a recording name shows that recording.
 let selected = "";
-// Cancels the background stats scan when the bot or the page changes.
-let scan = 0;
 
 const base = () => `http://${host}:${ports[botSel.value]}`;
 const stats = new Map<string, RoundStats>();
@@ -100,14 +98,20 @@ function show(): void {
   }
   draw(canvas, t.state);
   drawTiming(timings, turns, Number(slider.value));
+  // The reply and debug JSONs grow with every command; clip them so the
+  // panel keeps its width and the map keeps its size.
+  const clip = (v: unknown): string => {
+    const s = JSON.stringify(v) ?? "";
+    return s.length > 300 ? `${s.slice(0, 300)}…` : s;
+  };
   $("info").textContent = [
     `server ${header?.server}  round ${header?.round}`,
     `revision ${header?.revision}`,
     `score ${score(t.state)}`,
     `preset ${t.preset} (set by ${t.presetBy})`,
     `fetch ${t.fetchMs} ms  plan ${t.planMs} ms  send ${t.sendMs} ms`,
-    `reply ${JSON.stringify(t.reply)}`,
-    `debug ${JSON.stringify(t.debug)}`,
+    `reply ${clip(t.reply)}`,
+    `debug ${clip(t.debug)}`,
   ].join("\n");
   for (const b of document.querySelectorAll<HTMLButtonElement>(
     "#presets button",
@@ -130,7 +134,8 @@ function connect(): void {
   turns = [];
   const sock = new WebSocket(`ws://${host}:${ports[botSel.value]}/ws`);
   ws = sock;
-  sock.onopen = () => ($("status").textContent = "connected");
+  sock.onopen = () =>
+    ($("status").textContent = "connected, waiting for turns");
   sock.onclose = () => {
     if (ws !== sock) return;
     $("status").textContent = `no stream at ${sock.url}, retrying`;
@@ -139,6 +144,7 @@ function connect(): void {
   sock.onmessage = (e) => {
     if (selected) return;
     take(JSON.parse(e.data));
+    $("status").textContent = "live";
     show();
   };
 }
@@ -157,10 +163,16 @@ function setPreset(name: string): void {
 async function loadRecording(name: string): Promise<void> {
   selected = name;
   markActive();
+  $("status").textContent = "recording";
   try {
     const text = await (await fetch(`${base()}/recordings/${name}`)).text();
     if (selected !== name) return;
     ({ header, turns } = parseRecording(text));
+    // Stats come with the recording they describe, on demand only: the
+    // recordings are large and the link to the bot machine is slow.
+    const s = analyze(header, turns);
+    stats.set(name, s);
+    fillRow(name);
   } catch (e) {
     $("status").textContent = `cannot load ${name}: ${e}`;
     return;
@@ -176,29 +188,6 @@ function goLive(): void {
   following = true;
   connect();
   show();
-}
-
-// The rounds list: every recording with its stats, filled in as a
-// background scan fetches them newest first.
-async function scanStats(names: string[]): Promise<void> {
-  const gen = ++scan;
-  for (const name of names) {
-    if (gen !== scan) return;
-    if (stats.has(name)) {
-      fillRow(name);
-      continue;
-    }
-    try {
-      const text = await (await fetch(`${base()}/recordings/${name}`)).text();
-      if (gen !== scan) return;
-      const parsed = parseRecording(text);
-      stats.set(name, analyze(parsed.header, parsed.turns));
-    } catch {
-      // The bot may have dropped it mid-scan; leave the row dashed.
-      continue;
-    }
-    fillRow(name);
-  }
 }
 
 async function loadBot(): Promise<void> {
@@ -224,7 +213,6 @@ async function loadBot(): Promise<void> {
     if (selected) return;
     for (const f of names) addRow(f);
     markActive();
-    void scanStats(names);
   } catch (e) {
     $("status").textContent = `bot unreachable at ${base()}: ${e}`;
   }

@@ -41,22 +41,36 @@
         flex-wrap: wrap;
         gap: 8px;
         padding: 6px;
+        align-items: flex-start;
+      }
+      #map,
+      #timings {
+        flex-shrink: 0;
       }
       pre {
         margin: 0;
-        max-width: 360px;
+        width: 360px;
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
       #rounds {
         border-collapse: collapse;
         font-size: 12px;
         white-space: nowrap;
+        table-layout: fixed;
+        width: 620px;
+      }
+      #rounds th:first-child,
+      #rounds td.name {
+        width: 220px;
       }
       #rounds th,
       #rounds td {
         border: 1px solid #333;
         padding: 2px 6px;
         text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       #rounds th {
         color: #888;
