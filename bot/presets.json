@@ -1,4 +1,5 @@
 {
   "column": { "untested": 2 },
+  "scouts": { "untested": 2, "scout": 12 },
   "RAIDER": { "raider": 1, "untested": 2 }
 }

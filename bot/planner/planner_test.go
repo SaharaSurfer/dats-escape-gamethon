@@ -635,3 +635,45 @@ func TestFrailMouseLeavesTheWayForCheese(t *testing.T) {
 		}
 	}
 }
+
+func TestScoutTakesTheOtherCorridor(t *testing.T) {
+	// Two corridors lead on from [300,300], east and south, each ending
+	// at unseen ground. In a column b follows a; as a scout it takes the
+	// corridor a does not.
+	state := `{"roundId":"r43","turnNo":1,"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}},
+		{"id":"b","position":[299,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"cells":[[299,300],[300,300],[301,300],[302,300],[303,300],
+			[304,300],[305,300],[306,300],[307,300],[308,300],[309,300],
+			[310,300],[300,301],[300,302],[300,303],[300,304],[300,305],
+			[300,306]],
+		"walls":[[301,299],[301,301],[302,299],[302,301],[303,299],
+			[303,301],[304,299],[304,301],[305,299],[305,301],[306,299],
+			[306,301],[307,299],[307,301],[308,299],[308,301],[309,299],
+			[309,301],[310,299],[310,301],[299,302],[301,302],[299,303],
+			[301,303],[299,304],[301,304],[299,305],[301,305],[299,306],
+			[301,306],[299,301],[299,299],[300,299],[298,300]]}`
+	south := func(p Preset) map[string]bool {
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, p, 100*time.Millisecond)
+		out := map[string]bool{}
+		for _, m := range moves.Mice {
+			if len(m.Path) == 0 {
+				t.Fatalf("%s stands", m.Id)
+			}
+			out[m.Id] = m.Path[len(m.Path)-1][1] > 300
+		}
+		return out
+	}
+	if got := south(nil); got["a"] != got["b"] {
+		t.Fatalf("column: a and b part: %v", got)
+	}
+	if got := south(Preset{"scout": 12}); got["a"] == got["b"] {
+		t.Fatalf("scout: b takes a's corridor: %v", got)
+	}
+}

@@ -125,6 +125,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on recordings; not yet measured on the server.
 - Served by: `shut`, `pillars` and `unlikely` in `bot/planner`. `shut` switches itself off when over an eighth of the seen pairs break it. `pillars` judges each tile of 32 cells by the cells seen in it, since a whole-map count kept it off for all of round `18515-c97240` (ModelZone: 1 058 walls to 331 floors).
 
+**D19. Scouts fan out to unseen ground.** A column sees one corridor at a time: every member looks where the leader looks. A healthy member with no coins walks instead to seen floor beside unseen cells, within 12 cells of the leader, about as near the exit as the leader or nearer, and at least 4 cells from the leader and from each other scout's goal. It may walk ahead of the leader. Carriers and mice at half HP or below keep to the column. The price: a scout walks cells no mouse has tested, so it meets more hatches (D13), and the squad is looser than D17 asks.
+
+- Evidence: our human's call (2026-12-12). Round `18514-4d0d4b`, turns 576–760: the column spent about 100 turns in a box of 40 × 30 cells probing passages one by one.
+- Status: guess; not yet tried on the server.
+- Served by: `frontier` in `bot/planner`, switched on by `scout` (the radius) in the `scouts` preset.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. When one mouse is left, recall it: the penalty is small. A recall burns the coins it carries, so a carrier within 50 cells of the exit walks on to deliver them; our human's call (2026-12-12) is to recall rather than wait on a lone mouse.
