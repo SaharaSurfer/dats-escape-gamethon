@@ -119,11 +119,11 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: leader, follow goal, `formationSpread` and `leaderPace` in `bot/planner`.
 
-**D18. Read the maze's pattern before walking to look.** The maze is a lattice with a period of 4 cells: rooms of 2×2 cells, and between two rooms a passage 2 cells wide that a wall closes over its full width. An unseen passage cell beside a seen wall is a wall too, and so is an unseen cell between four rooms, so no mouse walks there to find out.
+**D18. Read the maze's pattern before walking to look.** The maze is a lattice with a period of 4 cells: rooms of 2×2 cells, and between two rooms a passage 2 cells wide that a wall closes over its full width. An unseen passage cell beside a seen wall is a wall too, and so is an unseen cell between four rooms inside the maze, so no mouse walks there to find out. The outer 50 cells of the map are open ground, where the pattern does not hold.
 
-- Evidence: rounds `18510`, `18512` and `18514-4d0d4b`: of 700 such cells later seen, 680 were walls. Round `18514-4d0d4b`, turns 576–760: 15 of the 62 unseen cells the squad headed for were such cells; it spent about 100 turns in a box of 40 × 30 cells. Of 517 cells between four rooms the squad headed for, 473 were walls (ModelZone).
+- Evidence: rounds `18510`, `18512` and `18514-4d0d4b`: of 700 such cells later seen, 680 were walls. Round `18514-4d0d4b`, turns 576–760: 15 of the 62 unseen cells the squad headed for were such cells; it spent about 100 turns in a box of 40 × 30 cells. Of 517 cells between four rooms the squad headed for, 473 were walls (ModelZone). Over the 38 recordings of rounds `18510` to `18515`, the tile rule called 4 468 unseen cells beside known floor walls, and 3 913 were.
 - Status: tested on recordings; not yet measured on the server.
-- Served by: `shut`, `pillars` and `unlikely` in `bot/planner`. Each rule switches itself off when over an eighth of the seen cells break it.
+- Served by: `shut`, `pillars` and `unlikely` in `bot/planner`. `shut` switches itself off when over an eighth of the seen pairs break it. `pillars` judges each tile of 32 cells by the cells seen in it, since a whole-map count kept it off for all of round `18515-c97240` (ModelZone: 1 058 walls to 331 floors).
 
 ### Squad cycle
 

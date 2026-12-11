@@ -469,12 +469,12 @@ func TestFrailMouseStillLeadsFarFromTheOthers(t *testing.T) {
 func TestLeavesUnseenPillarCellsOnceTheMazeShowsThem(t *testing.T) {
 	// The cells between four rooms are walls. The exit lies south-east of
 	// a mouse in the passage at [301,300], which is walled to the east.
-	// South of it [301,301] is such a cell and unseen: with 20 of them
-	// seen as walls elsewhere, the mouse goes round through the room to
-	// its west.
+	// South of it [301,301] is such a cell and unseen: with 8 of them
+	// seen as walls nearby, the mouse goes round through the room to its
+	// west.
 	walls := "[302,300],[302,299]"
-	for i := range 20 {
-		walls += fmt.Sprintf(",[%d,201]", 201+4*i)
+	for i := range 4 {
+		walls += fmt.Sprintf(",[%d,309],[%d,310]", 289+4*i, 289+4*i)
 	}
 	got := plan(t, `{"roundId":"r35","turnNo":1,"mice":[
 		{"id":"a","position":[301,300],"hp":100,"speed":5,

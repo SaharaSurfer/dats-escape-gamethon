@@ -441,9 +441,9 @@ type grid struct {
 	// shut holds the unseen cells that are almost surely walls: unlikely
 	// is the extra price of each.
 	shut map[cell]bool
-	// pillars says the unseen cells between four rooms are almost surely
-	// walls too, at the same price.
-	pillars bool
+	// pillars knows where the unseen cells between four rooms are almost
+	// surely walls too, at the same price.
+	pillars pillarSight
 }
 
 // cost is the price of standing on c on the way to a goal.
@@ -452,8 +452,7 @@ func (g grid) cost(c cell) int {
 	if g.trail[c] {
 		price += retread
 	}
-	if g.shut[c] || g.pillars && g.terrain[c] == model.Unknown &&
-		!roomLine(c[0]) && !roomLine(c[1]) {
+	if g.shut[c] || g.terrain[c] == model.Unknown && g.pillars.wall(c) {
 		price += unlikely
 	}
 	if g.untested == 0 || g.walked[c] {
@@ -532,26 +531,54 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 	return s
 }
 
-// pillars reports that the cells between four rooms, where neither
-// coordinate lies on a room line, are walls: 473 of the 517 such cells the
-// squad headed for were (ModelZone, rounds to 18515-c97240). It is false
-// until pillarProof of them are seen as walls, and when over an eighth of
-// the seen ones are open.
-func pillars(terrain map[cell]model.Terrain) bool {
-	walls, open := 0, 0
+// pillarSight is what the seen cells between four rooms, where neither
+// coordinate lies on a room line, say about the unseen ones. Inside the
+// maze they are walls: 473 of the 517 the squad headed for were (ModelZone,
+// rounds to 18515-c97240). The outer 50 cells of the map are open ground,
+// where 2 in 3 are floor, so the maze is judged in tiles of pillarTile
+// cells: solid holds the tiles with pillarProof such cells seen as walls
+// and at most a quarter of the seen ones open. The four cells between
+// the same rooms are mostly alike, so holes holds the groups with a floor
+// cell seen.
+type pillarSight struct {
+	solid, holes map[cell]bool
+}
+
+const (
+	pillarTile  = 32
+	pillarProof = 8
+)
+
+func pillarGroup(c cell) cell { return cell{c[0] / 4, c[1] / 4} }
+
+func pillarTileOf(c cell) cell {
+	return cell{c[0] / pillarTile, c[1] / pillarTile}
+}
+
+func pillars(terrain map[cell]model.Terrain) pillarSight {
+	p := pillarSight{solid: map[cell]bool{}, holes: map[cell]bool{}}
+	walls, open := map[cell]int{}, map[cell]int{}
 	for c, t := range terrain {
 		switch {
 		case roomLine(c[0]) || roomLine(c[1]):
 		case t == model.Wall:
-			walls++
+			walls[pillarTileOf(c)]++
 		case t != model.Unknown:
-			open++
+			open[pillarTileOf(c)]++
+			p.holes[pillarGroup(c)] = true
 		}
 	}
-	return walls >= pillarProof && open*7 <= walls
+	for tile, n := range walls {
+		p.solid[tile] = n >= pillarProof && open[tile]*3 <= n
+	}
+	return p
 }
 
-const pillarProof = 20
+// wall reports that the unseen cell c is almost surely a wall.
+func (p pillarSight) wall(c cell) bool {
+	return !roomLine(c[0]) && !roomLine(c[1]) &&
+		p.solid[pillarTileOf(c)] && !p.holes[pillarGroup(c)]
+}
 
 // jammed reports that last turn no mouse made a step and one was stopped
 // by a tie for a cell. The server cuts each path at a wall or a spawn room
