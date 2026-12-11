@@ -729,3 +729,44 @@ func TestMemberFarBehindTakesLootBesideIt(t *testing.T) {
 		}
 	}
 }
+
+func TestComesBackForAMatesBody(t *testing.T) {
+	// D21: b dies on a hatch at [299,300] carrying 3 coins, 9 cells
+	// behind a, away from the exit. A mouse with room comes back for
+	// them while the hatch rests; one with a full pocket walks on, and
+	// so does one still 9 cells away with one turn of rest left.
+	for i, tc := range []struct {
+		coins, turn int
+		back        bool
+	}{{0, 2, true}, {5, 2, false}, {0, 5, false}} {
+		a := fmt.Sprintf(`{"id":"a","position":[308,300],"hp":100,
+			"speed":5,"pocket":{"cheese":2,"coins":%d}}`, tc.coins)
+		states := []string{
+			fmt.Sprintf(`{"roundId":"r52-%d","turnNo":1,"mice":[%s,
+				{"id":"b","position":[300,300],"hp":50,"speed":5,
+				"pocket":{"coins":3}}]}`, i, a),
+			fmt.Sprintf(`{"roundId":"r52-%d","turnNo":2,"mice":[%s],
+				"moves":[{"mouseId":"b","position":[299,300],
+				"reason":"trap"}]}`, i, a),
+		}
+		if tc.turn > 2 {
+			states = append(states, fmt.Sprintf(`{"roundId":"r52-%d",
+				"turnNo":%d,"mice":[%s]}`, i, tc.turn, a))
+		}
+		w := model.NewWorld()
+		var moves game.Moves
+		for _, state := range states {
+			if err := w.Update(json.RawMessage(state)); err != nil {
+				t.Fatal(err)
+			}
+			moves, _ = Plan(w, nil, 100*time.Millisecond)
+		}
+		if len(moves.Mice) != 1 || len(moves.Mice[0].Path) == 0 {
+			t.Fatalf("case %d: moves %+v, want a to move", i, moves.Mice)
+		}
+		path := moves.Mice[0].Path
+		if back := path[len(path)-1][0] < 308; back != tc.back {
+			t.Fatalf("case %d: path %v, back want %v", i, path, tc.back)
+		}
+	}
+}

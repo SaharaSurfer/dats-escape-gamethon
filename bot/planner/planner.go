@@ -284,8 +284,28 @@ func Plan(
 			}
 		}
 		if path == nil {
-			goal, loot = "bag", bags
-			path = reach(bags, bagDetour) // D2
+			// D2. D21: a body lies where a trap fired, so its bag is
+			// worth the walk only to a mouse that can use what is in
+			// it and gets there before the trap is armed again.
+			goal, loot = "bag", map[cell]bool{}
+			for c := range bags {
+				t, trap := w.Traps[c]
+				if wants(mo, seen.holds[c]) && !mg.hazard[c] && (!trap ||
+					manhattan(from, c) <=
+						speed*(t.FiredTurn+trapRest-s.TurnNo)) {
+					loot[c] = true
+				}
+			}
+			path = reach(loot, bagDetour)
+			if path != nil {
+				end := path[len(path)-1]
+				if t, ok := w.Traps[end]; ok && len(path) >
+					speed*(t.FiredTurn+trapRest-s.TurnNo) {
+					path = nil
+				} else {
+					delete(bags, end)
+				}
+			}
 		}
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
@@ -736,39 +756,77 @@ func frontier(g grid, f field, leader cell, r int, taken []cell) map[cell]bool {
 // frail is a mouse the next hatch kills.
 func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }
 
-// seen remembers, for one round, the coins and bags our mice have seen and
-// the bags they have stood on: sight is the forward half only, so loot a
-// mouse has turned from drops out of the game state.
+// trapRest is how many turns after it fired a hatch or teleport is armed
+// again (model.StationaryTrap.Active).
+const trapRest = 5
+
+// seen remembers, for one round, the coins and bags our mice have seen,
+// what the bags hold where we know it, and the bags they have emptied:
+// sight is the forward half only, so loot a mouse has turned from drops
+// out of the game state.
 var seen struct {
 	round       string
 	coins, bags map[cell]bool
+	holds       map[cell]game.DtoLootBag
 	opened      map[cell]bool
+	mice        map[string]game.DtoMouse // alive last turn
 }
 
 // remembered are the coins and the bags worth a visit, those in sight and
 // those seen earlier. D2: from afar a bag shows only its position, and it
 // may be a belt, boots or a dead mouse's coins. A mouse standing on one
-// has taken what it can carry, so that bag is done. A coin is forgotten
-// once a mouse of ours stands on its cell: taken, or gone before.
+// has taken what it can carry and sees what is left. D21: a mouse of ours
+// that dies leaves what it carried in a bag where it fell. A coin is
+// forgotten once a mouse of ours stands on its cell: taken, or gone before.
 func remembered(s *game.State) (coins, bags map[cell]bool) {
 	if seen.round != s.RoundId {
 		seen.round = s.RoundId
 		seen.coins, seen.bags = map[cell]bool{}, map[cell]bool{}
+		seen.holds = map[cell]game.DtoLootBag{}
 		seen.opened = map[cell]bool{}
+		seen.mice = map[string]game.DtoMouse{}
 	}
-	for _, mo := range s.Mice {
-		if len(mo.Position) == 2 {
-			seen.opened[cell(mo.Position)] = true
-			delete(seen.coins, cell(mo.Position))
-		}
-	}
-	for _, c := range s.Coins {
-		seen.coins[cell{c[0], c[1]}] = true
-	}
+	listed := map[cell]game.DtoLootBag{}
 	for _, b := range s.Bags {
 		if len(b.Position) == 2 {
+			listed[cell(b.Position)] = b
 			seen.bags[cell(b.Position)] = true
+			if !empty(b) {
+				seen.holds[cell(b.Position)] = b
+			}
 		}
+	}
+	alive := map[string]game.DtoMouse{}
+	for _, mo := range s.Mice {
+		if len(mo.Position) != 2 || mo.Hp <= 0 {
+			continue
+		}
+		alive[mo.Id] = mo
+		at := cell(mo.Position)
+		delete(seen.coins, at)
+		if empty(listed[at]) {
+			seen.opened[at] = true
+			delete(seen.holds, at)
+		}
+	}
+	for _, r := range s.Moves {
+		mo, was := seen.mice[r.MouseId]
+		_, is := alive[r.MouseId]
+		if !was || is || len(r.Position) != 2 || r.Reason == "recalled" ||
+			game.InExit(r.Position, s.Size...) {
+			continue
+		}
+		body := game.DtoLootBag{Coins: mo.Pocket.Coins,
+			Cheese: mo.Pocket.Cheese, Armor: mo.Equipment.Armor,
+			Belt: mo.Equipment.Belt, Boots: mo.Equipment.Boots}
+		if at := cell(r.Position); !empty(body) {
+			seen.bags[at], seen.holds[at] = true, body
+			delete(seen.opened, at)
+		}
+	}
+	seen.mice = alive
+	for _, c := range s.Coins {
+		seen.coins[cell{c[0], c[1]}] = true
 	}
 	coins, bags = maps.Clone(seen.coins), map[cell]bool{}
 	for c := range seen.bags {
@@ -777,6 +835,22 @@ func remembered(s *game.State) (coins, bags map[cell]bool) {
 		}
 	}
 	return coins, bags
+}
+
+// empty is a bag that shows nothing in it: an emptied one, or one seen
+// from afar.
+func empty(b game.DtoLootBag) bool {
+	return b.Coins+b.Cheese+b.Armor+b.Belt+b.Boots == 0
+}
+
+// wants is whether mo can use something of what the bag holds; a bag
+// that shows nothing may hold anything.
+func wants(mo game.DtoMouse, b game.DtoLootBag) bool {
+	e := mo.Equipment
+	return empty(b) ||
+		b.Coins > 0 && mo.Pocket.Coins < coinCapacity+beltBonus*e.Belt ||
+		b.Cheese > 0 && mo.Pocket.Cheese < cheeseCapacity+beltBonus*e.Belt ||
+		b.Armor > e.Armor || b.Belt > e.Belt || b.Boots > e.Boots
 }
 
 // trail remembers, for one round, the last turn our mice walked each cell.

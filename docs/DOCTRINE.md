@@ -137,6 +137,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess; not yet tried on the server.
 - Served by: `frontierPath` in `bot/planner`, switched on by `frontier` (the margin) in the `frontier` preset.
 
+**D21. Come back for a mate's body when it pays.** A mouse of ours that dies leaves what it carried in a bag on the cell where it fell, usually the hatch that killed it. A mouse that can use something in it (room for its coins or cheese, or gear it lacks) comes back for it, up to `bagDetour` off its way. A hatch rests 4 turns after it fires, so only a mouse that gets there in that time goes.
+
+- Evidence: the 8 newest recordings on 2026-12-12 (round 18520 and those before): of 10 mice of ours that died carrying something, 7 showed a bag on the cell of their last move result within 6 turns, and no bag was seen elsewhere for the other 3; 8 of the 10 died with reason `trap`.
+- Status: guess; not yet tried on the server.
+- Served by: `remembered` and `wants` in `bot/planner`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.
