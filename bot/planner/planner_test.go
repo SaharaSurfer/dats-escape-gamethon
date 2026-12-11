@@ -465,3 +465,23 @@ func TestFrailMouseStillLeadsFarFromTheOthers(t *testing.T) {
 		t.Fatalf("b path %v, want it to walk to a", b)
 	}
 }
+
+func TestLeavesUnseenPillarCellsOnceTheMazeShowsThem(t *testing.T) {
+	// The cells between four rooms are walls. The exit lies south-east of
+	// a mouse in the passage at [301,300], which is walled to the east.
+	// South of it [301,301] is such a cell and unseen: with 20 of them
+	// seen as walls elsewhere, the mouse goes round through the room to
+	// its west.
+	walls := "[302,300],[302,299]"
+	for i := range 20 {
+		walls += fmt.Sprintf(",[%d,201]", 201+4*i)
+	}
+	got := plan(t, `{"roundId":"r35","turnNo":1,"mice":[
+		{"id":"a","position":[301,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"walls":[`+walls+`]}`)
+	a := got["a"]
+	if len(a) == 0 || a[0][0] != 300 || a[0][1] != 300 {
+		t.Fatalf("path %v, want a first step west to [300,300]", a)
+	}
+}

@@ -82,7 +82,8 @@ func Plan(
 	s := &w.State
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
-	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain)}
+	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
+		pillars: pillars(w.Terrain)}
 	// D13: a carrier pays extra for a cell no mouse has walked, since only
 	// such a cell can hide a hatch that never fired. The paths its empty
 	// teammates plan this turn count as walked: they go first.
@@ -440,6 +441,9 @@ type grid struct {
 	// shut holds the unseen cells that are almost surely walls: unlikely
 	// is the extra price of each.
 	shut map[cell]bool
+	// pillars says the unseen cells between four rooms are almost surely
+	// walls too, at the same price.
+	pillars bool
 }
 
 // cost is the price of standing on c on the way to a goal.
@@ -448,7 +452,8 @@ func (g grid) cost(c cell) int {
 	if g.trail[c] {
 		price += retread
 	}
-	if g.shut[c] {
+	if g.shut[c] || g.pillars && g.terrain[c] == model.Unknown &&
+		!roomLine(c[0]) && !roomLine(c[1]) {
 		price += unlikely
 	}
 	if g.untested == 0 || g.walked[c] {
@@ -526,6 +531,27 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 	}
 	return s
 }
+
+// pillars reports that the cells between four rooms, where neither
+// coordinate lies on a room line, are walls: 473 of the 517 such cells the
+// squad headed for were (ModelZone, rounds to 18515-c97240). It is false
+// until pillarProof of them are seen as walls, and when over an eighth of
+// the seen ones are open.
+func pillars(terrain map[cell]model.Terrain) bool {
+	walls, open := 0, 0
+	for c, t := range terrain {
+		switch {
+		case roomLine(c[0]) || roomLine(c[1]):
+		case t == model.Wall:
+			walls++
+		case t != model.Unknown:
+			open++
+		}
+	}
+	return walls >= pillarProof && open*7 <= walls
+}
+
+const pillarProof = 20
 
 // jammed reports that last turn no mouse made a step and one was stopped
 // by a tie for a cell. The server cuts each path at a wall or a spawn room
