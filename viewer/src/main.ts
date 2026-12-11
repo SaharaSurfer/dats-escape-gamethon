@@ -38,8 +38,9 @@ function show(): void {
     `preset ${t.preset} (set by ${t.presetBy})`,
     `fetch ${t.fetchMs} ms  plan ${t.planMs} ms  send ${t.sendMs} ms`,
     `reply ${JSON.stringify(t.reply)}`,
-    `debug ${JSON.stringify(t.debug)}`,
   ].join("\n");
+  const d = t.debug as { note?: string } | null;
+  $("debug").textContent = d?.note ?? "";
   for (const b of document.querySelectorAll<HTMLButtonElement>(
     "#presets button",
   )) {

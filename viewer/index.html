@@ -41,6 +41,11 @@
         gap: 8px;
         padding: 6px;
       }
+      #side {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
       pre {
         margin: 0;
         max-width: 360px;
@@ -68,7 +73,10 @@
     </header>
     <main>
       <canvas id="map" width="800" height="800"></canvas>
-      <pre id="info"></pre>
+      <div id="side">
+        <pre id="info"></pre>
+        <pre id="debug"></pre>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

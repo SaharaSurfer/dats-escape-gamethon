@@ -1,8 +1,10 @@
 // The offline fixture: a two-turn sample round shaped exactly like the wire
 // types, with values taken from contracts/openapi.yml's examples (roundId
-// "7-3f9a1c", the wall-truncated move of the rules' API section) and laid
-// out as the two ring corridors the rules describe. The middle of the map
-// is left unseen on purpose: the state never says where the exit is.
+// "7-3f9a1c") and laid out as the two ring corridors the rules describe. The
+// middle of the map is left unseen on purpose: the state never says where
+// the exit is. Turn 125 carries the planner's note in bot/planner's format:
+// four mice claim the four visible coins in id order, the rest head for the
+// guessed exit.
 import type { Header, Line, Turn } from "./contracts.gen";
 import type { components } from "./game.gen";
 
@@ -21,9 +23,9 @@ const MAP = [
   "#..#####.#####..#",
   "#..#..##.##..#..#",
   "#..#..##.##..#..#",
-  "#..#.##   ##..#.#",
+  "#..#..#   #..#..#",
   "#......   ......#",
-  "#..#.##   ##..#.#",
+  "#..#..#   #..#..#",
   "#..#..##.##..#..#",
   "#..#..##.##..#..#",
   "#..#####.#####..#",
@@ -115,6 +117,7 @@ const stateA: State = {
   enemy: enemyA,
   coins: [
     [...at(2, 2), 3],
+    [...at(8, 1), 1],
     [...at(8, 5), 1],
     [...at(12, 8), 2],
   ],
@@ -123,83 +126,105 @@ const stateA: State = {
     [...at(13, 12), 1],
   ],
   bags: [{ position: at(10, 12), coins: 2, cheese: 1, boots: 1 }],
-  boots: [at(8, 13)],
+  boots: [at(15, 12)],
   belts: [at(10, 2)],
   armors: [at(4, 8)],
   caps: [at(10, 1)],
-  traps: [{ type: "ball", position: at(6, 1), facing: "left", active: true }],
+  traps: [{ type: "ball", position: at(10, 13), facing: "left", active: true }],
 };
 
-// The squad's command for turn 125, in the shape of the spec's
-// command.Player example: mouse-2's path runs into a wall, mouse-8 steps
-// onto a hidden hatch.
+// The squad's command for turn 125: the coin run of the planner's coin-to-
+// exit story. mouse-8 steps onto a hidden hatch; the exit cells in the note
+// are the planner's guess (OQ2), not a state fact.
 const command: components["schemas"]["command.Player"] = {
   roundId: "7-3f9a1c",
   turnNo: 125,
   mice: [
-    { id: "mouse-2", path: [at(6, 1), at(7, 1), at(7, 0)] },
-    { id: "mouse-5", path: [at(14, 8), at(14, 9)] },
+    { id: "mouse-1", path: [at(2, 1), at(2, 2)] },
+    { id: "mouse-2", path: [at(6, 1), at(7, 1), at(8, 1)] },
+    { id: "mouse-3", path: [at(8, 1), at(8, 2), at(8, 3), at(8, 4), at(8, 5)] },
+    {
+      id: "mouse-4",
+      path: [at(14, 4), at(14, 5), at(14, 6), at(14, 7), at(14, 8)],
+    },
+    {
+      id: "mouse-5",
+      path: [at(14, 8), at(14, 9), at(14, 10), at(14, 11), at(14, 12)],
+    },
+    {
+      id: "mouse-6",
+      path: [at(14, 10), at(14, 9), at(14, 8), at(14, 7), at(13, 7)],
+    },
+    { id: "mouse-7", path: [at(4, 7), at(3, 7), at(2, 7)] },
     { id: "mouse-8", path: [at(5, 4)] },
-    { id: "mouse-9", path: [at(11, 5)] },
+    { id: "mouse-9", path: [at(11, 5), at(11, 6), at(11, 7), at(10, 7)] },
+    { id: "mouse-10", path: [at(5, 12)] },
   ],
 };
+
+const note = [
+  "mouse-1: coin [182,46] via [182,46]",
+  "mouse-2: coin [188,45] via [188,45]",
+  "mouse-3: coin [188,49] via [188,49]",
+  "mouse-4: coin [192,52] via [194,52]",
+  "mouse-5: exit [189,51] via [194,56]",
+  "mouse-6: exit [189,51] via [193,51]",
+  "mouse-7: exit [189,51] via [182,51]",
+  "mouse-8: exit [189,51] via [185,48]",
+  "mouse-9: exit [189,51] via [190,51]",
+  "mouse-10: exit [189,51] via [185,56]",
+].join("\n");
 
 const squadB: Mouse[] = squadA.map((m) => ({ ...m }));
 const moved = (id: number, x: number, y: number, extra: Mouse) =>
   Object.assign(squadB[id - 1], extra, { position: at(x, y) });
-moved(2, 7, 1, { facing: "right" });
-moved(5, 14, 9, { facing: "down" });
+moved(1, 2, 2, { facing: "down", pocket: { coins: 3 } });
+moved(2, 8, 1, { facing: "right", pocket: { coins: 4, cheese: 1 } });
+moved(3, 8, 5, { facing: "down", pocket: { coins: 1 } });
+moved(4, 14, 8, { facing: "down" });
+moved(5, 14, 12, { facing: "down" });
+moved(6, 13, 7, { facing: "left" });
+moved(7, 2, 7, { facing: "left" });
 moved(8, 5, 4, { facing: "right", hp: 50 });
-moved(9, 11, 5, { facing: "down" });
+moved(9, 10, 7, { facing: "left" });
+moved(10, 5, 12, { facing: "left" });
+
+const moveOf = (
+  id: number,
+  requested: number,
+  x: number,
+  y: number,
+  facing: string,
+  extra: components["schemas"]["dto.MoveResult"] = {},
+): components["schemas"]["dto.MoveResult"] => ({
+  mouseId: `mouse-${id}`,
+  action: "move",
+  requested,
+  steps: requested,
+  completed: true,
+  position: at(x, y),
+  facing,
+  alive: true,
+  ...extra,
+});
 
 const stateB: State = {
   ...stateA,
   turnNo: 126,
   nextTurnIn: 0.9,
   mice: squadB,
+  coins: [[...at(12, 8), 2]],
   moves: [
-    {
-      mouseId: "mouse-2",
-      action: "move",
-      requested: 3,
-      steps: 2,
-      completed: false,
-      reason: "wall",
-      position: at(7, 1),
-      facing: "right",
-      alive: true,
-    },
-    {
-      mouseId: "mouse-5",
-      action: "move",
-      requested: 2,
-      steps: 2,
-      completed: true,
-      position: at(14, 9),
-      facing: "down",
-      alive: true,
-    },
-    {
-      mouseId: "mouse-8",
-      action: "move",
-      requested: 1,
-      steps: 1,
-      completed: false,
-      reason: "trap",
-      position: at(5, 4),
-      facing: "right",
-      alive: true,
-    },
-    {
-      mouseId: "mouse-9",
-      action: "move",
-      requested: 1,
-      steps: 1,
-      completed: true,
-      position: at(11, 5),
-      facing: "down",
-      alive: true,
-    },
+    moveOf(1, 2, 2, 2, "down"),
+    moveOf(2, 3, 8, 1, "right"),
+    moveOf(3, 5, 8, 5, "down"),
+    moveOf(4, 5, 14, 8, "down"),
+    moveOf(5, 5, 14, 12, "down"),
+    moveOf(6, 5, 13, 7, "left"),
+    moveOf(7, 3, 2, 7, "left"),
+    moveOf(8, 1, 5, 4, "right", { completed: false, reason: "trap" }),
+    moveOf(9, 4, 10, 7, "left"),
+    moveOf(10, 1, 5, 12, "left"),
   ],
   trapEvents: [{ mouseId: "mouse-8", position: at(5, 4), type: "hatch" }],
 };
@@ -217,7 +242,7 @@ function turn(n: number, state: State): Turn {
     state,
     moves: n === 125 ? command : null,
     reply: n === 125 ? { code: 0, errors: [] } : null,
-    debug: null,
+    debug: n === 125 ? { note } : null,
     preset: "sample",
     presetBy: "fixture",
     fetchMs: 42,
