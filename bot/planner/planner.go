@@ -223,9 +223,13 @@ func Plan(
 	})
 	alone := jammed(s)
 	if alone {
-		// The others stand this turn, so the one mover ends off them.
+		// The others stand this turn, so the one mover ends off them and
+		// walks round them: a path cut short on a standing mate loses
+		// every step again. In round 18522-7a4240, turns 360-481, the
+		// leader behind a mate sent one such path for 122 turns.
 		for _, mo := range live {
-			ends[cell(mo.Position)] = true
+			c := cell(mo.Position)
+			ends[c], g.hazard[c], still[c] = true, true, true
 		}
 	}
 	for i, mo := range live {
@@ -233,6 +237,17 @@ func Plan(
 		if alone && len(moves.Mice) > 0 {
 			fmt.Fprintf(&note, "%s: hold at %s after a jam\n", mo.Id, str(from))
 			continue
+		}
+		if alone {
+			// A mouse with no way round its mates leaves the move to
+			// the next one.
+			if i > 0 {
+				last := cell(live[i-1].Position)
+				g.hazard[last], still[last] = true, true
+			}
+			delete(g.hazard, from)
+			delete(still, from)
+			clear(exitFields)
 		}
 		col := column[i]
 		isLeader := i == head[col]

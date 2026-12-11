@@ -947,3 +947,26 @@ func TestWalksToAWaypointUntilItArrives(t *testing.T) {
 		t.Fatalf("debug %+v: want the other round's order dropped", debug)
 	}
 }
+
+func TestLoneMoverWalksRoundItsMates(t *testing.T) {
+	// Round 18522-7a4240, turns 360-481: after a jam the leader a moved
+	// alone through its mate b, standing one cell ahead. The server cut
+	// the path at a wall it had not shown, the cell left was b's, and a
+	// lost every step again for 122 turns. It walks round b instead.
+	got := plan(t, `{"roundId":"r65","turnNo":2,"mice":[
+		{"id":"a","position":[450,300],"hp":100,"speed":5},
+		{"id":"b","position":[450,301],"hp":100,"speed":5}],
+		"moves":[
+		{"mouseId":"a","action":"move","requested":5,"steps":0,
+			"reason":"collision","alive":true,"position":[450,300]},
+		{"mouseId":"b","action":"move","requested":5,"steps":0,
+			"reason":"collision","alive":true,"position":[450,301]}]}`)
+	if len(got["a"]) == 0 || len(got["b"]) != 0 {
+		t.Fatalf("paths %v, want only the leader a to move", got)
+	}
+	for _, c := range got["a"] {
+		if c[0] == 450 && c[1] == 301 {
+			t.Fatalf("path %v crosses the standing mate", got["a"])
+		}
+	}
+}
