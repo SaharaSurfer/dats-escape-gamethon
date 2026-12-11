@@ -1,0 +1,19 @@
+# First full D17 squad in test round 18511-3736ab
+
+Five mice spawned in arena frame 722. The last died in 859. Every result frame is present. File keys below expand to `test-20261211-<key>-18511-3736ab.jsonl`. File 163719 covers cohort frames 722–823 at `2456849`; 164307 covers 824–825 and 164310 covers 826–859 at `9fff343` (combat update). The earlier seven-coin mouse died alone to a ball in 163719/717 and belongs to the preceding squad.
+
+| Measure                               | Observed result                                                                                                                                                                                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coins picked up / delivered / lost    | 2 / 0 / 2. One mouse carried both.                                                                                                                                                                                                                  |
+| Cargo lost on a first entry           | 2 coins at (428,68), 164310/859. No earlier confirmed own movement through that cell or own mouse position there in the recorded round prefix. Frames 250–268 are missing before this squad.                                                        |
+| Closest loaded position               | (443,104) at 163719/823, at least 349 cardinal steps from the exit zone.                                                                                                                                                                            |
+| Waits or blocked plans                | 5 of 336 mouse decisions, including 2 of 81 loaded decisions. Four deliberate heals are counted separately.                                                                                                                                         |
+| Extra waits on identical observations | Replaying the pre-D17 planner at 46f4ca4 with recorded commands feeding the world also gave 5 waits. One decision became a wait and another ceased to be a wait, both for empty mice. This compares command choices, not alternative future states. |
+
+## Leadership evidence
+
+At 163719/778, leader `116de3` carried one coin at (425,55). Its teammate `30010c` was empty at (428,48); both had 100 HP. This is a replay case where least-cargo leadership could change the order. The empty teammate died in 163719/817. At 164310/858 the leader was alone with two coins and 50 HP. The following frame reports a fatal trap at (428,68) with no matching ball event, consistent with a hatch. Changing leaders at the time of this death was impossible. This squad had **zero loaded follower decisions**, so it provides no test of loaded follower survival.
+
+Following the leader's destination does not ensure the paths coincide. At 163719/733–734 the leader crossed x=447…444 on y=28 while its follower crossed those x coordinates on y=27. Both paths completed. Of 123 completed or partially executed follow actions that changed a surviving mouse's cell, 87 ended on the leader's confirmed movement prefix for that turn. Endpoint overlap alone says nothing about the earlier cells in the follower's path.
+
+**Decision for BotZone:** replay frame 778 with least carried cargo first, breaking ties by the existing ID order. In a live comparison, log how often a loaded leader has an empty teammate available and how many carried coins reach the exit. A single squad with one carrier gives no estimate of the scoring improvement.
