@@ -80,10 +80,19 @@ export interface Control {
  * within 6 cells, 10 turns after the first arrives, when no mice remain,
  * or when the bot knows no way there. A new waypoint replaces the old one.
  * The bot shows the standing order as `waypoint` in its debug output.
+ * Mice names the mice that obey, by id; with none named the whole squad
+ * does. The bot walks the squad as two teams at most, each by its own
+ * order: named mice that are neither a team nor the whole squad become the
+ * second team, the others the first. A new waypoint replaces the old one
+ * only for the team it is for; given again to that team it cancels the
+ * order. The bot shows each standing order with its mice as `orders` in
+ * its debug output (an empty list when none stands) and the teams as
+ * `teams`.
  */
 export interface Waypoint {
   round: string;
   position: number /* int */[];
+  mice?: string[];
   by: string;
 }
 /**

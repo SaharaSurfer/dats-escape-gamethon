@@ -35,13 +35,25 @@ func LoadPresets(path string) (map[string]Preset, error) {
 type Debug struct {
 	Note string `json:"note"`
 	// Waypoint is where our human has sent the squad, while it walks
-	// there.
+	// there: the first of Orders.
 	Waypoint []int `json:"waypoint,omitempty"`
+	// Orders are the orders the mice walk by this turn, empty when none
+	// stands.
+	Orders []Order `json:"orders"`
+	// Teams is each live mouse's team, 0 or 1, while the squad walks as
+	// two (D33).
+	Teams map[string]int `json:"teams,omitempty"`
 	// Shut are the unseen cells the planner takes for walls (see shut),
 	// those beside seen floor, for the viewer to draw apart from the walls we saw.
 	Shut [][2]int `json:"shut,omitempty"`
 	// Frontier is the frontier the first leader walks to this turn.
 	Frontier *Frontier `json:"frontier,omitempty"`
+}
+
+// Order is a waypoint order and the live mice that walk by it.
+type Order struct {
+	Position [2]int   `json:"position"`
+	Mice     []string `json:"mice"`
 }
 
 // Frontier is a leader's choice of frontier, for the viewer: the seen
@@ -111,13 +123,39 @@ func Plan(
 	// A waypoint from the viewer stands in for the exit until the squad
 	// arrives there, over every preset: the mice walk there round walls
 	// and hazards, and neither fight nor pick up loot.
-	dest, destReach, destName := exit, game.ExitRadius, "exit"
-	var debug Debug
-	at, marching, thrown := ordered(w, live, &note)
-	if marching {
-		dest, destReach, destName = at, 0, "waypoint"
-		debug.Waypoint = at[:]
+	// D33: each team walks by its own order.
+	dest := [2]cell{exit, exit}
+	destReach := [2]int{game.ExitRadius, game.ExitRadius}
+	destName := [2]string{"exit", "exit"}
+	debug := Debug{Orders: []Order{}}
+	team, march := ordered(w, live, int(p["split"]), &note)
+	if team != nil {
+		debug.Teams = map[string]int{}
 	}
+	for t, m := range march {
+		if !m.on {
+			continue
+		}
+		dest[t], destReach[t], destName[t] = m.at, 0, "waypoint"
+		o := Order{Position: m.at, Mice: []string{}}
+		for _, mo := range live {
+			if team[mo.Id] == t {
+				o.Mice = append(o.Mice, mo.Id)
+			}
+		}
+		if team != nil || t == 0 {
+			debug.Orders = append(debug.Orders, o)
+		}
+		if debug.Waypoint == nil {
+			debug.Waypoint = m.at[:]
+		}
+	}
+	for _, mo := range live {
+		if team != nil {
+			debug.Teams[mo.Id] = team[mo.Id]
+		}
+	}
+	marching := march[0].on || march[1].on
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
@@ -135,7 +173,12 @@ func Plan(
 		careful.walked = map[cell]bool{}
 	}
 	careful.untested = int(p["untested"])
-	exitFields := map[int]*field{} // by the price of an untested cell
+	// By where it leads and the price of an untested cell.
+	type fieldKey struct {
+		dest     cell
+		untested int
+	}
+	exitFields := map[fieldKey]*field{}
 	recent := recentTrail(w)
 	// The way to the exit avoids only the hazards that stay put: a ball's
 	// sweep moves each turn and would swing the way from one corridor to
@@ -175,9 +218,11 @@ func Plan(
 		t, ok := w.Traps[c]
 		return ok && t.Active(s.TurnNo+1)
 	}
-	if thrown != nil && !sweep[dest] {
-		delete(g.hazard, dest)
-		delete(still, dest)
+	for t, m := range march {
+		if m.thrown != nil && !sweep[dest[t]] {
+			delete(g.hazard, dest[t])
+			delete(still, dest[t])
+		}
 	}
 	// D27: a squad that gets no nearer the exit tries a teleport.
 	stuck := stalled(s, live, marching, int(p["stuck"])) && !marching
@@ -192,8 +237,8 @@ func Plan(
 		gate, leftBehind = gates(w, known, func() *field {
 			eg := careful // the field most mice use this turn
 			eg.hazard, eg.trail = still, recent
-			f := newField(eg, dest, destReach)
-			exitFields[eg.untested] = &f
+			f := newField(eg, dest[0], destReach[0])
+			exitFields[fieldKey{dest[0], eg.untested}] = &f
 			return &f
 		}, live)
 		if marching {
@@ -212,7 +257,6 @@ func Plan(
 	if relieved == nil {
 		relieved = map[string]bool{}
 	}
-	team := split(s.RoundId, live, int(p["split"])) // D33
 	for _, a := range live {
 		for _, b := range live {
 			if team[a.Id] == team[b.Id] && fitter(b, a) > 0 &&
@@ -297,7 +341,7 @@ func Plan(
 			if at == lead {
 				continue
 			}
-			if marching {
+			if dest := dest[column[i+1]]; march[column[i+1]].on {
 				way := nearest(known, at, to, regroupSearchNodes)
 				there := nearest(known, at, map[cell]bool{dest: true},
 					regroupSearchNodes)
@@ -361,6 +405,8 @@ func Plan(
 			clear(exitFields)
 		}
 		col := column[i]
+		dest, destReach, destName := dest[col], destReach[col], destName[col]
+		marching, thrown := march[col].on, march[col].thrown
 		isLeader := i == head[col]
 		leader := led[col]
 		behind := straggle[col]
@@ -396,13 +442,14 @@ func Plan(
 			speed = baseSpeed
 		}
 		toExit := func() *field {
-			if exitFields[mg.untested] == nil {
+			key := fieldKey{dest, mg.untested}
+			if exitFields[key] == nil {
 				eg := mg
 				eg.hazard, eg.trail = still, recent
 				f := newField(eg, dest, destReach)
-				exitFields[mg.untested] = &f
+				exitFields[key] = &f
 			}
-			return exitFields[mg.untested]
+			return exitFields[key]
 		}
 		var path []cell
 		var loot map[cell]bool
@@ -461,7 +508,7 @@ func Plan(
 			if _, _, via := byFrontier(); via == from {
 				jump = map[cell]bool{from: true}
 			}
-		case stuck && isLeader: // D27
+		case stuck && isLeader && !marching: // D27
 			jump = teleports(w)
 			jg, walk = through(mg, jump, sweep), stuckWalk
 		}
@@ -661,7 +708,8 @@ func Plan(
 		} else if path == nil {
 			goal, end = destName, dest
 			if isLeader && dest != exit && toExit().distance(from) < 0 {
-				dropWaypoint(&note, dest, "dropped: no known way there")
+				dropWaypoint(&note, team[mo.Id], team == nil,
+					"dropped: no known way there")
 			}
 			// An order is walked over floor we know when a way there is
 			// known, up to a sweep that lies across it: the field takes

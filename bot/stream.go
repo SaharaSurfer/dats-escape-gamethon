@@ -138,7 +138,7 @@ func readControls(
 			log.Printf("recall asked by %s", r.By)
 		}
 		if wp := m.Waypoint; wp != nil {
-			planner.SetWaypoint(wp.Round, wp.Position)
+			planner.SetWaypoint(wp.Round, wp.Position, wp.Mice)
 			log.Printf("waypoint %v set by %s", wp.Position, wp.By)
 		}
 	}

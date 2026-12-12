@@ -942,7 +942,7 @@ func TestWalksToAWaypointUntilItArrives(t *testing.T) {
 		}
 		return Plan(w, nil, 100*time.Millisecond)
 	}
-	SetWaypoint("r64", cell{290, 300})
+	SetWaypoint("r64", cell{290, 300}, nil)
 	moves, debug := step("r64", 300)
 	if p := moves.Mice[0].Path; len(p) != 5 || p[4][0] != 295 ||
 		len(debug.Waypoint) != 2 || debug.Waypoint[0] != 290 {
@@ -953,24 +953,24 @@ func TestWalksToAWaypointUntilItArrives(t *testing.T) {
 		!strings.Contains(debug.Note, "waypoint [290,300] reached") {
 		t.Fatalf("path %v, debug %+v: want the way to the exit", p, debug)
 	}
-	SetWaypoint("r64", cell{290, 300})
+	SetWaypoint("r64", cell{290, 300}, nil)
 	if _, debug = step("r65", 300); debug.Waypoint != nil ||
 		!strings.Contains(debug.Note, "dropped") {
 		t.Fatalf("debug %+v: want the other round's order dropped", debug)
 	}
 	// The standing order given again is cancelled; a third click orders.
-	SetWaypoint("r65", cell{290, 300})
-	SetWaypoint("r65", cell{290, 300})
+	SetWaypoint("r65", cell{290, 300}, nil)
+	SetWaypoint("r65", cell{290, 300}, nil)
 	if _, debug = step("r65", 300); debug.Waypoint != nil ||
 		!strings.Contains(debug.Note, "waypoint [290,300] cancelled") {
 		t.Fatalf("debug %+v: want the order cancelled", debug)
 	}
-	SetWaypoint("r65", cell{290, 300})
+	SetWaypoint("r65", cell{290, 300}, nil)
 	if _, debug = step("r65", 300); len(debug.Waypoint) != 2 ||
 		strings.Contains(debug.Note, "cancelled") {
 		t.Fatalf("debug %+v: want the order standing again", debug)
 	}
-	SetWaypoint("r65", cell{290, 300})
+	SetWaypoint("r65", cell{290, 300}, nil)
 }
 
 func TestLoneMoverWalksRoundItsMates(t *testing.T) {
@@ -1010,9 +1010,9 @@ func TestAWaypointOverridesPresetAndLootButNotHealing(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		SetWaypoint("r66", cell{290, 300})
+		SetWaypoint("r66", cell{290, 300}, nil)
 		moves, _ := Plan(w, p, 100*time.Millisecond)
-		SetWaypoint("", cell{})
+		SetWaypoint("", cell{}, nil)
 		if _, debug := Plan(w, p, 100*time.Millisecond); !strings.Contains(
 			debug.Note, "waypoint [0,0] dropped") {
 			t.Fatalf("preset %v: note %q, want the dropped order named",
@@ -1178,9 +1178,9 @@ func TestSplitMemberWalksToTheWaypointItself(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		SetWaypoint("r71", cell{306, 310})
+		SetWaypoint("r71", cell{306, 310}, nil)
 		moves, _ := Plan(w, nil, 100*time.Millisecond)
-		SetWaypoint("", cell{})
+		SetWaypoint("", cell{}, nil)
 		if len(moves.Mice) != 2 {
 			t.Fatalf("split %v: moves %+v, want two", tc.split, moves.Mice)
 		}
@@ -1422,9 +1422,9 @@ func TestAnOrderIsWalkedOverKnownFloor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	SetWaypoint("r73", cell{300, 304})
+	SetWaypoint("r73", cell{300, 304}, nil)
 	moves, d := Plan(w, nil, 100*time.Millisecond)
-	SetWaypoint("", cell{})
+	SetWaypoint("", cell{}, nil)
 	if len(moves.Mice) != 2 {
 		t.Fatalf("moves %+v, want two; note %q", moves.Mice, d.Note)
 	}

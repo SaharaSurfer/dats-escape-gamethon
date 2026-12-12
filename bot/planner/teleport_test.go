@@ -48,7 +48,7 @@ func TestOrderThroughATeleport(t *testing.T) {
 	step(1, "[302,300]", "[298,300]", "", nil)
 	w.RecordMoves(game.Moves{RoundId: "r90", TurnNo: 1,
 		Mice: []game.CommandMouse{{Id: "a", Path: [][]int{{303, 300}}}}})
-	SetWaypoint("r90", cell{303, 300})
+	SetWaypoint("r90", cell{303, 300}, nil)
 	step(2, "[306,300]", "[298,300]", throwA, nil)
 	moves, debug := step(10, "[306,300]", "[300,300]", "", nil)
 	paths := map[string][][]int{}
@@ -89,7 +89,7 @@ func TestOrderThroughATeleport(t *testing.T) {
 		t.Fatalf("debug %+v: want b sent to the teleport", debug)
 	}
 	// The order given again is cancelled.
-	SetWaypoint("r90", cell{303, 300})
+	SetWaypoint("r90", cell{303, 300}, nil)
 	_, debug = step(14, "[306,300]", "[298,300]", "", nil)
 	if debug.Waypoint != nil || !strings.Contains(debug.Note,
 		"waypoint [303,300] cancelled by our human") {

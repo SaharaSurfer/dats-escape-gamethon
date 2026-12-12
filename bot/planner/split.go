@@ -28,14 +28,17 @@ var teams struct {
 }
 
 // split is each live mouse's team, 0 or 1, or nil when the squad walks as
-// one: no split is set, or one team has no mouse left. A new squad is
-// split by ID: the first mice make team 0.
-func split(round string, live []game.DtoMouse, first int) map[string]int {
+// one: no split is set and no order forced one, or one team has no mouse
+// left. A new squad is split by ID: the first mice make team 0. With no
+// split set a new mouse joins team 0.
+func split(round string, live []game.DtoMouse, first int,
+	forced bool) map[string]int {
 	if teams.round != round {
 		teams.round, teams.of = round, map[string]int{}
 		teams.turn = [2]int{}
 	}
-	if first <= 0 {
+	if first <= 0 && !forced {
+		clear(teams.of)
 		return nil
 	}
 	var fresh []string
@@ -50,7 +53,7 @@ func split(round string, live []game.DtoMouse, first int) map[string]int {
 	slices.SortFunc(fresh, strings.Compare)
 	for _, id := range fresh {
 		t := 1
-		if size[0] < first {
+		if first <= 0 || size[0] < first {
 			t = 0
 		}
 		teams.of[id] = t
@@ -60,6 +63,46 @@ func split(round string, live []game.DtoMouse, first int) map[string]int {
 		return nil
 	}
 	return teams.of
+}
+
+// form makes the named mice the second team and the other live mice
+// the first: an order named mice that were no team.
+func form(live []game.DtoMouse, named map[string]bool) map[string]int {
+	for _, mo := range live {
+		teams.of[mo.Id] = 0
+		if named[mo.Id] {
+			teams.of[mo.Id] = 1
+		}
+	}
+	return teams.of
+}
+
+// teamOf is the team the named mice are, if they are all of one team's
+// live mice and no others.
+func teamOf(team map[string]int, live []game.DtoMouse,
+	named map[string]bool) (int, bool) {
+	var size, in [2]int
+	for _, mo := range live {
+		size[team[mo.Id]]++
+		if named[mo.Id] {
+			in[team[mo.Id]]++
+		}
+	}
+	for t := range size {
+		if team != nil && in[t] == size[t] && in[1-t] == 0 {
+			return t, true
+		}
+	}
+	return 0, false
+}
+
+// flip swaps the two teams' names.
+func flip() {
+	for id, t := range teams.of {
+		teams.of[id] = 1 - t
+	}
+	teams.aim[0], teams.aim[1] = teams.aim[1], teams.aim[0]
+	teams.turn[0], teams.turn[1] = teams.turn[1], teams.turn[0]
 }
 
 // heading records the unseen cell team's leader heads for on turn.
