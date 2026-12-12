@@ -1068,6 +1068,31 @@ func TestMostGearedMouseLeads(t *testing.T) {
 	}
 }
 
+func TestMouseTheNextHatchKillsLeadsNoOne(t *testing.T) {
+	// D17, after round 18538-1751b2, turns 210 and 497: a leader at 25
+	// and at 50 HP wearing more gear than its healthy mates close behind
+	// died on a hatch. a wears two pieces but one hatch kills it, so b
+	// leads; c, at half HP but wearing a cap, survives one and leads b.
+	for _, tc := range []struct{ c, lead string }{
+		{`"hp":50`, "b"},
+		{`"hp":50,"equipment":{"cap":1}`, "c"},
+	} {
+		w := model.NewWorld()
+		err := w.Update(json.RawMessage(`{"roundId":"r100","turnNo":1,
+			"mice":[{"id":"a","position":[450,400],"hp":50,"speed":5,
+				"equipment":{"armor":1,"boots":1}},
+				{"id":"b","position":[450,394],"hp":100,"speed":5},
+				{"id":"c","position":[450,388],` + tc.c + `,"speed":5}]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, debug := Plan(w, nil, 100*time.Millisecond)
+		if !strings.Contains(debug.Note, tc.lead+": exit") {
+			t.Fatalf("note %q, want %s to lead", debug.Note, tc.lead)
+		}
+	}
+}
+
 func TestCheeseGoesToTheMostGearedOfEquals(t *testing.T) {
 	// Both mice are at 50 HP with no cheese, and a is nearer the only
 	// piece. It is kept for b, which wears armour.

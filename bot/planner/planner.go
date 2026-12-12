@@ -1070,9 +1070,22 @@ func gear(mo game.DtoMouse) int {
 
 // fitter is positive when a is fitter to lead than b (D17), negative when
 // b is fitter than a.
+// A mouse the next hatch kills comes last, whatever its gear: in round
+// 18538-1751b2, turns 210 and 497, leaders at 25 and 50 HP wearing more
+// gear than their healthy mates close behind died on hatches.
 func fitter(a, b game.DtoMouse) int {
-	return cmp.Or(gear(a)-gear(b), min(a.Equipment.Cap, 1)-min(b.Equipment.Cap, 1),
+	return cmp.Or(hardy(a)-hardy(b), gear(a)-gear(b),
+		min(a.Equipment.Cap, 1)-min(b.Equipment.Cap, 1),
 		a.Hp-b.Hp, a.Pocket.Cheese-b.Pocket.Cheese)
+}
+
+// hardy is 1 for a mouse that survives the next hatch: above half HP, or
+// wearing a cap, which takes the trap's damage (D11).
+func hardy(mo game.DtoMouse) int {
+	if frail(mo) && mo.Equipment.Cap == 0 {
+		return 0
+	}
+	return 1
 }
 
 // reserveCheese keeps each known piece of cheese for the mouse that
