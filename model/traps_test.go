@@ -173,8 +173,70 @@ func TestResightedBallTurnaround(t *testing.T) {
 			tr.Current.Facing != "down" {
 			t.Fatal(tr.Current)
 		}
-		if slices.Contains(w.BallDanger(tr), Cell{255, 734}) {
+		// The last sighting contradicted the old projection. Keep its
+		// alternative in danger until the new projection is corroborated.
+		if !slices.Contains(w.BallDanger(tr), Cell{255, 734}) {
 			t.Fatal(w.BallDanger(tr))
+		}
+		sight(664, 730, "down")
+		if w.Balls[0].disputed ||
+			slices.Contains(w.BallDanger(w.Balls[0]), Cell{255, 724}) {
+			t.Fatal("resighting failed to confirm the new projection")
+		}
+	}
+}
+
+// Round 18545: the top end at y=104 lies in a corridor of visible floor.
+func TestBallReversesOnFloor(t *testing.T) {
+	w := NewWorld()
+	sightings := map[int]string{
+		11: `{"position":[639,107],"facing":"down","type":"ball"}`,
+		12: `{"position":[639,111],"facing":"up","type":"ball"}`,
+		13: `{"position":[639,105],"facing":"up","type":"ball"}`,
+		14: `{"position":[639,109],"facing":"down","type":"ball"}`,
+		17: `{"position":[639,111],"facing":"down","type":"ball"}`,
+	}
+	for turn := 11; turn <= 25; turn++ {
+		if err := w.Update([]byte(fmt.Sprintf(`{"roundId":"r","turnNo":%d,
+			"walls":[[639,95],[639,113]],"cells":[[639,103],[639,104],[639,105],
+			[639,106],[639,107],[639,108],[639,109],[639,110],[639,111],[639,112]],
+			"traps":[%s]}`, turn, sightings[turn]))); err != nil {
+			t.Fatal(err)
+		}
+		b := w.Balls[0]
+		danger := w.BallDanger(b)
+		switch turn {
+		case 14:
+			if !b.disputed || b.lane.lo != 104 || !b.lane.closedLo ||
+				w.Terrain[Cell{639, 103}] != Floor {
+				t.Fatal("missed turnaround on walkable floor", b)
+			}
+		case 16:
+			// A fixed end puts the ball at 105 heading down. If it
+			// continued through floor it could also be north of 104.
+			if b.Current.Position[1] != 105 || b.Current.Facing != "down" ||
+				!slices.Contains(danger, Cell{639, 111}) ||
+				!slices.Contains(danger, Cell{639, 99}) {
+				t.Fatal(b.Current, danger)
+			}
+		case 21, 25:
+			lo, hi := 104, 109
+			if turn == 25 {
+				lo, hi = 107, 112
+			}
+			if b.disputed {
+				t.Fatal("expected confirmation at turn 17")
+			}
+			for _, c := range danger {
+				if c[1] < lo || c[1] > hi {
+					t.Fatal(turn, danger)
+				}
+			}
+			for y := lo; y <= hi; y++ {
+				if !slices.Contains(danger, Cell{639, y}) {
+					t.Fatal(turn, danger)
+				}
+			}
 		}
 	}
 }

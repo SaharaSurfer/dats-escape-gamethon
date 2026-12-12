@@ -51,6 +51,10 @@ Hatches interrupt movement and inflict 50% of max HP. Teleports interrupt and mo
 
 Earlier arenas through `18520-f50846` reported `traps[].active`. From `18520-fa89b5` the field was absent on observed balls. Treat a visible ball with the field missing as armed; an explicit `false` still marks a disarmed ball in older recordings. In `18521-02c86e`, frame 357 showed an upward-facing ball at [316,85] without `active`. The team log recorded a 75-damage hit there, and frame 358 showed mouse `ad89cc57` at 25 HP, down from 100. [Arena recording](http://100.111.254.116:8081/recordings/test-20261211-201057-18521-02c86e.jsonl) · [Team log](http://100.111.254.116:8081/recordings/test-18521-02c86e.logs.jsonl)
 
+## Ball turns on visible floor (OQ5)
+
+In round `18545-dea1d8`, all 12 sightings from turns 11–39 on column 639 fit repeated six-step sweeps between y=104 and y=112. Turns 13→14 (105 up to 109 down) and 34→35 (107 up to 107 down) establish the same upper turnaround. The next cell [639,103] was visible floor on all four turns. An enemy occupied it on 34–35 but no mouse occupied it in frames 13–14. What stops a ball before open floor? Until the server mechanism is known, `model/balls.go` treats an unambiguous turnaround as local to that ball and widens danger after a contradicted prediction until a later sighting agrees. [Arena recording](http://100.111.254.116:8081/recordings/test-20261212-050730-18545-dea1d8.jsonl)
+
 ## Recorded identity and combat evidence
 
 - An enemy ID can reappear after a visibility gap. In round `18511-3736ab`, file `163719`, enemy `46ed243d` is visible in frames 729 and 731 and absent in 730. Nearby sightings can belong to different teams: `939497b0` at (381,22) in 723 and `3c006a27` at (383,21) in 724 have different team IDs. Use the actual IDs for visible targets and exact-ID reconnection. Position alone does not establish identity.

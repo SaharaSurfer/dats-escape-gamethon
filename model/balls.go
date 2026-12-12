@@ -11,6 +11,7 @@ type BallTrack struct {
 	SeenTurn int
 	Current  game.DtoVisibleTrap
 	lane     *ballLane
+	disputed bool // latest unambiguous sighting disagreed with the prediction
 }
 
 func (w *World) advance(ball game.DtoVisibleTrap,
@@ -46,16 +47,6 @@ func (w *World) changedLane(t BallTrack,
 	previous map[Cell]Terrain, to int) bool {
 	axis := laneAxis(t.LastSeen.Facing)
 	origin := Cell(t.LastSeen.Position)
-	if l := t.lane; l != nil {
-		c := origin
-		for _, v := range []int{l.lo - 1, l.hi + 1} {
-			c[axis] = v
-			if ((v < l.lo && l.closedLo) || (v > l.hi && l.closedHi)) &&
-				w.Terrain[c] == Floor && previous[c] != Floor {
-				return true
-			}
-		}
-	}
 	reach := ballSpeed * (to - t.SeenTurn)
 	for _, p := range w.State.Walls {
 		c := Cell(p)
@@ -94,17 +85,19 @@ func (w *World) ballTerrain(c Cell, axis int) Terrain {
 }
 
 func (l *ballLane) terrain(w *World, c Cell, axis int) Terrain {
-	if actual := w.ballTerrain(c, axis); actual != Unknown || l == nil {
+	actual := w.ballTerrain(c, axis)
+	if l == nil || actual == Wall {
 		return actual
 	}
 	v := c[axis]
 	switch {
+	case l.closedLo && v == l.lo-1, l.closedHi && v == l.hi+1:
+		// OQ5: a ball can turn before the next visible floor cell.
+		return Wall
 	case v >= l.lo && v <= l.hi:
 		return Floor
-	case l.closedLo && v == l.lo-1, l.closedHi && v == l.hi+1:
-		return Wall
 	default:
-		return Unknown
+		return actual
 	}
 }
 
@@ -150,15 +143,6 @@ func (w *World) learnLane(old BallTrack, now game.DtoVisibleTrap) *ballLane {
 	}
 	l.lo, l.hi = min(prior.lo, l.lo), max(prior.hi, l.hi)
 	l.closedLo, l.closedHi = prior.closedLo, prior.closedHi
-	// Confirmed floor can rule out short lanes with multiple reflections.
-	for c[axis] = l.lo - 1; w.Terrain[c] == Floor; c[axis]-- {
-		l.lo = c[axis]
-		l.closedLo = false
-	}
-	for c[axis] = l.hi + 1; w.Terrain[c] == Floor; c[axis]++ {
-		l.hi = c[axis]
-		l.closedHi = false
-	}
 	if old.LastSeen.Facing == now.Facing {
 		return &l
 	}
@@ -175,17 +159,13 @@ func (w *World) learnLane(old BallTrack, now game.DtoVisibleTrap) *ballLane {
 	if end < far || end <= b {
 		return &l
 	}
-	// End + 1 in the incoming direction must be a possible wall; the
-	// swept cells themselves cannot cross an observed or inferred wall.
+	// Only the ball's own travel establishes the lane. A visible wall
+	// can stop it earlier, but walkable floor can extend past the end.
 	for v := far + 1; v <= end; v++ {
 		c[axis] = sign * v
 		if l.terrain(w, c, axis) == Wall {
 			return &l
 		}
-	}
-	c[axis] = sign * (end + 1)
-	if w.Terrain[c] == Floor {
-		return &l
 	}
 	if sign < 0 {
 		l.lo, l.closedLo = -end, true
@@ -267,6 +247,7 @@ func (w *World) updateBalls(previous *World) {
 			used[best], matched[j] = true, true
 			if len(candidates[j]) == 1 && uses[best] == 1 {
 				observed[j].lane = w.learnLane(tracks[best], b.Current)
+				observed[j].disputed = !exact
 			}
 		}
 	}
@@ -286,6 +267,17 @@ func (w *World) laneReach(t BallTrack, axis, sign, reach int) (
 	for total < reach {
 		c[axis] += sign
 		terrain := t.lane.terrain(w, c, axis)
+		if t.disputed {
+			// Until a subsequent sighting agrees, also allow the ball to
+			// pass an inferred end or to turn outside its observed span.
+			terrain = w.ballTerrain(c, axis)
+			if terrain != Wall {
+				terrain = Unknown
+				if c[axis] >= t.lane.lo && c[axis] <= t.lane.hi {
+					terrain = Floor
+				}
+			}
+		}
 		if terrain == Wall {
 			break
 		}
