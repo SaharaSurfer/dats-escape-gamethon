@@ -5,6 +5,7 @@ import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
 import type { State } from "./draw";
+import { mouseGoals } from "./goals";
 import { hudOf, marksOf, shutOf, waypointOf, waypointResult } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
@@ -443,6 +444,7 @@ function show(): void {
   refreshDeathLog();
   const index = Number(slider.value);
   const attacks = attacksAt(t);
+  const goals = mouseGoals(t, attacks);
   const attackStatus = $("attack-status");
   $("attack-info").hidden = attacks.length === 0;
   attackStatus.textContent = attacks
@@ -469,6 +471,7 @@ function show(): void {
     draw(canvas, t.state, {
       deaths,
       attacks,
+      goals,
       turns: state.turns,
       trailLifetime,
       marks,
@@ -564,6 +567,22 @@ function show(): void {
         cell.textContent = String(count ?? 0);
         if (!count) cell.className = "empty";
       }
+      return row;
+    }),
+  );
+  $("goals-panel").hidden = !goals.length;
+  $("goals").replaceChildren(
+    ...goals.map((g) => {
+      const row = document.createElement("li");
+      const no = state.memory.mouseNo(g.id);
+      const name = document.createElement("b");
+      name.style.color = trailColour(no);
+      name.textContent = "№" + no;
+      const coordinates = (p: number[]) => "[" + p.join(", ") + "]";
+      const target = g.target ? " " + coordinates(g.target) : "";
+      const via = g.via ? " · ход до " + coordinates(g.via) : "";
+      const cost = g.cost === undefined ? "" : " · стоимость " + g.cost;
+      row.append(name, " " + g.label + target + cost + via);
       return row;
     }),
   );

@@ -8,6 +8,7 @@ import { exitCells } from "./exit";
 import type { Death } from "./deaths";
 import type { components } from "./game.gen";
 import type { Turn } from "./contracts.gen";
+import { drawGoals, type MouseGoal } from "./goals";
 import { drawMovement } from "./movement";
 import type { HudLine, Mark } from "./debug";
 import { FACING, STATIONARY, type Memory } from "./world";
@@ -16,6 +17,7 @@ import { FACING, STATIONARY, type Memory } from "./world";
 export const MOUSE_COLOR = "#4fc3f7";
 
 export interface DrawOpts {
+  goals?: MouseGoal[];
   shut?: [number, number][];
   deaths?: Death[];
   turns?: Turn[];
@@ -788,6 +790,15 @@ export function draw(
       text(ctx, m.label, cx(x), cy(y) - cell * 0.6, cell * 0.26, col);
   }
   if (opts.attacks) drawAttacks(ctx, opts.attacks, cell, cx, cy);
+  if (opts.goals)
+    drawGoals(
+      ctx,
+      opts.goals,
+      cell,
+      cx,
+      cy,
+      (id) => opts.memory?.mouseNo(id) ?? label(id),
+    );
 }
 
 // The HUD floats on the map's top-left corner: the planner's key and value
