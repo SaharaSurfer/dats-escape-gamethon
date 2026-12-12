@@ -170,3 +170,51 @@ func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
 		}
 	}
 }
+
+func TestHuntsDeepInTheMaze(t *testing.T) {
+	// Our human, 2026-12-12: within the deep share of the radius round the
+	// exit (450,450) a carrier strikes a passing enemy that carries cheese
+	// or gear it lacks, and leaves an empty one alone; a fighter strikes
+	// any; nearer the edge both walk on.
+	state := `{"roundId":"f9","turnNo":1,
+		"mice":[{"id":"a","position":[%d,450],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1,"coins":%d}}],
+		"enemy":[{"id":"x","position":[%d,450],"hp":100,"facing":"up",
+			"pocket":{"cheese":%d},"seenBy":["a"]}]}`
+	deep := Preset{"deep": 50}
+	for _, c := range []struct {
+		x, coins, cheese int
+		want             string
+	}{
+		{400, 2, 1, "x"}, {400, 2, 0, ""}, {400, 0, 0, "x"}, {100, 0, 1, ""},
+	} {
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(fmt.Sprintf(state,
+			c.x, c.coins, c.x+4, c.cheese))); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, deep, 100*time.Millisecond)
+		if a := moves.Mice[0]; a.Target != c.want {
+			t.Errorf("%+v: command %+v, want target %q", c, a, c.want)
+		}
+	}
+}
+
+func TestHuntsTheCapBeforeTheBiggerHit(t *testing.T) {
+	// A back hit on y does 50; the side hit on x does 30, but x wears a
+	// cap our mouse lacks.
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(`{"roundId":"f10","turnNo":1,
+		"mice":[{"id":"a","position":[420,450],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[424,450],"hp":100,"facing":"up",
+			"equipment":{"cap":1},"seenBy":["a"]},
+			{"id":"y","position":[426,450],"hp":100,"facing":"right",
+			"seenBy":["a"]}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, Preset{"deep": 50}, 100*time.Millisecond)
+	if a := moves.Mice[0]; a.Target != "x" {
+		t.Fatalf("command %+v, want the dash at the cap", a)
+	}
+}

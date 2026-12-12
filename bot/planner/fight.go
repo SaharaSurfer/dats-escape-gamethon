@@ -78,9 +78,10 @@ func idle(s *game.State) []cell {
 }
 
 // targets are the enemies our mice may fight: one that has dashed within
-// reach of our mice, so is attacking them, or one standing still since last
-// turn, a free kill. Every other enemy is left alone.
-func targets(w *model.World) []game.DtoEnemyMouse {
+// reach of our mice, so is attacking them, one standing still since last
+// turn, a free kill, and any enemy within deep cells of the exit. Every
+// other enemy is left alone.
+func targets(w *model.World, deep int) []game.DtoEnemyMouse {
 	s := &w.State
 	if foes.round != s.RoundId {
 		foes.round, foes.at, foes.hostile =
@@ -110,7 +111,7 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 		if seen && last == c && foes.turn == s.TurnNo-1 {
 			still[e.Id] = foes.still[e.Id] + 1
 		}
-		if foes.hostile[e.Id] || still[e.Id] > 0 {
+		if foes.hostile[e.Id] || still[e.Id] > 0 || inDeep(c, deep) {
 			fair = append(fair, e)
 		}
 	}
@@ -118,12 +119,37 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 	return fair
 }
 
+// deep is how far from the exit, as a share of the map's radius in
+// percent, our mice hunt (our human, 2026-12-12: deep in the maze we badly
+// need gear, and every enemy there races us to the exit).
+func deepCells(p Preset) int { return int(p["deep"]) * exit[0] / 100 }
+
+func inDeep(c cell, deep int) bool {
+	dx, dy := c[0]-exit[0], c[1]-exit[1]
+	return deep > 0 && dx*dx+dy*dy <= deep*deep
+}
+
+// prize ranks what killing e would drop for mo: 3 for cheese or a cap, 2
+// for other gear mo lacks, else 0. Armour does not count: our hit breaks it.
+func prize(mo game.DtoMouse, e game.DtoEnemyMouse) int {
+	have, got := mo.Equipment, e.Equipment
+	switch {
+	case e.Pocket.Cheese > 0 || got.Cap > have.Cap:
+		return 3
+	case got.Boots > have.Boots || got.Belt > have.Belt:
+		return 2
+	}
+	return 0
+}
+
 // dash is the best dash attack mo can make this turn, or nil. The head
 // keeps its facing through a dash, so mo strikes from the cell just short
-// of the target along its own facing. D9: only to defend, or for a kill.
-// D10: of equal hits, take the target that carries most coins.
+// of the target along its own facing. D9: outside the deep zone, only to
+// defend, or for a kill. Deep in the maze any mouse over half HP hunts an
+// enemy with a prize, and a fighter (D6) any enemy. D10: a kill first,
+// then the better prize, the bigger hit and the most coins.
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
-	ends map[cell]bool) *game.CommandMouse {
+	ends map[cell]bool, deep int) *game.CommandMouse {
 	var best *game.CommandMouse
 	bestScore := 0
 	for _, e := range enemies {
@@ -138,9 +164,12 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 			(strike == from || !foes.ours[strike])
 		dmg := hit(mo.Facing, e.Facing)
 		kill := dmg >= e.Hp
+		gain := prize(mo, e)
+		hunt := inDeep(cell(e.Position), deep) && e.Equipment.Armor == 0 &&
+			(gain > 0 || fighter(mo))
 		// An attacker is struck back from any side but the front; an idle
 		// enemy only by an empty mouse whose hit kills it (D6).
-		if !blocker && (e.Equipment.Armor > 0 ||
+		if !blocker && !hunt && (e.Equipment.Armor > 0 ||
 			foes.hostile[e.Id] && dmg == frontHit && !kill ||
 			!foes.hostile[e.Id] && (!kill || !fighter(mo))) {
 			continue
@@ -149,9 +178,9 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 		if cmd == nil {
 			continue
 		}
-		score := dmg*100 + e.Pocket.Coins
+		score := gain*10000 + dmg*100 + e.Pocket.Coins
 		if kill {
-			score += 10000
+			score += 100000
 		}
 		if score <= bestScore {
 			continue

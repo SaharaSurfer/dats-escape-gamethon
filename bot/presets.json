@@ -1,3 +1,9 @@
 {
-  "frontier": { "untested": 2, "gap": 2, "frontier": 20, "stuck": 40 }
+  "frontier": {
+    "untested": 2,
+    "gap": 2,
+    "frontier": 20,
+    "stuck": 40,
+    "deep": 50
+  }
 }

@@ -73,13 +73,14 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:180-183`; `:231-233` the kill point goes to the team with the single largest damage.
 - Status: guess.
-- Served by: `dash` fights only to defend or to clear the way: it strikes an enemy attacking our mice, an idle one when the hit kills, and one that has stood 3 turns within 2 cells of a mouse of ours (round `18522-7a4240`, turns 357–481: four mice stood in file before one for 125 turns), whatever its armour; the searches walk round an enemy that did not move last turn; attack-together term (to build).
+- Served by: outside the deep zone (see D10) `dash` fights only to defend or to clear the way: it strikes an enemy attacking our mice, an idle one when the hit kills, and one that has stood 3 turns within 2 cells of a mouse of ours (round `18522-7a4240`, turns 357–481: four mice stood in file before one for 125 turns), whatever its armour; the searches walk round an enemy that did not move last turn; attack-together term (to build).
 
 **D10. Hunt the loaded enemy, or the weakest one close by.** Score each target by the coins it carries, and by how few hits it needs when it is within reach.
 
 - Evidence: `:89` visible HP and cargo; `:98` the drop on death.
 - Status: guess.
-- Served by: `targets` leaves every enemy alone except one that has dashed within reach of our mice (an attacker) or one standing still since last turn (a free kill when the hit kills), our human's call (2026-12-12); `dash` prefers a kill, then the bigger hit, then the target carrying most coins.
+- Served by: `targets` leaves every enemy alone except one that has dashed within reach of our mice (an attacker), one standing still since last turn (a free kill when the hit kills), our human's call (2026-12-12), and any enemy in the deep zone: within the preset's `deep` percent of the map radius round the exit. There we badly need gear and every enemy races us to the exit (our human, 2026-12-12), so any mouse over half HP strikes an unarmoured enemy that carries cheese, a cap or boots or a belt it lacks, and a fighter (D6) strikes any unarmoured one, from the front too. `dash` prefers a kill, then cheese or a cap, then other gear we lack, then the bigger hit, then the target carrying most coins.
+- Status of the deep zone: untested on the server.
 
 **D11. Armour and caps protect carriers first; fighters may wear armour.** Armour absorbs one hit from an enemy mouse, a cap one trap. On a carrier, either protects up to 105 points; on a fighter, armour wins a trade.
 
