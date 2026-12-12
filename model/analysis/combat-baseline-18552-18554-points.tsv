@@ -1,0 +1,125 @@
+round	result	command	event	id	x	y	coins	points	log_line	detail
+18552-0487ab	17	16	kill	48b3921e-59cc-483f-b657-891c647e5e95			0	1	12	3ccc04b7e6c60db451f2150fd379c780; total=1
+18552-0487ab	22	21	kill	5c567f05-dea1-4fe0-9255-92326d4930f8			0	1	18	e17e2d9837cf1e627c1063d09e9364bf; total=2
+18552-0487ab	128	127	kill	fe755663-d6b4-46aa-b7b0-df77b77ab27d			0	1	71	2c73dcc971cd635fd608ce8e599c7f08; total=3
+18552-0487ab	139	138	kill	7ab2e79f-381b-482f-883c-61c7f2ca7232			0	1	75	709bc305945c34c58b49346202d25f72; total=4
+18552-0487ab	176	175	enemy	10e8a125-d86e-4ba9-88fd-76bab9e1d46c	292	34	0	0	95	mouse 10e8a125-d86e-4ba9-88fd-76bab9e1d46c was killed by a hit
+18552-0487ab	185	184	kill	48b3921e-59cc-483f-b657-891c647e5e95			0	1	106	58442b814ecf2e14eb62445dc8b29b72; total=5
+18552-0487ab	198	197	hatch	5c567f05-dea1-4fe0-9255-92326d4930f8	316	65	0	0	114	mouse 5c567f05-dea1-4fe0-9255-92326d4930f8 fell into a hatch at [316 65] and died (HP 50 of 100, at or below half max)
+18552-0487ab	203	202	hatch	7ab2e79f-381b-482f-883c-61c7f2ca7232	316	65	1	0	118	mouse 7ab2e79f-381b-482f-883c-61c7f2ca7232 fell into a hatch at [316 65] and died (HP 20 of 100, at or below half max)
+18552-0487ab	217	216	enemy	48b3921e-59cc-483f-b657-891c647e5e95	311	32	3	0	125	mouse 48b3921e-59cc-483f-b657-891c647e5e95 was killed by a hit
+18552-0487ab	221	220	enemy	fe755663-d6b4-46aa-b7b0-df77b77ab27d	304	34	0	0	130	mouse fe755663-d6b4-46aa-b7b0-df77b77ab27d was killed by a hit
+18552-0487ab	221	220	penalty				0	-1	131	losses=5
+18552-0487ab	221	220	empty				0	0	132	no mice left in the maze — the squad respawns in 5 turn(s)
+18552-0487ab	226	225	spawn_start				0	0	133	no mice left in the maze — respawned 5 in respawn room 2
+18552-0487ab	269	268	ball	48b3921e-59cc-483f-b657-891c647e5e95	764	407	0	0	142	mouse 48b3921e-59cc-483f-b657-891c647e5e95 was crushed by a rolling ball at [764 407] (damage 75)
+18552-0487ab	377	376	hatch	5c567f05-dea1-4fe0-9255-92326d4930f8	767	409	7	0	178	mouse 5c567f05-dea1-4fe0-9255-92326d4930f8 fell into a hatch at [767 409] and died (HP 50 of 100, at or below half max)
+18552-0487ab	396	395	ball	fe755663-d6b4-46aa-b7b0-df77b77ab27d	775	431	0	0	188	mouse fe755663-d6b4-46aa-b7b0-df77b77ab27d was crushed by a rolling ball at [775 431] (damage 75)
+18552-0487ab	399	398	hatch	10e8a125-d86e-4ba9-88fd-76bab9e1d46c	743	394	0	0	190	mouse 10e8a125-d86e-4ba9-88fd-76bab9e1d46c fell into a hatch at [743 394] and died (HP 50 of 100, at or below half max)
+18552-0487ab	424	423	hatch	7ab2e79f-381b-482f-883c-61c7f2ca7232	748	421	0	0	193	mouse 7ab2e79f-381b-482f-883c-61c7f2ca7232 fell into a hatch at [748 421] and died (HP 50 of 100, at or below half max)
+18552-0487ab	424	423	penalty				0	-1	195	losses=5
+18552-0487ab	424	423	empty				0	0	196	no mice left in the maze — the squad respawns in 5 turn(s)
+18552-0487ab	429	428	spawn_start				0	0	197	no mice left in the maze — respawned 5 in respawn room 110
+18552-0487ab	450	449	kill	7ab2e79f-381b-482f-883c-61c7f2ca7232			0	1	203	9916942f8cd3e99d3297518947a2b323; total=4
+18552-0487ab	546	545	hatch	5c567f05-dea1-4fe0-9255-92326d4930f8	368	724	3	0	251	mouse 5c567f05-dea1-4fe0-9255-92326d4930f8 fell into a hatch at [368 724] and died (HP 50 of 100, at or below half max)
+18552-0487ab	572	571	hatch	10e8a125-d86e-4ba9-88fd-76bab9e1d46c	377	727	4	0	271	mouse 10e8a125-d86e-4ba9-88fd-76bab9e1d46c fell into a hatch at [377 727] and died (HP 50 of 100, at or below half max)
+18552-0487ab	581	580	hatch	7ab2e79f-381b-482f-883c-61c7f2ca7232	384	726	4	0	279	mouse 7ab2e79f-381b-482f-883c-61c7f2ca7232 fell into a hatch at [384 726] and died (HP 25 of 100, at or below half max)
+18552-0487ab	608	607	hatch	fe755663-d6b4-46aa-b7b0-df77b77ab27d	400	720	4	0	287	mouse fe755663-d6b4-46aa-b7b0-df77b77ab27d fell into a hatch at [400 720] and died (HP 50 of 100, at or below half max)
+18552-0487ab	616	615	ball	48b3921e-59cc-483f-b657-891c647e5e95	407	724	1	0	290	mouse 48b3921e-59cc-483f-b657-891c647e5e95 was crushed by a rolling ball at [407 724] (damage 75)
+18552-0487ab	616	615	penalty				0	-1	292	losses=5
+18552-0487ab	616	615	empty				0	0	293	no mice left in the maze — the squad respawns in 5 turn(s)
+18552-0487ab	621	620	spawn_start				0	0	294	no mice left in the maze — respawned 5 in respawn room 172
+18552-0487ab	634	633	kill	48b3921e-59cc-483f-b657-891c647e5e95			0	1	301	5b4905e6be25bbb6e1daf4d11f264ef8; total=4
+18552-0487ab	693	692	enemy	10e8a125-d86e-4ba9-88fd-76bab9e1d46c	71	523	0	0	320	mouse 10e8a125-d86e-4ba9-88fd-76bab9e1d46c was killed by a hit
+18552-0487ab	696	695	hatch	5c567f05-dea1-4fe0-9255-92326d4930f8	81	520	0	0	321	mouse 5c567f05-dea1-4fe0-9255-92326d4930f8 fell into a hatch at [81 520] and died (HP 50 of 100, at or below half max)
+18552-0487ab	898		end_last_seen	7ab2e79f-381b-482f-883c-61c7f2ca7232	73	525	0	0		alive in final recorded arena, possibly before final settlement
+18552-0487ab	898		end_last_seen	48b3921e-59cc-483f-b657-891c647e5e95	76	523	4	0		alive in final recorded arena, possibly before final settlement
+18552-0487ab	898		end_last_seen	fe755663-d6b4-46aa-b7b0-df77b77ab27d	74	523	2	0		alive in final recorded arena, possibly before final settlement
+18552-0487ab	round_end		estimated_final_penalty				0	-1		rules-based settlement of unfinished trip; no final server balance in journal
+18553-cf4bde	28	27	kill	eb114387-647a-4b73-8088-f37700302ab4			0	1	40	49a9fa5f6f01d2f25a0f0b1418533a45; total=1
+18553-cf4bde	37	36	kill	bb0778c0-6bf1-43de-be49-47be1cb968fd			0	1	44	db2e0da1439a39121396b2a136912905; total=2
+18553-cf4bde	64	63	kill	5c716da9-111b-46d6-8bcc-358382943c3b			0	1	67	25f7e5a5f8e22a544301602112a030df; total=3
+18553-cf4bde	110	109	ball	49965f82-905e-4af5-81a3-51d2c3519ef3	524	152	3	0	133	mouse 49965f82-905e-4af5-81a3-51d2c3519ef3 was crushed by a rolling ball at [524 152] (damage 75)
+18553-cf4bde	135	134	kill	836eec1d-1ca6-4303-a99a-3d90912a76af			0	1	172	5b8e1ddadd7ee73ffe7f1cc0f0540839; total=4
+18553-cf4bde	181	180	ball	7792ee63-f040-4833-8a48-e8e49bd901b6	532	219	3	0	222	mouse 7792ee63-f040-4833-8a48-e8e49bd901b6 was crushed by a rolling ball at [532 219] (damage 75)
+18553-cf4bde	213	212	ball	caede29f-cd22-40ed-b961-8aac8280b6cc	515	243	2	0	266	mouse caede29f-cd22-40ed-b961-8aac8280b6cc was crushed by a rolling ball at [515 243] (damage 75)
+18553-cf4bde	237	236	hatch	5c716da9-111b-46d6-8bcc-358382943c3b	527	143	3	0	289	mouse 5c716da9-111b-46d6-8bcc-358382943c3b fell into a hatch at [527 143] and died (HP 50 of 100, at or below half max)
+18553-cf4bde	339	338	ball	836eec1d-1ca6-4303-a99a-3d90912a76af	504	220	4	0	350	mouse 836eec1d-1ca6-4303-a99a-3d90912a76af was crushed by a rolling ball at [504 220] (damage 75)
+18553-cf4bde	593	592	ball	bb0778c0-6bf1-43de-be49-47be1cb968fd	384	348	7	0	495	mouse bb0778c0-6bf1-43de-be49-47be1cb968fd was crushed by a rolling ball at [384 348] (damage 75)
+18553-cf4bde	612	611	hatch	eb114387-647a-4b73-8088-f37700302ab4	444	303	7	0	500	mouse eb114387-647a-4b73-8088-f37700302ab4 fell into a hatch at [444 303] and died (HP 50 of 100, at or below half max)
+18553-cf4bde	612	611	penalty				0	-1	502	losses=7
+18553-cf4bde	612	611	empty				0	0	503	no mice left in the maze — the squad respawns in 5 turn(s)
+18553-cf4bde	617	616	spawn_start				0	0	504	no mice left in the maze — respawned 7 in respawn room 331
+18553-cf4bde	634	633	kill	caede29f-cd22-40ed-b961-8aac8280b6cc			0	1	523	d45f5d7cc4fd664d02c4d6857ce81e2e; total=4
+18553-cf4bde	638	637	enemy	eb114387-647a-4b73-8088-f37700302ab4	596	96	0	0	535	mouse eb114387-647a-4b73-8088-f37700302ab4 was killed by a hit
+18553-cf4bde	651	650	kill	caede29f-cd22-40ed-b961-8aac8280b6cc			0	1	544	5dcdf97ecb771de1abf3e6e210b6bdfe; total=5
+18553-cf4bde	675	674	kill	7792ee63-f040-4833-8a48-e8e49bd901b6			0	1	553	dc668eecb1c6f2dce58c3604534476cb; total=6
+18553-cf4bde	691	690	hatch	7792ee63-f040-4833-8a48-e8e49bd901b6	583	127	1	0	560	mouse 7792ee63-f040-4833-8a48-e8e49bd901b6 fell into a hatch at [583 127] and died (HP 50 of 100, at or below half max)
+18553-cf4bde	691	690	kill	836eec1d-1ca6-4303-a99a-3d90912a76af			0	1	564	f2fc3a5028c3e38a9bad2f28715cf90e; total=7
+18553-cf4bde	734	733	enemy	49965f82-905e-4af5-81a3-51d2c3519ef3	600	136	0	0	578	mouse 49965f82-905e-4af5-81a3-51d2c3519ef3 was killed by a hit
+18553-cf4bde	746	745	enemy	5c716da9-111b-46d6-8bcc-358382943c3b	588	151	1	0	585	mouse 5c716da9-111b-46d6-8bcc-358382943c3b was killed by a hit
+18553-cf4bde	751	750	kill	caede29f-cd22-40ed-b961-8aac8280b6cc			0	1	595	30b2739aca1f2b2b85afbe62923084f3; total=8
+18553-cf4bde	899		end_last_seen	bb0778c0-6bf1-43de-be49-47be1cb968fd	539	228	2	0		alive in final recorded arena, possibly before final settlement
+18553-cf4bde	899		end_last_seen	836eec1d-1ca6-4303-a99a-3d90912a76af	496	243	4	0		alive in final recorded arena, possibly before final settlement
+18553-cf4bde	899		end_last_seen	caede29f-cd22-40ed-b961-8aac8280b6cc	533	223	4	0		alive in final recorded arena, possibly before final settlement
+18553-cf4bde	round_end		estimated_final_penalty				0	-1		rules-based settlement of unfinished trip; no final server balance in journal
+18554-06f96a	12	11	enemy	47fc635d-e189-4eb4-af9f-5606acdd7085	286	783	1	0	18	mouse 47fc635d-e189-4eb4-af9f-5606acdd7085 was killed by a hit
+18554-06f96a	17	16	enemy	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3	295	774	0	0	25	mouse 0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3 was killed by a hit
+18554-06f96a	32	31	kill	ba7190a9-bcdf-4cb8-a9d0-177b799bb02d			0	1	37	6e968246bc09203d957a410c0ae461e1; total=1
+18554-06f96a	54	53	enemy	bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a	314	748	1	0	55	mouse bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a was killed by a hit
+18554-06f96a	58	57	kill	ba7190a9-bcdf-4cb8-a9d0-177b799bb02d			0	1	58	648003aa6158cce2a775afe043318bae; total=2
+18554-06f96a	71	70	enemy	ba7190a9-bcdf-4cb8-a9d0-177b799bb02d	316	722	1	0	73	mouse ba7190a9-bcdf-4cb8-a9d0-177b799bb02d was killed by a hit
+18554-06f96a	73	72	kill	8caec947-ec6e-4e81-ac99-9024d62d6e5f			0	1	75	e82283e7561db06f0c959ce37ea35608; total=3
+18554-06f96a	129	128	enemy	d7d578b0-6bcd-4862-a3e4-e0923ef4d939	323	711	0	0	103	mouse d7d578b0-6bcd-4862-a3e4-e0923ef4d939 was killed by a hit
+18554-06f96a	175	174	recall	8caec947-ec6e-4e81-ac99-9024d62d6e5f,8bae26ae-9e9f-499e-972f-3dcb18df755d			5	0	124	count=2
+18554-06f96a	175	174	penalty				0	-1	125	losses=7
+18554-06f96a	175	174	empty				0	0	126	no mice left in the maze — the squad respawns in 5 turn(s)
+18554-06f96a	180	179	spawn_start				0	0	127	no mice left in the maze — respawned 7 in respawn room 207
+18554-06f96a	191	190	kill	ba7190a9-bcdf-4cb8-a9d0-177b799bb02d			0	1	135	dbacdf15aaa6f3c76a4d07a949115f46; total=3
+18554-06f96a	205	204	hatch	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3	26	396	1	0	153	mouse 0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3 fell into a hatch at [26 396] and died (HP 50 of 100, at or below half max)
+18554-06f96a	210	209	ball	47fc635d-e189-4eb4-af9f-5606acdd7085	35	392	0	0	157	mouse 47fc635d-e189-4eb4-af9f-5606acdd7085 was crushed by a rolling ball at [35 392] (damage 75)
+18554-06f96a	222	221	kill	dfd5278c-04d0-4147-b284-5edac8f46d13			0	1	174	933c543151cd243f5bed38dc42c8feb1; total=4
+18554-06f96a	226	225	kill	ba7190a9-bcdf-4cb8-a9d0-177b799bb02d			0	1	183	c466fe0761c29f54135822f239c91559; total=5
+18554-06f96a	227	226	enemy	bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a	47	391	0	0	188	mouse bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a was killed by a hit
+18554-06f96a	234	233	kill	dfd5278c-04d0-4147-b284-5edac8f46d13			0	1	199	5780361b87513fee23d784d72ed18383; total=6
+18554-06f96a	241	240	enemy	d7d578b0-6bcd-4862-a3e4-e0923ef4d939	73	412	0	0	212	mouse d7d578b0-6bcd-4862-a3e4-e0923ef4d939 was killed by a hit
+18554-06f96a	241	240	enemy	e21bb224-4e32-48bf-86e0-7e65e463ab8c	16	406	0	0	214	mouse e21bb224-4e32-48bf-86e0-7e65e463ab8c was killed by a hit
+18554-06f96a	243	242	enemy	dfd5278c-04d0-4147-b284-5edac8f46d13	19	404	0	0	218	mouse dfd5278c-04d0-4147-b284-5edac8f46d13 was killed by a hit
+18554-06f96a	247	246	recall	ba7190a9-bcdf-4cb8-a9d0-177b799bb02d			1	0	220	count=1
+18554-06f96a	247	246	penalty				0	-1	221	losses=7
+18554-06f96a	247	246	empty				0	0	222	no mice left in the maze — the squad respawns in 5 turn(s)
+18554-06f96a	252	251	spawn_start				0	0	223	no mice left in the maze — respawned 7 in respawn room 219
+18554-06f96a	256	255	kill	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3			0	1	227	0a25ca17e9071f8ade6a54737170e897; total=6
+18554-06f96a	278	277	kill	dfd5278c-04d0-4147-b284-5edac8f46d13			0	1	253	b4153b8bd8d779edbe82f01a31354a04; total=7
+18554-06f96a	321	320	ball	dfd5278c-04d0-4147-b284-5edac8f46d13	65	360	0	0	300	mouse dfd5278c-04d0-4147-b284-5edac8f46d13 was crushed by a rolling ball at [65 360] (damage 75)
+18554-06f96a	337	336	kill	e21bb224-4e32-48bf-86e0-7e65e463ab8c			0	1	311	82b2dbca5d5e712635190a4a973c0ee1; total=8
+18554-06f96a	371	370	enemy	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3	59	347	0	0	340	mouse 0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3 was killed by a hit
+18554-06f96a	385	384	enemy	47fc635d-e189-4eb4-af9f-5606acdd7085	43	343	2	0	359	mouse 47fc635d-e189-4eb4-af9f-5606acdd7085 was killed by a hit
+18554-06f96a	390	389	enemy	ace013ca-5aa5-4a62-a2dc-e640617d781e	43	344	1	0	369	mouse ace013ca-5aa5-4a62-a2dc-e640617d781e was killed by a hit
+18554-06f96a	400	399	ball	bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a	69	335	0	0	375	mouse bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a was crushed by a rolling ball at [69 335] (damage 75)
+18554-06f96a	419	418	hatch	d7d578b0-6bcd-4862-a3e4-e0923ef4d939	83	302	0	0	380	mouse d7d578b0-6bcd-4862-a3e4-e0923ef4d939 fell into a hatch at [83 302] and died (HP 50 of 100, at or below half max)
+18554-06f96a	429	428	recall	e21bb224-4e32-48bf-86e0-7e65e463ab8c			2	0	385	count=1
+18554-06f96a	429	428	penalty				0	-1	386	losses=7
+18554-06f96a	429	428	empty				0	0	387	no mice left in the maze — the squad respawns in 5 turn(s)
+18554-06f96a	434	433	spawn_start				0	0	388	no mice left in the maze — respawned 7 in respawn room 380
+18554-06f96a	438	437	kill	1b4a7e24-08e5-4619-97ca-2f8b1ef1fd87			0	1	397	c9cb800b111129cb4b55b0041aa98e35; total=8
+18554-06f96a	442	441	enemy	1b4a7e24-08e5-4619-97ca-2f8b1ef1fd87	785	293	0	0	405	mouse 1b4a7e24-08e5-4619-97ca-2f8b1ef1fd87 was killed by a hit
+18554-06f96a	443	442	kill	dfd5278c-04d0-4147-b284-5edac8f46d13			0	1	408	db514c90fe185666e98295253aa07258; total=9
+18554-06f96a	445	444	enemy	dfd5278c-04d0-4147-b284-5edac8f46d13	783	292	0	0	413	mouse dfd5278c-04d0-4147-b284-5edac8f46d13 was killed by a hit
+18554-06f96a	457	456	kill	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3			0	1	418	04dd943c815d30bd7cb661211e960cb1; total=10
+18554-06f96a	471	470	ball	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3	779	307	4	0	426	mouse 0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3 was crushed by a rolling ball at [779 307] (damage 75)
+18554-06f96a	513	512	hatch	d7d578b0-6bcd-4862-a3e4-e0923ef4d939	671	330	0	0	443	mouse d7d578b0-6bcd-4862-a3e4-e0923ef4d939 fell into a hatch at [671 330] and died (HP 50 of 100, at or below half max)
+18554-06f96a	530	529	hatch	47fc635d-e189-4eb4-af9f-5606acdd7085	654	364	0	0	450	mouse 47fc635d-e189-4eb4-af9f-5606acdd7085 fell into a hatch at [654 364] and died (HP 50 of 100, at or below half max)
+18554-06f96a	534	533	hatch	ace013ca-5aa5-4a62-a2dc-e640617d781e	646	356	0	0	453	mouse ace013ca-5aa5-4a62-a2dc-e640617d781e fell into a hatch at [646 356] and died (HP 50 of 100, at or below half max)
+18554-06f96a	539	538	recall	bfe876ed-1e91-4b4a-9c42-0cd5a4e6a95a			0	0	456	count=1
+18554-06f96a	539	538	penalty				0	-1	457	losses=7
+18554-06f96a	539	538	empty				0	0	458	no mice left in the maze — the squad respawns in 5 turn(s)
+18554-06f96a	544	543	spawn_start				0	0	459	no mice left in the maze — respawned 7 in respawn room 260
+18554-06f96a	784	783	enemy	1b4a7e24-08e5-4619-97ca-2f8b1ef1fd87	233	192	0	0	517	mouse 1b4a7e24-08e5-4619-97ca-2f8b1ef1fd87 was killed by a hit
+18554-06f96a	826	825	hatch	dfd5278c-04d0-4147-b284-5edac8f46d13	265	218	7	0	535	mouse dfd5278c-04d0-4147-b284-5edac8f46d13 fell into a hatch at [265 218] and died (HP 50 of 100, at or below half max)
+18554-06f96a	842	841	hatch	0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3	279	256	7	0	546	mouse 0f65c1e8-cdb8-4091-9ac3-bbb255e48cb3 fell into a hatch at [279 256] and died (HP 50 of 100, at or below half max)
+18554-06f96a	853	852	hatch	8e88644d-622b-4b07-8bec-874f21b9247f	281	244	1	0	552	mouse 8e88644d-622b-4b07-8bec-874f21b9247f fell into a hatch at [281 244] and died (HP 50 of 100, at or below half max)
+18554-06f96a	866	865	hatch	ace013ca-5aa5-4a62-a2dc-e640617d781e	271	255	7	0	558	mouse ace013ca-5aa5-4a62-a2dc-e640617d781e fell into a hatch at [271 255] and died (HP 50 of 100, at or below half max)
+18554-06f96a	878	877	hatch	d7d578b0-6bcd-4862-a3e4-e0923ef4d939	260	260	7	0	565	mouse d7d578b0-6bcd-4862-a3e4-e0923ef4d939 fell into a hatch at [260 260] and died (HP 50 of 100, at or below half max)
+18554-06f96a	898		end_last_seen	47fc635d-e189-4eb4-af9f-5606acdd7085	254	236	7	0		alive in final recorded arena, possibly before final settlement
+18554-06f96a	round_end		estimated_final_penalty				0	-1		rules-based settlement of unfinished trip; no final server balance in journal
