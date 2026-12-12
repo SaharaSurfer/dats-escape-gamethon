@@ -576,12 +576,12 @@ func Plan(
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen cell
 				path, unseen = frontierPath(mg, *toExit(), from, speed,
-					margin, k.at, ok, max(1, int(p["ahead"])))
+					margin, k.at, ok, max(1, int(p["ahead"])), still)
 				if i := slices.Index(path, unseen); i >= 0 {
 					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
 					aimed = true
 				} else if ok && unseen == k.at {
-					aimed = true // waylaid: it waits for the sweep to pass
+					aimed = true // it waits for a sweep to pass
 				}
 			} else {
 				path = toExit().descend(mg, from, speed)

@@ -31,6 +31,13 @@ const frontierSearchNodes = 40000
 // seen floor, since a squad finding its way makes that much less ground a
 // turn than one walking floor it knows. So a squad back at the spawn walks
 // the known way to the deepest frontier it left rather than start anew.
+//
+// D26: still holds the hazards that stay put, and only those close a way:
+// a ball's sweep has moved on before the mouse is there. The path stops
+// short of a sweep it would cross this turn. In round 18543-02caaf, turns
+// 677-696, the ball on row 727 made the way to [556,741] 100 steps longer
+// on the turns it crossed it, and the leader turned between that cell and
+// [567,730] nine times.
 func frontierPath(
 	g grid,
 	f field,
@@ -39,7 +46,10 @@ func frontierPath(
 	keep cell,
 	keeping bool,
 	ahead int,
+	still map[cell]bool,
 ) ([]cell, cell) {
+	sweep := g.hazard
+	g.hazard = still
 	dist := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
 	buckets := [][]cell{{from}}
@@ -85,12 +95,8 @@ func frontierPath(
 	if keeping && closed(keep) {
 		keeping = false // nothing beyond it to find
 	}
-	if _, ok := kept(g, f, keep, dist); keeping && !ok && mayOpen(g, f, keep) {
-		if path := waylaid(g, from, keep); path != nil {
-			return path, keep
-		}
-	}
 	if globalCost < 0 {
+		g.hazard = sweep
 		return f.descend(g, from, steps), cell{-1, -1}
 	}
 	goal := global
@@ -111,12 +117,16 @@ func frontierPath(
 	// (model/analysis/narrow-gaps-18543.md). A mouse already beside the
 	// cell that still does not see it tries the step.
 	if next != goal && len(path) > 0 && (g.shut[next] || g.pillars.wall(next)) {
-		return path, next
+		return clearOf(path, sweep, steps), next
 	}
 	if next != goal {
 		path = append(path, next)
 		goal = next
 	}
+	if short := clearOf(path, sweep, steps); len(short) < len(path) {
+		return short, next
+	}
+	g.hazard = sweep
 	// The field may lead back the way the mouse came: it stops at the
 	// unseen cell instead, facing it, and sees what lies beyond.
 	for _, c := range f.descend(g, goal, max(0, steps-len(path))) {
@@ -229,28 +239,13 @@ func beyond(g grid, f field, c cell, closed func(cell) bool) (cell, int) {
 	return next, best
 }
 
-// waylaid is the way over seen floor to beside keep when only a sweep or
-// a standing enemy cuts it this turn, cut short of the first such cell;
-// nil when no way leads there even so. D26: a ball's lane between two
-// frontiers cut the way to each in turn, and the leader turned from one
-// to the other as the ball rolled: in round 18536-35ca1a, turns 411-418,
-// between [587,234] and [580,242].
-func waylaid(g grid, from, keep cell) []cell {
-	beside := map[cell]bool{}
-	for _, n := range neighbours(keep) {
-		if g.terrain[n] == model.Floor {
-			beside[n] = true
+// clearOf is path cut short of the first cell of sweep among the steps
+// the mouse takes this turn.
+func clearOf(path []cell, sweep map[cell]bool, steps int) []cell {
+	for i, c := range path[:min(steps, len(path))] {
+		if sweep[c] {
+			return path[:i]
 		}
-	}
-	clear := g
-	clear.hazard, clear.seenOnly = nil, true
-	path := nearest(clear, from, beside, frontierSearchNodes)
-	if path == nil {
-		return nil
-	}
-	cut := func(c cell) bool { return g.hazard[c] }
-	if i := slices.IndexFunc(path, cut); i >= 0 {
-		path = path[:i]
 	}
 	return path
 }
