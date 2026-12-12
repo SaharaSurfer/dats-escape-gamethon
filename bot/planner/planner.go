@@ -68,7 +68,7 @@ type Frontier struct {
 
 // Rules constants, from contracts/rules-source.md.
 const (
-	baseSpeed      = 5
+	baseSpeed      = 8 // 5 until the balance change of 2026-12-12
 	coinCapacity   = 5
 	cheeseCapacity = 2
 	beltBonus      = 2

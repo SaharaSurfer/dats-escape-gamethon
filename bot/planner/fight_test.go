@@ -226,7 +226,7 @@ func TestCellsNearAnEnemyCostMore(t *testing.T) {
 	s := &game.State{Enemy: []game.DtoEnemyMouse{{Id: "x", Hp: 100,
 		Position: []int{315, 310}}}}
 	g := grid{foes: nearFoes(s)}
-	if near, far := g.cost(cell{310, 307}), g.cost(cell{310, 306}); near !=
+	if near, far := g.cost(cell{310, 304}), g.cost(cell{310, 303}); near !=
 		far+wary {
 		t.Fatalf("cost %d within a dash of the enemy, %d beyond", near, far)
 	}

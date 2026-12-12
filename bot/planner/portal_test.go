@@ -100,8 +100,8 @@ func TestPortalDash(t *testing.T) {
 		seen, dash, boost            bool
 	}{
 		{"eight", 440, 0, 0, 449, true, true, false},
-		{"eleven", 437, 1, 0, 449, true, true, true},
-		{"no cheese", 437, 0, 0, 449, true, false, false},
+		{"eleven", 437, 0, 0, 449, true, true, false},
+		{"twelve, cheese or not (OQ6)", 436, 1, 0, 449, true, false, false},
 		{"cooldown", 440, 1, 1, 449, true, false, false},
 		{"ally sight", 440, 1, 0, 449, false, false, false},
 		{"one walk from exit", 438, 0, 0, 446, true, true, false},

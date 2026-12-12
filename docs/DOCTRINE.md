@@ -57,7 +57,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess. Open: a bag over a mouse's free capacity may be only partly picked up.
 - Served by: `fighter` in `bot/planner/fight.go` (no coins, over half HP) takes free kills; any mouse over half HP strikes back at an attacker; bag pickup term (to build).
 
-**D7. Reach the exit in one move from cover, or dash there.** Dashes and hits resolve before ordinary moves, so a mouse cannot dodge a hit by moving that turn. A carrier waits out of every enemy's view within one move of the exit, then enters. Or it dashes at an enemy near the exit: a dash covers 8 cells, 11 with cheese, against a move's 5, so it lands next to the exit and escapes the next turn.
+**D7. Reach the exit in one move from cover, or dash there.** Dashes and hits resolve before ordinary moves, so a mouse cannot dodge a hit by moving that turn. A carrier waits out of every enemy's view within one move of the exit, then enters. Or it dashes at an enemy near the exit: a dash covers 11 cells against a move's 8 (8, or 11 with cheese, against 5 until the balance change of 2026-12-12; the range with cheese now is OQ6), so it lands next to the exit and escapes the next turn.
 
 - Evidence: `:131-134`, `:139-141` order of the turn; `:164-172` dash range and target; `:80` walls and mice block the view.
 - Status: guess.
@@ -69,7 +69,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess.
 - Served by: `dash` in `bot/planner/fight.go` never strikes an attacker's front unless the hit kills; turn-to-threat move (to build). `flank` was removed on 2026-12-12: fights no longer pull mice off the way to the exit.
 
-**D9. Hunt in pairs from behind.** The squad keeps away from enemy mice, and a column's leader never dashes, to defend or to kill (our human, 2026-12-12): every cell within a dash (8 cells) of an enemy we see costs 3 steps more, so of two ways the squad takes the one out of reach. A mouse in the spawn band, the outer 26 cells of the map, does not dash at all, to defend or to kill (our human, 2026-12-12: the squad spent too long fighting where it spawns). Two hits from behind kill in one turn; one mouse from the front needs five hits, with a cooldown of 4 turns between dashes.
+**D9. Hunt in pairs from behind.** The squad keeps away from enemy mice, and a column's leader never dashes, to defend or to kill (our human, 2026-12-12): every cell within a dash (11 cells) of an enemy we see costs 3 steps more, so of two ways the squad takes the one out of reach. A mouse in the spawn band, the outer 26 cells of the map, does not dash at all, to defend or to kill (our human, 2026-12-12: the squad spent too long fighting where it spawns). Two hits from behind kill in one turn; one mouse from the front needs five hits, with a cooldown of 4 turns between dashes.
 
 - Evidence: `:180-183`; `:231-233` the kill point goes to the team with the single largest damage.
 - Status: guess.

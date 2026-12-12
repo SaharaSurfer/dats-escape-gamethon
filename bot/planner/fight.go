@@ -9,8 +9,8 @@ import (
 
 // Dash rules, from contracts/rules-source.md :164-183.
 const (
-	dashRange  = 8
-	boostRange = 11
+	dashRange  = 11 // 8 until the balance change of 2026-12-12 (round 18558)
+	boostRange = 11 // OQ6: assumes cheese adds nothing we can count on
 	frontHit   = 20
 	sideHit    = 30
 	backHit    = 50
