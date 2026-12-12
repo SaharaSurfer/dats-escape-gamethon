@@ -29,7 +29,7 @@ func TestWalksToNearestCoinAroundWall(t *testing.T) {
 	// The coin is two cells right, with a wall between.
 	got := plan(t, `{"roundId":"r1","turnNo":3,
 		"mice":[{"id":"a","position":[12,12],"hp":100,"speed":5}],
-		"walls":[[13,12]],
+		"cells":[[14,12]],"walls":[[13,12]],
 		"coins":[[14,12,1]]}`)
 	path := got["a"]
 	if len(path) != 4 || path[3][0] != 14 || path[3][1] != 12 {
@@ -1278,6 +1278,27 @@ func TestLeavesACoinWhoseWayGrewLonger(t *testing.T) {
 		if !strings.Contains(state, `"turnNo":1`) &&
 			strings.HasPrefix(d.Note, "a: coin") {
 			t.Fatalf("note %q, want the coin dropped", d.Note)
+		}
+	}
+}
+
+func TestLeavesAPassageCellWithAWallBehindIt(t *testing.T) {
+	// The exit lies due south. Rooms lie on y 300, so [451,301] and
+	// [451,302] are the length of one passage. [451,302] is a seen wall:
+	// the unseen [451,301] before it is a wall too, or a dead end one cell
+	// deep, and the mouse walks round it. In round 18537-1e418d, turns 218
+	// to 326, one mouse lost six moves to such cells.
+	got := plan(t, `{"roundId":"r98","turnNo":1,"mice":[
+		{"id":"a","position":[451,300],"hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"cells":[[451,300]],"walls":[[451,302]]}`)
+	a := got["a"]
+	if len(a) == 0 {
+		t.Fatal("the mouse stands")
+	}
+	for _, c := range a {
+		if c[0] == 451 && c[1] == 301 {
+			t.Fatalf("path %v steps before the wall", a)
 		}
 	}
 }

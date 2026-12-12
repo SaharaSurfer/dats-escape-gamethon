@@ -886,6 +886,23 @@ func across(c cell) (cell, bool) {
 	return c, false
 }
 
+// behind is the cell beside c along the length of the passage c lies in.
+func behind(c cell) (cell, bool) {
+	mate := func(v int) int {
+		if v%4 == 1 {
+			return v + 1
+		}
+		return v - 1
+	}
+	switch xr, yr := roomLine(c[0]), roomLine(c[1]); {
+	case xr && !yr:
+		return cell{c[0], mate(c[1])}, true
+	case yr && !xr:
+		return cell{mate(c[0]), c[1]}, true
+	}
+	return c, false
+}
+
 // shut are the unseen cells that are almost surely walls, so the searches
 // price them out. One kind is a passage cell beside a seen wall across the
 // width: a mouse heading for one finds a wall. That kind is left out when
@@ -900,6 +917,11 @@ func across(c cell) (cell, bool) {
 // stepped through is one cell wide. Of 579 such cells in those recordings
 // 526 were walls; in round 18528-fa04ec, turn 76, the leader walked into
 // one round a corridor's end.
+// The last kind is a passage cell with a seen wall behind it along the
+// passage: a wall that closes a passage is two cells thick, and where it
+// is one, the cell before it is a dead end one cell deep. Of 1264 such
+// cells stepped into from floor in 12 recordings of rounds 18534 to 18539,
+// 1076 were walls, and 58 moves were cut on one in rounds 18536 to 18539.
 func shut(terrain map[cell]model.Terrain) map[cell]bool {
 	s := map[cell]bool{}
 	var squeezed []cell
@@ -924,6 +946,9 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 				terrain[add(c, d, 2)] == model.Wall {
 				squeezed = append(squeezed, m)
 			}
+		}
+		if b, ok := behind(c); ok && terrain[b] == model.Unknown {
+			squeezed = append(squeezed, b)
 		}
 		m, ok := across(c)
 		if !ok {
