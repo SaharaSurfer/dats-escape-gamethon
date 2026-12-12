@@ -179,7 +179,10 @@ type DtoPlayerResponse struct {
 
 	// Enemy other players' mice you can see
 	Enemy []DtoEnemyMouse `json:"enemy,omitempty"`
-	Mice  []DtoMouse      `json:"mice,omitempty"`
+
+	// EvacuationCells Exit cells currently visible to the squad. May be partial or omitted outside vision.
+	EvacuationCells [][]int    `json:"evacuationCells,omitempty"`
+	Mice            []DtoMouse `json:"mice,omitempty"`
 
 	// Moves outcome of the last turn for every mouse you commanded
 	Moves []DtoMoveResult `json:"moves,omitempty"`

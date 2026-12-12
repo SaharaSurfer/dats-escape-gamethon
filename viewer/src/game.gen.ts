@@ -360,6 +360,8 @@ export interface components {
             coins?: number[][];
             /** @description other players' mice you can see */
             enemy?: components["schemas"]["dto.EnemyMouse"][];
+            /** @description Exit cells currently visible to the squad. May be partial or omitted outside vision. */
+            evacuationCells?: number[][];
             mice?: components["schemas"]["dto.Mouse"][];
             /** @description outcome of the last turn for every mouse you commanded */
             moves?: components["schemas"]["dto.MoveResult"][];

@@ -377,6 +377,15 @@ components:
           description: other players' mice you can see
           items:
             $ref: '#/components/schemas/dto.EnemyMouse'
+        evacuationCells:
+          type: array
+          description: Exit cells currently visible to the squad. May be partial or omitted outside vision.
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: integer
         mice:
           type: array
           items:
