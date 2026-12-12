@@ -3,6 +3,7 @@ package planner
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,9 @@ import (
 func planMoves(t *testing.T, state string) map[string]game.CommandMouse {
 	t.Helper()
 	w := model.NewWorld()
+	// A leader never fights: the mouse "0" leads, out of sight.
+	state = strings.Replace(state, `"mice":[`, `"mice":[{"id":"0",
+		"position":[300,340],"hp":100,"speed":5},`, 1)
 	if err := w.Update(json.RawMessage(state)); err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +87,8 @@ func TestDashesAtAnIdleEnemy(t *testing.T) {
 	// back kills it: a free kill.
 	w := model.NewWorld()
 	const state = `{"roundId":"f6","turnNo":%d,
-		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
+		"mice":[{"id":"0","position":[300,340],"hp":100,"speed":5},
+			{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
 		"enemy":[{"id":"x","position":[315,310],"hp":50,"facing":"right",
 			"seenBy":["a"]}]}`
@@ -94,7 +99,7 @@ func TestDashesAtAnIdleEnemy(t *testing.T) {
 		}
 		moves, _ = Plan(w, nil, 100*time.Millisecond)
 	}
-	if a := moves.Mice[0]; a.Target != "x" {
+	if a := commandOf(moves, "a"); a.Target != "x" {
 		t.Fatalf("command %+v, want a dash at the idle enemy", a)
 	}
 }
@@ -103,7 +108,8 @@ func TestSideHitOnAnAttacker(t *testing.T) {
 	// The enemy faces up, across our facing: a side hit, taken only because
 	// it is attacking.
 	state := `{"roundId":"f7","turnNo":1,
-		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
+		"mice":[{"id":"0","position":[300,340],"hp":100,"speed":5},
+			{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
 		"enemy":[{"id":"x","position":[314,310],"hp":100,"facing":"up",
 			"dashCooldown":%d,"seenBy":["a"]}]}`
@@ -120,7 +126,8 @@ func TestLeavesAnIdleEnemyItCannotKill(t *testing.T) {
 	// alive, so the mouse walks on.
 	w := model.NewWorld()
 	const state = `{"roundId":"f8","turnNo":%d,
-		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
+		"mice":[{"id":"0","position":[300,340],"hp":100,"speed":5},
+			{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
 		"enemy":[{"id":"x","position":[315,310],"hp":100,"facing":"right",
 			"seenBy":["a"]}]}`
@@ -131,7 +138,7 @@ func TestLeavesAnIdleEnemyItCannotKill(t *testing.T) {
 		}
 		moves, _ = Plan(w, nil, 100*time.Millisecond)
 	}
-	if a := moves.Mice[0]; a.Target != "" {
+	if a := commandOf(moves, "a"); a.Target != "" {
 		t.Fatalf("command %+v, want no attack on a mouse it cannot kill", a)
 	}
 }
@@ -140,13 +147,14 @@ func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
 	// Round 18522-7a4240, turns 357-481: an enemy in armour stood one
 	// cell ahead of our file for 125 turns and no mouse struck it. Once
 	// it has stood there 3 turns, the carrier a facing it strikes, and
-	// its mate b walks round the enemy's cell, not through it.
+	// its mate b, the leader, walks round the enemy's cell, not through
+	// it: a leader never fights.
 	w := model.NewWorld()
 	const state = `{"roundId":"f8","turnNo":%d,
 		"mice":[{"id":"a","position":[750,600],"hp":100,"speed":5,
-			"facing":"down","pocket":{"coins":2}},
+			"facing":"down","pocket":{"coins":3}},
 			{"id":"b","position":[750,599],"hp":100,"speed":5,
-			"facing":"down","pocket":{"coins":3}}],
+			"facing":"down","pocket":{"coins":2}}],
 		"enemy":[{"id":"x","position":[750,601],"hp":100,"facing":"left",
 			"equipment":{"armor":1},"seenBy":["a"]}]}`
 	var moves game.Moves
@@ -155,8 +163,10 @@ func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
 			t.Fatal(err)
 		}
 		moves, _ = Plan(w, nil, 100*time.Millisecond)
-		if turn == 3 && moves.Mice[0].Target != "" {
-			t.Fatalf("turn 3: %+v, want no strike yet", moves.Mice[0])
+		for _, m := range moves.Mice {
+			if turn == 3 && m.Target != "" {
+				t.Fatalf("turn 3: %+v, want no strike yet", m)
+			}
 		}
 	}
 	for _, m := range moves.Mice {
@@ -182,5 +192,42 @@ func TestNoDashInTheSpawnBand(t *testing.T) {
 			"dashCooldown":2,"seenBy":["a"]}]}`)
 	if got["a"].Target != "" {
 		t.Fatalf("command %+v, want no dash in the spawn band", got["a"])
+	}
+}
+
+func commandOf(moves game.Moves, id string) game.CommandMouse {
+	for _, m := range moves.Mice {
+		if m.Id == id {
+			return m
+		}
+	}
+	return game.CommandMouse{}
+}
+
+func TestALeaderNeverFights(t *testing.T) {
+	// Our human, 2026-12-12: the same back hit a member takes in
+	// TestDashesIntoAnEnemysBack, the squad's leader leaves.
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(`{"roundId":"f10","turnNo":1,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[315,310],"hp":100,"facing":"right",
+			"dashCooldown":2,"seenBy":["a"]}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	if a := commandOf(moves, "a"); a.Target != "" {
+		t.Fatalf("command %+v, want no dash by the leader", a)
+	}
+}
+
+func TestCellsNearAnEnemyCostMore(t *testing.T) {
+	// D9: the squad keeps away from enemy mice.
+	s := &game.State{Enemy: []game.DtoEnemyMouse{{Id: "x", Hp: 100,
+		Position: []int{315, 310}}}}
+	g := grid{foes: nearFoes(s)}
+	if near, far := g.cost(cell{310, 307}), g.cost(cell{310, 306}); near !=
+		far+wary {
+		t.Fatalf("cost %d within a dash of the enemy, %d beyond", near, far)
 	}
 }

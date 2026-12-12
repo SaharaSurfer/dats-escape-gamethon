@@ -160,7 +160,7 @@ func Plan(
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
 		pinched: pinched(w.Terrain), pillars: pillars(w.Terrain),
-		lined: lined(w.Terrain)}
+		lined: lined(w.Terrain), foes: nearFoes(s)}
 	debug.Shut = besideFloor(g.shut, w.Terrain)
 	// D13: every mouse but the leader pays extra for a cell no mouse has
 	// walked, since only such a cell can hide a hatch that never fired. In
@@ -460,15 +460,12 @@ func Plan(
 		var path []cell
 		var loot map[cell]bool
 		var goal string
-		// D9: fight only to defend, or for a free kill.
-		if mo.Hp > maxHP-cheeseHeal && !marching {
+		// D9: fight only to defend, or for a free kill; a leader never.
+		if mo.Hp > maxHP-cheeseHeal && !marching && !isLeader {
 			if cmd := dash(g, mo, from, targets, ends, next); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
 				ends[strike] = true
-				if isLeader {
-					led[col] = strike
-				}
 				fmt.Fprintf(&note, "%s: dash at %s\n", mo.Id, cmd.Target)
 				moves.Mice = append(moves.Mice, *cmd)
 				continue
@@ -1021,6 +1018,9 @@ type grid struct {
 	// jumps holds, by entrance, where each teleport has thrown our mice
 	// (D31). Only the leader's way by frontiers takes them.
 	jumps map[cell][]cell
+	// foes holds the cells within a dash of an enemy we see (D9): wary is
+	// the extra price of each.
+	foes map[cell]bool
 	// noRest holds the cells no turn can end on while a ball rolls there
 	// (D28): none is a frontier.
 	noRest map[cell]bool
@@ -1046,6 +1046,9 @@ func (g grid) cost(c cell) int {
 	}
 	if g.pinched[c] {
 		price += never
+	}
+	if g.foes[c] {
+		price += wary
 	}
 	if g.noRest[c] {
 		// D28: of two ways as short, the one off a ball's lane. In round

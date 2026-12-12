@@ -173,6 +173,28 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	return best
 }
 
+// wary is the extra price of a cell within a dash of an enemy.
+const wary = 3
+
+// nearFoes are the cells within dashRange of an enemy we see. D9: the
+// squad keeps away from enemy mice (our human, 2026-12-12): of two ways
+// it takes the one out of their reach, and pays up to wary steps a cell
+// to walk round them.
+func nearFoes(s *game.State) map[cell]bool {
+	near := map[cell]bool{}
+	for _, e := range s.Enemy {
+		if len(e.Position) != 2 || e.Hp <= 0 {
+			continue
+		}
+		for dx := -dashRange; dx <= dashRange; dx++ {
+			for dy := abs(dx) - dashRange; dy <= dashRange-abs(dx); dy++ {
+				near[cell{e.Position[0] + dx, e.Position[1] + dy}] = true
+			}
+		}
+	}
+	return near
+}
+
 // pastSpawn reports that c lies inside the ring of the spawn band.
 func pastSpawn(c cell) bool {
 	dx, dy, r := c[0]-exit[0], c[1]-exit[1], exit[0]-spawnBand
