@@ -157,8 +157,13 @@ func prize(mo game.DtoMouse, e game.DtoEnemyMouse) int {
 // there first, from its side or back, and its mates join on the same
 // enemy from any side: the hits of one turn land together. A mouse still
 // immune from the spawn keeps its immunity unless the hit kills.
+//
+// D28: no dash ends on a cell of next, where a ball rolls next turn. In
+// round 18552-0487ab, turn 266, a mouse dashed up column 764 to
+// [764,407], the ball on [764,406] rolled over it on turns 267 and 268,
+// and it died.
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
-	ends map[cell]bool, deep int, first bool) *game.CommandMouse {
+	ends, next map[cell]bool, deep int, first bool) *game.CommandMouse {
 	var best *game.CommandMouse
 	bestScore, bestHit := 0, 0
 	for _, e := range enemies {
@@ -187,7 +192,7 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 			!foes.hostile[e.Id] && (!kill || !fighter(mo))) {
 			continue
 		}
-		cmd := strikeCommand(g, mo, from, e, ends)
+		cmd := strikeCommand(g, mo, from, e, ends, next)
 		if cmd == nil {
 			continue
 		}
@@ -219,7 +224,7 @@ func pastSpawn(c cell) bool {
 // Strike from the cell just behind the target along the attacker's facing.
 // The last wire cell identifies the target and does not count toward range.
 func strikeCommand(g grid, mo game.DtoMouse, from cell, e game.DtoEnemyMouse,
-	ends map[cell]bool) *game.CommandMouse {
+	ends, next map[cell]bool) *game.CommandMouse {
 	ahead, ok := dirs[mo.Facing]
 	if !ok || mo.DashCooldown > 0 || !slices.Contains(e.SeenBy, mo.Id) {
 		return nil
@@ -230,6 +235,9 @@ func strikeCommand(g grid, mo game.DtoMouse, from cell, e game.DtoEnemyMouse,
 	}
 	target := cell(e.Position)
 	strike := add(target, ahead, -1)
+	if next[strike] {
+		return nil
+	}
 	var path []cell
 	if strike != from {
 		if manhattan(from, strike) > reach || ends[strike] || !open(g, strike) {

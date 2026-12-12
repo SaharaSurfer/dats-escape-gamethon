@@ -231,3 +231,25 @@ func TestNoTurnEndsOnAShortLaneABallRollsEveryOtherTurn(t *testing.T) {
 		t.Fatalf("no rest on %v, want [41..47,50]", got)
 	}
 }
+
+func TestNoDashEndsWhereABallRollsNext(t *testing.T) {
+	// D28, after round 18552-0487ab, turn 266. The enemy x stands 5 cells
+	// ahead of a, its back turned, and a would strike from [14,10]. The
+	// ball on [14,22] rolls up column 14 over [14,16..22] this turn and
+	// [14,10..16] the next, so a does not dash.
+	var c []string
+	for y := 5; y <= 25; y++ {
+		c = append(c, fmt.Sprintf("[14,%d]", y))
+	}
+	got := planMoves(t, fmt.Sprintf(`{"roundId":"r101","turnNo":1,
+		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+			"dashCooldown":2,"seenBy":["a"]}],
+		"cells":[%s],"walls":[[14,4],[14,26]],
+		"traps":[{"type":"ball","position":[14,22],"facing":"up"}]}`,
+		strings.Join(c, ",")))
+	if a := got["a"]; a.Target != "" {
+		t.Fatalf("command %+v, want no dash onto the ball's lane", a)
+	}
+}

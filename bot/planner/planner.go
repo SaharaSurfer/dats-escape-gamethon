@@ -390,7 +390,7 @@ func Plan(
 		var goal string
 		// D9: fight to defend, for a free kill, or deep in the maze.
 		if mo.Hp > maxHP-cheeseHeal && !marching {
-			if cmd := dash(g, mo, from, targets, ends, deep,
+			if cmd := dash(g, mo, from, targets, ends, next, deep,
 				first); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
@@ -1647,6 +1647,14 @@ func (f field) at(c cell) int {
 
 // newField prices the way to every cell within reach of goal, searching
 // out from that zone over the square that holds the map.
+//
+// It reads each cell's price from a table, not from g.cost: a cell on a
+// room line and in none of the grid's sets costs the plain price, so
+// g.cost is asked once for each cell of a set and each cell between four
+// rooms, not at every step of the search. With g.cost asked at every step
+// the planner took 527 ms at the median over round 18550-af2473 and
+// 1.2 s on turns 116-118, the server dropped those three commands as
+// late, and two mice stood on a ball's lane until it killed them.
 func newField(g grid, goal cell, reach int) field {
 	f := field{size: 2*exit[0] + 1}
 	f.dist = make([]int32, f.size*f.size)
@@ -1661,8 +1669,25 @@ func newField(g grid, goal cell, reach int) field {
 			blocked[i] = true
 		}
 	}
-	for i := range f.dist {
-		f.dist[i] = -1
+	price := make([]int32, len(f.dist)) // 0 where g.cost is yet to be asked
+	plain := int32(1 + g.untested)
+	for y := range f.size {
+		for x := range f.size {
+			i := y*f.size + x
+			f.dist[i] = -1
+			if roomLine(x) || roomLine(y) {
+				price[i] = plain
+			}
+		}
+	}
+	for _, set := range []map[cell]bool{
+		g.trail, g.shut, g.lined, g.pinched, g.noRest, g.walked,
+	} {
+		for c := range set {
+			if i := f.at(c); i >= 0 {
+				price[i] = 0
+			}
+		}
 	}
 	var buckets [][]cell // cells by price to the goal
 	for dx := -reach; dx <= reach; dx++ {
@@ -1687,7 +1712,10 @@ func newField(g grid, goal cell, reach int) field {
 				if j < 0 || blocked[j] {
 					continue
 				}
-				nd := d + g.cost(n)
+				if price[j] == 0 {
+					price[j] = int32(g.cost(n))
+				}
+				nd := d + int(price[j])
 				if f.dist[j] >= 0 && int(f.dist[j]) <= nd {
 					continue
 				}
