@@ -1131,9 +1131,9 @@ var seen struct {
 // position, and it
 // may be a belt, boots or a dead mouse's coins. A mouse standing on one
 // has taken what it can carry and sees what is left. D21: a mouse of ours
-// that dies leaves what it carried in a bag where it fell. A coin is
-// forgotten once a mouse of ours stands on its cell: taken, or gone before;
-// so is a piece of cheese, unless it is still in sight there.
+// that dies leaves what it carried in a bag where it fell. Loot is
+// forgotten once its cell is in sight without it, or a mouse of ours
+// stands there: taken, or gone before.
 func remembered(s *game.State) (coins, cheese, bags map[cell]bool) {
 	if seen.round != s.RoundId {
 		seen.round = s.RoundId
@@ -1184,6 +1184,23 @@ func remembered(s *game.State) (coins, cheese, bags map[cell]bool) {
 		}
 	}
 	seen.mice = alive
+	// A cell in sight shows all the loot on it: in rounds 18538-18543
+	// every coin, cheese and bag listed lay on a cell in cells, and none
+	// that left a cell in sight was back the next turn. So what is
+	// remembered on a cell in sight and not listed there is gone, taken by
+	// an enemy or a mate; loot in fog stays. In round 18541-ad903c, turns
+	// 239-252, mouse 710d walked 14 turns to cheese at [802,371] that the
+	// squad had seen gone on turn 227.
+	for _, c := range s.Cells {
+		at := cell{c[0], c[1]}
+		delete(seen.coins, at)
+		delete(seen.cheese, at)
+		if _, ok := listed[at]; !ok {
+			delete(seen.bags, at)
+			delete(seen.holds, at)
+			delete(seen.opened, at)
+		}
+	}
 	for _, c := range s.Coins {
 		seen.coins[cell{c[0], c[1]}] = true
 	}

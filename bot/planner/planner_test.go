@@ -668,6 +668,35 @@ func TestWalksToACoinItNoLongerSees(t *testing.T) {
 	}
 }
 
+func TestForgetsLootGoneFromACellInSight(t *testing.T) {
+	// Round 18541-ad903c, turns 239-252: mouse 710d walked 14 turns to
+	// cheese at [802,371] seen on turns 2-3 and seen gone on turn 227.
+	// Here the loot is seen on turn 1 five cells behind the mouse; on
+	// turn 2 its cell is in sight and empty, so the mouse heads on.
+	for i, loot := range []string{`,"cheese":[[295,300,1]]`,
+		`,"coins":[[295,300,1]]`, `,"bags":[{"position":[295,300]}]`} {
+		w := model.NewWorld()
+		var moves game.Moves
+		for turn, listed := range []string{loot, ""} {
+			state := fmt.Sprintf(`{"roundId":"r60-%d","turnNo":%d,"mice":[
+				{"id":"a","position":[300,300],"hp":100,"speed":5}],
+				"cells":[[295,300],[296,300]]%s}`, i, turn+1, listed)
+			if err := w.Update(json.RawMessage(state)); err != nil {
+				t.Fatal(err)
+			}
+			moves, _ = Plan(w, nil, 100*time.Millisecond)
+		}
+		if len(moves.Mice) != 1 || len(moves.Mice[0].Path) == 0 {
+			t.Fatalf("%s: moves %+v, want a to move", loot, moves.Mice)
+		}
+		path := moves.Mice[0].Path
+		if e := path[len(path)-1]; e[0] < 300 {
+			t.Errorf("%s: path %v, want it to leave the gone loot behind",
+				loot, path)
+		}
+	}
+}
+
 func TestMemberFarBehindTakesLootBesideIt(t *testing.T) {
 	// b is 80 cells behind its leader a. The coin and the bag beside b
 	// are far from a, and one move from b: it takes the bag first (D2),
