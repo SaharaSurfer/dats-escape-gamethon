@@ -581,7 +581,8 @@ function show(): void {
       const coordinates = (p: number[]) => "[" + p.join(", ") + "]";
       const target = g.target ? " " + coordinates(g.target) : "";
       const via = g.via ? " · ход до " + coordinates(g.via) : "";
-      const cost = g.cost === undefined ? "" : " · стоимость " + g.cost;
+      const cost =
+        g.cost === undefined ? "" : " · путь до границы: " + g.cost + " шаг.";
       row.append(name, " " + g.label + target + cost + via);
       return row;
     }),

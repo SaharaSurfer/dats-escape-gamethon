@@ -6,7 +6,7 @@ import { trailColour } from "./movement";
 const labels = new Map(
   Object.entries({
     exit: "К порталу",
-    waypoint: "К приказу",
+    waypoint: "К точке приказа",
     follow: "За ведущей",
     squad: "К отряду",
     coin: "За монетой",
