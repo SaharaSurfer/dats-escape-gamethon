@@ -309,9 +309,7 @@ func Plan(
 		straggle[column[i]] = max(straggle[column[i]], d)
 	}
 	waiting, slowing := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
-	deep := deepCells(p)
-	first := p["strike"] > 0 // D32
-	targets := targets(w, deep, first)
+	targets := targets(w)
 	kept := reserveCheese(g, live, cheese)
 	alone := jammed(s)
 	if alone {
@@ -388,10 +386,9 @@ func Plan(
 		var path []cell
 		var loot map[cell]bool
 		var goal string
-		// D9: fight to defend, for a free kill, or deep in the maze.
+		// D9: fight only to defend, or for a free kill.
 		if mo.Hp > maxHP-cheeseHeal && !marching {
-			if cmd := dash(g, mo, from, targets, ends, next, deep,
-				first); cmd != nil {
+			if cmd := dash(g, mo, from, targets, ends, next); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
 				strike := add(cell{t[0], t[1]}, dirs[mo.Facing], -1)
 				ends[strike] = true
