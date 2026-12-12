@@ -420,8 +420,12 @@ func Plan(
 					loot[l] = true
 				}
 			}
+			// D28: no move ends on a cell a ball rolls on next, so loot
+			// there is out of reach this turn: in round 18536-35ca1a,
+			// turns 403-420, two mice walked up to two bags on a ball's
+			// lane and back, stopping a cell short each time.
 			for l := range loot {
-				if givenUp(mo.Id, l, s.TurnNo) {
+				if givenUp(mo.Id, l, s.TurnNo) || next[l] {
 					delete(loot, l)
 				}
 			}
@@ -543,6 +547,8 @@ func Plan(
 				if i := slices.Index(path, unseen); i >= 0 {
 					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
 					aimed = true
+				} else if ok && unseen == k.at {
+					aimed = true // waylaid: it waits for the sweep to pass
 				}
 			} else {
 				path = toExit().descend(mg, from, speed)

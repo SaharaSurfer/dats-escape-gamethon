@@ -66,6 +66,11 @@ func frontierPath(
 			}
 		}
 	}
+	if _, ok := kept(g, f, keep, dist); keeping && !ok && mayOpen(g, f, keep) {
+		if path := waylaid(g, from, keep); path != nil {
+			return path, keep
+		}
+	}
 	if globalCost < 0 {
 		return f.descend(g, from, steps), cell{-1, -1}
 	}
@@ -94,11 +99,16 @@ func frontierPath(
 	return path, next
 }
 
+// mayOpen reports that the unseen cell keep still may be open.
+func mayOpen(g grid, f field, keep cell) bool {
+	return g.terrain[keep] == model.Unknown && f.distance(keep) >= 0 &&
+		!g.shut[keep] && !g.pillars.wall(keep)
+}
+
 // kept is the frontier cell nearest from, by dist, beside the unseen cell
 // keep, if keep still may be open.
 func kept(g grid, f field, keep cell, dist map[cell]int) (cell, bool) {
-	if g.terrain[keep] != model.Unknown || f.distance(keep) < 0 ||
-		g.hazard[keep] || g.shut[keep] || g.pillars.wall(keep) {
+	if !mayOpen(g, f, keep) || g.hazard[keep] {
 		return keep, false
 	}
 	best, found := keep, false
@@ -130,4 +140,30 @@ func beyond(g grid, f field, c cell) (cell, int) {
 		}
 	}
 	return next, best
+}
+
+// waylaid is the way over seen floor to beside keep when only a sweep or
+// a standing enemy cuts it this turn, cut short of the first such cell;
+// nil when no way leads there even so. D26: a ball's lane between two
+// frontiers cut the way to each in turn, and the leader turned from one
+// to the other as the ball rolled: in round 18536-35ca1a, turns 411-418,
+// between [587,234] and [580,242].
+func waylaid(g grid, from, keep cell) []cell {
+	beside := map[cell]bool{}
+	for _, n := range neighbours(keep) {
+		if g.terrain[n] == model.Floor {
+			beside[n] = true
+		}
+	}
+	clear := g
+	clear.hazard, clear.seenOnly = nil, true
+	path := nearest(clear, from, beside, frontierSearchNodes)
+	if path == nil {
+		return nil
+	}
+	cut := func(c cell) bool { return g.hazard[c] }
+	if i := slices.IndexFunc(path, cut); i >= 0 {
+		path = path[:i]
+	}
+	return path
 }

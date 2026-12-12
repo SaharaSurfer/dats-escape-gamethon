@@ -82,3 +82,16 @@ func TestFrontierPathKeepsItsUnseenCell(t *testing.T) {
 		t.Fatalf("seen a wall: want a step south, got %v", p)
 	}
 }
+
+func TestFrontierPathWaitsOutASweepToItsUnseenCell(t *testing.T) {
+	// D26: a ball sweeps the corridor at [500,438] this turn, between the
+	// mouse and the unseen cell north it chose. It walks up to the sweep
+	// and keeps the cell, rather than turning south.
+	g, f := corridor()
+	g.hazard = map[cell]bool{{500, 438}: true}
+	p, unseen := frontierPath(g, f, cell{500, 441}, 5, 20, cell{500, 434}, true)
+	if unseen != (cell{500, 434}) || len(p) != 2 || p[1] != (cell{500, 439}) {
+		t.Fatalf("want 2 steps north to [500,439] keeping [500,434], got %v to %v",
+			p, unseen)
+	}
+}

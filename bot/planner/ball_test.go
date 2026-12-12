@@ -68,3 +68,24 @@ func TestExactBallPredictionOutlivesStaleBall(t *testing.T) {
 		t.Fatalf("moves %+v", moves)
 	}
 }
+
+func TestSkipsLootWhereABallRollsNext(t *testing.T) {
+	// D28: the coin on [60,50] lies where the ball rolls next turn, so no
+	// move may end on it: the mouse does not go for it. In round
+	// 18536-35ca1a, turns 403-420, two mice walked up to bags on a ball's
+	// lane and back, a cell short each time.
+	cells, walls := laneCorridor()
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r94","turnNo":1,
+		"mice":[{"id":"a","position":[59,45],"hp":100,"speed":5,
+			"pocket":{"cheese":2}}],
+		"cells":[%s],"walls":[%s],"coins":[[60,50,1]],
+		"traps":[{"type":"ball","position":[50,50],"facing":"right"}]}`,
+		cells, walls))); err != nil {
+		t.Fatal(err)
+	}
+	_, d := Plan(w, nil, 100*time.Millisecond)
+	if strings.HasPrefix(d.Note, "a: coin") {
+		t.Fatalf("note %q, want the coin left", d.Note)
+	}
+}
