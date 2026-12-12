@@ -58,6 +58,7 @@ if (!import.meta.hot?.data.ran)
 const botSel = $<HTMLSelectElement>("bot");
 const roundSel = $<HTMLSelectElement>("rounds");
 const slider = $<HTMLInputElement>("slider");
+const lateSelect = $<HTMLSelectElement>("late-turn");
 const attackSelect = $<HTMLSelectElement>("attack-turn");
 const canvas = $<HTMLCanvasElement>("map");
 
@@ -123,7 +124,7 @@ function resetView(): void {
   recallButton.disabled = true;
   state.header = undefined;
   state.turns = [];
-  resetAttackList();
+  resetTurnLists();
   state.memory = new Memory();
   state.view.center = undefined;
   lastCommands = new Map();
@@ -330,8 +331,7 @@ function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
   $("evacuated").textContent = String(summary.evacuated);
   $("frames").textContent = String(summary.turns);
   $("prediction-errors").textContent = String(summary.mismatchTurns);
-  $("planning-time").textContent =
-    typeof t.planMs === "number" ? `${Math.round(t.planMs)} мс` : "Нет данных";
+  $("planning-time").textContent = timing.planTime(t);
 }
 
 // Alarms fire on both live and offline views: silence only makes sense
@@ -431,7 +431,25 @@ function show(): void {
   slider.title = t
     ? `Кадр ${Number(slider.value) + 1} из ${state.turns.length}`
     : "";
-  slider.setAttribute("aria-valuetext", $("turn").textContent || "Нет ходов");
+  const late = t && timing.lateCommand(t);
+  const lateStatus = $("late-status");
+  lateStatus.hidden = !late;
+  lateStatus.textContent = late
+    ? "Команда опоздала · расчёт " + timing.planTime(t)
+    : "";
+  lateStatus.title = late
+    ? `Команда на ход ${late.requested} отклонена: сервер уже на ходу ${late.current}.`
+    : "";
+  $("late-ticks").style.setProperty(
+    "--last-frame",
+    String(Math.max(1, state.turns.length - 1)),
+  );
+  slider.setAttribute(
+    "aria-valuetext",
+    [$("turn").textContent, lateStatus.textContent]
+      .filter(Boolean)
+      .join(" · ") || "Нет ходов",
+  );
   recallButton.disabled = !recallSquad();
   if (!t) {
     $("panel-content").hidden = true;
@@ -605,12 +623,29 @@ function showPreset(name?: string): void {
   archived.textContent = name && !offered ? (strategies[name] ?? name) : "";
 }
 
-function resetAttackList(): void {
+function resetTurnLists(): void {
+  lateSelect.length = 1;
+  lateSelect.hidden = true;
+  $("late-ticks").replaceChildren();
   attackSelect.length = 1;
   attackSelect.hidden = true;
 }
 
-function indexAttacks(turn: Turn, index: number): void {
+function indexTurnEvents(turn: Turn, index: number): void {
+  const late = timing.lateCommand(turn);
+  if (late) {
+    const tick = document.createElement("i");
+    tick.style.setProperty("--frame", String(index));
+    $("late-ticks").append(tick);
+    lateSelect.add(
+      new Option(
+        `Ход ${late.requested} · расчёт ${timing.planTime(turn)}`,
+        String(index),
+      ),
+    );
+    lateSelect.options[0].textContent = `Опоздания (${lateSelect.length - 1})`;
+    lateSelect.hidden = false;
+  }
   const arena = turn.state as State;
   for (const attack of attacksAt(turn)) {
     const frame =
@@ -626,6 +661,13 @@ function indexAttacks(turn: Turn, index: number): void {
     attackSelect.hidden = false;
   }
 }
+
+lateSelect.onchange = () => {
+  if (lateSelect.value === "") return;
+  slider.value = lateSelect.value;
+  slider.dispatchEvent(new Event("input"));
+  lateSelect.selectedIndex = 0;
+};
 
 attackSelect.onchange = () => {
   const option = attackSelect.selectedOptions[0];
@@ -716,7 +758,7 @@ function take(line: Line): void {
       }
     }
     state.memory.remember(line.turn.state, state.turns.length);
-    indexAttacks(line.turn, state.turns.length);
+    indexTurnEvents(line.turn, state.turns.length);
     state.turns.push(line.turn);
     // This line's command is what the next line's results answer.
     lastCommands = new Map();
@@ -1137,8 +1179,8 @@ window.onresize = resize;
 // survives, so a landed feature never wipes the map.
 if (import.meta.hot) import.meta.hot.accept();
 if (import.meta.hot?.data.ran) {
-  resetAttackList();
-  state.turns.forEach(indexAttacks);
+  resetTurnLists();
+  state.turns.forEach(indexTurnEvents);
   // A hot update, not a boot: the handlers above are rebound already.
   // Reconnect the socket so its handlers use the new code and repaint
   // from the kept state; a live round refills from its recording file.

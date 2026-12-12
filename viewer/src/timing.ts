@@ -7,6 +7,33 @@
 // type does not carry either.
 import type { Turn } from "./contracts.gen";
 
+// A late command is recorded in its own POST reply. Arrival gaps and slow
+// plans alone cannot tell whether the server accepted the order.
+export function lateCommand(
+  turn: Turn,
+): { requested: number; current: number } | undefined {
+  const errors = (turn.reply as { errors?: unknown } | null)?.errors;
+  if (!Array.isArray(errors)) return;
+  for (const error of errors) {
+    if (typeof error !== "string") continue;
+    const match =
+      /\bcommand is for turn (\d+),\s*the current turn is (\d+)\b/i.exec(error);
+    if (match && Number(match[2]) > Number(match[1])) {
+      return { requested: Number(match[1]), current: Number(match[2]) };
+    }
+  }
+}
+
+const msFormat = new Intl.NumberFormat("ru-RU", {
+  maximumFractionDigits: 3,
+  useGrouping: false,
+});
+export function planTime(turn: Turn): string {
+  return Number.isFinite(turn.planMs)
+    ? msFormat.format(turn.planMs) + " мс"
+    : "нет данных";
+}
+
 const STRIP = { on: "#3f6f4f", slow: "#b39a3f", missed: "#b04a4a" } as const;
 
 export type Health = keyof typeof STRIP;
@@ -70,7 +97,7 @@ export function drift(turns: Turn[]): string[] {
 }
 
 const layout = (canvas: HTMLCanvasElement, n: number) => {
-  const col = Math.max(1, Math.min(14, Math.floor((canvas.width - 8) / n)));
+  const col = Math.min(14, (canvas.width - 8) / n);
   return { col, x0: (canvas.width - col * n) / 2 };
 };
 
@@ -108,6 +135,13 @@ export function render(
       ctx.lineWidth = 1;
       ctx.strokeRect(x - 0.5, TOP - 0.5, bw + 1, BARS + STRIP_H + 5);
     }
+  });
+  // Draw late markers after the bars so adjacent columns cannot paint over
+  // a narrow marker when a whole round fits into a small viewport.
+  ctx.fillStyle = "#ff856f";
+  turns.forEach((t, i) => {
+    if (lateCommand(t))
+      ctx.fillRect(x0 + i * col, 0, Math.max(2, col - 1), TOP - 1);
   });
   const my = TOP + BARS - Math.round((med / maxTotal) * BARS);
   ctx.strokeStyle = "#666";
