@@ -51,6 +51,76 @@ func TestFrontierPathLeavesADeadEnd(t *testing.T) {
 	}
 }
 
+func TestFrontierPathLeavesAClosedHole(t *testing.T) {
+	// The north end is walled, and beside the corridor near it lies one
+	// unseen cell, [499,437], walled on its other three sides. Whatever
+	// it holds leads nowhere new, so the mouse walks back south rather
+	// than step into it: in round 18540-3271a9, turns 293-337, the leader
+	// went back into the sealed pocket by the inner ring for such holes.
+	g, _ := corridor()
+	g.terrain[cell{500, 434}] = model.Wall
+	delete(g.terrain, cell{499, 437})
+	for _, c := range []cell{{498, 437}, {499, 436}, {499, 438}} {
+		g.terrain[c] = model.Wall
+	}
+	f := newField(g, exit, game.ExitRadius)
+	p, _ := frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false)
+	if len(p) < 5 || p[4] != (cell{500, 441}) {
+		t.Fatalf("want 5 steps south, got %v", p)
+	}
+	// D26: nor does it keep walking to the hole once it chose it.
+	p, unseen := frontierPath(g, f, cell{500, 436}, 5, 20, cell{499, 437}, true)
+	if len(p) < 5 || p[4] != (cell{500, 441}) || unseen == (cell{499, 437}) {
+		t.Fatalf("kept the hole: want 5 steps south, got %v to %v", p, unseen)
+	}
+	// Opened to unseen ground beyond, the cell is a frontier again.
+	delete(g.terrain, cell{498, 437})
+	f = newField(g, exit, game.ExitRadius)
+	p, _ = frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false)
+	if len(p) < 2 || p[1] != (cell{499, 437}) {
+		t.Fatalf("open: want the unseen cell west, got %v", p)
+	}
+}
+
+func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
+	// Seen walls box in the corridor and the exit. The only way to the
+	// exit the field knows leads west through [499,442], an unseen cell
+	// shut takes for a wall; the unseen lane north of the corridor leads
+	// out of the box, so its way to the exit comes back the same way.
+	// The mouse goes to look at [499,442] rather than walk north, so the
+	// field stops leading through it unseen: in round 18540-3271a9, turns
+	// 229-360, every frontier in the pocket by the inner ring looked near
+	// the exit through [251,535], behind a seen wall.
+	exit = cell{450, 450}
+	g := grid{terrain: map[cell]model.Terrain{}, shut: map[cell]bool{}}
+	for x := 440; x <= 510; x++ {
+		for y := 420; y <= 460; y++ {
+			g.terrain[cell{x, y}] = model.Wall
+		}
+	}
+	for y := 435; y <= 450; y++ {
+		g.terrain[cell{500, y}] = model.Floor
+	}
+	for y := 420; y <= 434; y++ {
+		delete(g.terrain, cell{500, y}) // the lane north, out of the box
+	}
+	for x := 448; x <= 499; x++ {
+		delete(g.terrain, cell{x, 442}) // the lane west, to the exit
+	}
+	for x := 448; x <= 452; x++ {
+		for y := 442; y <= 452; y++ {
+			delete(g.terrain, cell{x, y})
+		}
+	}
+	g.shut[cell{499, 442}] = true
+	f := newField(g, exit, game.ExitRadius)
+	p, unseen := frontierPath(g, f, cell{500, 438}, 5, 20, cell{}, false)
+	if unseen != (cell{499, 442}) || len(p) != 5 || p[4] != (cell{499, 442}) {
+		t.Fatalf("want 4 steps south and one onto [499,442], got %v to %v",
+			p, unseen)
+	}
+}
+
 func TestFrontierPathEndsFacingTheUnseen(t *testing.T) {
 	// At the south end the field leads west into the unseen cell: the
 	// path steps onto it.

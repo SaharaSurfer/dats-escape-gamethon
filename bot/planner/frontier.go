@@ -37,20 +37,10 @@ func frontierPath(
 	dist := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
 	buckets := [][]cell{{from}}
-	var local, global cell
-	localH, globalCost := -1, -1
 	for d := 0; d < len(buckets) && len(prev) < frontierSearchNodes; d++ {
 		for _, c := range buckets[d] {
 			if dist[c] != d {
 				continue // reached more cheaply since
-			}
-			if _, h := beyond(g, f, c); h >= 0 {
-				if d <= frontierLocal && (localH < 0 || h < localH) {
-					local, localH = c, h
-				}
-				if globalCost < 0 || d+h < globalCost {
-					global, globalCost = c, d+h
-				}
 			}
 			for _, n := range neighbours(c) {
 				nd := d + g.cost(n)
@@ -66,6 +56,29 @@ func frontierPath(
 			}
 		}
 	}
+	// The frontiers are judged once the search is done: whether an unseen
+	// hole is closed depends on all the floor the mouse can reach.
+	closed := holes(g, f, dist)
+	var local, global cell
+	localH, globalCost := -1, -1
+	for d, bucket := range buckets {
+		for _, c := range bucket {
+			if dist[c] != d {
+				continue
+			}
+			if _, h := beyond(g, f, c, closed); h >= 0 {
+				if d <= frontierLocal && (localH < 0 || h < localH) {
+					local, localH = c, h
+				}
+				if globalCost < 0 || d+h < globalCost {
+					global, globalCost = c, d+h
+				}
+			}
+		}
+	}
+	if keeping && closed(keep) {
+		keeping = false // nothing beyond it to find
+	}
 	if _, ok := kept(g, f, keep, dist); keeping && !ok && mayOpen(g, f, keep) {
 		if path := waylaid(g, from, keep); path != nil {
 			return path, keep
@@ -78,7 +91,7 @@ func frontierPath(
 	if localH >= 0 && globalCost+margin >= dist[local]+localH {
 		goal = local
 	}
-	next, _ := beyond(g, f, goal)
+	next, _ := beyond(g, f, goal, closed)
 	if k, ok := kept(g, f, keep, dist); keeping && ok &&
 		globalCost+margin >= dist[k]+f.distance(keep) {
 		goal, next = k, keep
@@ -97,6 +110,52 @@ func frontierPath(
 		path = append(path, c)
 	}
 	return path, next
+}
+
+// holeCells bounds the unseen patch holes looks round.
+const holeCells = 400
+
+// D29: holes reports which unseen cells lie in a closed hole: a patch of
+// unseen cells inside the map, of at most holeCells, that seen walls and
+// floor in reach enclose. reach holds the floor the mouse reaches.
+// Whatever such a hole holds, every way through it leads to floor the
+// mouse already reaches, so it is no frontier. In round 18540-3271a9,
+// turns 293-337, the leader walked back into the sealed pocket by the
+// inner ring for holes of 1 to 15 unseen cells, [237,539], [237,532] and
+// [242,548].
+func holes(g grid, f field, reach map[cell]int) func(cell) bool {
+	known := map[cell]bool{}
+	return func(u cell) bool {
+		if g.terrain[u] != model.Unknown || f.at(u) < 0 {
+			return false
+		}
+		if closed, ok := known[u]; ok {
+			return closed
+		}
+		patch := []cell{u}
+		in := map[cell]bool{u: true}
+		closed := true
+		for i := 0; i < len(patch) && closed; i++ {
+			closed = f.distance(patch[i]) != 0 // the exit is worth a look
+			for _, n := range neighbours(patch[i]) {
+				switch {
+				case in[n] || f.at(n) < 0 || g.terrain[n] == model.Wall:
+				case g.terrain[n] == model.Floor:
+					_, ok := reach[n]
+					closed = closed && ok
+				case len(patch) == holeCells:
+					closed = false
+				default:
+					in[n] = true
+					patch = append(patch, n)
+				}
+			}
+		}
+		for _, c := range patch {
+			known[c] = closed
+		}
+		return closed
+	}
 }
 
 // mayOpen reports that the unseen cell keep still may be open.
@@ -123,8 +182,9 @@ func kept(g grid, f field, keep cell, dist map[cell]int) (cell, bool) {
 // beyond is where the way goes on from the frontier cell c: its unseen
 // neighbour that may be open and lies nearest the exit, and the price of
 // the way from there. An exit cell is its own way on, at price 0. The
-// price is -1 where c is no frontier.
-func beyond(g grid, f field, c cell) (cell, int) {
+// price is -1 where c is no frontier. An unseen cell closed reports, when
+// closed is not nil, leads nowhere new.
+func beyond(g grid, f field, c cell, closed func(cell) bool) (cell, int) {
 	if f.distance(c) == 0 {
 		return c, 0
 	}
@@ -132,7 +192,18 @@ func beyond(g grid, f field, c cell) (cell, int) {
 	for _, n := range neighbours(c) {
 		h := f.distance(n)
 		if h < 0 || g.hazard[n] || g.terrain[n] != model.Unknown ||
-			g.shut[n] || g.pillars.wall(n) {
+			closed != nil && closed(n) {
+			continue
+		}
+		// D29: a cell that is probably a wall is worth a look only where the
+		// way on from c leads through it, whatever it costs: the field
+		// takes it as open, so until a mouse sees it, every frontier
+		// beside the way to c looks that much nearer the exit. In round
+		// 18540-3271a9, turns 200-360, the way from the whole pocket by
+		// the inner ring led through [251,535], behind a seen wall that
+		// no mouse ever faced, and the leader came back three times to
+		// work the pocket's frontiers.
+		if (g.shut[n] || g.pillars.wall(n)) && h >= f.distance(c) {
 			continue
 		}
 		if best < 0 || h < best {
