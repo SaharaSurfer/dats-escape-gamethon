@@ -285,3 +285,30 @@ func TestVisibleBallArmingAndMapEdge(t *testing.T) {
 		}
 	}
 }
+
+func TestRearmedHatchUnderWalkingMouse(t *testing.T) {
+	w := NewWorld()
+	for _, raw := range []string{
+		`{"roundId":"r","turnNo":18,
+		"trapEvents":[{"type":"hatch","position":[703,652]}]}`,
+		`{"roundId":"r","turnNo":22,
+		"mice":[{"id":"a","hp":100,"position":[703,652]}]}`,
+	} {
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := *w
+	if err := w.Update([]byte(`{"roundId":"r","turnNo":23,
+		"mice":[{"id":"a","hp":50,"position":[703,647]}],
+		"moves":[{"mouseId":"a","action":"move","steps":5,
+		"completed":true,"alive":true}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	cell := Cell{703, 652}
+	trap := w.Traps[cell]
+	if trap.FiredTurn != 22 || trap.Active(26) || !trap.Active(27) ||
+		before.Traps[cell].FiredTurn != 17 {
+		t.Fatalf("hatch before %+v, after %+v", before.Traps[cell], trap)
+	}
+}

@@ -117,6 +117,19 @@ func (w *World) RecordMoves(cmd game.Moves) {
 
 func (w *World) observeTraps(prev *World) error {
 	found := make(map[Cell]StationaryTrap)
+	// Round 18542, decision 22: a hatch under the mouse fires before
+	// movement, even when its subsequent walk completes without a trap event.
+	if prev.State.RoundId == w.State.RoundId &&
+		prev.State.TurnNo+1 == w.State.TurnNo {
+		for _, mouse := range prev.State.Mice {
+			p := Cell(mouse.Position)
+			trap := w.Traps[p]
+			if trap.Type == "hatch" && trap.Active(prev.State.TurnNo) {
+				trap.FiredTurn = prev.State.TurnNo
+				found[p] = trap
+			}
+		}
+	}
 	balls := make(map[string]bool)
 	for _, e := range w.State.TrapEvents {
 		switch e.Type {
