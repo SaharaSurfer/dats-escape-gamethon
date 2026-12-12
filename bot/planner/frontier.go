@@ -10,6 +10,11 @@ import (
 // still local: one the mouse is working on rather than one it left behind.
 const frontierLocal = 12
 
+// keptNear is how far, in steps over seen floor, a kept frontier may lie
+// and still hold against a local one within margin of the best. With no
+// such limit the offline mazes took 65 turns at the mean, not 63.
+const keptNear = 30
+
 // jumpCost is what a throw by a teleport counts for in steps: the mouse may
 // wait trapRest turns on the entrance, and may land on the wrong side.
 const jumpCost = 20
@@ -28,8 +33,15 @@ const frontierSearchNodes = 40000
 //
 // D26: with keeping set, the mouse keeps walking to keep, the unseen cell
 // it chose before, while it is still unseen and still may be open, unless
-// another frontier makes the whole way shorter by more than margin. The
-// unseen cell the path heads for comes back with it.
+// another frontier makes the whole way shorter by more than margin, or it
+// lies over keptNear steps off and a local one is within margin of the
+// best. The unseen cell the path heads for comes back with it. In round
+// 18549-111de0, turn
+// 440, the leader at [475,46] kept [413,16], 91 steps off, over the
+// frontier [478,52], 9 steps off and within 8 of it by price, and walked
+// back to the spawn band; of 83 such turns away in the recordings the
+// mouse came back 30 times, 11.5 turns later at the median
+// (model/analysis/frontier-trips-18549.md).
 //
 // D30: a step of the way on through the unseen counts as ahead steps over
 // seen floor, since a squad finding its way makes that much less ground a
@@ -127,11 +139,13 @@ func frontierPath(
 		return f.descend(g, from, steps), via, via
 	}
 	goal := global
-	if localH >= 0 && globalCost+margin >= dist[local]+ahead*localH {
+	near := localH >= 0 && globalCost+margin >= dist[local]+ahead*localH
+	if near {
 		goal = local
 	}
 	next, _ := beyond(g, f, goal, closed)
 	if k, ok := kept(g, f, keep, dist); keeping && ok && !g.noRest[k] &&
+		(!near || dist[k] <= keptNear) &&
 		globalCost+margin >= dist[k]+ahead*f.distance(keep) {
 		goal, next = k, keep
 	}
