@@ -113,6 +113,9 @@ function resetView(): void {
   waypointFeedback = undefined;
   deathLog = { url: "", retry: 0, events: [] };
   $("panel-content").hidden = true;
+  $("round-details").hidden = true;
+  $<HTMLDetailsElement>("round-details").open = false;
+  showPreset();
   $("context").textContent = "Ожидаем раунд";
   recallButton.disabled = true;
   state.header = undefined;
@@ -196,6 +199,7 @@ function lossesAt(index: number) {
 
 function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
   $("panel-content").hidden = false;
+  $("round-details").hidden = false;
   const round = (arena.roundId ?? state.header?.round)?.split("-")[0];
   $("context").textContent = round ? `Раунд ${round}` : "Раунд";
   const alive = (arena.mice ?? []).filter((m) => (m.hp ?? 0) > 0);
@@ -207,8 +211,6 @@ function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
     alive.reduce((n, m) => n + (m.pocket?.cheese ?? 0), 0),
   );
   $("foes").textContent = String(arena.enemy?.length ?? 0);
-  $("strategy").textContent =
-    strategies[t.preset] ?? (t.preset || "Не указана");
   const results = [...(arena.moves ?? [])].sort(
     (a, b) => Number(!!b.reason) - Number(!!a.reason),
   );
@@ -429,6 +431,9 @@ function show(): void {
   recallButton.disabled = !recallSquad();
   if (!t) {
     $("panel-content").hidden = true;
+    $("round-details").hidden = true;
+    $<HTMLDetailsElement>("round-details").open = false;
+    showPreset();
     $("context").textContent = "Ожидаем раунд";
     return;
   }
@@ -549,13 +554,22 @@ function show(): void {
       return row;
     }),
   );
+  showPreset(t.preset);
+}
+
+function showPreset(name?: string): void {
+  let offered = false;
   for (const b of document.querySelectorAll<HTMLButtonElement>(
     "#presets button",
   )) {
-    const selected = b.value === t.preset;
+    const selected = b.value === name;
+    if (selected) offered = true;
     b.classList.toggle("active", selected);
     b.setAttribute("aria-pressed", String(selected));
   }
+  const archived = $("archived-preset");
+  archived.hidden = !name || offered;
+  archived.textContent = name && !offered ? (strategies[name] ?? name) : "";
 }
 
 function take(line: Line): void {
@@ -705,6 +719,7 @@ async function loadBot(): Promise<void> {
       return b;
     }),
   );
+  showPreset(state.turns[Number(slider.value)]?.preset);
   const files: string[] = await (await fetch(`${base()}/recordings`)).json();
   for (const f of files.reverse()) {
     const opt = new Option(f, f);

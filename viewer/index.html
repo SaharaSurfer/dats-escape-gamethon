@@ -41,6 +41,7 @@
         align-items: start;
       }
       .round-readout {
+        position: relative;
         display: flex;
         align-items: baseline;
         align-self: start;
@@ -214,7 +215,8 @@
         white-space: nowrap;
       }
       #trail-life {
-        width: 7ch;
+        inline-size: calc(6ch + 3rem);
+        flex: none;
         font-variant-numeric: tabular-nums;
       }
       main {
@@ -295,8 +297,7 @@
       #cargo-coins {
         color: #ffd574;
       }
-      #overlay section + section,
-      #overlay details {
+      #overlay section + section {
         border-top: 1px solid #30373f;
         margin-top: 14px;
         padding-top: 12px;
@@ -340,12 +341,27 @@
       #outcomes .incident {
         color: #ffd29b;
       }
-      #overlay summary {
+      #round-details summary {
         cursor: pointer;
-        font-weight: 600;
+        color: #aedcf3;
       }
-      #overlay details[open] summary {
-        margin-bottom: 8px;
+      #round-details .facts {
+        position: absolute;
+        z-index: 3;
+        inset: calc(100% + 6px) 0 auto auto;
+        width: min(320px, calc(100vw - 24px));
+        box-sizing: border-box;
+        padding: 10px 14px;
+        border: 1px solid #465563;
+        border-radius: 6px;
+        background: #1b242c;
+        box-shadow: 0 4px 16px #0006;
+      }
+      #presets {
+        flex-wrap: wrap;
+      }
+      #archived-preset {
+        overflow-wrap: anywhere;
       }
       #overlay p {
         margin: 6px 0;
@@ -651,11 +667,36 @@
             aria-labelledby="preset-label"
           >
             <span class="caption" id="preset-label">Стратегия бота</span
-            ><span id="presets"></span>
+            ><span id="presets"></span><span id="archived-preset" hidden></span>
           </div>
         </div>
         <div class="round-readout">
           <span id="context">Ожидаем раунд</span><span id="turn"></span>
+          <details id="round-details" hidden>
+            <summary aria-label="Сведения о раунде">Сведения</summary>
+            <dl class="facts">
+              <div>
+                <dt>Сервер</dt>
+                <dd id="server-name"></dd>
+              </div>
+              <div>
+                <dt>Автор выбора стратегии</dt>
+                <dd id="operator"></dd>
+              </div>
+              <div>
+                <dt>Ходов в записи к этому моменту</dt>
+                <dd id="frames"></dd>
+              </div>
+              <div>
+                <dt>Ходов с расхождением прогноза</dt>
+                <dd id="prediction-errors"></dd>
+              </div>
+              <div>
+                <dt>Время расчёта хода</dt>
+                <dd id="planning-time"></dd>
+              </div>
+            </dl>
+          </details>
         </div>
       </div>
       <div class="playback">
@@ -745,10 +786,6 @@
                 <dt>Враги в поле зрения</dt>
                 <dd id="foes"></dd>
               </div>
-              <div>
-                <dt>Стратегия</dt>
-                <dd id="strategy"></dd>
-              </div>
             </dl>
             <p id="waypoint-status" role="status"></p>
             <div class="squad-actions">
@@ -770,31 +807,6 @@
             <h3>Последние потери от ловушек</h3>
             <div id="loss-list"></div>
           </section>
-          <details>
-            <summary>Сведения о раунде</summary>
-            <dl class="facts">
-              <div>
-                <dt>Сервер</dt>
-                <dd id="server-name"></dd>
-              </div>
-              <div>
-                <dt>Стратегию выбрал</dt>
-                <dd id="operator"></dd>
-              </div>
-              <div>
-                <dt>Ходов в записи к этому моменту</dt>
-                <dd id="frames"></dd>
-              </div>
-              <div>
-                <dt>Ходов с расхождением прогноза</dt>
-                <dd id="prediction-errors"></dd>
-              </div>
-              <div>
-                <dt>Время расчёта хода</dt>
-                <dd id="planning-time"></dd>
-              </div>
-            </dl>
-          </details>
         </div>
       </aside>
       <canvas id="timing" width="1200" height="110"></canvas>
