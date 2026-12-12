@@ -32,21 +32,20 @@ const itemNames = {
   cap: "Кепка",
 };
 
-function itemIcon(item: keyof typeof itemNames, count: number) {
-  const part = document.createElement("span");
-  part.className = "item";
-  part.title = `${itemNames[item]} · ${count}`;
-  part.setAttribute("role", "img");
-  part.setAttribute("aria-label", part.title);
+const columns = $("roster-columns");
+while (columns.children.length > 2) columns.lastElementChild!.remove();
+for (const item of ["coin", "cheese", ...equipmentKeys] as const) {
+  const th = document.createElement("th");
+  th.scope = "col";
+  th.title = itemNames[item];
+  th.setAttribute("aria-label", itemNames[item]);
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   icon.setAttribute("aria-hidden", "true");
   const use = document.createElementNS(icon.namespaceURI, "use");
-  use.setAttribute("href", `#item-${item}`);
+  use.setAttribute("href", "#item-" + item);
   icon.append(use);
-  part.append(icon);
-  if (item === "coin" || item === "cheese" || count > 1)
-    part.append(String(count));
-  return part;
+  th.append(icon);
+  columns.append(th);
 }
 
 if (!import.meta.hot?.data.ran)
@@ -512,13 +511,13 @@ function show(): void {
     ? "Прогноз бота всё чаще расходится с результатами игры."
     : "";
   alarms();
-  // One card per live mouse: the button aims the view's centre at that
-  // mouse's cell for the drawn turn, and the line under it reads that
-  // mouse's pocket (coins, cheese) and worn equipment.
+  const sortedMice = [...mice].sort(
+    (a, b) =>
+      Number(state.memory.mouseNo(a.id)) - Number(state.memory.mouseNo(b.id)),
+  );
   $("mice").replaceChildren(
-    ...mice.map((m) => {
-      const card = document.createElement("div");
-      card.className = "mouse-card";
+    ...sortedMice.map((m) => {
+      const row = document.createElement("tr");
       const no = state.memory.mouseNo(m.id);
       const b = document.createElement("button");
       b.textContent = `№${no}`;
@@ -530,31 +529,24 @@ function show(): void {
         persistView();
         show();
       };
-      const inv = document.createElement("div");
-      inv.className = "inv";
-      const pocket = document.createElement("div");
-      pocket.className = "item-row";
-      pocket.append(
-        itemIcon("coin", m.pocket?.coins ?? 0),
-        itemIcon("cheese", m.pocket?.cheese ?? 0),
-      );
-      inv.append(pocket);
-      const equipped = document.createElement("div");
-      equipped.className = "item-row";
-      for (const key of equipmentKeys) {
-        const count = m.equipment?.[key] ?? 0;
-        if (count > 0) equipped.append(itemIcon(key, count));
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.append(b);
+      row.append(name);
+      const health = row.insertCell();
+      health.className =
+        m.hp !== undefined && m.hp <= 50 ? "mouse-health low" : "mouse-health";
+      health.textContent = m.hp === undefined ? "—" : String(m.hp);
+      for (const count of [
+        m.pocket?.coins,
+        m.pocket?.cheese,
+        ...equipmentKeys.map((key) => m.equipment?.[key]),
+      ]) {
+        const cell = row.insertCell();
+        cell.textContent = String(count ?? 0);
+        if (!count) cell.className = "empty";
       }
-      if (equipped.childElementCount) inv.append(equipped);
-      card.append(b);
-      if (m.hp !== undefined) {
-        const health = document.createElement("span");
-        health.className = m.hp <= 50 ? "mouse-health low" : "mouse-health";
-        health.textContent = `${m.hp} HP`;
-        card.append(health);
-      }
-      card.append(inv);
-      return card;
+      return row;
     }),
   );
   for (const b of document.querySelectorAll<HTMLButtonElement>(
