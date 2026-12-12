@@ -143,3 +143,36 @@ func TestASplitTeamTakesItsOwnOrder(t *testing.T) {
 	SetWaypoint("o2", cell{290, 300}, []string{"c", "d", "e"})
 	Plan(w, Preset{"split": 2}, 100*time.Millisecond)
 }
+
+func TestATeamJamsApartFromTheOther(t *testing.T) {
+	// Round 18556-b24bc5, turns 343-378: the first team tied for a cell
+	// 36 turns running while the second walked on, so no jam was seen.
+	// One mouse of the jammed team moves alone; the other team plays on.
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(`{"roundId":"j1","turnNo":2,
+		"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"b","position":[300,301],"hp":100,"speed":5},
+		{"id":"c","position":[340,300],"hp":100,"speed":5},
+		{"id":"d","position":[340,301],"hp":100,"speed":5}],
+		"moves":[
+		{"mouseId":"a","action":"move","requested":5,"steps":0,
+			"reason":"collision","alive":true,"position":[300,300]},
+		{"mouseId":"b","action":"move","requested":5,"steps":0,
+			"reason":"collision","alive":true,"position":[300,301]},
+		{"mouseId":"c","action":"move","requested":5,"steps":5,
+			"alive":true,"position":[340,300]},
+		{"mouseId":"d","action":"move","requested":5,"steps":5,
+			"alive":true,"position":[340,301]}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	moves, d := Plan(w, Preset{"split": 2}, 100*time.Millisecond)
+	moved := map[string]bool{}
+	for _, cmd := range moves.Mice {
+		moved[cmd.Id] = len(cmd.Path) > 0
+	}
+	if !moved["a"] || moved["b"] || !moved["c"] || !moved["d"] {
+		t.Fatalf("moved %v, want a alone of its team, and c and d; note:\n%s",
+			moved, d.Note)
+	}
+}

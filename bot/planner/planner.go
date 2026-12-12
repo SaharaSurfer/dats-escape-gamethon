@@ -376,27 +376,33 @@ func Plan(
 	waiting, slowing := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
 	kept := reserveCheese(g, live, cheese)
-	alone := jammed(s)
-	if alone {
-		// The others stand this turn, so the one mover ends off them and
-		// walks round them: a path cut short on a standing mate loses
-		// every step again. In round 18522-7a4240, turns 360-481, the
-		// leader behind a mate sent one such path for 122 turns.
-		for _, mo := range live {
-			c := cell(mo.Position)
+	jam := jammed(s, team)
+	// The others of a jammed team stand this turn, so the one mover ends
+	// off them and walks round them: a path cut short on a standing mate
+	// loses every step again. In round 18522-7a4240, turns 360-481, the
+	// leader behind a mate sent one such path for 122 turns.
+	for _, mo := range live {
+		if c := cell(mo.Position); jam[team[mo.Id]] {
 			ends[c], g.hazard[c], still[c] = true, true, true
 		}
 	}
+	// freed reports that a mouse of that team has its command this turn.
+	freed := func(t int) bool {
+		return slices.ContainsFunc(moves.Mice, func(c game.CommandMouse) bool {
+			return team[c.Id] == t
+		})
+	}
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
-		if alone && len(moves.Mice) > 0 {
+		alone := jam[team[mo.Id]]
+		if alone && freed(team[mo.Id]) {
 			fmt.Fprintf(&note, "%s: hold at %s after a jam\n", mo.Id, str(from))
 			continue
 		}
 		if alone {
 			// A mouse with no way round its mates leaves the move to
 			// the next one.
-			if i > 0 {
+			if i > 0 && team[live[i-1].Id] == team[mo.Id] {
 				last := cell(live[i-1].Position)
 				g.hazard[last], still[last] = true, true
 			}
@@ -1308,18 +1314,22 @@ func (p pillarSight) wall(c cell) bool {
 // "collision", so the obstacle stays unknown and they send the same paths
 // again: 82 turns in round 18515-c97240. After a jam one mouse moves
 // alone: it cannot tie, so its result names the obstacle.
-func jammed(s *game.State) bool {
-	tied := false
+//
+// D33: each team jams apart from the other (team is nil for one squad).
+// In round 18556-b24bc5, turns 343-378, the first team tied 36 turns
+// running while the second walked on, and no jam was seen
+// (model/analysis/first-split-18556.md).
+func jammed(s *game.State, team map[string]int) [2]bool {
+	var tied, stepped [2]bool
 	for _, r := range s.Moves {
 		if r.Action != "move" || r.Requested == 0 {
 			continue
 		}
-		if r.Steps > 0 {
-			return false
-		}
-		tied = tied || r.Reason == "collision"
+		t := team[r.MouseId]
+		stepped[t] = stepped[t] || r.Steps > 0
+		tied[t] = tied[t] || r.Reason == "collision"
 	}
-	return tied
+	return [2]bool{tied[0] && !stepped[0], tied[1] && !stepped[1]}
 }
 
 // gear is how many pieces of equipment a mouse wears.
