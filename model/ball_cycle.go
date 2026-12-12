@@ -12,9 +12,13 @@ type ballCycle struct{ lo, hi int }
 type ballSighting struct{ pos, sign, turn int }
 
 func (c ballCycle) at(s ballSighting, turn int) (pos, sign int) {
+	return c.after(s, ballSpeed*(turn-s.turn))
+}
+
+func (c ballCycle) after(s ballSighting, steps int) (pos, sign int) {
 	width := c.hi - c.lo
 	period := 2 * width
-	phase := (s.sign*(s.pos-c.lo) + ballSpeed*(turn-s.turn)) % period
+	phase := (s.sign*(s.pos-c.lo) + steps) % period
 	if phase <= 0 {
 		phase += period
 	}
@@ -22,6 +26,29 @@ func (c ballCycle) at(s ballSighting, turn int) (pos, sign int) {
 		return c.lo + phase, 1
 	}
 	return c.lo + period - phase, -1
+}
+
+// Different endpoints can fit the same observations. Keep only the cells
+// swept this turn by a surviving cycle. Keep one complete path at the end
+// so its last two cells still describe a possible outgoing heading.
+func (t BallTrack) cycleDanger(turn int) []Cell {
+	s := sighting(t.LastSeen, t.SeenTurn)
+	axis := laneAxis(t.LastSeen.Facing)
+	point := Cell(t.LastSeen.Position)
+	start := ballSpeed * (turn - s.turn)
+	path := make([]Cell, 0, ballSpeed+1)
+	var extra []Cell
+	for i, cycle := range t.cycle.options {
+		for step := start; step <= start+ballSpeed; step++ {
+			point[axis], _ = cycle.after(s, step)
+			if i == 0 {
+				path = append(path, point)
+			} else if !slices.Contains(path, point) && !slices.Contains(extra, point) {
+				extra = append(extra, point)
+			}
+		}
+	}
+	return append(extra, path...)
 }
 
 func gcd(a, b int) int {

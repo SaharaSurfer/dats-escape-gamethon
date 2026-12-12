@@ -505,3 +505,31 @@ func TestVisibleEmptyCellResolvesBallCycle(t *testing.T) {
 		t.Fatal(b, w.BallDanger(b))
 	}
 }
+
+func TestRepeatedBallOpensCrossingBetweenSweeps(t *testing.T) {
+	// Round 18558-993201. All three nine-cell-wide lanes that remain
+	// possible after turn 53 leave the crossing clear on two turns in three.
+	w := NewWorld()
+	for turn := 49; turn <= 70; turn++ {
+		trap := ""
+		if (turn-49)%3 == 0 {
+			trap = `{"type":"ball","facing":"left","position":[493,748]}`
+		}
+		raw := fmt.Sprintf(`{"roundId":"r","turnNo":%d,"size":[823,823],
+			"cells":[[491,748],[492,748],[493,748],[494,748]],
+			"walls":[[490,748]],"traps":[%s]}`, turn, trap)
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+		if turn < 53 {
+			continue
+		}
+		want := [...][2]int{{491, 499}, {495, 502}, {493, 499}}[(turn-49)%3]
+		danger := w.BallDanger(w.Balls[0])
+		for x := 490; x <= 512; x++ {
+			if slices.Contains(danger, Cell{x, 748}) != (x >= want[0] && x <= want[1]) {
+				t.Fatalf("turn %d, want x=%v, got %v", turn, want, danger)
+			}
+		}
+	}
+}

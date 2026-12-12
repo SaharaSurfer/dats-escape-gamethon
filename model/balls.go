@@ -333,6 +333,9 @@ func (w *World) BallDanger(t BallTrack) []Cell {
 	if age == 0 && !t.Current.Active {
 		return nil
 	}
+	if len(t.cycle.options) > 1 {
+		return t.cycleDanger(w.State.TurnNo)
+	}
 	axis := laneAxis(t.LastSeen.Facing)
 	sign := forward(t.LastSeen.Facing)
 	reach := ballSpeed * (age + 1)
