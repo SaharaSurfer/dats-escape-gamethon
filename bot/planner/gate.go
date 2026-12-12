@@ -20,7 +20,7 @@ import (
 // elsewhere.
 const (
 	gateRadius = 10
-	gateTries  = 4
+	gateTries  = 8
 	gateWalk   = 60
 )
 
@@ -74,6 +74,11 @@ func gates(
 	for _, mo := range live {
 		if c, ok := gating.waited[mo.Id]; ok && cell(mo.Position) != c {
 			gating.jumps[c] = append(gating.jumps[c], cell(mo.Position))
+			// Such a throw is a try too: in round 18564-53787c, turns
+			// 340-640, four mice took [408,184] 50 times between them.
+			if gating.sent[mo.Id] {
+				gating.tries[mo.Id]++
+			}
 		}
 	}
 	gating.sent, gating.waited = map[string]bool{}, map[string]cell{}

@@ -90,6 +90,27 @@ func TestSkipsLootWhereABallRollsNext(t *testing.T) {
 	}
 }
 
+func TestSkipsLootABallSweepsNow(t *testing.T) {
+	// D28: the coin on [54,50] lies where the ball rolls this turn. In
+	// round 18561-68a7eb, turns 249-899, a ball turning within its own
+	// sweep was on the cheese on [419,275] on every turn, now or next,
+	// and a mouse with 4 coins stood a step from it to the round's end.
+	cells, walls := laneCorridor()
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r97","turnNo":1,
+		"mice":[{"id":"a","position":[59,45],"hp":100,"speed":5,
+			"pocket":{"cheese":2}}],
+		"cells":[%s],"walls":[%s],"coins":[[54,50,1]],
+		"traps":[{"type":"ball","position":[50,50],"facing":"right"}]}`,
+		cells, walls))); err != nil {
+		t.Fatal(err)
+	}
+	_, d := Plan(w, nil, 100*time.Millisecond)
+	if strings.HasPrefix(d.Note, "a: coin") {
+		t.Fatalf("note %q, want the coin left", d.Note)
+	}
+}
+
 func TestMemberWalksUpToASweepPastTheGap(t *testing.T) {
 	// The ball on [55,50] sweeps [55..61,50] this turn, across column 59
 	// between member b on [59,45] and its leader a on [59,58]. b walks up

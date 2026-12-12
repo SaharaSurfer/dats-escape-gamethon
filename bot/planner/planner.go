@@ -596,7 +596,11 @@ func Plan(
 			// here, while the way to it grows no longer.
 			if a, ok := keeping(mo.Id, goal, s.TurnNo); ok && all[a.at] {
 				path := toLoot(map[cell]bool{a.at: true})
-				if path != nil && len(path) <= a.length {
+				// A ball that turns within its own sweep is on the target
+				// every turn: in round 18561-68a7eb, turns 249-899, a mouse
+				// with 4 coins stood a step from the cheese on [419,275].
+				swept := len(path) <= speed && (sweep[a.at] || next[a.at])
+				if path != nil && len(path) <= a.length && !swept {
 					return path
 				}
 				giveUp(mo.Id, a.at, s.TurnNo)
@@ -617,12 +621,12 @@ func Plan(
 					loot[l] = true
 				}
 			}
-			// D28: no move ends on a cell a ball rolls on next, so loot
+			// D28: no move ends on a cell a ball rolls on now or next, so loot
 			// there is out of reach this turn: in round 18536-35ca1a,
 			// turns 403-420, two mice walked up to two bags on a ball's
 			// lane and back, stopping a cell short each time.
 			for l := range loot {
-				if givenUp(mo.Id, l, s.TurnNo) || next[l] {
+				if givenUp(mo.Id, l, s.TurnNo) || next[l] || sweep[l] {
 					delete(loot, l)
 				}
 			}
