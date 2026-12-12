@@ -155,7 +155,9 @@ func (m maze) shortest(from cell) int {
 // did (or limit), the steps the squad took, and of those the steps onto
 // cells no mouse had walked before (where a hidden hatch could lie). A
 // mouse in the exit leaves the map, as on the server.
-func (m maze) run(p Preset, n, limit int, id string) (first, all, steps, unwalked int) {
+func (m maze) run(p Preset, n, limit int, id string) (
+	first, all, steps, unwalked int,
+) {
 	w := &model.World{Terrain: map[cell]model.Terrain{},
 		Walked: map[cell]bool{}}
 	w.State = game.State{RoundId: id, Size: []int{m.size, m.size}}

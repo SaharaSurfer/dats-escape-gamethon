@@ -331,7 +331,9 @@ func fanOut(
 
 // mayScout reports whether a mouse may scout on its own: not frail, and
 // carrying no coins.
-func mayScout(mo game.DtoMouse) bool { return !frail(mo) && mo.Pocket.Coins == 0 }
+func mayScout(mo game.DtoMouse) bool {
+	return !frail(mo) && mo.Pocket.Coins == 0
+}
 
 // lead is whether the mouse scouts for its group, and where its scout
 // ends this turn: the end of the scout's move planned so far, or where it
@@ -377,7 +379,10 @@ func (sq *squad) place(id string) int {
 
 // unclaimed is the hazards of g with the unseen ground near the cells the
 // scouts planned so far take: a scout leaves those to its mate.
-func (sq *squad) unclaimed(hazard map[cell]bool, terrain map[cell]model.Terrain) map[cell]bool {
+func (sq *squad) unclaimed(
+	hazard map[cell]bool,
+	terrain map[cell]model.Terrain,
+) map[cell]bool {
 	if sq == nil || len(sq.claimed) == 0 {
 		return hazard
 	}

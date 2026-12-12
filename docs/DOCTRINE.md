@@ -129,7 +129,11 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: tested on recordings; not yet measured on the server.
 - Served by: `shut`, `pillars` and `unlikely` in `bot/planner`. `shut` switches itself off when over an eighth of the seen pairs break it. `pillars` judges each tile of 32 cells by the cells seen in it, since a whole-map count kept it off for all of round `18515-c97240` (ModelZone: 1 058 walls to 331 floors).
 
-**D19. Scouts fan out to unseen ground.** Dropped (our human, 2026-12-12): the `scouts` preset and its code are removed, with the `column` and `RAIDER` presets; the bot plays `frontier` only (D20). The belief was that a healthy member with no coins should walk to unseen ground of its own, since a column sees one corridor at a time. It was never tried on the server.
+**D19. Scouts fan out to unseen ground.** Dropped on 2026-12-12 with the first `scouts` preset, untried; taken up again the same day (our human): mice explore different ways and fall back to the one that got deeper. At a fork a healthy mate with no coins takes a frontier of its own, at least 10 cells from any other scout's; a scout shallower than another by more than the preset's `fan`, with a way to it over seen floor, joins it, and so does a scout with no frontier near. Everyone closes up within 40 cells of the exit.
+
+- Evidence: offline mazes at the server's openness (60% of passages open), 4 mice: one mouse alone finds the exit as fast as the column (63 turns), so the mates add nothing to exploring. With `fan` 20: first mouse in after 62 turns against 63, all in after 66 against 66, and 40% more steps onto cells no mouse had walked (2331 against 1663), where hatches lie. Within noise; the mazes have no hatches, balls or enemies.
+- Status: guess; no gain offline. Our human wants it seen on the server (2026-12-12).
+- Served by: `fanOut` in `bot/planner/fan.go`, switched on by `fan` in the `scouts` preset.
 
 **D20. The leader works the frontier in front of it.** The plain way to the exit takes unseen cells as open and turns back as soon as another way looks one step shorter. After FPAS (Choi et al., arXiv 2606.22838, `game_docs/2606.22838v1.pdf`) the leader instead walks over seen floor to the frontier within 12 steps whose unseen side lies nearest the exit, and ends its move on that unseen cell, facing it. It turns back for a frontier it left behind only when none is local, or when that one makes the whole way shorter by more than the preset's margin.
 
