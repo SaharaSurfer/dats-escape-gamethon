@@ -4,7 +4,7 @@ import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
 import type { State } from "./draw";
-import { hudOf, marksOf, waypointOf, waypointResult } from "./debug";
+import { hudOf, marksOf, shutOf, waypointOf, waypointResult } from "./debug";
 import * as timing from "./timing";
 import * as stats from "./stats";
 import { Memory } from "./world";
@@ -450,6 +450,7 @@ function show(): void {
       turns: state.turns,
       trailLifetime,
       marks,
+      shut: shutOf(t.debug),
       memory: state.memory,
       turn: Number(slider.value),
       view: state.view,

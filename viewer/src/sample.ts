@@ -268,6 +268,7 @@ function turn(
             // The seam's mark and hud shapes, as docs/ZONES.md defines them:
             // the fixture fabricates what the planner will emit once it
             // draws its own decisions.
+            shut: [at(12, 0), at(13, 0)],
             marks: [
               {
                 position: at(1, 1),

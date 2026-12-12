@@ -49,6 +49,17 @@ export function waypointResult(debug: unknown): string {
   return `Приказ двигаться к ${point} снят.`;
 }
 
+export function shutOf(debug: unknown): [number, number][] {
+  const raw = (debug as { shut?: unknown } | null)?.shut;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (p): p is [number, number] =>
+      isCell(p) &&
+      p.length === 2 &&
+      p.every((n) => Number.isSafeInteger(n) && n >= 0),
+  );
+}
+
 export function marksOf(debug: unknown): Mark[] {
   const raw = (debug as { marks?: unknown } | null)?.marks;
   if (!Array.isArray(raw)) return [];

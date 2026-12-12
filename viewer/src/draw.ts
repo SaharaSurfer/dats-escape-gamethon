@@ -14,6 +14,7 @@ import { FACING, STATIONARY, type Memory } from "./world";
 export const MOUSE_COLOR = "#4fc3f7";
 
 export interface DrawOpts {
+  shut?: [number, number][];
   deaths?: Death[];
   turns?: Turn[];
   marks?: Mark[];
@@ -211,7 +212,30 @@ export function draw(
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
 
-  // Remembered cells first, dimmer: everything the squad has ever seen but
+  // Predictions belong to this frame only. Paint them beneath observed
+  // terrain so even a stale prediction cannot cover known floor or walls.
+  if (opts.shut?.length) {
+    ctx.save();
+    ctx.fillStyle = "#393347";
+    ctx.strokeStyle = "#a99aba";
+    ctx.lineWidth = cell * 0.09;
+    ctx.beginPath();
+    for (const [x, y] of opts.shut) {
+      const px = ox + x * cell,
+        py = oy + y * cell;
+      ctx.fillRect(px, py, cell, cell);
+      ctx.moveTo(px + cell * 0.1, py + cell * 0.5);
+      ctx.lineTo(px + cell * 0.5, py + cell * 0.1);
+      ctx.moveTo(px + cell * 0.1, py + cell * 0.9);
+      ctx.lineTo(px + cell * 0.9, py + cell * 0.1);
+      ctx.moveTo(px + cell * 0.5, py + cell * 0.9);
+      ctx.lineTo(px + cell * 0.9, py + cell * 0.5);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Remembered cells, dimmer: everything the squad has ever seen but
   // does not see this turn. A scrubbed recording shows the as-of-turn map:
   // a cell first seen later than the drawn turn stays dark.
   if (opts.memory) {
