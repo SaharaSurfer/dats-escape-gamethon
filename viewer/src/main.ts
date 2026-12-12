@@ -49,6 +49,11 @@ function itemIcon(item: keyof typeof itemNames, count: number) {
   return part;
 }
 
+if (!import.meta.hot?.data.ran)
+  $<HTMLDetailsElement>("legend").open = window.matchMedia(
+    "(min-width: 900px) and (min-height: 600px)",
+  ).matches;
+
 const botSel = $<HTMLSelectElement>("bot");
 const roundSel = $<HTMLSelectElement>("rounds");
 const slider = $<HTMLInputElement>("slider");
@@ -109,7 +114,7 @@ function resetView(): void {
   waypointFeedback = undefined;
   deathLog = { url: "", retry: 0, events: [] };
   $("panel-content").hidden = true;
-  $("context").textContent = "Ожидаем данные игры";
+  $("context").textContent = "Ожидаем раунд";
   recallButton.disabled = true;
   state.header = undefined;
   state.turns = [];
@@ -193,12 +198,7 @@ function lossesAt(index: number) {
 function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
   $("panel-content").hidden = false;
   const round = (arena.roundId ?? state.header?.round)?.split("-")[0];
-  $("context").textContent = [
-    round && `Раунд ${round}`,
-    arena.turnNo !== undefined && `Ход ${arena.turnNo}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  $("context").textContent = round ? `Раунд ${round}` : "Раунд";
   const alive = (arena.mice ?? []).filter((m) => (m.hp ?? 0) > 0);
   $("alive").textContent = String(alive.length);
   $("cargo-coins").textContent = String(
@@ -419,12 +419,18 @@ function show(): void {
   const turnNo = (t?.state as { turnNo?: number } | undefined)?.turnNo;
   $("turn").textContent =
     turnNo !== undefined
-      ? `ход ${turnNo} (${Number(slider.value) + 1}/${state.turns.length})`
-      : `${slider.value} / ${state.turns.length}`;
+      ? `Ход ${turnNo}`
+      : t
+        ? `Кадр ${Number(slider.value) + 1}`
+        : "";
+  slider.title = t
+    ? `Кадр ${Number(slider.value) + 1} из ${state.turns.length}`
+    : "";
+  slider.setAttribute("aria-valuetext", $("turn").textContent || "Нет ходов");
   recallButton.disabled = !recallSquad();
   if (!t) {
     $("panel-content").hidden = true;
-    $("context").textContent = "Ожидаем данные игры";
+    $("context").textContent = "Ожидаем раунд";
     return;
   }
   refreshDeathLog();
@@ -515,7 +521,7 @@ function show(): void {
       card.className = "mouse-card";
       const no = state.memory.mouseNo(m.id);
       const b = document.createElement("button");
-      b.textContent = no;
+      b.textContent = `№${no}`;
       b.style.borderBottom = `3px solid ${trailColour(no)}`;
       b.title = `центр карты на мыши ${no}`;
       b.onclick = () => {
@@ -540,14 +546,23 @@ function show(): void {
         if (count > 0) equipped.append(itemIcon(key, count));
       }
       if (equipped.childElementCount) inv.append(equipped);
-      card.append(b, inv);
+      card.append(b);
+      if (m.hp !== undefined) {
+        const health = document.createElement("span");
+        health.className = m.hp <= 50 ? "mouse-health low" : "mouse-health";
+        health.textContent = `${m.hp} HP`;
+        card.append(health);
+      }
+      card.append(inv);
       return card;
     }),
   );
   for (const b of document.querySelectorAll<HTMLButtonElement>(
     "#presets button",
   )) {
-    b.classList.toggle("active", b.textContent === t.preset);
+    const selected = b.value === t.preset;
+    b.classList.toggle("active", selected);
+    b.setAttribute("aria-pressed", String(selected));
   }
 }
 
@@ -630,12 +645,20 @@ function connect(): void {
   state.ws?.close();
   const sock = new WebSocket(`ws://${host}:${ports[botSel.value]}/ws`);
   state.ws = sock;
-  sock.onopen = () => ($("status").textContent = "connected");
+  const status = $("status");
+  status.textContent = "Подключение…";
+  status.classList.remove("online");
+  sock.onopen = () => {
+    if (state.ws !== sock) return;
+    status.textContent = "На связи";
+    status.classList.add("online");
+  };
   sock.onclose = () => {
     if (state.ws !== sock) return;
     liveReceived = "";
     recallButton.disabled = true;
-    $("status").textContent = "disconnected, retrying";
+    status.textContent = "Нет связи · повторяем";
+    status.classList.remove("online");
     setTimeout(connect, 2000);
   };
   sock.onmessage = (e) => {
@@ -673,7 +696,7 @@ async function loadBot(): Promise<void> {
   document.body.classList.toggle("final", botSel.value === "final");
   state.following = true;
   roundSel.length = 1;
-  roundSel.add(new Option("sample (offline)", "sample"));
+  roundSel.add(new Option("Демозапись", "sample"));
   // Clearing belongs to the mode switch, not to connect(): the socket's
   // retry loop calls connect() every two seconds and must keep whatever
   // the user is watching, offline frames included.
@@ -684,7 +707,8 @@ async function loadBot(): Promise<void> {
   $("presets").replaceChildren(
     ...names.map((n) => {
       const b = document.createElement("button");
-      b.textContent = n;
+      b.value = n;
+      b.textContent = strategies[n] ?? n;
       b.onclick = () => setPreset(n);
       return b;
     }),
@@ -695,9 +719,9 @@ async function loadBot(): Promise<void> {
     // The name carries the stamp and the round id; the bot's revision
     // would need a Range request, which the file server's CORS does not
     // admit yet, so the label stays name-derived for now.
-    const m = f.match(/^(test|final)-(\d{8})-(\d{6})-\d+-(.+)\.jsonl$/);
+    const m = f.match(/^(test|final)-(\d{8})-(\d{6})-(\d+)-(.+)\.jsonl$/);
     if (m) {
-      opt.label = `${m[2].slice(4)}.${m[3].slice(0, 2)}:${m[3].slice(2)} ${m[4]}`;
+      opt.label = `Раунд ${m[4]} · ${m[2].slice(6, 8)}.${m[2].slice(4, 6)} ${m[3].slice(0, 2)}:${m[3].slice(2, 4)}:${m[3].slice(4)}`;
       opt.title = f;
     }
     roundSel.add(opt);
