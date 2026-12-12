@@ -97,6 +97,16 @@ func frontierPath(
 		goal, next = k, keep
 	}
 	path := unwind(prev, from, goal)
+	// D29: the look at a probable wall is taken from the floor beside it,
+	// which shows it the next turn, and the move ends there. In round
+	// 18543-02caaf, turn 385, the leader was ordered from [471,640] into
+	// the predicted wall [470,640] and four cells on behind it; of 32
+	// such orders in the recordings to that round all 32 met a wall
+	// (model/analysis/narrow-gaps-18543.md). A mouse already beside the
+	// cell that still does not see it tries the step.
+	if next != goal && len(path) > 0 && (g.shut[next] || g.pillars.wall(next)) {
+		return path, next
+	}
 	if next != goal {
 		path = append(path, next)
 		goal = next

@@ -114,10 +114,16 @@ func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
 	}
 	g.shut[cell{499, 442}] = true
 	f := newField(g, exit, game.ExitRadius)
+	// It stops on the floor beside the cell, which shows it: in round
+	// 18543-02caaf, turn 385, the leader was ordered on into such a cell,
+	// a wall. Beside it and still not seeing it, the mouse tries the step.
 	p, unseen := frontierPath(g, f, cell{500, 438}, 5, 20, cell{}, false)
-	if unseen != (cell{499, 442}) || len(p) != 5 || p[4] != (cell{499, 442}) {
-		t.Fatalf("want 4 steps south and one onto [499,442], got %v to %v",
-			p, unseen)
+	if unseen != (cell{499, 442}) || len(p) != 4 || p[3] != (cell{500, 442}) {
+		t.Fatalf("want 4 steps south to [500,442], got %v to %v", p, unseen)
+	}
+	p, unseen = frontierPath(g, f, cell{500, 442}, 5, 20, cell{}, false)
+	if unseen != (cell{499, 442}) || len(p) == 0 || p[0] != (cell{499, 442}) {
+		t.Fatalf("want a step onto [499,442], got %v to %v", p, unseen)
 	}
 }
 
