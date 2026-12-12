@@ -569,6 +569,27 @@
         border: 2px solid #ff5252;
         opacity: 0.85;
       }
+      .sw.trap-fired {
+        border-radius: 50%;
+        border: 2px solid #ff5252;
+        background: #ff5252;
+        box-shadow: inset 0 0 0 2px #1a222b;
+      }
+      .sw.teleport {
+        border-radius: 50%;
+        border: 2px solid #b388ff;
+        opacity: 0.85;
+      }
+      .sw.teleport-fired {
+        border-radius: 50%;
+        border: 2px solid #b388ff;
+        background: #b388ff;
+        box-shadow: inset 0 0 0 2px #1a222b;
+      }
+      .sw.ballstrike {
+        border-radius: 50%;
+        background: #ff8a80;
+      }
       .sw.balllive {
         border-radius: 50%;
         background: #bdbdbd;
@@ -845,11 +866,19 @@
             ><b class="attack-key" aria-hidden="true">○─□</b>Атака: мышь →
             цель</span
           >
-          <span><i class="sw trap"></i>Ловушка</span>
+          <span><i class="sw trap"></i>Люк: место известно</span>
+          <span><i class="sw trap-fired"></i>Люк сработал</span>
+          <span><i class="sw teleport"></i>Телепорт: место известно</span>
+          <span
+            ><i class="sw teleport-fired"></i>Телепорт сработал (линия —
+            приземление)</span
+          >
+          <span><i class="sw ballstrike"></i>Удар шара</span>
           <span><i class="sw balllive"></i>Катящийся шар</span>
           <span><i class="sw exit"></i>Портал</span>
         </div>
         <small>* Положение колец приблизительное</small>
+        <small>Пунктир — вывод модели, журнал не подтвердил</small>
       </details>
       <aside id="overlay" aria-labelledby="squad-title">
         <h2 id="squad-title">Отряд</h2>

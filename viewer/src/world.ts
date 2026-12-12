@@ -21,6 +21,42 @@ export interface Remembered {
 export interface TrapSite {
   type: string;
   firstSeen: number;
+  // The server turn the trap last fired on, so its re-arm cooldown can be
+  // read: a stationary trap is dangerous again five turns later.
+  lastFired?: number;
+}
+
+// The slice of a game state the trap inference reads, mirroring
+// model/world.go observeTraps and entrance.
+interface TrapState {
+  roundId?: string;
+  turnNo?: number;
+  mice?: { id?: string; position?: number[] }[];
+  moves?: {
+    mouseId?: string;
+    reason?: string;
+    position?: number[];
+    steps?: number;
+    action?: string;
+  }[];
+  trapEvents?: { mouseId?: string; position?: number[]; type?: string }[];
+}
+
+// One firing, kept per event rather than per cell: the same hatch fires
+// again after its cooldown and every firing stays on the map.
+export interface TrapFiring {
+  // hatch | teleport | ball.
+  type: string;
+  // The frame (state.turns index) the marker opens at: the result turn
+  // carrying the event, one turn after the decision that fired it.
+  turn: number;
+  // The hatch cell, the teleport entrance, or the ball's strike cell.
+  at: [number, number];
+  // A teleport's landing cell.
+  to?: [number, number];
+  // A before-move deduction from model/world.go observeTraps that the
+  // journal did not confirm: the view draws it as an inference.
+  inferred?: boolean;
 }
 
 // Where an enemy was last seen — one track per physical enemy. The server
@@ -91,6 +127,7 @@ export function hitDamage(
 export class Memory {
   cells = new Map<string, Remembered>();
   traps = new Map<string, TrapSite>();
+  firings: TrapFiring[] = [];
   enemies = new Map<string, EnemySighting>();
   items = new Map<string, ItemSighting>();
   // Where our mice killed an enemy, cell -> the kill.
@@ -179,14 +216,23 @@ export class Memory {
     this.dashPend = keep;
   }
 
-  remember(state: unknown, turn: number): void {
-    const s = state as {
+  remember(
+    state: unknown,
+    turn: number,
+    ctx?: {
+      // The previous state and the command it carried, so a trap that cut
+      // a move short, or fired under a mouse before it moved, is placed.
+      prev?: unknown;
+      commands?: Map<string, number[][]>;
+      dashes?: Map<string, string>;
+    },
+  ): void {
+    const s = state as TrapState & {
       cells?: number[][];
       walls?: number[][];
       traps?: { position?: number[]; type?: string }[];
-      trapEvents?: { position?: number[]; type?: string }[];
       enemy?: { id?: string; position?: number[] }[];
-      mice?: { id?: string }[];
+      mice?: { id?: string; position?: number[] }[];
       coins?: number[][];
       cheese?: number[][];
       boots?: number[][];
@@ -202,9 +248,13 @@ export class Memory {
       if (!t.position || !isStationary(t.type)) continue;
       this.site(t.position, t.type, turn);
     }
+    const fired = new Set<string>();
     for (const e of s.trapEvents ?? []) {
       if (!e.position) continue;
-      this.site(e.position, e.type, turn);
+      const type = e.type ?? "hatch";
+      this.fired(type, turn, e.position, (s.turnNo ?? turn) - 1);
+      if (isStationary(type))
+        fired.add(`${type}:${e.position[0]},${e.position[1]}`);
     }
     for (const e of s.enemy ?? []) this.track(e, turn);
     for (const [type, list] of [
@@ -222,6 +272,175 @@ export class Memory {
     for (const b of s.bags ?? [])
       if (b.position) this.item(b.position, "bag", turn);
     this.settleKills(turn);
+    if (ctx?.prev)
+      this.inferTraps(
+        s,
+        turn,
+        ctx.prev,
+        ctx.commands ?? new Map(),
+        ctx.dashes ?? new Map(),
+        fired,
+      );
+  }
+
+  // A firing is one event, so a cell that fires twice keeps both markers.
+  private fired(
+    type: string,
+    frame: number,
+    at: number[],
+    decisionTurn: number,
+    to?: number[],
+    inferred = false,
+  ): void {
+    if (at.length < 2) return;
+    const cell: [number, number] = [at[0], at[1]];
+    if (!Number.isFinite(cell[0]) || !Number.isFinite(cell[1])) return;
+    const firing: TrapFiring = { type, turn: frame, at: cell };
+    if (
+      to &&
+      to.length >= 2 &&
+      Number.isFinite(to[0]) &&
+      Number.isFinite(to[1])
+    )
+      firing.to = [to[0], to[1]];
+    if (inferred) firing.inferred = true;
+    this.firings.push(firing);
+    if (!isStationary(type)) return;
+    this.site(cell, type, frame);
+    const site = this.traps.get(`${cell[0]},${cell[1]}`);
+    if (site)
+      site.lastFired =
+        site.lastFired === undefined
+          ? decisionTurn
+          : Math.max(site.lastFired, decisionTurn);
+  }
+
+  // The results and the before-move deduction of model/world.go
+  // observeTraps. A hatch fires under a mouse that starts the turn on it,
+  // even when its walk then completes; a result reporting reason "trap"
+  // with no ball event for the same mouse names a hatch, and "teleport"
+  // names the entrance from the command's executed steps.
+  private inferTraps(
+    s: TrapState,
+    frame: number,
+    prevRaw: unknown,
+    commands: Map<string, number[][]>,
+    dashes: Map<string, string>,
+    fired: Set<string>,
+  ): void {
+    const prev = prevRaw as TrapState;
+    const turnNo = s.turnNo ?? 0;
+    const decision = turnNo - 1;
+    const balls = new Set(
+      (s.trapEvents ?? [])
+        .filter((e) => e.type === "ball")
+        .map((e) => e.mouseId),
+    );
+    for (const r of s.moves ?? []) {
+      if (!r.position) continue;
+      if (r.reason === "trap") {
+        const key = `hatch:${r.position[0]},${r.position[1]}`;
+        if (balls.has(r.mouseId) || fired.has(key)) continue;
+        this.fired("hatch", frame, r.position, decision);
+        fired.add(key);
+      } else if (r.reason === "teleport") {
+        const entrance = this.entrance(s, prev, commands, r);
+        if (!entrance) continue;
+        const key = `teleport:${entrance[0]},${entrance[1]}`;
+        if (fired.has(key)) continue;
+        this.fired("teleport", frame, entrance, decision, r.position);
+        fired.add(key);
+      }
+    }
+    if (prev.roundId !== s.roundId || (prev.turnNo ?? 0) + 1 !== turnNo) return;
+    for (const mouse of prev.mice ?? []) {
+      if (!mouse.id || !mouse.position) continue;
+      const site = this.traps.get(`${mouse.position[0]},${mouse.position[1]}`);
+      if (!site) continue;
+      // Five turns after firing it is dangerous again (docs/RULES.md).
+      if ((prev.turnNo ?? 0) < (site.lastFired ?? 0) + 5) continue;
+      const key = `${site.type}:${mouse.position[0]},${mouse.position[1]}`;
+      if (fired.has(key)) continue;
+      if (site.type === "hatch") {
+        this.fired(
+          "hatch",
+          frame,
+          mouse.position,
+          prev.turnNo ?? 0,
+          undefined,
+          true,
+        );
+        fired.add(key);
+      } else if (
+        site.type === "teleport" &&
+        this.waitingThrown(mouse, s, commands, dashes)
+      ) {
+        const now = (s.mice ?? []).find((m) => m.id === mouse.id);
+        if (!now?.position) continue;
+        this.fired(
+          "teleport",
+          frame,
+          mouse.position,
+          prev.turnNo ?? 0,
+          now.position,
+          true,
+        );
+        fired.add(key);
+      }
+    }
+  }
+
+  // The entrance cell of a teleport result: the previous position when no
+  // step ran, otherwise the executed cell of the command sent last turn.
+  private entrance(
+    s: TrapState,
+    prev: TrapState,
+    commands: Map<string, number[][]>,
+    r: { mouseId?: string; steps?: number },
+  ): number[] | undefined {
+    if (
+      prev.roundId !== s.roundId ||
+      (prev.turnNo ?? 0) + 1 !== (s.turnNo ?? 0)
+    )
+      return undefined;
+    if ((r.steps ?? 0) === 0) {
+      for (const mouse of prev.mice ?? [])
+        if (mouse.id === r.mouseId) return mouse.position;
+      return undefined;
+    }
+    const path = commands.get(r.mouseId ?? "");
+    if (path && r.steps !== undefined && r.steps <= path.length)
+      return path[r.steps - 1];
+    return undefined;
+  }
+
+  // A mouse a teleport moved without a move result: no command reached it
+  // and it ended within ten cells of where it started. Mirrors
+  // model/world.go waitingMouseThrown.
+  private waitingThrown(
+    mouse: { id?: string; position?: number[] },
+    s: TrapState,
+    commands: Map<string, number[][]>,
+    dashes: Map<string, string>,
+  ): boolean {
+    for (const r of s.moves ?? [])
+      if (
+        r.mouseId === mouse.id &&
+        (r.action === "move" ||
+          r.action === "dash" ||
+          (r.steps ?? 0) > 0 ||
+          r.reason === "teleport")
+      )
+        return false;
+    if ((commands.get(mouse.id ?? "")?.length ?? 0) > 0) return false;
+    if (dashes.has(mouse.id ?? "")) return false;
+    const now = (s.mice ?? []).find((m) => m.id === mouse.id);
+    if (!now?.position || !mouse.position) return false;
+    const distance = Math.max(
+      Math.abs(now.position[0] - mouse.position[0]),
+      Math.abs(now.position[1] - mouse.position[1]),
+    );
+    return distance > 0 && distance <= 10;
   }
 
   private item(pos: number[], type: string, turn: number): void {

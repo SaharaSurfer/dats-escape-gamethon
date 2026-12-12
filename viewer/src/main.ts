@@ -901,7 +901,11 @@ function take(line: Line): void {
         state.memory.noteDash(r.mouseId, dir, enemy, state.turns.length - 1);
       }
     }
-    state.memory.remember(line.turn.state, state.turns.length);
+    state.memory.remember(line.turn.state, state.turns.length, {
+      prev,
+      commands: lastCommands,
+      dashes: lastDashes,
+    });
     indexTurnEvents(line.turn, state.turns.length);
     state.turns.push(line.turn);
     // This line's command is what the next line's results answer.

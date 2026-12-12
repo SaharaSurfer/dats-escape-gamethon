@@ -349,7 +349,8 @@ export function draw(
       );
   }
 
-  // Traps: visible rolling balls; last turn's events ring their cell.
+  // Traps: visible rolling balls; fired traps are drawn from the memory
+  // below, which keeps each firing with its type.
   for (const t of s.traps ?? []) {
     if (!t.position) continue;
     const [x, y] = t.position;
@@ -372,15 +373,6 @@ export function draw(
       ctx.lineTo(cx(x) + fx * cell * 0.45, cy(y) + fy * cell * 0.45);
       ctx.stroke();
     }
-  }
-  for (const t of s.trapEvents ?? []) {
-    if (!t.position) continue;
-    const [x, y] = t.position;
-    ctx.strokeStyle = EVENT_COLORS[t.type ?? ""] ?? "#ff5252";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx(x), cy(y), cell * 0.45, 0, Math.PI * 2);
-    ctx.stroke();
   }
 
   // Paint exactly the reported tiles, including partial sightings.
@@ -436,25 +428,23 @@ export function draw(
   }
 
   // Remembered knowledge, dimmer than what the state shows this turn:
-  // trap sites and items that are gone from where they were seen. A ball
-  // strike draws as a small dot (it marks a line the ball travels, D14),
-  // a hatch or teleport as a ring (a cell that re-arms, D13).
+  // trap sites and items that are gone from where they were seen. A site
+  // is a place a trap is known from; its firings are drawn at full
+  // strength below, so a cell that fired keeps its marker.
   if (opts.memory) {
     const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
     const seenNow = new Set<string>();
     for (const t of (s.traps ?? []) as { position?: number[]; type?: string }[])
       if (t.position && STATIONARY.has(t.type ?? ""))
         seenNow.add(`${t.position[0]},${t.position[1]}:${t.type}`);
-    for (const e of (s.trapEvents ?? []) as {
-      position?: number[];
-      type?: string;
-    }[])
-      if (e.position)
-        seenNow.add(`${e.position[0]},${e.position[1]}:${e.type ?? ""}`);
+    const firedCells = new Set<string>();
+    for (const f of opts.memory.firings)
+      if (f.turn <= asOf) firedCells.add(`${f.at[0]},${f.at[1]}`);
     ctx.save();
     ctx.globalAlpha = 0.45;
     for (const [key, site] of opts.memory.traps) {
       if (site.firstSeen > asOf) continue;
+      if (firedCells.has(key)) continue;
       const [x, y] = key.split(",").map(Number);
       if (seenNow.has(`${x},${y}:${site.type}`)) continue;
       ctx.fillStyle = EVENT_COLORS[site.type] ?? "#ff5252";
@@ -495,6 +485,52 @@ export function draw(
       if (glyph && cell >= 18) text(ctx, glyph, cx(x), cy(y), cell * 0.24, col);
     }
     ctx.restore();
+
+    // Each firing, whatever its type: a hatch is a ring with a cross, a
+    // teleport a ring joined to its landing, a ball a strike dot. Its own
+    // result turn draws it bright; later turns dim it but keep it. A
+    // dashed marker is the model's before-move deduction (the journal did
+    // not name the trap).
+    for (const f of opts.memory.firings) {
+      if (f.turn > asOf) continue;
+      const [x, y] = f.at;
+      const colour = EVENT_COLORS[f.type] ?? "#ff5252";
+      ctx.save();
+      ctx.globalAlpha = f.turn === asOf ? 1 : 0.55;
+      ctx.fillStyle = colour;
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = Math.max(2, cell * 0.09);
+      if (f.inferred)
+        ctx.setLineDash([Math.max(2, cell * 0.14), Math.max(2, cell * 0.1)]);
+      if (f.type === "ball") {
+        ctx.beginPath();
+        ctx.arc(cx(x), cy(y), cell * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx(x), cy(y), cell * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+        if (f.type === "teleport" && f.to) {
+          ctx.beginPath();
+          ctx.moveTo(cx(x), cy(y));
+          ctx.lineTo(cx(f.to[0]), cy(f.to[1]));
+          ctx.stroke();
+          const r = cell * 0.16;
+          ctx.beginPath();
+          ctx.rect(cx(f.to[0]) - r, cy(f.to[1]) - r, r * 2, r * 2);
+          ctx.stroke();
+        } else {
+          const r = cell * 0.2;
+          ctx.beginPath();
+          ctx.moveTo(cx(x) - r, cy(y));
+          ctx.lineTo(cx(x) + r, cy(y));
+          ctx.moveTo(cx(x), cy(y) - r);
+          ctx.lineTo(cx(x), cy(y) + r);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
 
     // Where our mice killed an enemy: a red X on a dark disc, at full
     // strength — the squad's wins belong on the map. The mark carries the
