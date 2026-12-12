@@ -286,7 +286,7 @@ func Plan(
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
 	}
-	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
+	waiting, slowing := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	deep := deepCells(p)
 	targets := targets(w, deep)
 	kept := reserveCheese(g, live, cheese)
@@ -601,8 +601,8 @@ func Plan(
 			// D25: it neither waits for the column nor slows for it.
 		} else if i == head[col] && waiting[col] {
 			path = nil // wait for the column to regroup
-		} else if isLeader && behind > formationSpread+slack &&
-			behind <= regroupSpread {
+		} else if isLeader && (slowing[col] || behind > formationSpread+slack &&
+			behind <= regroupSpread) {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
@@ -714,24 +714,33 @@ var squadLead struct{ round, id string }
 const regroupPatience = 5
 
 // regroup remembers, per column, the narrowest gap behind its leader since
-// the column began to regroup, and the turn it last narrowed.
+// the column began to regroup, the turn it began and the turn it last
+// narrowed.
 var regroup struct {
 	round  string
 	leader [2]string
 	best   [2]int
+	start  [2]int
 	turn   [2]int
 }
 
-// regrouping reports, per column, whether its leader waits for the column:
-// a member is over regroupSpread behind and the gap has narrowed within
-// regroupPatience turns.
+// regrouping reports, per column, whether its leader waits for the column
+// or walks on slowly: a member is over regroupSpread behind and the gap
+// has narrowed within regroupPatience turns. While the gap narrows (this
+// turn or the last) the leader walks on at leaderPace, since the straggler
+// closes in anyway; it stands while the gap holds or grows. In round
+// 18540-3271a9, turns 843-851, a leader 23 steps from the exit stood 9
+// turns while its mate closed from 69 cells to 19, and in round
+// 18542-eb0a10, turns 87-97, one stood 11 turns while a mate came back
+// from cheese 39 cells off: each turn the gap narrowed restarted the
+// patience.
 func regrouping(
 	round string,
 	turn int,
 	live []game.DtoMouse,
 	head [2]int,
 	straggle [2]int,
-) (wait [2]bool) {
+) (wait, slow [2]bool) {
 	if regroup.round != round {
 		regroup.round, regroup.leader = round, [2]string{}
 	}
@@ -740,13 +749,18 @@ func regrouping(
 			regroup.leader[col] = ""
 			continue
 		}
-		if regroup.leader[col] != live[i].Id || straggle[col] < regroup.best[col] {
-			regroup.leader[col] = live[i].Id
+		if regroup.leader[col] != live[i].Id {
+			regroup.leader[col], regroup.start[col] = live[i].Id, turn
+			regroup.best[col], regroup.turn[col] = straggle[col], turn
+		} else if straggle[col] < regroup.best[col] {
 			regroup.best[col], regroup.turn[col] = straggle[col], turn
 		}
-		wait[col] = turn-regroup.turn[col] < regroupPatience
+		closing := regroup.turn[col] > regroup.start[col] &&
+			turn-regroup.turn[col] <= 1
+		wait[col] = !closing && turn-regroup.turn[col] < regroupPatience
+		slow[col] = closing
 	}
-	return wait
+	return wait, slow
 }
 
 func manhattan(a, b cell) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }

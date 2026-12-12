@@ -312,6 +312,32 @@ func TestLeaderStopsWaitingForAGapThatDoesNotClose(t *testing.T) {
 	}
 }
 
+func TestLeaderWalksOnSlowlyWhileTheGapCloses(t *testing.T) {
+	// e is 30 cells behind, then 25: a stands on the first turn and walks
+	// on at leaderPace once e closes in. In round 18540-3271a9, turns
+	// 843-851, a leader 23 steps from the exit stood 9 turns while its
+	// mate closed from 69 cells to 19.
+	w := model.NewWorld()
+	for turn, e := range []int{270, 275, 280} {
+		state := fmt.Sprintf(`{"roundId":"r17b","turnNo":%d,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5},
+			{"id":"e","position":[%d,300],"hp":100,"speed":5}]}`, turn+1, e)
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, _ := Plan(w, nil, 100*time.Millisecond)
+		var a [][]int
+		for _, m := range moves.Mice {
+			if m.Id == "a" {
+				a = m.Path
+			}
+		}
+		if want := min(turn, 1) * leaderPace; len(a) != want {
+			t.Fatalf("turn %d: leader path %v, want %d steps", turn+1, a, want)
+		}
+	}
+}
+
 func TestStopsShortOfABallsSweep(t *testing.T) {
 	// A ball rolls down column 452 across the mouse's way south: the
 	// mouse keeps its way and stops short of the sweep.
