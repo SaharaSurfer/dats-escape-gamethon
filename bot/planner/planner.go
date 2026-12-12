@@ -447,11 +447,26 @@ func Plan(
 			if marching {
 				return nil
 			}
+			// D28: loot a ball only rolls over stays a target, and the
+			// mouse waits beside it for the turn it can end there. In
+			// round 18550-af2473, turns 196-235, the bag on [403,91] lay
+			// on a ball's lane: on one turn in three it was in the sweep
+			// and no target, so the leader left for the exit, and came
+			// back for it the turn after, 6 steps off and one too many.
+			toLoot := func(goals map[cell]bool) []cell {
+				lg := mg
+				lg.hazard = maps.Clone(mg.hazard)
+				for c := range goals {
+					if !still[c] {
+						delete(lg.hazard, c)
+					}
+				}
+				return nearest(lg, from, goals, lootSearchNodes)
+			}
 			// D26: a target still there is kept, on or off the way from
 			// here, while the way to it grows no longer.
 			if a, ok := keeping(mo.Id, goal, s.TurnNo); ok && all[a.at] {
-				path := nearest(mg, from, map[cell]bool{a.at: true},
-					lootSearchNodes)
+				path := toLoot(map[cell]bool{a.at: true})
 				if path != nil && len(path) <= a.length {
 					return path
 				}
@@ -484,7 +499,7 @@ func Plan(
 			}
 			// The straight line may hide a wall: a long way round is
 			// no detour.
-			path := nearest(mg, from, loot, lootSearchNodes)
+			path := toLoot(loot)
 			if len(path) > 2*detour {
 				return nil
 			}
@@ -523,7 +538,7 @@ func Plan(
 			goal, loot = "bag", map[cell]bool{}
 			for c := range bags {
 				t, trap := w.Traps[c]
-				if wants(mo, seen.holds[c]) && !mg.hazard[c] && (!trap ||
+				if wants(mo, seen.holds[c]) && !still[c] && (!trap ||
 					manhattan(from, c) <=
 						speed*(t.FiredTurn+trapRest-1-s.TurnNo)) {
 					loot[c] = true
@@ -646,10 +661,10 @@ func Plan(
 		// of a piece kept for a mate.
 		// A trap fires under a mouse standing on it when it is armed again
 		// (same round, turn 398), so no move ends on one armed by then.
-		// D28: nor on a cell a ball sweeps next turn.
+		// D28: nor on a cell a ball sweeps this turn or the next.
 		taken := func(c cell) bool {
 			id, ok := kept[c]
-			return ends[c] || next[c] || ok && id != mo.Id ||
+			return ends[c] || next[c] || sweep[c] || ok && id != mo.Id ||
 				armed(c) && (goal != "teleport" || !jump[c])
 		}
 		for len(path) > 0 && taken(path[len(path)-1]) {
@@ -886,6 +901,13 @@ func (g grid) cost(c cell) int {
 	}
 	if g.pinched[c] {
 		price += never
+	}
+	if g.noRest[c] {
+		// D28: of two ways as short, the one off a ball's lane. In round
+		// 18549-111de0, turns 551-618, the leader's way from [83,603] ran
+		// down the lane on x 84 beside the free x 83, and every turn was
+		// cut at this sweep or the next.
+		price++
 	}
 	if g.untested == 0 || g.walked[c] {
 		return price
