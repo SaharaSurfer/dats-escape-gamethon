@@ -234,19 +234,6 @@ func Plan(
 	// it on the one turn it could cross the lane.
 	steady := g
 	steady.hazard = still
-	// The squad fans out to the frontiers at a fork, scouts ahead.
-	var sq *squad
-	if p["fan"] > 0 && !marching && !jammed(s) {
-		eg := g
-		eg.hazard, eg.trail = still, recent
-		if exitFields[0] == nil {
-			f := newField(eg, dest, destReach)
-			exitFields[0] = &f
-		}
-		known := steady
-		known.seenOnly, known.walked = true, w.Walked
-		sq, live = fanOut(p, s.TurnNo, s.RoundId, live, g, *exitFields[0], known)
-	}
 	var led [2]cell // where each column's leader ends this turn
 	column := make([]int, len(live))
 	head := [2]int{0, -1}
@@ -288,8 +275,7 @@ func Plan(
 	var straggle [2]int // how far each column's last member is behind
 	for i, mo := range live {
 		d := manhattan(cell(mo.Position), led[column[i]])
-		if solo[i] || leftBehind[mo.Id] ||
-			column[i] == 0 && sq.apart(mo.Id, live[0].Id) {
+		if solo[i] || leftBehind[mo.Id] {
 			continue // no leader waits for it
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
@@ -330,10 +316,6 @@ func Plan(
 		isLeader := i == head[col]
 		leader := led[col]
 		behind := straggle[col]
-		if sq != nil && col == 0 {
-			isLeader, leader = sq.lead(mo.Id, moves)
-			behind = sq.straggle(mo.Id)
-		}
 		// D16: a hatch takes half of max HP and a ball three quarters, so a
 		// mouse below full HP eats before it moves, under a waypoint order
 		// too (our human, 2026-12-12).
@@ -562,9 +544,6 @@ func Plan(
 			}
 			rank[col]++
 			place := rank[col]
-			if sq != nil && col == 0 {
-				place = sq.place(mo.Id)
-			}
 			// At the exit or a waypoint the column closes up: every mouse
 			// must reach it. A path cut at a sweep keeps its length: no
 			// mate stands at its end. In round 18535-fe9445, turns
@@ -588,13 +567,8 @@ func Plan(
 				!marching {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen cell
-				fg := mg
-				fg.hazard = sq.unclaimed(mg.hazard, w.Terrain)
-				path, unseen = frontierPath(fg, *toExit(), from, speed,
+				path, unseen = frontierPath(mg, *toExit(), from, speed,
 					margin, k.at, ok)
-				if sq != nil && unseen != (cell{-1, -1}) {
-					sq.claimed = append(sq.claimed, unseen)
-				}
 				if i := slices.Index(path, unseen); i >= 0 {
 					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
 					aimed = true
