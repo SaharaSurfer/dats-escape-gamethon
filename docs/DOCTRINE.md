@@ -29,7 +29,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:197`, `:207-208`.
 - Status: guess.
-- Served by: `remembered` in `bot/planner`: gear on the ground shows only as a bag, and from afar a bag shows only its position (organisers' doc, 2026-12-11), so a mouse ends its move on any bag none of ours has stood on, up to `bagDetour` (24 cells) off its way, before any coin (`lootDetour`, 12 cells). Coins and bags stay remembered once out of sight. The planner's capacity counts belts.
+- Served by: `remembered` in `bot/planner`: gear on the ground shows only as a bag, and from afar a bag shows only its position (organisers' doc, 2026-12-11), so a mouse ends its move on any bag none of ours has stood on or seen gone, up to `bagDetour` (24 cells) off its way, before any coin (`lootDetour`, 12 cells). Coins and bags stay remembered once out of sight, until their cell is in sight again without them (D24). The planner's capacity counts belts.
 
 **D3. Collecting costs turns, not distance.** A mouse picks loot up only on the cell where its move ends, so at most once per turn. Plan visits to coin clusters as a short tour, and send our mice to different cells, since mice ending on the same cell lose steps.
 
@@ -159,9 +159,9 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess; `column` plays gap 2 from 2026-12-12, not yet measured on the server.
 - Served by: `gap` and `rank` in `Plan`.
 
-**D24. Stock up on cheese and gear that lies close.** A mouse goes for cheese it has room for, and for a bag it can use, when it lies within `lootNear` (12) cells in any direction, not only beside its way to the exit; a member leaves the column for it too. Cheese comes before bags, and bags before coins. A mouse with no cheese keeps its nearest piece ahead of a mate's second one. Cheese is remembered like coins: a piece seen earlier counts until a mouse of ours has stood on its cell.
+**D24. Stock up on cheese and gear that lies close.** A mouse goes for cheese it has room for, and for a bag it can use, when it lies within `lootNear` (12) cells in any direction, not only beside its way to the exit; a member leaves the column for it too. Cheese comes before bags, and bags before coins. A mouse with no cheese keeps its nearest piece ahead of a mate's second one. Cheese is remembered like coins and bags: loot seen earlier counts until a mouse of ours stands on its cell, or until its cell is in sight again without it (an enemy or a mate took it). Loot in fog still counts. In round `18541-ad903c`, turns 239–252, mouse `710d` at 25 HP walked 14 turns to cheese at [802,371] whose cell the squad had seen empty on turn 227.
 
-- Evidence: 88 test recordings, about 50,000 mouse-turns: 8.88 deaths per 1,000 turns with no cheese in the pocket, 2.38 with one piece, 2.14 with two or more; 0.76 with a cap, and all 33 trap hits on a capped mouse cost 0 HP. Correlation only.
+- Evidence: 88 test recordings, about 50,000 mouse-turns: 8.88 deaths per 1,000 turns with no cheese in the pocket, 2.38 with one piece, 2.14 with two or more; 0.76 with a cap, and all 33 trap hits on a capped mouse cost 0 HP. Correlation only. Forgetting: in rounds `18538`–`18543` every coin, cheese and bag the server listed lay on a cell in `cells`, and of 423 that left a cell in sight none was back the next turn; 72 loot walks (140 turns) went to a cell already seen empty.
 - Status: guess (our human, 2026-12-12); not yet measured on the server.
 - Served by: `lootNear`, `reach` and `reserveCheese` in `Plan`, `seen.cheese` in `remembered`.
 
