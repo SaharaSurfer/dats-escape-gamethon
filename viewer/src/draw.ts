@@ -2,6 +2,7 @@
 // Cells and walls arrive as seen [x,y] pairs; everything unseen stays dark
 // and is never a wall. Marks and the HUD come from the planner's debug output
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
+import { mapCentre, ringRadii } from "./map-geometry";
 import { exitCells } from "./exit";
 import type { Death } from "./deaths";
 import type { components } from "./game.gen";
@@ -206,7 +207,13 @@ export function draw(
   // The view's bounds come from the memory when there is one: it only
   // grows, so the zoom holds still between turns. Without it, fall back
   // to the points this state names.
-  const b = opts.memory?.bounds() ?? boundsOf(points(s));
+  const rings = ringRadii(s);
+  const b =
+    opts.memory?.bounds() ??
+    boundsOf(points(s)) ??
+    (rings && s.size
+      ? { minX: 0, minY: 0, w: s.size[0], h: s.size[1] }
+      : undefined);
   if (!b) return;
   const { cell, ox, oy } = transform(canvas, b, opts.view ?? { zoom: 1 });
   const cx = (x: number) => ox + (x + 0.5) * cell;
@@ -260,6 +267,23 @@ export function draw(
   ctx.fillStyle = "#5a5a68";
   for (const [x, y] of s.walls ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+
+  // These are geometric guides, including on parts of the map still in fog.
+  if (rings) {
+    const [x, y] = mapCentre(s);
+    ctx.save();
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = "#84b7d9";
+    ctx.beginPath();
+    ctx.arc(cx(x), cy(y), rings.outer * cell, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#dfba79";
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.arc(cx(x), cy(y), rings.inner * cell, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   if (opts.turns && opts.turn !== undefined && opts.memory)
     drawMovement(
