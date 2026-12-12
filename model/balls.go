@@ -301,11 +301,8 @@ func (w *World) laneReach(t BallTrack, axis, sign, reach int) (
 // behind the sighting first costs an out-and-back over known clear floor.
 func (w *World) BallDanger(t BallTrack) []Cell {
 	age := w.State.TurnNo - t.SeenTurn
-	if age == 0 {
-		if !t.Current.Active {
-			return nil
-		}
-		return w.ballMotion(t.Current, t.lane)
+	if age == 0 && !t.Current.Active {
+		return nil
 	}
 	axis := laneAxis(t.LastSeen.Facing)
 	sign := forward(t.LastSeen.Facing)

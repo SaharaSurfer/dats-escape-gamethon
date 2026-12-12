@@ -232,9 +232,32 @@ func TestAmbiguousBallMatchDoesNotTransferInferredEnd(t *testing.T) {
 	}
 }
 
+func TestFreshBallMayBounceOffUnseenWall(t *testing.T) {
+	// Round 18524, turn 111. The wall at [619,645] appeared on turn 112,
+	// after four mice at [619,643] had already been hit.
+	w := NewWorld()
+	raw := `{"roundId":"18524-5ae1a4","turnNo":111,
+		"cells":[[619,638],[619,639],[619,640],[619,641],
+			[619,642],[619,643],[619,644]],
+		"traps":[{"type":"ball","facing":"down","position":[619,644]}]}`
+	if err := w.Update([]byte(raw)); err != nil {
+		t.Fatal(err)
+	}
+	danger := w.BallDanger(w.Balls[0])
+	if len(danger) != 13 {
+		t.Fatalf("want 13 possible cells, got %v", danger)
+	}
+	for y := 638; y <= 650; y++ {
+		if !slices.Contains(danger, Cell{619, y}) {
+			t.Fatalf("missing [619,%d] from %v", y, danger)
+		}
+	}
+}
+
 func TestVisibleBallArmingAndMapEdge(t *testing.T) {
 	w := NewWorld()
-	raw := `{"roundId":"r","turnNo":1,"size":[9,3],"traps":[
+	raw := `{"roundId":"r","turnNo":1,"size":[9,3],
+		"cells":[[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]],"traps":[
 		{"type":"ball","facing":"right","position":[7,1]},
 		{"type":"ball","facing":"down","position":[1,1],"active":false}]}`
 	if err := w.Update([]byte(raw)); err != nil {
