@@ -3,11 +3,14 @@
 // squad's pockets at the final observation. Pocket totals stay distinct
 // from delivered coins: the arena names no score, so nothing here claims
 // to be one.
+import { evacuated } from "./exit";
+import type { State } from "./draw";
 import type { Turn } from "./contracts.gen";
 import { health, medianGap } from "./timing";
 
 export interface RoundStats {
   turns: number;
+  evacuated: number;
   missed: number;
   slow: number;
   reasons: Record<string, number>;
@@ -19,9 +22,11 @@ export interface RoundStats {
 
 export function roundStats(turns: Turn[]): RoundStats {
   const reasons: Record<string, number> = {};
+  let exits = 0;
   for (const t of turns) {
-    const moves = (t.state as { moves?: { reason?: string }[] }).moves ?? [];
-    for (const m of moves) {
+    const arena = t.state as State;
+    for (const m of arena.moves ?? []) {
+      if (evacuated(arena, m)) exits++;
       const r = m.reason ?? "ok";
       reasons[r] = (reasons[r] ?? 0) + 1;
     }
@@ -42,6 +47,7 @@ export function roundStats(turns: Turn[]): RoundStats {
   const hs = health(turns);
   return {
     turns: turns.length,
+    evacuated: exits,
     missed: hs.filter((h) => h === "missed").length,
     slow: hs.filter((h) => h === "slow").length,
     reasons,

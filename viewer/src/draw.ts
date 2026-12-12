@@ -1,8 +1,8 @@
 // Drawing one DatsEscape game state: the squad's merged vision, not a map.
 // Cells and walls arrive as seen [x,y] pairs; everything unseen stays dark
-// and is never a wall. The arena state names no exit and no team score, so
-// none is drawn. Marks and the HUD come from the planner's debug output
+// and is never a wall. Marks and the HUD come from the planner's debug output
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
+import { exitCells } from "./exit";
 import type { Death } from "./deaths";
 import type { components } from "./game.gen";
 import type { Turn } from "./contracts.gen";
@@ -140,12 +140,6 @@ const ITEM_GLYPHS: Record<string, string> = {
   caps: "ca",
   bag: "?",
 };
-
-// The evacuation portal: a 5x5 square centred on (450, 450) that never
-// moves (OQ2 in docs/RULES.md; the constants live in game/game.go). The
-// state never names it, so it is drawn from here — and it stays findable
-// from any view: off-screen it clamps to the canvas edge as an arrow.
-const EXIT = { center: [450, 450] as [number, number], radius: 2 };
 
 function label(id: string | undefined): string {
   return id?.match(/(\d+)$/)?.[1] ?? (id ?? "?").slice(0, 2);
@@ -337,23 +331,37 @@ export function draw(
     ctx.stroke();
   }
 
-  // The portal, from the recorded constants: a green 5x5 gate under
-  // everything that moves. Off-screen it clamps to the canvas edge with an
-  // arrow pointing at the true direction, so the way out shows in every
-  // view.
+  // Paint exactly the reported tiles, including partial sightings.
   {
-    const [ex, ey] = EXIT.center;
-    const r = (EXIT.radius + 0.5) * cell;
-    const sx = ox + (ex + 0.5) * cell;
-    const sy = oy + (ey + 0.5) * cell;
-    const onScreen =
-      sx >= 0 && sx <= canvas.width && sy >= 0 && sy <= canvas.height;
+    const cells = exitCells(s);
+    const xs = cells.map(([x]) => x),
+      ys = cells.map(([, y]) => y);
+    const left = Math.min(...xs),
+      right = Math.max(...xs);
+    const top = Math.min(...ys),
+      bottom = Math.max(...ys);
+    const sx = cx((left + right) / 2),
+      sy = cy((top + bottom) / 2);
+    const onScreen = cells.some(
+      ([x, y]) =>
+        cx(x) + cell / 2 > 0 &&
+        cx(x) - cell / 2 < canvas.width &&
+        cy(y) + cell / 2 > 0 &&
+        cy(y) - cell / 2 < canvas.height,
+    );
     if (onScreen) {
-      ctx.strokeStyle = "#69f0ae";
-      ctx.lineWidth = Math.max(2, cell * 0.1);
-      ctx.strokeRect(sx - r, sy - r, r * 2, r * 2);
+      ctx.fillStyle = "rgba(105,240,174,0.28)";
+      for (const [x, y] of cells)
+        ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
       if (cell >= 14)
-        text(ctx, "exit", sx, sy - r - cell * 0.2, cell * 0.26, "#69f0ae");
+        text(
+          ctx,
+          "Выход",
+          sx,
+          oy + top * cell - cell * 0.2,
+          cell * 0.28,
+          "#69f0ae",
+        );
     } else {
       const m = 20;
       const px = Math.min(canvas.width - m, Math.max(m, sx));
@@ -371,7 +379,7 @@ export function draw(
       ctx.lineTo(px + 15 * Math.cos(ang + 0.5), py + 15 * Math.sin(ang + 0.5));
       ctx.closePath();
       ctx.fill();
-      text(ctx, "exit", px, py - 14, 11, "#69f0ae");
+      text(ctx, "Выход", px, py - 14, 11, "#69f0ae");
     }
   }
 

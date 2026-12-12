@@ -1,3 +1,4 @@
+import { evacuated } from "./exit";
 import { causeText, fatalEvents, roundDeaths, type Death } from "./deaths";
 import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
@@ -228,6 +229,9 @@ function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
           ? causeText[loss.cause] + " · погибла"
           : causeText[loss.cause];
       row.className = "incident";
+    } else if (evacuated(arena, r)) {
+      row.className = "evacuated";
+      text = "Эвакуировалась";
     } else if (r.reason) {
       row.className = "incident";
       text = outcomes[r.reason] ?? "Действие прервано";
@@ -319,6 +323,7 @@ function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
   $("operator").textContent = t.presetBy || "Не указан";
   const history = state.turns.slice(0, index + 1);
   const summary = stats.roundStats(history);
+  $("evacuated").textContent = String(summary.evacuated);
   $("frames").textContent = String(summary.turns);
   $("prediction-errors").textContent = String(summary.mismatchTurns);
   $("planning-time").textContent =
