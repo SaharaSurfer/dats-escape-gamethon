@@ -206,6 +206,12 @@ A hatch fires under a mouse that starts a turn on it once it is armed again, eve
 - Status: guess (2026-12-12). Preset `expand` sets `ahead` to 3; `frontier` leaves it at 1. Not yet tried on the server or in ModelZone's simulator.
 - Served by: `frontierPath` in `bot/planner/frontier.go`.
 
+**D31. A teleport that threw us is part of the way we know.** The floor a teleport has thrown a mouse of ours onto counts as joined to its entrance, at the price of 20 steps a throw. The leader chooses its frontier, or the exit, over seen floor and such throws together (D30), walks to the entrance its way takes and steps on it, armed or not, and waits on it for the throw; its mates follow it through (D25). So a later squad takes the teleport that got an earlier one further, in the same order, instead of looking for a way round (our human, 2026-12-12). A throw of a mouse waiting on an entrance is remembered too: the server reports no move for it.
+
+- Evidence: round `18547-8cac0d`: the first squad crossed the inner ring only by the teleport on [421,186] (turns 322, 327, 332; 3 of its 5 throws landed on floor joined to the ring), and 2 mice left with 14 coins. The second squad walked the known floor to [415,142] in 60 turns, passed within 3 steps of that entrance on turns 836 and 876, never stepped on it, and ended the round outside the ring (`model/analysis/round-18547.md`). Replayed on that recording, the leader of the second squad heads for [421,186] from its first turn, 659. Of 18 throws by [427,403] in that round, 14 were of a waiting mouse and had no move reported.
+- Status: guess (2026-12-12). Not yet played on the server.
+- Served by: `frontierPath` and `jumpCost` in `bot/planner/frontier.go`, `gates` in `bot/planner/gate.go`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.

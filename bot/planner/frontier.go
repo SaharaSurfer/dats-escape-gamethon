@@ -10,6 +10,10 @@ import (
 // still local: one the mouse is working on rather than one it left behind.
 const frontierLocal = 12
 
+// jumpCost is what a throw by a teleport counts for in steps: the mouse may
+// wait trapRest turns on the entrance, and may land on the wrong side.
+const jumpCost = 20
+
 // frontierSearchNodes bounds the search over seen floor for frontiers.
 const frontierSearchNodes = 40000
 
@@ -38,6 +42,15 @@ const frontierSearchNodes = 40000
 // 677-696, the ball on row 727 made the way to [556,741] 100 steps longer
 // on the turns it crossed it, and the leader turned between that cell and
 // [567,730] nine times.
+//
+// D31: the floor a teleport has thrown a mouse of ours onto is part of the
+// way: g.jumps holds each entrance's landings, a throw counts as jumpCost
+// steps, and the search steps onto such an entrance though it is armed. A
+// path that takes a throw ends on its entrance, which comes back as via,
+// {-1, -1} when the way takes none. In round 18547-8cac0d the first squad
+// crossed the inner ring by the teleport on [421,186], turns 322-332; the
+// second walked the known floor to [415,142] in 60 turns, then past that
+// teleport on turns 840 and 875-882, and ended the round outside the ring.
 func frontierPath(
 	g grid,
 	f field,
@@ -47,7 +60,8 @@ func frontierPath(
 	keeping bool,
 	ahead int,
 	still map[cell]bool,
-) ([]cell, cell) {
+) (path []cell, unseen, via cell) {
+	via = cell{-1, -1}
 	sweep := g.hazard
 	g.hazard = still
 	dist := map[cell]int{from: 0}
@@ -58,17 +72,27 @@ func frontierPath(
 			if dist[c] != d {
 				continue // reached more cheaply since
 			}
-			for _, n := range neighbours(c) {
-				nd := d + g.cost(n)
+			reach := func(n cell, nd int) {
 				if old, seen := dist[n]; seen && old <= nd ||
-					g.terrain[n] != model.Floor || g.hazard[n] {
-					continue
+					g.terrain[n] != model.Floor {
+					return
 				}
 				dist[n], prev[n] = nd, c
 				for len(buckets) <= nd {
 					buckets = append(buckets, nil)
 				}
 				buckets[nd] = append(buckets[nd], n)
+			}
+			for _, to := range g.jumps[c] {
+				reach(to, d+jumpCost)
+			}
+			if g.hazard[c] && c != from {
+				continue // an armed entrance: the mouse walks no further
+			}
+			for _, n := range neighbours(c) {
+				if !g.hazard[n] || len(g.jumps[n]) > 0 {
+					reach(n, d+g.cost(n))
+				}
 			}
 		}
 	}
@@ -97,7 +121,7 @@ func frontierPath(
 	}
 	if globalCost < 0 {
 		g.hazard = sweep
-		return f.descend(g, from, steps), cell{-1, -1}
+		return f.descend(g, from, steps), via, via
 	}
 	goal := global
 	if localH >= 0 && globalCost+margin >= dist[local]+ahead*localH {
@@ -108,7 +132,21 @@ func frontierPath(
 		globalCost+margin >= dist[k]+ahead*f.distance(keep) {
 		goal, next = k, keep
 	}
-	path := unwind(prev, from, goal)
+	path = unwind(prev, from, goal)
+	for i, c := range path {
+		at := from
+		if i > 0 {
+			at = path[i-1]
+		}
+		if manhattan(at, c) > 1 {
+			// Armed, the entrance is a hazard, yet no sweep.
+			short := clearOf(path[:max(0, i-1)], sweep, steps)
+			if len(short) == i-1 && (!sweep[at] || still[at]) {
+				short = path[:i]
+			}
+			return short, next, at
+		}
+	}
 	// D29: the look at a probable wall is taken from the floor beside it,
 	// which shows it the next turn, and the move ends there. In round
 	// 18543-02caaf, turn 385, the leader was ordered from [471,640] into
@@ -117,14 +155,14 @@ func frontierPath(
 	// (model/analysis/narrow-gaps-18543.md). A mouse already beside the
 	// cell that still does not see it tries the step.
 	if next != goal && len(path) > 0 && (g.shut[next] || g.pillars.wall(next)) {
-		return clearOf(path, sweep, steps), next
+		return clearOf(path, sweep, steps), next, via
 	}
 	if next != goal {
 		path = append(path, next)
 		goal = next
 	}
 	if short := clearOf(path, sweep, steps); len(short) < len(path) {
-		return short, next
+		return short, next, via
 	}
 	g.hazard = sweep
 	// The field may lead back the way the mouse came: it stops at the
@@ -135,7 +173,7 @@ func frontierPath(
 		}
 		path = append(path, c)
 	}
-	return path, next
+	return path, next, via
 }
 
 // holeCells bounds the unseen patch holes looks round.

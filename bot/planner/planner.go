@@ -380,6 +380,22 @@ func Plan(
 				continue
 			}
 		}
+		// D26, D31: the leader's way by frontiers, found once a turn.
+		var frontier func() ([]cell, cell, cell)
+		byFrontier := func() ([]cell, cell, cell) {
+			if frontier == nil {
+				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
+				fg := mg
+				fg.jumps = gating.jumps
+				path, unseen, via := frontierPath(fg, *toExit(), from, speed,
+					int(p["frontier"]), k.at, ok, max(1, int(p["ahead"])),
+					still)
+				frontier = func() ([]cell, cell, cell) {
+					return path, unseen, via
+				}
+			}
+			return frontier()
+		}
 		// A mouse an order's teleport threw holds where it landed while
 		// its mates come through.
 		hold := thrown[mo.Id]
@@ -393,6 +409,11 @@ func Plan(
 			jump, jg, walk = gate, toGate, gateWalk
 		case thrown != nil && !thrown[mo.Id]: // an order through one
 			jump, jg = map[cell]bool{dest: true}, mg
+		case isLeader && !marching && len(gating.jumps[from]) > 0:
+			// D31: on an entrance its way takes, it waits for the throw.
+			if _, _, via := byFrontier(); via == from {
+				jump = map[cell]bool{from: true}
+			}
 		case stuck && isLeader: // D27
 			jump = teleports(w)
 			jg, walk = through(mg, jump, sweep), stuckWalk
@@ -401,6 +422,7 @@ func Plan(
 			// It fires under the mouse once it is armed again.
 			ends[from] = true
 			gating.sent[mo.Id] = leftBehind[mo.Id]
+			gating.waited[mo.Id] = from
 			fmt.Fprintf(&note, "%s: teleport %s, waiting on it\n",
 				mo.Id, str(from))
 			continue
@@ -575,9 +597,13 @@ func Plan(
 			if margin := int(p["frontier"]); margin > 0 && isLeader &&
 				!marching {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
-				var unseen cell
-				path, unseen = frontierPath(mg, *toExit(), from, speed,
-					margin, k.at, ok, max(1, int(p["ahead"])), still)
+				var unseen, via cell
+				path, unseen, via = byFrontier()
+				if n := len(path); n > 0 && path[n-1] == via {
+					// D31: the way takes this teleport's throw.
+					goal, end = "teleport", via
+					jump = map[cell]bool{via: true}
+				}
 				if i := slices.Index(path, unseen); i >= 0 {
 					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
 					aimed = true
@@ -833,6 +859,9 @@ type grid struct {
 	// lined holds the unseen cells a seen wall probably runs on into:
 	// doubtful is the extra price of each.
 	lined map[cell]bool
+	// jumps holds, by entrance, where each teleport has thrown our mice
+	// (D31). Only the leader's way by frontiers takes them.
+	jumps map[cell][]cell
 	// seenOnly keeps a search to the cells we know are floor: those seen
 	// and those walked.
 	seenOnly bool

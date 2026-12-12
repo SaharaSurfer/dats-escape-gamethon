@@ -32,6 +32,9 @@ var gating struct {
 	jumps map[cell][]cell // landings by entrance
 	tries map[string]int
 	sent  map[string]bool
+	// waited are the mice that stood on a teleport last turn for its
+	// throw: the server reports no move for such a throw.
+	waited map[string]cell
 }
 
 // gates are the teleports worth a try and the mice left behind that
@@ -47,6 +50,7 @@ func gates(
 	if gating.round != s.RoundId {
 		gating.round, gating.tries = s.RoundId, map[string]int{}
 		gating.jumps, gating.sent = map[cell][]cell{}, nil
+		gating.waited = nil
 	}
 	for _, r := range s.Moves {
 		if r.Reason != "teleport" || len(r.Position) != 2 {
@@ -64,7 +68,15 @@ func gates(
 			}
 		}
 	}
-	gating.sent = map[string]bool{}
+	// In round 18547-8cac0d the teleport on [427,403] threw our mice 18
+	// times, 14 of them a mouse waiting on it, with no move to report
+	// (model/analysis/round-18547.md).
+	for _, mo := range live {
+		if c, ok := gating.waited[mo.Id]; ok && cell(mo.Position) != c {
+			gating.jumps[c] = append(gating.jumps[c], cell(mo.Position))
+		}
+	}
+	gating.sent, gating.waited = map[string]bool{}, map[string]cell{}
 	if len(gating.jumps) == 0 {
 		return nil, nil
 	}
