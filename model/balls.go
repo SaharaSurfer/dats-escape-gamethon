@@ -10,6 +10,7 @@ type BallTrack struct {
 	LastSeen game.DtoVisibleTrap
 	SeenTurn int
 	Current  game.DtoVisibleTrap
+	cycle    cycleEvidence
 	lane     *ballLane
 	disputed bool // latest unambiguous sighting disagreed with the prediction
 }
@@ -218,6 +219,13 @@ func (w *World) updateBalls(previous *World) {
 		}
 		candidates = append(candidates, possible)
 	}
+	var newWalls []Cell
+	for _, point := range w.State.Walls {
+		c := Cell(point)
+		if previous.Terrain[c] != Wall {
+			newWalls = append(newWalls, c)
+		}
+	}
 	used := make([]bool, len(tracks))
 	matched := make([]bool, len(observed))
 	for _, exact := range []bool{true, false} {
@@ -248,13 +256,42 @@ func (w *World) updateBalls(previous *World) {
 			if len(candidates[j]) == 1 && uses[best] == 1 {
 				observed[j].lane = w.learnLane(tracks[best], b.Current)
 				observed[j].disputed = !exact
+				w.matchCycles(&observed[j], tracks[best], newWalls)
 			}
 		}
 	}
+	var visible map[Cell]bool
 	for i, t := range tracks {
-		if !used[i] {
-			observed = append(observed, t)
+		if used[i] {
+			continue
 		}
+		if len(t.cycle.options) > 0 {
+			if visible == nil {
+				visible = make(map[Cell]bool, len(w.State.Cells))
+				for _, p := range w.State.Cells {
+					visible[Cell(p)] = true
+				}
+			}
+			e := t.cycle
+			e.options = w.filterCycles(t, nil, visible, newWalls)
+			if len(e.options) == 0 {
+				e = cycleEvidence{}
+				l := w.sightLane(t.LastSeen)
+				t.lane, t.disputed = &l, true
+			}
+			t.setCycle(e)
+			if len(e.options) == 1 {
+				s := sighting(t.LastSeen, t.SeenTurn)
+				pos, sign := e.options[0].at(s, w.State.TurnNo)
+				axis := laneAxis(t.LastSeen.Facing)
+				p := Cell(t.LastSeen.Position)
+				p[axis] = pos
+				prev := p
+				prev[axis] -= sign
+				t.Current.Position, t.Current.Facing = p[:], heading(prev, p)
+			}
+		}
+		observed = append(observed, t)
 	}
 	w.Balls = observed
 }

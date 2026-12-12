@@ -173,9 +173,8 @@ func TestResightedBallTurnaround(t *testing.T) {
 			tr.Current.Facing != "down" {
 			t.Fatal(tr.Current)
 		}
-		// The last sighting contradicted the old projection. Keep its
-		// alternative in danger until the new projection is corroborated.
-		if !slices.Contains(w.BallDanger(tr), Cell{255, 734}) {
+		// The three sightings fix both ends even before turn 664.
+		if slices.Contains(w.BallDanger(tr), Cell{255, 734}) {
 			t.Fatal(w.BallDanger(tr))
 		}
 		sight(664, 730, "down")
@@ -197,26 +196,30 @@ func TestBallReversesOnFloor(t *testing.T) {
 		17: `{"position":[639,111],"facing":"down","type":"ball"}`,
 	}
 	for turn := 11; turn <= 25; turn++ {
+		// On unobserved turns the corridor has left the field of view.
+		cells := "[]"
+		if sightings[turn] != "" {
+			cells = `[[639,103],[639,104],[639,105],[639,106],[639,107],
+				[639,108],[639,109],[639,110],[639,111],[639,112]]`
+		}
 		if err := w.Update([]byte(fmt.Sprintf(`{"roundId":"r","turnNo":%d,
-			"walls":[[639,95],[639,113]],"cells":[[639,103],[639,104],[639,105],
-			[639,106],[639,107],[639,108],[639,109],[639,110],[639,111],[639,112]],
-			"traps":[%s]}`, turn, sightings[turn]))); err != nil {
+			"walls":[[639,95],[639,113]],"cells":%s,"traps":[%s]}`,
+			turn, cells, sightings[turn]))); err != nil {
 			t.Fatal(err)
 		}
 		b := w.Balls[0]
 		danger := w.BallDanger(b)
 		switch turn {
 		case 14:
-			if !b.disputed || b.lane.lo != 104 || !b.lane.closedLo ||
+			if b.disputed || b.lane.lo != 104 || !b.lane.closedLo ||
 				w.Terrain[Cell{639, 103}] != Floor {
 				t.Fatal("missed turnaround on walkable floor", b)
 			}
 		case 16:
-			// A fixed end puts the ball at 105 heading down. If it
-			// continued through floor it could also be north of 104.
+			// Exact motion retains the learned end beyond the field of view.
 			if b.Current.Position[1] != 105 || b.Current.Facing != "down" ||
 				!slices.Contains(danger, Cell{639, 111}) ||
-				!slices.Contains(danger, Cell{639, 99}) {
+				slices.Contains(danger, Cell{639, 99}) {
 				t.Fatal(b.Current, danger)
 			}
 		case 21, 25:
@@ -425,5 +428,80 @@ func TestWaitingTeleport(t *testing.T) {
 				t.Fatal(w.Traps[at], before.Traps[at])
 			}
 		})
+	}
+}
+
+func TestHiddenBallCycle(t *testing.T) {
+	// Round 18555, row 47. The only observed floor is on the right.
+	w := NewWorld()
+	frame := func(turn int, facing string, cells string) {
+		t.Helper()
+		trap := ""
+		if facing != "" {
+			trap = fmt.Sprintf(`{"type":"ball","facing":%q,"position":[341,47]}`,
+				facing)
+		}
+		raw := fmt.Sprintf(`{"roundId":"r","turnNo":%d,"size":[823,823],
+			"cells":[%s],"walls":[[345,47]],"traps":[%s]}`, turn, cells, trap)
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const floor = "[341,47],[342,47],[343,47],[344,47]"
+	frame(118, "right", floor)
+	frame(119, "left", floor)
+	frame(120, "", floor)
+	frame(121, "right", floor)
+	before := *w
+	b := before.Balls[0]
+	want := []Cell{{341, 47}, {342, 47}, {343, 47}, {344, 47},
+		{343, 47}, {342, 47}, {341, 47}}
+	if !slices.Equal(before.BallDanger(b), want) {
+		t.Fatal(before.BallDanger(b))
+	}
+	hypothetical := b.Current
+	hypothetical.Facing = "left"
+	if path := before.BallPath(hypothetical); path[6] != (Cell{335, 47}) {
+		t.Fatal(path)
+	}
+	hypothetical.Position = []int{335, 47}
+	if path := before.BallPath(hypothetical); path[6] != (Cell{341, 47}) {
+		t.Fatal(path)
+	}
+	frame(122, "", floor) // predicted ball would be visible at x=341
+	if len(w.Balls[0].cycle.options) != 0 || !w.Balls[0].disputed ||
+		len(before.Balls[0].cycle.options) != 1 {
+		t.Fatal("contradiction should invalidate only the new snapshot")
+	}
+	if w.Terrain[Cell{335, 47}] != Unknown {
+		t.Fatal("a ball's inferred lane changed the visible terrain")
+	}
+}
+
+func TestVisibleEmptyCellResolvesBallCycle(t *testing.T) {
+	// Round 18554. Sightings alone fit both [207,228] and [221,228].
+	w := NewWorld()
+	for turn := 691; turn <= 701; turn++ {
+		trap := ""
+		switch turn {
+		case 691, 692, 698, 699:
+			facing := "right"
+			if turn == 692 || turn == 699 {
+				facing = "left"
+			}
+			trap = fmt.Sprintf(`{"type":"ball","facing":%q,"position":[225,203]}`,
+				facing)
+		}
+		raw := fmt.Sprintf(`{"roundId":"r","turnNo":%d,"size":[823,823],
+			"cells":[[225,203],[226,203],[227,203],[228,203]],
+			"walls":[[229,203]],"traps":[%s]}`, turn, trap)
+		if err := w.Update([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b := w.Balls[0]
+	if !slices.Equal(b.cycle.options, []ballCycle{{207, 228}}) ||
+		slices.Contains(w.BallDanger(b), Cell{228, 203}) {
+		t.Fatal(b, w.BallDanger(b))
 	}
 }

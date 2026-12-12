@@ -35,15 +35,45 @@ func (w *World) BallPath(ball game.DtoVisibleTrap) []Cell {
 }
 
 func (w *World) laneFor(ball game.DtoVisibleTrap) *ballLane {
-	if ball.Type == "ball" && len(ball.Position) == 2 {
-		for _, t := range w.Balls {
-			if t.Current.Facing == ball.Facing &&
-				Cell(t.Current.Position) == Cell(ball.Position) {
-				return t.lane
-			}
+	if ball.Type != "ball" || len(ball.Position) != 2 {
+		return nil
+	}
+	axis := laneAxis(ball.Facing)
+	if axis < 0 {
+		return nil
+	}
+	for _, t := range w.Balls {
+		if t.Current.Facing == ball.Facing &&
+			Cell(t.Current.Position) == Cell(ball.Position) {
+			return t.lane
 		}
 	}
-	return nil
+	var lane *ballLane
+	for _, t := range w.Balls {
+		if len(t.cycle.options) != 1 || laneAxis(t.LastSeen.Facing) != axis ||
+			t.LastSeen.Position[1-axis] != ball.Position[1-axis] {
+			continue
+		}
+		// The planner feeds each sweep's last step back to BallPath.
+		// A hypothetical phase must belong to this exact track's cycle.
+		c := t.cycle.options[0]
+		p := ball.Position[axis]
+		sign := forward(ball.Facing)
+		if p < c.lo || p > c.hi || p == c.lo && sign > 0 ||
+			p == c.hi && sign < 0 {
+			continue
+		}
+		s := sighting(t.LastSeen, t.SeenTurn)
+		delta := sign*(p-c.lo) - s.sign*(s.pos-c.lo)
+		if delta%gcd(2*(c.hi-c.lo), ballSpeed) != 0 {
+			continue
+		}
+		if lane != nil && (lane.lo != c.lo || lane.hi != c.hi) {
+			return nil
+		}
+		lane = t.lane
+	}
+	return lane
 }
 
 func (w *World) ballMotion(ball game.DtoVisibleTrap, lane *ballLane) []Cell {
