@@ -148,6 +148,7 @@ func Plan(
 	}
 	// An order through a teleport opens it, unless a ball sweeps it.
 	sweep := sweeps(w)
+	next := nextSweeps(w) // D28: no turn ends where a ball rolls next
 	if thrown != nil && !sweep[dest] {
 		delete(g.hazard, dest)
 		delete(still, dest)
@@ -298,8 +299,10 @@ func Plan(
 		// mouse below full HP eats before it moves, under a waypoint order
 		// too (our human, 2026-12-12).
 		// D14: a ball crushes a mouse that eats on its sweep (same round,
-		// turn 827, twice), so there it moves first.
-		if mo.Hp < maxHP && mo.Pocket.Cheese > 0 && !g.hazard[from] {
+		// turn 827, twice), so there it moves first; D28: on next turn's
+		// too.
+		if mo.Hp < maxHP && mo.Pocket.Cheese > 0 && !g.hazard[from] &&
+			!next[from] {
 			ends[from] = true
 			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
 			moves.Mice = append(moves.Mice,
@@ -562,16 +565,17 @@ func Plan(
 		// of a piece kept for a mate.
 		// A trap fires under a mouse standing on it when it is armed again
 		// (same round, turn 398), so no move ends on one armed by then.
+		// D28: nor on a cell a ball sweeps next turn.
 		taken := func(c cell) bool {
 			id, ok := kept[c]
 			t, trap := w.Traps[c]
-			return ends[c] || ok && id != mo.Id ||
+			return ends[c] || next[c] || ok && id != mo.Id ||
 				trap && t.Active(s.TurnNo+1) && (goal != "teleport" || !jump[c])
 		}
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
 		}
-		if len(path) == 0 && g.hazard[from] {
+		if len(path) == 0 && (g.hazard[from] || next[from]) {
 			// D14: step off the sweep, whatever the mouse was doing. In
 			// that round, turns 795 and 797, a member stood blocked on a
 			// sweep it had 5 steps to leave.
@@ -1180,21 +1184,64 @@ func hazards(w *model.World) map[cell]bool {
 }
 
 // staleBall is how many turns after its last sighting a ball still bans
-// cells. The danger zone of an unseen ball grows 6 cells a turn each way
-// through unseen cells, so an old one bans its whole lane: in round
-// 18516-6b9e20 a leader stood from turn 294 past turn 387 between two
-// lanes last seen 23 and 47 turns before.
+// cells, unless its prediction is exact. The danger zone of an unseen
+// ball grows 6 cells a turn each way through unseen cells, so an old one
+// bans its whole lane: in round 18516-6b9e20 a leader stood from turn 294
+// past turn 387 between two lanes last seen 23 and 47 turns before.
 const staleBall = 6
+
+// exactSweep is the most cells the prediction of a ball covers while it
+// is exact: one sweep of 6 cells from where it stands, or the two ways one
+// may bounce off an unseen wall. D28: in rounds 18522-18533, 49 of 118
+// ball hits fell on the exact sweep of a ball last seen 7 to 528 turns
+// before, which staleBall had dropped.
+const exactSweep = 13
+
+// dangers are the cells each ball we still trust may sweep this turn: one
+// seen within staleBall turns, or one whose prediction is exact.
+func dangers(w *model.World) [][]cell {
+	var out [][]cell
+	for _, b := range w.Balls {
+		d := w.BallDanger(b)
+		if len(d) > 0 && (w.State.TurnNo-b.SeenTurn <= staleBall ||
+			len(d) <= exactSweep) {
+			out = append(out, d)
+		}
+	}
+	return out
+}
 
 // sweeps are the cells a ball crosses this turn. D14: a ball hits any mouse
 // whose path crosses its sweep, seen or projected, so the sweep is banned.
 func sweeps(w *model.World) map[cell]bool {
 	h := map[cell]bool{}
-	for _, b := range w.Balls {
-		if w.State.TurnNo-b.SeenTurn > staleBall {
+	for _, d := range dangers(w) {
+		for _, c := range d {
+			h[c] = true
+		}
+	}
+	return h
+}
+
+// nextSweeps are the cells the balls with exact predictions cross next
+// turn. D28: the server counts the cell a mouse starts its move on, so a
+// mouse that ends this turn on one is hit whatever it does then: in round
+// 18523-410818, turn 682, two mice stood where a ball rolled next.
+func nextSweeps(w *model.World) map[cell]bool {
+	h := map[cell]bool{}
+	for _, d := range dangers(w) {
+		n := len(d)
+		if n < 2 || n > exactSweep {
 			continue
 		}
-		for _, c := range w.BallDanger(b) {
+		var facing string
+		for name, dir := range dirs {
+			if add(d[n-2], dir, 1) == d[n-1] {
+				facing = name
+			}
+		}
+		for _, c := range w.BallPath(game.DtoVisibleTrap{Type: "ball",
+			Active: true, Position: d[n-1][:], Facing: facing}) {
 			h[c] = true
 		}
 	}

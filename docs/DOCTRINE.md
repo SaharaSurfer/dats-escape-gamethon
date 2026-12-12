@@ -105,7 +105,7 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 
 - Evidence: `:219-221` (the PDF says 4); organisers and round `18510-1e793d` say 6 (`docs/RULES.md`).
 - Status: guess.
-- Served by: `sweeps` in `bot/planner`, from `BallDanger`: a move stops short of a sweep, and a mouse standing in one steps to cover. A ball not seen for over 6 turns (`staleBall`) bans nothing: its danger zone had grown over whole lanes, and in round `18516-6b9e20` a leader stood between two of them from turn 294 past turn 387. The way to the exit ignores sweeps, since a moving sweep swung it between corridors (round `18513-cb8b3a`, turns 305–307, ModelZone).
+- Served by: `sweeps` in `bot/planner`, from `BallDanger`: a move stops short of a sweep, and a mouse standing in one steps to cover. A ball not seen for over 6 turns (`staleBall`) bans nothing unless its prediction is still exact (D28): its danger zone had grown over whole lanes, and in round `18516-6b9e20` a leader stood between two of them from turn 294 past turn 387. The way to the exit ignores sweeps, since a moving sweep swung it between corridors (round `18513-cb8b3a`, turns 305–307, ModelZone).
 
 **D16. Heal to full HP before travelling on.** A hatch takes 50% of max HP, so the second hatch kills, and hatches are hidden until they fire; a ball takes 75. A mouse below full HP with cheese eats one piece before it moves again, under a waypoint order too (our human, 2026-12-12: traps cost more than the cheese a part-used piece wastes). Every mouse without cheese fetches the nearest known piece before coins or the exit, so it can heal when a hatch fires (D24 sets how far it goes). When pieces are short the most wounded mouse chooses first, and of mice with the same HP the most geared (our human, 2026-12-12). A mouse with room for another piece (2, or 4 with a belt) takes a free one too (D24).
 
@@ -177,6 +177,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Evidence: round `18532-230dd9`, turns 313–629: no mouse got nearer the centre, while teleports threw our mice 30 times by chance. Over all our recordings the squad went 40 turns or more without getting nearer on 36 stretches, 100 turns or more on 17.
 - Status: guess (our human, 2026-12-12). Not yet tried on the server.
 - Served by: `stalled` and `teleports` in `bot/planner/teleport.go`, `ordered` in `bot/planner/waypoint.go`, `jump` and `hold` in `Plan`.
+
+**D28. Trust an exact ball prediction, and end no move where a ball rolls next.** While the ends of a ball's lane are known, the model predicts its sweep to the cell however long ago it was seen: such a ball (a sweep of at most 13 cells) stays banned past `staleBall`. And since the server counts the cell a mouse starts its move on, a mouse that ends a turn where an exactly predicted ball rolls on the next is hit whatever it does then: no move ends there, no mouse heals there, and a mouse standing there steps off.
+
+- Evidence: 118 ball hits in rounds 18522–18533, each matched to the frame before it and replayed through the world model. 49 fell on the exact sweep of a ball last seen 7 to 528 turns before (round `18532-230dd9`, turn 638: two mice, a ball last seen 528 turns before). 5 fell on the cell the mouse started from, where the ball rolled the turn after the mouse ended its move there (round `18523-410818`, turn 682: two mice; round `18529-a773f4`, turn 16). Of the rest, 42 came from balls never seen on that lane, 11 from old balls whose zone had grown broad, and 11 from fresh sightings, mostly an unseen wall bouncing the ball back (round `18524-5ae1a4`, turn 111: four mice); ModelZone owns that fix. Old exact balls average 24 per turn in round `18532-230dd9` (171 cells) and 9 in `18533-2aa0f1`.
+- Status: guess (our human, 2026-12-12). Not yet tried on the server.
+- Served by: `dangers`, `sweeps` and `nextSweeps` in `bot/planner/planner.go`; `next` in `Plan`.
 
 ### Squad cycle
 
