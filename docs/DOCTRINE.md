@@ -213,6 +213,12 @@ A hatch fires under a mouse that starts a turn on it once it is armed again, eve
 - Status: guess (2026-12-12). Not yet played on the server.
 - Served by: `frontierPath` and `jumpCost` in `bot/planner/frontier.go`, `gates` in `bot/planner/gate.go`.
 
+**D32. Past the spawn band, strike first and together.** We walk as a squad, so we have the numbers where we meet an enemy: a fighter (D6) past the spawn band strikes any enemy without armour there from its side or back before it strikes us, and every mate that can reach the same enemy joins on the same turn from any side, since the hits of one turn land together. In the spawn band the squad walks on: fighting there keeps it at the spawn, and a mouse still immune from the spawn attacks only to kill, since an attack ends its immunity. Carriers walk on (D6). This widens D9, which let an enemy take the first hit outside the deep zone.
+
+- Evidence: the team logs of rounds `18548-2b9508`, `18549-111de0` and `18550-af2473`: enemy mice dealt 4,520 damage in 115 hits and killed 38 of the 52 mice we lost; balls dealt 1,425 and hatches 1,350. 58 hits were in the back, 48 in the side, 9 in the front. In 86 of the 115 an enemy without immunity stood in line within 8 cells of a mouse of ours the turn before (walls and facing not checked), and 96 fell on a squad of three or more. Our mice landed 59 hits.
+- Status: guess (our human, 2026-12-12). Not yet played on the server.
+- Served by: `dash`, `targets` and `pastSpawn` in `bot/planner/fight.go`; preset value `strike`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.

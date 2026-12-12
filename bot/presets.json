@@ -4,7 +4,8 @@
     "gap": 2,
     "frontier": 20,
     "stuck": 40,
-    "deep": 75
+    "deep": 75,
+    "strike": 1
   },
   "expand": {
     "untested": 2,
@@ -12,6 +13,7 @@
     "frontier": 20,
     "stuck": 40,
     "deep": 75,
+    "strike": 1,
     "ahead": 3
   }
 }

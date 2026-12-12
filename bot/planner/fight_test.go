@@ -218,3 +218,39 @@ func TestHuntsTheCapBeforeTheBiggerHit(t *testing.T) {
 		t.Fatalf("command %+v, want the dash at the cap", a)
 	}
 }
+
+func TestStrikesFirstPastTheSpawnBand(t *testing.T) {
+	// D32, our human, 2026-12-12: with strike set, a fighter past the spawn
+	// band strikes a passing enemy in the side, and its mate joins from the
+	// front; a carrier, a mouse still immune and a mouse in the band walk
+	// on. In rounds 18548 to 18550 enemies hit our mice 115 times, 58 of
+	// them in the back; in 86 an enemy stood in line within 8 cells of a
+	// mouse of ours the turn before.
+	state := `{"roundId":"f11","turnNo":1,
+		"mice":[{"id":"a","position":[%d,450],"hp":100,"speed":5,
+			"facing":"right","pocket":{"coins":%d},"immunityTurns":%d},
+			{"id":"b","position":[%d,446],"hp":100,"speed":5,"facing":"down"}],
+		"enemy":[{"id":"x","position":[%d,450],"hp":100,"facing":"up",
+			"seenBy":["a","b"]}]}`
+	for _, c := range []struct {
+		x, coins, immune int
+		a, b             string
+	}{
+		{200, 0, 0, "x", "x"}, {200, 2, 0, "", ""}, {200, 0, 3, "", ""},
+		{10, 0, 0, "", ""},
+	} {
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(fmt.Sprintf(state,
+			c.x, c.coins, c.immune, c.x+4, c.x+4))); err != nil {
+			t.Fatal(err)
+		}
+		moves, d := Plan(w, Preset{"strike": 1}, 100*time.Millisecond)
+		got := map[string]string{}
+		for _, m := range moves.Mice {
+			got[m.Id] = m.Target
+		}
+		if got["a"] != c.a || got["b"] != c.b {
+			t.Errorf("%+v: targets %v; note %q", c, got, d.Note)
+		}
+	}
+}
