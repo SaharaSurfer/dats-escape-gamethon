@@ -43,6 +43,9 @@ const frontierSearchNodes = 40000
 // on the turns it crossed it, and the leader turned between that cell and
 // [567,730] nine times.
 //
+// D28: a cell of g.noRest, where no turn can end while a ball rolls, is no
+// frontier: the mouse would never get to stand there and look.
+//
 // D31: the floor a teleport has thrown a mouse of ours onto is part of the
 // way: g.jumps holds each entrance's landings, a throw counts as jumpCost
 // steps, and the search steps onto such an entrance though it is armed. A
@@ -106,7 +109,7 @@ func frontierPath(
 			if dist[c] != d {
 				continue
 			}
-			if _, h := beyond(g, f, c, closed); h >= 0 {
+			if _, h := beyond(g, f, c, closed); h >= 0 && !g.noRest[c] {
 				if d <= frontierLocal && (localH < 0 || h < localH) {
 					local, localH = c, h
 				}
@@ -128,7 +131,7 @@ func frontierPath(
 		goal = local
 	}
 	next, _ := beyond(g, f, goal, closed)
-	if k, ok := kept(g, f, keep, dist); keeping && ok &&
+	if k, ok := kept(g, f, keep, dist); keeping && ok && !g.noRest[k] &&
 		globalCost+margin >= dist[k]+ahead*f.distance(keep) {
 		goal, next = k, keep
 	}

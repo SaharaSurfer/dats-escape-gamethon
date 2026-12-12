@@ -386,7 +386,7 @@ func Plan(
 			if frontier == nil {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				fg := mg
-				fg.jumps = gating.jumps
+				fg.jumps, fg.noRest = gating.jumps, noRest(w)
 				path, unseen, via := frontierPath(fg, *toExit(), from, speed,
 					int(p["frontier"]), k.at, ok, max(1, int(p["ahead"])),
 					still)
@@ -862,6 +862,9 @@ type grid struct {
 	// jumps holds, by entrance, where each teleport has thrown our mice
 	// (D31). Only the leader's way by frontiers takes them.
 	jumps map[cell][]cell
+	// noRest holds the cells no turn can end on while a ball rolls there
+	// (D28): none is a frontier.
+	noRest map[cell]bool
 	// seenOnly keeps a search to the cells we know are floor: those seen
 	// and those walked.
 	seenOnly bool

@@ -208,3 +208,26 @@ func TestHurtMouseStepsOffATrapBeforeItEats(t *testing.T) {
 			moves.Mice, d.Note)
 	}
 }
+
+func TestNoTurnEndsOnAShortLaneABallRollsEveryOtherTurn(t *testing.T) {
+	// D28, after round 18548-2b9508, turns 536-741. Row 50 is floor from x
+	// 41 to 50, and a ball rolls it there and back from [47,50]. It sweeps
+	// only [47,50] every turn, but [41..47,50] on every turn or the one
+	// after: a move that ends there is hit, so none is a frontier.
+	var c []string
+	for x := 41; x <= 50; x++ {
+		c = append(c, fmt.Sprintf("[%d,50]", x))
+	}
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r100",
+		"turnNo":1,"mice":[{"id":"a","position":[45,45],"hp":100,"speed":5}],
+		"cells":[%s],"walls":[[40,50],[51,50]],
+		"traps":[{"type":"ball","position":[47,50],"facing":"right"}]}`,
+		strings.Join(c, ",")))); err != nil {
+		t.Fatal(err)
+	}
+	got := noRest(w)
+	if len(got) != 7 || !got[cell{41, 50}] || !got[cell{47, 50}] {
+		t.Fatalf("no rest on %v, want [41..47,50]", got)
+	}
+}
