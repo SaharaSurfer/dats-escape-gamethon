@@ -184,3 +184,27 @@ func TestWaitingMouseStepsOffATrapBeforeItIsArmedAgain(t *testing.T) {
 	}
 	t.Fatalf("a stays on the hatch; note %q", d.Note)
 }
+
+func TestHurtMouseStepsOffATrapBeforeItEats(t *testing.T) {
+	// D13, after round 18538-1751b2, turns 420-425: a mouse fell back onto
+	// the hatch [423,140] that had fired on turn 420, ate on it on turns
+	// 423 and 424, and the hatch fired under it again on turn 425. On
+	// turn 4 here the hatch [59,50] that fired on turn 0 is armed again
+	// next turn, so the hurt mouse a leaves it before it eats.
+	cells, walls := laneCorridor()
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r99","turnNo":4,
+		"mice":[{"id":"a","position":[59,50],"hp":25,"speed":5,
+			"pocket":{"cheese":2}}],
+		"cells":[%s],"walls":[%s]}`, cells, walls))); err != nil {
+		t.Fatal(err)
+	}
+	w.Traps = map[model.Cell]model.StationaryTrap{
+		{59, 50}: {Type: "hatch", FiredTurn: 0}}
+	moves, d := Plan(w, nil, 100*time.Millisecond)
+	if len(moves.Mice) != 1 || moves.Mice[0].Heal > 0 ||
+		len(moves.Mice[0].Path) == 0 {
+		t.Fatalf("moves %+v, want a to step off the hatch; note %q",
+			moves.Mice, d.Note)
+	}
+}

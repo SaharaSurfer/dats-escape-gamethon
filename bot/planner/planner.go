@@ -154,6 +154,12 @@ func Plan(
 	// An order through a teleport opens it, unless a ball sweeps it.
 	sweep := sweeps(w)
 	next := nextSweeps(w) // D28: no turn ends where a ball rolls next
+	// D13: a trap fires under a mouse that starts the next turn on it
+	// once it is armed again (round 18540-3271a9, turn 83).
+	armed := func(c cell) bool {
+		t, ok := w.Traps[c]
+		return ok && t.Active(s.TurnNo+1)
+	}
 	if thrown != nil && !sweep[dest] {
 		delete(g.hazard, dest)
 		delete(still, dest)
@@ -321,9 +327,11 @@ func Plan(
 		// too (our human, 2026-12-12).
 		// D14: a ball crushes a mouse that eats on its sweep (same round,
 		// turn 827, twice), so there it moves first; D28: on next turn's
-		// too.
+		// too. D13: and on a trap armed again next turn: in round
+		// 18538-1751b2 a mouse ate on the hatch [423,140] on turns 423 and
+		// 424, and it fired under the mouse again on turn 425.
 		if mo.Hp < maxHP && mo.Pocket.Cheese > 0 && !g.hazard[from] &&
-			!next[from] {
+			!next[from] && !armed(from) {
 			ends[from] = true
 			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
 			moves.Mice = append(moves.Mice,
@@ -606,16 +614,13 @@ func Plan(
 		// D28: nor on a cell a ball sweeps next turn.
 		taken := func(c cell) bool {
 			id, ok := kept[c]
-			t, trap := w.Traps[c]
 			return ends[c] || next[c] || ok && id != mo.Id ||
-				trap && t.Active(s.TurnNo+1) && (goal != "teleport" || !jump[c])
+				armed(c) && (goal != "teleport" || !jump[c])
 		}
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
 		}
-		under, trapped := w.Traps[from]
-		if len(path) == 0 && (g.hazard[from] || next[from] ||
-			trapped && under.Active(s.TurnNo+1)) {
+		if len(path) == 0 && (g.hazard[from] || next[from] || armed(from)) {
 			// D14: step off the sweep, whatever the mouse was doing. In
 			// that round, turns 795 and 797, a member stood blocked on a
 			// sweep it had 5 steps to leave.
