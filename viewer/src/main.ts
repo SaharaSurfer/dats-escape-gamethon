@@ -1,3 +1,4 @@
+import { attacksAt, dashStatus } from "./attacks";
 import { evacuated } from "./exit";
 import { causeText, fatalEvents, roundDeaths, type Death } from "./deaths";
 import type { Header, Line, Control, Turn } from "./contracts.gen";
@@ -56,6 +57,7 @@ if (!import.meta.hot?.data.ran)
 const botSel = $<HTMLSelectElement>("bot");
 const roundSel = $<HTMLSelectElement>("rounds");
 const slider = $<HTMLInputElement>("slider");
+const attackSelect = $<HTMLSelectElement>("attack-turn");
 const canvas = $<HTMLCanvasElement>("map");
 
 // The watching choices survive a page refresh through localStorage; the
@@ -120,6 +122,7 @@ function resetView(): void {
   recallButton.disabled = true;
   state.header = undefined;
   state.turns = [];
+  resetAttackList();
   state.memory = new Memory();
   state.view.center = undefined;
   lastCommands = new Map();
@@ -439,6 +442,15 @@ function show(): void {
   }
   refreshDeathLog();
   const index = Number(slider.value);
+  const attacks = attacksAt(t);
+  const attackStatus = $("attack-status");
+  $("attack-info").hidden = attacks.length === 0;
+  attackStatus.textContent = attacks
+    .map(
+      (a) =>
+        `№${state.memory.mouseNo(a.mouse)} → враг [${a.to.join(", ")}] · ${dashStatus(t, state.turns[index + 1], a.mouse)}`,
+    )
+    .join("\n");
   const deaths = lossesAt(index);
   // The camera can never point off the map, whatever a restored view or a
   // drag tried.
@@ -456,6 +468,7 @@ function show(): void {
   try {
     draw(canvas, t.state, {
       deaths,
+      attacks,
       turns: state.turns,
       trailLifetime,
       marks,
@@ -572,6 +585,56 @@ function showPreset(name?: string): void {
   archived.textContent = name && !offered ? (strategies[name] ?? name) : "";
 }
 
+function resetAttackList(): void {
+  attackSelect.length = 1;
+  attackSelect.hidden = true;
+}
+
+function indexAttacks(turn: Turn, index: number): void {
+  const arena = turn.state as State;
+  for (const attack of attacksAt(turn)) {
+    const frame =
+      arena.turnNo === undefined
+        ? "Кадр " + (index + 1)
+        : "Ход " + arena.turnNo;
+    const label = frame + " · мышь №" + state.memory.mouseNo(attack.mouse);
+    const option = new Option(label, String(index));
+    option.dataset.mouse = attack.mouse;
+    attackSelect.add(option);
+    attackSelect.options[0].textContent =
+      "Атаки (" + (attackSelect.length - 1) + ")";
+    attackSelect.hidden = false;
+  }
+}
+
+attackSelect.onchange = () => {
+  const option = attackSelect.selectedOptions[0];
+  if (!option?.value) return;
+  const index = Number(option.value);
+  const attack = attacksAt(state.turns[index]).find(
+    (a) => a.mouse === option.dataset.mouse,
+  );
+  if (!attack) return;
+  state.view.center = [
+    (attack.from[0] + attack.to[0] + 1) / 2,
+    (attack.from[1] + attack.to[1] + 1) / 2,
+  ];
+  const bounds = state.memory.bounds();
+  if (bounds) {
+    const fit = transform(canvas, bounds, { zoom: 1 }).cell;
+    const px = Math.min(
+      32 * (window.devicePixelRatio || 1),
+      canvas.width / (6 + Math.abs(attack.from[0] - attack.to[0])),
+      canvas.height / (6 + Math.abs(attack.from[1] - attack.to[1])),
+    );
+    state.view.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, px / fit));
+  }
+  persistView();
+  slider.value = String(index);
+  slider.dispatchEvent(new Event("input"));
+  attackSelect.selectedIndex = 0;
+};
+
 function take(line: Line): void {
   if (line.header) {
     // A header for the same round is a bot restart: the recording file
@@ -633,6 +696,7 @@ function take(line: Line): void {
       }
     }
     state.memory.remember(line.turn.state, state.turns.length);
+    indexAttacks(line.turn, state.turns.length);
     state.turns.push(line.turn);
     // This line's command is what the next line's results answer.
     lastCommands = new Map();
@@ -1053,6 +1117,8 @@ window.onresize = resize;
 // survives, so a landed feature never wipes the map.
 if (import.meta.hot) import.meta.hot.accept();
 if (import.meta.hot?.data.ran) {
+  resetAttackList();
+  state.turns.forEach(indexAttacks);
   // A hot update, not a boot: the handlers above are rebound already.
   // Reconnect the socket so its handlers use the new code and repaint
   // from the kept state; a live round refills from its recording file.

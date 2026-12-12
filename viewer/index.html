@@ -208,6 +208,16 @@
       #mice button:hover {
         background: #304455;
       }
+      #attack-turn {
+        max-width: min(220px, 85vw);
+      }
+      .attack-key,
+      #attack-status {
+        color: #ff9acf;
+      }
+      #attack-status {
+        white-space: pre-line;
+      }
       .trail-control {
         display: inline-flex;
         align-items: center;
@@ -711,6 +721,9 @@
           />
           <button id="live">К последнему ходу</button>
         </div>
+        <select id="attack-turn" aria-label="Перейти к атаке" hidden>
+          <option value="">Атаки</option>
+        </select>
         <label class="trail-control" for="trail-life"
           >След, ходов
           <input
@@ -744,6 +757,10 @@
           <span><i class="ring-key inner"></i>Внутреннее кольцо*</span>
           <span><i class="sw mouse"></i>Наша мышь</span>
           <span><i class="sw enemy"></i>Противник</span>
+          <span
+            ><b class="attack-key" aria-hidden="true">○─□</b>Атака: мышь →
+            цель</span
+          >
           <span><i class="sw trap"></i>Ловушка</span>
           <span><i class="sw balllive"></i>Катящийся шар</span>
           <span><i class="sw exit"></i>Портал</span>
@@ -797,6 +814,10 @@
                 Отозвать отряд
               </button>
             </div>
+          </section>
+          <section id="attack-info" hidden>
+            <h3>Атаки этого хода</h3>
+            <p id="attack-status"></p>
           </section>
           <section>
             <h3>Итог движения</h3>

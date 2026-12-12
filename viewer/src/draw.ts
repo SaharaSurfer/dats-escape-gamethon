@@ -2,6 +2,7 @@
 // Cells and walls arrive as seen [x,y] pairs; everything unseen stays dark
 // and is never a wall. Marks and the HUD come from the planner's debug output
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
+import { drawAttacks, type Attack } from "./attacks";
 import { mapCentre, ringRadii } from "./map-geometry";
 import { exitCells } from "./exit";
 import type { Death } from "./deaths";
@@ -19,6 +20,7 @@ export interface DrawOpts {
   deaths?: Death[];
   turns?: Turn[];
   marks?: Mark[];
+  attacks?: Attack[];
   memory?: Memory;
   // The turn being drawn, so a scrubbed recording shows only what was
   // known by then. Live view omits it: everything remembered counts.
@@ -785,6 +787,7 @@ export function draw(
     if (m.label && cell >= 14)
       text(ctx, m.label, cx(x), cy(y) - cell * 0.6, cell * 0.26, col);
   }
+  if (opts.attacks) drawAttacks(ctx, opts.attacks, cell, cx, cy);
 }
 
 // The HUD floats on the map's top-left corner: the planner's key and value
