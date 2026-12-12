@@ -1,0 +1,127 @@
+package planner
+
+import (
+	"github.com/saharasurfer/dats-escape-gamethon/game"
+	"github.com/saharasurfer/dats-escape-gamethon/model"
+)
+
+// D25: a teleport throws a mouse to a free cell within gateRadius
+// (docs/RULES.md), at no cost in HP, and that may be beyond a wall. In
+// round 18528-fa04ec, turn 559, the teleport on [650,264] put one mouse
+// in the next corridor, the only way on we ever found there; its mate
+// walked the dead ends behind for 130 turns and died.
+//
+// So a mouse left behind takes the teleport too. It is left behind when no
+// way over seen floor leads to the mouse of ours nearest the exit, and
+// that one is over gateGain nearer. A teleport is worth a try when it has
+// thrown a mouse of ours onto that mouse's ground before; the mouse walks
+// up to gateWalk cells to it, and gives up after gateTries landings
+// elsewhere.
+const (
+	gateRadius = 10
+	gateGain   = 40
+	gateTries  = 4
+	gateWalk   = 60
+)
+
+// gating remembers, for one round, where each teleport has put our mice,
+// how often each mouse has taken one on purpose, and which mice were sent
+// to one last turn.
+var gating struct {
+	round string
+	jumps map[cell][]cell // landings by entrance
+	tries map[string]int
+	sent  map[string]bool
+}
+
+// gates are the teleports worth a try and the mice left behind that
+// should take one. known is the grid of seen floor, toExit the way to the
+// exit, built only once a teleport has thrown a mouse.
+func gates(
+	w *model.World,
+	known grid,
+	toExit func() *field,
+	live []game.DtoMouse,
+) (map[cell]bool, map[string]bool) {
+	s := &w.State
+	if gating.round != s.RoundId {
+		gating.round, gating.tries = s.RoundId, map[string]int{}
+		gating.jumps, gating.sent = map[cell][]cell{}, nil
+	}
+	for _, r := range s.Moves {
+		if r.Reason != "teleport" || len(r.Position) != 2 {
+			continue
+		}
+		if gating.sent[r.MouseId] {
+			gating.tries[r.MouseId]++
+		}
+		// The model dates the entrance to the turn of the move.
+		to := cell(r.Position)
+		for c, t := range w.Traps {
+			if t.Type == "teleport" && t.FiredTurn == s.TurnNo-1 &&
+				max(abs(c[0]-to[0]), abs(c[1]-to[1])) <= gateRadius {
+				gating.jumps[c] = append(gating.jumps[c], to)
+			}
+		}
+	}
+	gating.sent = map[string]bool{}
+	if len(gating.jumps) == 0 {
+		return nil, nil
+	}
+	f := toExit()
+	best, bestD := -1, 0
+	for i, mo := range live {
+		if d := f.distance(cell(mo.Position)); d >= 0 &&
+			(best < 0 || d < bestD) {
+			best, bestD = i, d
+		}
+	}
+	if best < 0 {
+		return nil, nil
+	}
+	left := map[string]bool{}
+	var home map[cell]bool
+	for _, mo := range live {
+		at := cell(mo.Position)
+		if f.distance(at) <= bestD+gateGain ||
+			gating.tries[mo.Id] >= gateTries {
+			continue
+		}
+		if home == nil {
+			home = flood(known, cell(live[best].Position))
+		}
+		if !home[at] {
+			left[mo.Id] = true
+		}
+	}
+	if len(left) == 0 {
+		return nil, nil
+	}
+	worth := map[cell]bool{}
+	for c, landings := range gating.jumps {
+		for _, to := range landings {
+			if home[to] {
+				worth[c] = true
+			}
+		}
+	}
+	return worth, left
+}
+
+// flood is every cell of g a mouse on from can walk to, up to
+// regroupSearchNodes of them.
+func flood(g grid, from cell) map[cell]bool {
+	in := map[cell]bool{from: true}
+	queue := []cell{from}
+	for len(queue) > 0 && len(in) < regroupSearchNodes {
+		c := queue[0]
+		queue = queue[1:]
+		for _, n := range neighbours(c) {
+			if !in[n] && open(g, n) {
+				in[n] = true
+				queue = append(queue, n)
+			}
+		}
+	}
+	return in
+}

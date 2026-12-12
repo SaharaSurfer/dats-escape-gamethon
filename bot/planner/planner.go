@@ -142,7 +142,35 @@ func Plan(
 	// close by: the others walk to the leader, and a lead passing between
 	// mice far apart turns them round. Of the rest the most geared leads,
 	// then the mouse carrying fewest coins, the lowest ID of equals.
-	relieved := map[string]bool{}
+	for _, c := range idle(s) {
+		g.hazard[c], still[c] = true, true
+	}
+	// D25: a mouse left behind takes the teleport that threw a mate on.
+	var gate map[cell]bool
+	var leftBehind map[string]bool
+	toGate := g // seen floor, with the gates open
+	if !marching && len(live) > 1 {
+		known := grid{terrain: w.Terrain, seenOnly: true, walked: w.Walked}
+		gate, leftBehind = gates(w, known, func() *field {
+			eg := careful // the field most mice use this turn
+			eg.hazard, eg.trail = still, recent
+			f := newField(eg, dest, destReach)
+			exitFields[eg.untested] = &f
+			return &f
+		}, live)
+		// A mouse stepped on each gate, seen or not.
+		toGate.seenOnly, toGate.walked = true, maps.Clone(w.Walked)
+		toGate.hazard = maps.Clone(g.hazard)
+		for c := range gate {
+			delete(toGate.hazard, c)
+			toGate.walked[c] = true
+		}
+	}
+	// D25: a mouse left behind leads no one.
+	relieved := maps.Clone(leftBehind)
+	if relieved == nil {
+		relieved = map[string]bool{}
+	}
 	for _, a := range live {
 		for _, b := range live {
 			if fitter(b, a) > 0 && manhattan(cell(a.Position),
@@ -213,16 +241,13 @@ func Plan(
 	var straggle [2]int // how far each column's last member is behind
 	for i, mo := range live {
 		d := manhattan(cell(mo.Position), led[column[i]])
-		if solo[i] {
-			continue
+		if solo[i] || leftBehind[mo.Id] {
+			continue // no leader waits for it
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
 	}
 	waiting := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
 	targets := targets(w)
-	for _, c := range idle(s) {
-		g.hazard[c], still[c] = true, true
-	}
 	kept := reserveCheese(g, live, cheese)
 	alone := jammed(s)
 	if alone {
@@ -308,6 +333,22 @@ func Plan(
 				continue
 			}
 		}
+		if leftBehind[mo.Id] && gate[from] {
+			// It fires under the mouse once it is armed again.
+			ends[from], gating.sent[mo.Id] = true, true
+			fmt.Fprintf(&note, "%s: teleport %s, waiting on it\n",
+				mo.Id, str(from))
+			continue
+		}
+		if leftBehind[mo.Id] {
+			path = nearest(toGate, from, gate, lootSearchNodes)
+			if len(path) > gateWalk {
+				path = nil
+			}
+			if path != nil {
+				goal, gating.sent[mo.Id] = "teleport", true
+			}
+		}
 		// D4: the exit comes first; loot only on the way there. D17: the
 		// others keep their place in the column and pick up only loot
 		// beside it.
@@ -347,7 +388,7 @@ func Plan(
 				free[c] = true
 			}
 		}
-		if mo.Pocket.Cheese == 0 {
+		if path == nil && mo.Pocket.Cheese == 0 {
 			goal, loot = "cheese", cheese
 			path = reach(free, lootDetour, lootNear) // D16
 			if path == nil && frail(mo) && !marching {
@@ -448,7 +489,9 @@ func Plan(
 		}
 		planned := len(path) > 0
 		path = path[:min(len(path), speed)]
-		if isLeader && waiting[col] {
+		if goal == "teleport" {
+			// D25: it neither waits for the column nor slows for it.
+		} else if isLeader && waiting[col] {
 			path = nil // wait for the column to regroup
 		} else if isLeader && straggle[col] > formationSpread+slack &&
 			straggle[col] <= regroupSpread {
@@ -464,7 +507,7 @@ func Plan(
 			id, ok := kept[c]
 			t, trap := w.Traps[c]
 			return ends[c] || ok && id != mo.Id ||
-				trap && t.Active(s.TurnNo+1)
+				trap && t.Active(s.TurnNo+1) && (goal != "teleport" || !gate[c])
 		}
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]

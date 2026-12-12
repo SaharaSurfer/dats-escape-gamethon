@@ -160,6 +160,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess (our human, 2026-12-12); not yet measured on the server.
 - Served by: `lootNear`, `reach` and `reserveCheese` in `Plan`, `seen.cheese` in `remembered`.
 
+**D25. A mouse left behind takes the teleport its mate took.** A teleport throws a mouse to a free cell within ten, at no cost in HP, and that can be beyond a wall no known way leads round. When no way over seen floor joins a mouse to the mouse of ours nearest the exit, that one is over 40 cells nearer, and a teleport has thrown one of ours onto its ground before, the mouse left behind walks to that teleport and steps on it, armed or not. It tries 4 times, leads no one meanwhile, and no leader waits for it. A member also follows its leader over seen floor before any way through unseen cells.
+
+- Evidence: round `18528-fa04ec`, turn 559: the teleport on [650,264] put one mouse in the next corridor, the only way on found there; its mate walked the dead ends behind for 130 turns and died on turn 696. Round `18529-a773f4`, turn 41: two members took an unseen gap one cell wide towards their leader and met a wall.
+- Status: guess (our human, 2026-12-12); the landing is random, so a try may need repeating. Not yet tried on the server.
+- Served by: `gates` in `bot/planner/gate.go`, `leftBehind` and the follow block in `Plan`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.
