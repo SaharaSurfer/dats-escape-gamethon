@@ -239,7 +239,7 @@ A hatch fires under a mouse that starts a turn on it once it is armed again, eve
 **D35. Of two frontiers, the one with room behind it.** With `room` set, an unseen cell with fewer than 20 unseen cells joined to it within 4 steps counts as up to that many steps farther from the exit: a small unseen patch is more often a dead end.
 
 - Evidence: our human's call by way of ModelZone (2026-12-12). On the same 7 recorded grounds, `room` 8 against none: sooner on 3 (58 turns to 38 at best), later on 3 (74 to 84 at worst), the same on 1; with `scout` one ground took 133 turns for 68.
-- Status: guess; not yet played on the server. No preset sets it now: our human removed the `file` preset on 2026-12-12.
+- Status: guess; not yet played on the server. The `corridor` preset sets `room` 8 with `ahead` 3 (D30), to be played on the test server (our human, 2026-12-12). Offline it shows nothing either way: on 6 mazes of the server's size the mean first arrival was 187 turns for `frontier`, 189 for `expand`, 193 for `room` 8 and 194 for `corridor`, single mazes differing by 30 turns and more; the ground recorded in round `18564-53787c` stops every variant at radius 300, where the recorded squad crossed by a teleport.
 - Served by: `roomPenalty` in `bot/planner/frontier.go`; preset value `room`.
 
 ### Squad cycle
