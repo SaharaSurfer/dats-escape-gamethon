@@ -6,7 +6,13 @@ import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
 import type { State } from "./draw";
 import { mouseGoals } from "./goals";
-import { hudOf, marksOf, shutOf, waypointOf, waypointResult } from "./debug";
+import { hudOf, marksOf, shutOf, waypointResult } from "./debug";
+import {
+  waypointState,
+  livingIds,
+  recipients,
+  type Audience,
+} from "./waypoints";
 import * as timing from "./timing";
 import * as stats from "./stats";
 import { Memory } from "./world";
@@ -115,6 +121,8 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 function resetView(): void {
   liveReceived = "";
   waypointFeedback = undefined;
+  orderAudience.value = "all";
+  picked.clear();
   deathLog = { url: "", retry: 0, events: [] };
   $("panel-content").hidden = true;
   $("round-details").hidden = true;
@@ -347,6 +355,81 @@ let recallSentFor = "";
 
 let waypointFeedback: { text: string; turn: number } | undefined;
 
+const orderAudience = $<HTMLSelectElement>("order-audience");
+const picked = new Set<string>();
+orderAudience.onchange = () => {
+  picked.clear();
+  waypointFeedback = undefined;
+  show();
+};
+
+function toggleMouse(id: string) {
+  if (orderAudience.value !== "custom") picked.clear();
+  orderAudience.value = "custom";
+  if (picked.has(id)) picked.delete(id);
+  else picked.add(id);
+  waypointFeedback = undefined;
+  show();
+}
+
+function mouseLabels(ids: string[]) {
+  return ids.length
+    ? ids.map((id) => "№" + state.memory.mouseNo(id)).join(", ")
+    : "Весь отряд";
+}
+
+function showOrderControls(
+  living: string[],
+  info: ReturnType<typeof waypointState>,
+  live: boolean,
+) {
+  $("waypoint-controls").hidden =
+    !live ||
+    !living.length ||
+    (!info.targeted && orderAudience.value === "all");
+  if ($("waypoint-controls").hidden) return;
+  for (const id of picked) if (!living.includes(id)) picked.delete(id);
+  const selected = recipients(
+    orderAudience.value as Audience,
+    picked,
+    living,
+    info.teams,
+  );
+  for (const option of Array.from(orderAudience.options)) {
+    if (option.value === "team1" || option.value === "team2") {
+      option.disabled =
+        !info.targeted ||
+        !recipients(option.value, picked, living, info.teams).length;
+    } else if (option.value === "custom") {
+      option.disabled = !info.targeted;
+    }
+  }
+  const group = $("order-mice");
+  group.hidden = !info.targeted;
+  if (!info.targeted) return;
+  const buttons = new Map(
+    Array.from(group.querySelectorAll("button")).map((b) => [b.dataset.id!, b]),
+  );
+  for (const [id, b] of buttons) if (!living.includes(id)) b.remove();
+  for (const id of living) {
+    let b = buttons.get(id);
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.dataset.id = id;
+      b.textContent = mouseLabels([id]);
+      b.onclick = () => toggleMouse(id);
+      group.append(b);
+    }
+    const team = info.teams.get(id);
+    b.title =
+      team === undefined
+        ? b.textContent!
+        : b.textContent + " · Группа " + (team + 1);
+    b.setAttribute("aria-pressed", String(selected.includes(id)));
+  }
+}
+
 function liveTurn() {
   const latest = state.turns.at(-1);
   if (
@@ -477,14 +560,34 @@ function show(): void {
   const b = state.memory.bounds();
   if (b) clampCenter(canvas, b, state.view);
   const result = waypointResult(t.debug);
-  const target = result ? undefined : waypointOf(t.debug);
+  const info = waypointState(t.debug);
+  const orders = info.legacy && result ? [] : info.orders;
   const marks = marksOf(t.debug);
-  if (target)
+  const list = $("standing-orders");
+  list.replaceChildren();
+  list.hidden = !orders.length;
+  const flags = new Map<string, { position: number[]; labels: string[] }>();
+  for (const order of orders) {
+    const label =
+      !order.mice.length && !info.legacy
+        ? "Нет живых исполнителей"
+        : mouseLabels(order.mice);
+    const key = order.position.join(", ");
+    const row = document.createElement("li");
+    row.textContent = label + " → (" + key + ")";
+    list.append(row);
+    const flag = flags.get(key);
+    if (flag) flag.labels.push(label);
+    else flags.set(key, { position: order.position, labels: [label] });
+  }
+  for (const { position, labels } of flags.values()) {
     marks.push({
-      position: target,
+      position,
       shape: "flag",
       colour: "#ffce75",
+      label: labels.join(" / "),
     });
+  }
   try {
     draw(canvas, t.state, {
       deaths,
@@ -511,6 +614,7 @@ function show(): void {
   }
   const arena = t.state as State;
   const mice = arena.mice ?? [];
+  showOrderControls(livingIds(arena), info, Boolean(liveTurn()));
   const feedback =
     waypointFeedback &&
     state.following &&
@@ -520,7 +624,7 @@ function show(): void {
       : "";
   const lastResult =
     result ||
-    (!target &&
+    (!orders.length &&
       state.turns
         .slice(Math.max(0, index - 2), index)
         .reverse()
@@ -530,11 +634,11 @@ function show(): void {
     result ||
     feedback ||
     lastResult ||
-    (target
-      ? `Отряд идёт к точке (${target.join(", ")}).`
-      : liveTurn()
-        ? "ПКМ по карте — направить отряд."
-        : "");
+    (liveTurn()
+      ? info.targeted
+        ? "ЛКМ по мыши — выбрать. ПКМ по клетке — отдать приказ. Повторный приказ в ту же точку отменяет его для тех же мышей."
+        : "ПКМ по карте — направить весь отряд."
+      : "");
   showPanel(t, arena, index, deaths);
   $("zoom").textContent =
     state.view.zoom === 1
@@ -1073,11 +1177,24 @@ canvas.oncontextmenu = (e) => {
   } else if (kind === "wall" || kind === "spawn") {
     text = "В эту клетку нельзя войти. Выбери проход.";
   } else {
-    const msg: Control = {
-      waypoint: { round: arena.roundId, position, by: me },
-    };
-    state.ws!.send(JSON.stringify(msg));
-    text = `Приказ отправлен: (${x}, ${y}).`;
+    const audience = orderAudience.value as Audience;
+    const info = waypointState(t.debug);
+    const ids = recipients(audience, picked, livingIds(arena), info.teams);
+    if (audience !== "all" && !info.targeted) {
+      text = "Выбери «Весь отряд». Этот бот принимает только общие приказы.";
+    } else if (!ids.length) {
+      text = "Выбери хотя бы одну живую мышь.";
+    } else {
+      const order = {
+        round: arena.roundId,
+        position,
+        by: me,
+        ...(audience === "all" ? {} : { mice: ids }),
+      };
+      const msg: Control = { waypoint: order };
+      state.ws!.send(JSON.stringify(msg));
+      text = `Приказ отправлен · ${mouseLabels(audience === "all" ? [] : ids)} → (${x}, ${y}).`;
+    }
   }
   waypointFeedback = { text, turn: arena.turnNo ?? 0 };
   $("waypoint-status").textContent = text;
@@ -1112,21 +1229,36 @@ canvas.ondblclick = () => {
 // the drag distance measured in cells, so the map follows the hand. With
 // no explicit centre yet, it starts from the bounds' middle, the same one
 // draw() would pick.
-let drag: { x: number; y: number } | undefined;
+let drag:
+  | { x: number; y: number; startX: number; startY: number; moved: boolean }
+  | undefined;
 canvas.onpointerdown = (e) => {
   if (e.button !== 0 || !state.memory.bounds()) return;
   canvas.setPointerCapture(e.pointerId);
-  drag = { x: e.clientX, y: e.clientY };
+  drag = {
+    x: e.clientX,
+    y: e.clientY,
+    startX: e.clientX,
+    startY: e.clientY,
+    moved: false,
+  };
   canvas.classList.add("dragging");
 };
 canvas.onpointermove = (e) => {
   if (!drag) return;
   const b = state.memory.bounds();
   if (!b) return;
+  if (
+    !drag.moved &&
+    Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 4
+  )
+    return;
+  drag.moved = true;
   const rect = canvas.getBoundingClientRect();
   const dx = ((e.clientX - drag.x) * canvas.width) / rect.width;
   const dy = ((e.clientY - drag.y) * canvas.height) / rect.height;
-  drag = { x: e.clientX, y: e.clientY };
+  drag.x = e.clientX;
+  drag.y = e.clientY;
   state.view.center ??= [b.minX + b.w / 2, b.minY + b.h / 2];
   const { cell } = transform(canvas, b, state.view);
   state.view.center[0] -= dx / cell;
@@ -1138,7 +1270,21 @@ const dragEnd = () => {
   canvas.classList.remove("dragging");
   persistView();
 };
-canvas.onpointerup = dragEnd;
+canvas.onpointerup = (e) => {
+  const click = drag && !drag.moved && e.button === 0;
+  dragEnd();
+  const t = liveTurn(),
+    b = state.memory.bounds();
+  if (!click || !t || !b || !waypointState(t.debug).targeted) return;
+  const { gx, gy } = mapPoint(e, b);
+  const mouse = (t.state as State).mice?.find(
+    (m) =>
+      (m.hp ?? 0) > 0 &&
+      m.position?.[0] === Math.floor(gx) &&
+      m.position[1] === Math.floor(gy),
+  );
+  if (mouse?.id) toggleMouse(mouse.id);
+};
 canvas.onpointercancel = dragEnd;
 slider.oninput = () => {
   state.following = false;

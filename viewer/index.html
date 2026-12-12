@@ -311,6 +311,24 @@
       #overlay h3 {
         font-size: 15px;
       }
+      #waypoint-controls {
+        margin-top: 12px;
+        min-width: 0;
+      }
+      #order-mice:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      #order-mice button[aria-pressed="true"] {
+        border-color: #ffce75;
+        color: #ffce75;
+      }
+      #standing-orders {
+        margin: 6px 0 0;
+        padding-left: 1.3em;
+      }
       #waypoint-status {
         color: #ffce75;
         margin: 6px 0 0;
@@ -851,6 +869,28 @@
                 <dd id="foes"></dd>
               </div>
             </dl>
+            <fieldset id="waypoint-controls" hidden>
+              <legend>Приказ движения</legend>
+              <label
+                >Кому
+                <select id="order-audience">
+                  <option value="all">Весь отряд</option>
+                  <option value="team1">Группа 1</option>
+                  <option value="team2">Группа 2</option>
+                  <option value="custom">Выбранные мыши</option>
+                </select>
+              </label>
+              <div
+                id="order-mice"
+                role="group"
+                aria-label="Выбрать мышей по номеру"
+              ></div>
+            </fieldset>
+            <ul
+              id="standing-orders"
+              aria-label="Действующие приказы"
+              hidden
+            ></ul>
             <p id="waypoint-status" role="status"></p>
             <div class="squad-actions">
               <button

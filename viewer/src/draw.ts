@@ -774,6 +774,12 @@ export function draw(
       ctx.lineTo(px, py - h * 0.48);
       ctx.fill();
       ctx.stroke();
+      if (m.label) {
+        const font =
+          Math.max(10, Math.min(16, cell * 0.3)) *
+          (canvas.width / (canvas.clientWidth || canvas.width));
+        text(ctx, m.label, px, py - h - font * 0.65, font, col);
+      }
     } else if (m.shape === "dot") {
       ctx.beginPath();
       ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
@@ -786,7 +792,7 @@ export function draw(
       ctx.arc(cx(x), cy(y), cell * 0.45, 0, Math.PI * 2);
       ctx.stroke();
     }
-    if (m.label && cell >= 14)
+    if (m.label && m.shape !== "flag" && cell >= 14)
       text(ctx, m.label, cx(x), cy(y) - cell * 0.6, cell * 0.26, col);
   }
   if (opts.attacks) drawAttacks(ctx, opts.attacks, cell, cx, cy);

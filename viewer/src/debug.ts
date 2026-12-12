@@ -27,13 +27,6 @@ const isCell = (v: unknown): v is number[] =>
   Number.isFinite(v[0]) &&
   Number.isFinite(v[1]);
 
-export function waypointOf(debug: unknown): number[] | undefined {
-  const pos = (debug as { waypoint?: unknown } | null)?.waypoint;
-  return isCell(pos) && pos.length === 2 && pos.every(Number.isInteger)
-    ? pos
-    : undefined;
-}
-
 export function waypointResult(debug: unknown): string {
   const note = (debug as { note?: unknown } | null)?.note;
   if (typeof note !== "string") return "";
