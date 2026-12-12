@@ -38,7 +38,7 @@ type Debug struct {
 	// stands.
 	Waypoint []int `json:"waypoint,omitempty"`
 	// Shut are the unseen cells the planner takes for walls (see shut),
-	// for the viewer to draw apart from the walls we saw.
+	// those beside seen floor, for the viewer to draw apart from the walls we saw.
 	Shut [][2]int `json:"shut,omitempty"`
 }
 
@@ -109,7 +109,7 @@ func Plan(
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
 		pillars: pillars(w.Terrain), lined: lined(w.Terrain)}
-	debug.Shut = cellList(g.shut)
+	debug.Shut = besideFloor(g.shut, w.Terrain)
 	// D13: every mouse but the leader pays extra for a cell no mouse has
 	// walked, since only such a cell can hide a hatch that never fired. In
 	// round 18521-02c86e 15 of 34 hatch falls were members off the cells
@@ -1560,11 +1560,18 @@ func unwind(prev map[cell]cell, from, to cell) []cell {
 	return path
 }
 
-// cellList is the set's cells in a fixed order, for the debug output.
-func cellList(set map[cell]bool) [][2]int {
-	list := make([][2]int, 0, len(set))
+// besideFloor is the set's cells beside seen floor, where a mouse could
+// step, in a fixed order, for the debug output. The rest, behind seen
+// walls, would be thousands of cells a turn.
+func besideFloor(set map[cell]bool, terrain map[cell]model.Terrain) [][2]int {
+	var list [][2]int
 	for c := range set {
-		list = append(list, [2]int(c))
+		for _, d := range [4]cell{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			if terrain[add(c, d, 1)] == model.Floor {
+				list = append(list, [2]int(c))
+				break
+			}
+		}
 	}
 	slices.SortFunc(list, func(a, b [2]int) int {
 		return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[1], b[1]))
