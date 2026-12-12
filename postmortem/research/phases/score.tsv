@@ -1,0 +1,237 @@
+round	trip	appear	end	n	kills	evacMice	coins	deathsHit	deathsOther	recalled	penaltyL	penalty	net	scoreBefore	scoreAfter	formulaOK
+18512-a857d0	1	1	889	5	7	0	0	10	15	1	5	1	6	0	6	true
+18512-a857d0	2	26	660	1	2	0	0	1	3	1	5	1	1	6	7	true
+18512-a857d0	3	96	550	1	0	0	0	0	1	1	5	2	-2	7	5	true
+18512-a857d0	4	556	807	1	0	0	0	1	1	1	5	2	-2	5	3	true
+18512-a857d0	5	666	898	1	0	0	0	1	0	1	5	1	-1	3	2	true
+18512-a857d0	6	813	898	1	0	0	0	0	0	0	0	0	0	2	2	true
+18513-cb8b3a	1	1	899	5	0	0	0	0	10	1	0	0	0	0	0	true
+18513-cb8b3a	2	130	541	1	0	0	0	0	2	0	0	0	0	0	0	true
+18514-3dbb93	1	1	53	5	0	0	0	0	0	0	0	0	0	0	0	true
+18514-4d0d4b	1	0	838	5	0	0	0	2	1	0	0	0	0	0	0	true
+18515-c97240	1	1	899	5	3	0	0	1	6	1	0	0	3	0	3	true
+18515-c97240	2	569	895	1	0	0	0	0	1	1	0	0	0	3	3	true
+18515-c97240	3	827	899	1	0	0	0	0	0	0	0	0	0	3	3	true
+18516-6b9e20	1	1	899	5	1	0	0	6	8	1	5	1	0	0	0	true
+18516-6b9e20	2	65	220	1	1	0	0	0	0	1	5	1	0	0	0	true
+18516-6b9e20	3	226	604	1	0	0	0	0	1	1	0	0	0	0	0	true
+18516-6b9e20	4	472	899	1	0	0	0	0	1	1	0	0	0	0	0	true
+18516-6b9e20	5	610	816	1	0	0	0	1	0	0	0	0	0	0	0	true
+18517-ed7bbc	1	1	899	5	0	0	0	2	8	1	0	0	0	0	0	true
+18517-ed7bbc	2	161	893	1	0	0	0	0	3	1	0	0	0	0	0	true
+18517-ed7bbc	3	347	858	1	0	0	0	2	1	1	0	0	0	0	0	true
+18517-ed7bbc	4	694	899	1	1	0	0	1	0	1	0	0	1	0	1	true
+18517-ed7bbc	5	833	864	1	0	0	0	1	0	0	0	0	0	1	1	true
+18518-b23bb3	1	1	899	5	2	0	0	6	11	1	5	1	1	0	1	true
+18518-b23bb3	2	164	492	1	0	0	0	0	1	1	0	0	0	1	1	true
+18518-b23bb3	3	396	617	1	0	0	0	0	1	1	0	0	0	1	1	true
+18518-b23bb3	4	498	899	1	0	0	0	0	4	1	0	0	0	1	1	true
+18518-b23bb3	5	623	899	1	0	0	0	0	3	1	0	0	0	1	1	true
+18518-b23bb3	6	711	870	1	0	0	0	0	1	1	0	0	0	1	1	true
+18518-b23bb3	7	794	899	1	0	0	0	0	1	1	5	1	-1	1	0	true
+18518-b23bb3	8	876	897	1	0	0	0	0	0	0	0	0	0	0	0	true
+18519-9cf716	1	1	899	5	4	0	0	5	17	1	5	1	3	0	3	true
+18519-9cf716	2	196	490	1	0	0	0	1	0	1	5	1	-1	3	2	true
+18519-9cf716	3	279	899	1	0	0	0	1	4	1	5	1	-1	2	1	true
+18519-9cf716	4	496	899	1	1	0	0	3	1	1	0	0	1	1	2	true
+18519-9cf716	5	585	623	1	0	0	0	0	0	1	5	1	-1	2	1	true
+18519-9cf716	6	629	771	1	0	0	0	0	0	1	0	0	0	1	1	true
+18519-9cf716	7	777	899	1	0	0	0	0	1	1	5	1	-1	1	0	true
+18519-9cf716	8	891	899	1	0	0	0	0	0	0	0	0	0	0	0	true
+18520-f50846	1	1	177	5	0	0	0	0	2	0	0	0	0	0	0	true
+18520-fa89b5	1	1	714	5	3	0	0	4	31	0	5	3	0	0	0	true
+18521-02c86e	1	1	899	5	1	0	0	5	64	0	5	1	0	0	0	true
+18522-7a4240	1	1	899	5	4	0	0	10	10	0	5	3	1	0	1	true
+18523-410818	1	1	899	5	1	0	0	9	11	2	5	1	0	0	0	true
+18523-410818	2	467	899	2	0	0	0	0	7	1	0	0	0	0	0	true
+18523-410818	3	886	899	1	0	0	0	0	0	0	0	0	0	0	0	true
+18524-5ae1a4	1	1	899	5	0	0	0	0	3	0	0	0	0	0	0	true
+18525-68941e	1	1	644	5	3	0	0	2	4	2	5	1	2	0	2	true
+18525-68941e	2	31	899	2	1	0	0	0	1	0	0	0	1	2	3	true
+18526-9fab89	1	1	899	5	5	0	0	19	7	1	5	2	3	0	3	true
+18526-9fab89	2	354	899	1	1	0	0	3	1	1	5	1	0	3	3	true
+18526-9fab89	3	550	899	1	1	0	0	2	1	0	5	1	0	3	3	true
+18527-d7235c	1	1	899	5	4	0	0	8	15	0	5	3	1	0	1	true
+18528-fa04ec	1	1	899	5	1	0	0	5	7	2	5	1	0	0	0	true
+18528-fa04ec	2	61	896	2	0	0	0	1	5	1	0	0	0	0	0	true
+18528-fa04ec	3	212	899	1	1	0	0	1	3	1	0	0	1	0	1	true
+18528-fa04ec	4	303	459	1	0	0	0	0	0	1	0	0	0	1	1	true
+18528-fa04ec	5	465	895	1	0	0	0	0	2	1	5	1	-1	1	0	true
+18528-fa04ec	6	870	899	1	0	0	0	0	0	0	0	0	0	0	0	true
+18529-a773f4	1	1	899	5	2	0	0	4	18	1	0	0	2	0	2	true
+18529-a773f4	2	441	749	1	0	0	0	1	0	1	5	1	-1	2	1	true
+18529-a773f4	3	755	795	1	0	0	0	0	2	0	0	0	0	1	1	true
+18530-9d16a8	1	1	899	5	3	0	0	3	8	1	5	1	2	0	2	true
+18530-9d16a8	2	150	604	1	0	0	0	0	2	0	5	1	-1	2	1	true
+18531-a8b623	1	1	899	5	3	0	0	5	4	2	5	1	2	0	2	true
+18531-a8b623	2	67	899	2	1	0	0	3	2	1	5	1	0	2	2	true
+18531-a8b623	3	583	899	1	0	0	0	1	1	0	5	1	-1	2	1	true
+18531-a8b623	4	899	899	1	0	0	0	0	0	0	0	0	0	1	1	true
+18532-230dd9	1	1	899	5	0	0	0	0	2	0	0	0	0	0	0	true
+18533-2aa0f1	1	1	781	5	6	0	0	7	10	1	5	1	5	0	5	true
+18533-2aa0f1	2	56	138	1	0	0	0	0	0	2	5	1	-1	5	4	true
+18533-2aa0f1	3	144	700	2	0	0	0	0	2	1	5	1	-1	4	3	true
+18533-2aa0f1	4	217	619	1	0	0	0	0	0	1	5	1	-1	3	2	true
+18533-2aa0f1	5	625	729	1	0	0	0	2	0	2	5	1	-1	2	1	true
+18533-2aa0f1	6	706	899	2	0	0	0	1	0	0	0	0	0	1	1	true
+18534-7191d5	1	1	898	5	0	0	0	1	2	0	0	0	0	0	0	true
+18535-fe9445	1	1	899	5	1	0	0	3	5	2	5	1	0	0	0	true
+18535-fe9445	2	245	899	2	0	0	0	1	3	2	0	0	0	0	0	true
+18535-fe9445	3	323	899	2	1	0	0	1	2	2	0	0	1	0	1	true
+18535-fe9445	4	364	899	2	1	0	0	2	2	0	5	2	-1	1	0	true
+18536-35ca1a	1	1	687	5	1	0	0	0	4	2	0	0	1	0	1	true
+18536-35ca1a	2	113	899	2	2	0	0	1	5	2	5	1	1	1	2	true
+18536-35ca1a	3	623	857	2	0	0	0	3	0	2	0	0	0	2	2	true
+18536-35ca1a	4	693	899	2	0	0	0	1	1	0	5	1	-1	2	1	true
+18537-1e418d	1	1	899	5	2	0	0	2	5	2	0	0	2	0	2	true
+18537-1e418d	2	133	809	2	2	0	0	2	2	0	5	1	1	2	3	true
+18538-1751b2	1	1	899	5	1	1	5	4	4	0	0	0	76	0	76	true
+18539-2d3c7e	1	1	899	5	1	0	0	3	1	1	5	1	0	0	0	true
+18539-2d3c7e	2	887	899	1	0	0	0	0	0	0	0	0	0	0	0	true
+18540-3271a9	1	1	899	5	0	0	0	1	2	0	0	0	0	0	0	true
+18541-ad903c	1	1	899	5	3	0	0	1	3	1	5	1	2	0	2	true
+18541-ad903c	2	500	899	1	0	0	0	0	0	0	0	0	0	2	2	true
+18542-eb0a10	1	1	899	5	1	2	14	0	3	0	3	4	207	0	207	true
+18542-eb0a10	2	875	899	2	0	0	0	0	0	0	0	0	0	207	207	true
+18543-02caaf	1	1	899	5	2	0	0	3	2	1	5	1	1	0	1	true
+18543-02caaf	2	158	199	1	0	0	0	1	0	0	0	0	0	1	1	true
+18544-2a75c8	1	1	899	5	3	0	0	4	5	1	5	1	2	0	2	true
+18544-2a75c8	2	234	875	1	0	0	0	2	2	2	5	1	-1	2	1	true
+18544-2a75c8	3	329	899	2	0	0	0	0	2	1	5	1	-1	1	0	true
+18544-2a75c8	4	458	899	1	0	0	0	0	1	1	0	0	0	0	0	true
+18544-2a75c8	5	808	899	1	1	0	0	0	0	0	0	0	1	0	1	true
+18545-dea1d8	1	1	817	5	1	0	0	2	5	2	0	0	1	0	1	true
+18545-dea1d8	2	46	899	2	0	0	0	1	0	2	0	0	0	1	1	true
+18545-dea1d8	3	162	899	2	1	0	0	0	0	0	0	0	1	1	2	true
+18546-b6c7c6	1	1	899	5	0	0	0	6	3	0	0	0	0	0	0	true
+18547-8cac0d	1	1	899	5	1	2	14	1	2	0	3	4	207	0	207	true
+18547-8cac0d	2	659	899	2	0	0	0	0	0	0	0	0	0	207	207	true
+18548-2b9508	1	1	899	5	4	0	0	5	3	1	5	1	3	0	3	true
+18548-2b9508	2	203	899	1	0	0	0	2	1	2	5	1	-1	3	2	true
+18548-2b9508	3	520	892	2	2	0	0	2	0	2	5	1	1	2	3	true
+18548-2b9508	4	757	899	2	1	0	0	0	1	1	5	1	0	3	3	true
+18548-2b9508	5	877	899	1	0	0	0	0	0	0	0	0	0	3	3	true
+18549-111de0	1	1	899	5	4	0	0	13	1	1	0	0	4	0	4	true
+18549-111de0	2	256	368	1	0	0	0	0	0	2	5	1	-1	4	3	true
+18549-111de0	3	374	899	2	0	0	0	4	0	2	5	2	-2	3	1	true
+18549-111de0	4	542	899	2	0	0	0	1	0	1	5	1	-1	1	0	true
+18549-111de0	5	843	899	1	0	0	0	0	0	0	0	0	0	0	0	true
+18550-af2473	1	1	602	5	1	0	0	7	3	2	0	0	1	0	1	true
+18550-af2473	2	23	318	2	1	0	0	1	1	2	5	1	0	1	1	true
+18550-af2473	3	59	876	2	0	0	0	3	7	1	5	1	-1	1	0	true
+18550-af2473	4	324	898	1	1	0	0	0	2	1	0	0	1	0	1	true
+18550-af2473	5	407	898	1	0	0	0	0	1	1	0	0	0	1	1	true
+18550-af2473	6	608	816	1	0	0	0	0	1	0	0	0	0	1	1	true
+18551-5ee779	1	1	899	5	3	0	0	5	1	0	5	1	2	0	2	true
+18552-0487ab	1	1	898	5	7	0	0	4	13	0	5	3	4	0	4	true
+18553-cf4bde	1	1	899	7	9	0	0	3	8	0	7	1	8	0	8	true
+18554-06f96a	1	1	898	7	7	0	0	9	9	2	7	1	6	0	6	true
+18554-06f96a	2	180	825	2	5	0	0	3	2	1	7	1	4	6	10	true
+18554-06f96a	3	252	865	1	0	0	0	1	2	1	7	1	-1	10	9	true
+18554-06f96a	4	434	783	1	1	0	0	2	0	1	7	1	0	9	9	true
+18554-06f96a	5	544	852	1	0	0	0	0	1	0	0	0	0	9	9	true
+18555-f8f418	1	1	899	7	1	0	0	8	5	1	0	0	1	0	1	true
+18555-f8f418	2	86	398	1	0	0	0	0	0	2	7	1	-1	1	0	true
+18555-f8f418	3	404	899	2	0	0	0	0	1	0	0	0	0	0	0	true
+18556-379431	1	1	26	7	1	0	0	1	0	0	0	0	1	0	1	true
+18556-b24bc5	1	0	866	7	3	0	0	2	4	1	7	1	2	0	2	true
+18556-b24bc5	2	814	866	1	0	0	0	0	0	0	0	0	0	2	2	true
+18557-a11840	1	1	899	7	5	0	0	10	20	1	7	1	4	0	4	true
+18557-a11840	2	104	201	1	0	0	0	0	0	2	0	0	0	4	4	true
+18557-a11840	3	207	488	2	0	0	0	0	1	2	0	0	0	4	4	true
+18557-a11840	4	332	899	2	3	0	0	4	4	1	7	1	2	4	6	true
+18557-a11840	5	494	899	1	1	0	0	1	2	1	7	2	-1	6	5	true
+18557-a11840	6	733	899	1	0	0	0	1	0	0	7	1	-1	5	4	true
+18558-993201	1	1	898	7	0	0	0	8	12	2	0	0	0	0	0	true
+18558-993201	2	171	898	2	0	0	0	1	7	2	0	0	0	0	0	true
+18558-993201	3	328	898	2	0	0	0	2	4	2	0	0	0	0	0	true
+18558-993201	4	553	898	2	0	0	0	0	3	0	0	0	0	0	0	true
+18559-03e935	1	1	854	7	0	4	28	2	7	0	3	7	413	0	413	true
+18559-03e935	2	572	899	4	0	0	0	1	6	0	7	15	-15	413	398	true
+18560-230905	1	1	898	7	7	1	5	1	8	0	6	3	79	0	79	true
+18560-230905	2	841	898	1	0	0	0	0	0	0	0	0	0	79	79	true
+18561-68a7eb	1	1	899	7	0	0	0	4	9	0	0	0	0	0	0	true
+18562-d36d9e	1	1	898	7	5	0	0	9	5	0	7	2	3	0	3	true
+18563-faebf2	1	1	899	7	4	0	0	6	19	0	7	3	1	0	1	true
+18564-53787c	1	1	898	7	2	0	0	0	5	0	0	0	2	0	2	true
+18565-70a8a5	1	1	899	7	2	1	7	6	15	1	0	0	107	0	107	true
+18565-70a8a5	2	364	432	1	0	0	0	0	0	2	7	1	-1	107	106	true
+18565-70a8a5	3	438	514	2	0	0	0	1	1	0	0	0	0	106	106	true
+18566-e6c0d3	1	1	894	7	5	0	0	9	12	2	7	1	4	0	4	true
+18566-e6c0d3	2	300	857	2	0	0	0	5	3	1	7	2	-2	4	2	true
+18566-e6c0d3	3	726	877	1	1	0	0	1	1	0	7	1	0	2	2	true
+18567-0f6e1e	1	1	895	7	1	0	0	9	21	1	0	0	1	0	1	true
+18567-0f6e1e	2	488	774	1	1	0	0	2	1	0	7	2	-1	1	0	true
+18569-25af83	1	1	898	7	3	3	15	8	5	0	4	5	223	0	223	true
+18569-25af83	2	325	893	3	0	0	0	3	2	2	7	8	-8	223	215	true
+18569-25af83	3	459	898	2	0	0	0	3	3	2	7	8	-8	215	207	true
+18569-25af83	4	567	898	2	1	0	0	1	3	0	7	15	-14	207	193	true
+18570-a50e09	1	1	899	7	5	0	0	6	12	2	0	0	5	0	5	true
+18570-a50e09	2	53	899	2	2	0	0	3	4	2	7	1	1	5	6	true
+18570-a50e09	3	512	833	2	2	0	0	0	4	0	7	1	1	6	7	true
+18571-8719f4	1	1	856	7	1	0	0	6	20	1	0	0	1	0	1	true
+18571-8719f4	2	360	856	1	0	0	0	2	2	1	0	0	0	1	1	true
+18571-8719f4	3	419	856	1	1	0	0	2	1	0	7	2	-1	1	0	true
+
+# 18512-a857d0	final=2	trips=6	penaltyMismatches=0
+# 18513-cb8b3a	final=0	trips=2	penaltyMismatches=0
+# 18514-3dbb93	final=0	trips=1	penaltyMismatches=0
+# 18514-4d0d4b	final=0	trips=1	penaltyMismatches=0
+# 18515-c97240	final=3	trips=3	penaltyMismatches=0
+# 18516-6b9e20	final=0	trips=5	penaltyMismatches=0
+# 18517-ed7bbc	final=1	trips=5	penaltyMismatches=0
+# 18518-b23bb3	final=0	trips=8	penaltyMismatches=0
+# 18519-9cf716	final=0	trips=8	penaltyMismatches=0
+# 18520-f50846	final=0	trips=1	penaltyMismatches=0
+# 18520-fa89b5	final=0	trips=1	penaltyMismatches=0
+# 18521-02c86e	final=0	trips=1	penaltyMismatches=0
+# 18522-7a4240	final=1	trips=1	penaltyMismatches=0
+# 18523-410818	final=0	trips=3	penaltyMismatches=0
+# 18524-5ae1a4	final=0	trips=1	penaltyMismatches=0
+# 18525-68941e	final=3	trips=2	penaltyMismatches=0
+# 18526-9fab89	final=3	trips=3	penaltyMismatches=0
+# 18527-d7235c	final=1	trips=1	penaltyMismatches=0
+# 18528-fa04ec	final=0	trips=6	penaltyMismatches=0
+# 18529-a773f4	final=1	trips=3	penaltyMismatches=0
+# 18530-9d16a8	final=1	trips=2	penaltyMismatches=0
+# 18531-a8b623	final=1	trips=4	penaltyMismatches=0
+# 18532-230dd9	final=0	trips=1	penaltyMismatches=0
+# 18533-2aa0f1	final=1	trips=6	penaltyMismatches=0
+# 18534-7191d5	final=0	trips=1	penaltyMismatches=0
+# 18535-fe9445	final=0	trips=4	penaltyMismatches=0
+# 18536-35ca1a	final=1	trips=4	penaltyMismatches=0
+# 18537-1e418d	final=3	trips=2	penaltyMismatches=0
+# 18538-1751b2	final=76	trips=1	penaltyMismatches=0
+# 18539-2d3c7e	final=0	trips=2	penaltyMismatches=0
+# 18540-3271a9	final=0	trips=1	penaltyMismatches=0
+# 18541-ad903c	final=2	trips=2	penaltyMismatches=0
+# 18542-eb0a10	final=207	trips=2	penaltyMismatches=0
+# 18543-02caaf	final=1	trips=2	penaltyMismatches=0
+# 18544-2a75c8	final=1	trips=5	penaltyMismatches=0
+# 18545-dea1d8	final=2	trips=3	penaltyMismatches=0
+# 18546-b6c7c6	final=0	trips=1	penaltyMismatches=0
+# 18547-8cac0d	final=207	trips=2	penaltyMismatches=0
+# 18548-2b9508	final=3	trips=5	penaltyMismatches=0
+# 18549-111de0	final=0	trips=5	penaltyMismatches=0
+# 18550-af2473	final=1	trips=6	penaltyMismatches=0
+# 18551-5ee779	final=2	trips=1	penaltyMismatches=0
+# 18552-0487ab	final=4	trips=1	penaltyMismatches=0
+# 18553-cf4bde	final=8	trips=1	penaltyMismatches=0
+# 18554-06f96a	final=9	trips=5	penaltyMismatches=0
+# 18555-f8f418	final=0	trips=3	penaltyMismatches=0
+# 18556-379431	final=1	trips=1	penaltyMismatches=0
+# 18556-b24bc5	final=3	trips=2	penaltyMismatches=0
+# 18557-a11840	final=4	trips=6	penaltyMismatches=0
+# 18558-993201	final=0	trips=4	penaltyMismatches=0
+# 18559-03e935	final=398	trips=2	penaltyMismatches=0
+# 18560-230905	final=79	trips=2	penaltyMismatches=0
+# 18561-68a7eb	final=0	trips=1	penaltyMismatches=0
+# 18562-d36d9e	final=3	trips=1	penaltyMismatches=0
+# 18563-faebf2	final=1	trips=1	penaltyMismatches=0
+# 18564-53787c	final=2	trips=1	penaltyMismatches=0
+# 18565-70a8a5	final=106	trips=3	penaltyMismatches=0
+# 18566-e6c0d3	final=2	trips=3	penaltyMismatches=0
+# 18567-0f6e1e	final=0	trips=2	penaltyMismatches=0
+# 18569-25af83	final=193	trips=4	penaltyMismatches=0
+# 18570-a50e09	final=7	trips=3	penaltyMismatches=0
+# 18571-8719f4	final=0	trips=3	penaltyMismatches=0

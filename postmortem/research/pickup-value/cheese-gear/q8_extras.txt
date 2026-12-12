@@ -1,0 +1,45 @@
+CAP SAVES (kind from events.tsv): kind	band	turnB	saves	deathPrevented	meanHPsaved(min(dmg,hp))
+ALL	ALL	ALL	270	25	54.5
+ALL	ALL	t301-600	90	5	55.2
+ALL	ALL	t<=300	105	12	53.7
+ALL	ALL	t>600	75	8	54.9
+ALL	C	ALL	74	1	56.1
+ALL	I	ALL	72	4	57.2
+ALL	M	ALL	67	10	52.8
+ALL	O	ALL	57	10	51.1
+ball	ALL	ALL	60	10	73.1
+ball	ALL	t301-600	21	3	73.6
+ball	ALL	t<=300	21	5	71.2
+ball	ALL	t>600	18	2	74.7
+ball	C	ALL	18	1	75.0
+ball	I	ALL	22	2	74.5
+ball	M	ALL	12	4	70.4
+ball	O	ALL	8	3	68.8
+hatch	ALL	ALL	210	15	49.2
+hatch	ALL	t301-600	69	2	49.6
+hatch	ALL	t<=300	84	7	49.3
+hatch	ALL	t>600	57	6	48.6
+hatch	C	ALL	56	0	50.0
+hatch	I	ALL	50	2	49.5
+hatch	M	ALL	55	6	48.9
+hatch	O	ALL	49	7	48.3
+
+LOW-HP WINDOW before deaths with cheese=0 (turns since HP was last > dmg of the killing blow): cause	n	medianTurns	q25	q75	mean	n_window>=5	n_window>=20	n_cheeseVisible<=10cells_inWindow	n_cheeseVisible<=25
+ball	242	14	3	42	32.9	171	101	69	80
+hatch	370	20	4	50	36.6	275	187	72	91
+hit	379	6	2	20	18.1	219	98	38	53
+
+HAZARD per 100 mouse-turns by band: band	mouseTurns	hatch(+capsave)	ball(+capsave)	hit(+armorsave)	cheesePick	coinPick
+ALL	189925	0.90	0.26	0.45	0.85	0.38
+C	18603	1.71	0.49	0.01	1.96	0.63
+I	33708	0.99	0.25	0.09	1.20	0.51
+M	37666	1.09	0.29	0.08	1.01	0.46
+O	99948	0.64	0.21	0.79	0.47	0.26
+
+HATCH+BALL events in next 10 turns per mouse, matched squad-turn & band, boots vs none: band	squadTurns	trips	hatch10_boots	hatch10_noboots	ball10_boots	ball10_noboots
+ALL	2470	107	0.141	0.064	0.040	0.015
+I	1020	49	0.151	0.070	0.030	0.017
+M	731	71	0.135	0.058	0.048	0.014
+O	719	64	0.130	0.062	0.047	0.011
+
+EATS: 1452; eaten in a frame that also records damage (eat-then-hit same turn): 16

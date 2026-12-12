@@ -1,0 +1,20 @@
+lives ever wearing belt: 290; of which max coins>=6: 117; max cheese>=3: 80
+belt mouse-turns: 50920; with coins>=6: 21048 (0.413)
+eats while holding >=3 cheese (3rd/4th slot actually consumed... i.e. the slot mattered only if the mouse would otherwise have declined a pickup): 287
+max coins per belt life:
+  0	44
+  1	37
+  2	36
+  3	12
+  4	25
+  5	19
+  6	14
+  7	103
+max coins per no-belt life:
+  0	876
+  1	128
+  2	59
+  3	30
+  4	19
+  5	36
+evacuees belt: coinsDeliv=[5 7 7 7 7 7 7 7 7 5 7 7 4 4]

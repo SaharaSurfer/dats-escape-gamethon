@@ -1,0 +1,34 @@
+thr=50 def=plan spells=1559 reached=391 died_heading=58 died_tried_earlier=43 died_never_tried=763 other_tried=18 other_never=286 pickups_not_flagged=14
+  attempts route=new n=545 reached=350 died=46 abandoned=149 death_rate=0.084 (hatch 26 ball 9 hit 11)
+  attempts route=walked n=248 reached=27 died=7 abandoned=214 death_rate=0.028 (hatch 1 ball 3 hit 3)
+  attempts route=nomove n=11 reached=0 died=5 abandoned=6 death_rate=0.455 (hatch 0 ball 0 hit 5)
+thr=50 def=k2 spells=1559 reached=391 died_heading=11 died_tried_earlier=51 died_never_tried=802 other_tried=21 other_never=283 pickups_not_flagged=141
+  attempts route=new n=334 reached=228 died=9 abandoned=97 death_rate=0.027 (hatch 6 ball 3 hit 0)
+  attempts route=walked n=133 reached=22 died=2 abandoned=109 death_rate=0.015 (hatch 0 ball 2 hit 0)
+thr=50 def=k3 spells=1559 reached=391 died_heading=5 died_tried_earlier=23 died_never_tried=836 other_tried=10 other_never=294 pickups_not_flagged=264
+  attempts route=new n=162 reached=117 died=3 abandoned=42 death_rate=0.019 (hatch 2 ball 1 hit 0)
+  attempts route=walked n=52 reached=10 died=2 abandoned=40 death_rate=0.038 (hatch 0 ball 2 hit 0)
+thr=50 def=any spells=1559 reached=391 died_heading=60 died_tried_earlier=74 died_never_tried=730 other_tried=33 other_never=271 pickups_not_flagged=12
+  attempts route=new n=604 reached=350 died=47 abandoned=207 death_rate=0.078 (hatch 26 ball 10 hit 11)
+  attempts route=walked n=330 reached=29 died=9 abandoned=292 death_rate=0.027 (hatch 1 ball 4 hit 4)
+  attempts route=nomove n=10 reached=0 died=4 abandoned=6 death_rate=0.400 (hatch 0 ball 0 hit 4)
+thr=50 def=m2 spells=1559 reached=391 died_heading=11 died_tried_earlier=47 died_never_tried=806 other_tried=20 other_never=284 pickups_not_flagged=139
+  attempts route=new n=334 reached=230 died=9 abandoned=95 death_rate=0.027 (hatch 6 ball 3 hit 0)
+  attempts route=walked n=127 reached=22 died=2 abandoned=103 death_rate=0.016 (hatch 0 ball 2 hit 0)
+thr=75 def=plan spells=1779 reached=511 died_heading=60 died_tried_earlier=45 died_never_tried=806 other_tried=24 other_never=333 pickups_not_flagged=30
+  attempts route=new n=670 reached=447 died=47 abandoned=176 death_rate=0.070 (hatch 26 ball 10 hit 11)
+  attempts route=walked n=268 reached=34 died=8 abandoned=226 death_rate=0.030 (hatch 1 ball 4 hit 3)
+  attempts route=nomove n=11 reached=0 died=5 abandoned=6 death_rate=0.455 (hatch 0 ball 0 hit 5)
+thr=75 def=k2 spells=1779 reached=511 died_heading=12 died_tried_earlier=60 died_never_tried=839 other_tried=28 other_never=329 pickups_not_flagged=197
+  attempts route=new n=429 reached=284 died=9 abandoned=136 death_rate=0.021 (hatch 6 ball 3 hit 0)
+  attempts route=walked n=169 reached=30 died=3 abandoned=136 death_rate=0.018 (hatch 0 ball 3 hit 0)
+thr=75 def=k3 spells=1779 reached=511 died_heading=6 died_tried_earlier=27 died_never_tried=878 other_tried=12 other_never=345 pickups_not_flagged=352
+  attempts route=new n=203 reached=144 died=3 abandoned=56 death_rate=0.015 (hatch 2 ball 1 hit 0)
+  attempts route=walked n=65 reached=15 died=3 abandoned=47 death_rate=0.046 (hatch 0 ball 3 hit 0)
+thr=75 def=any spells=1779 reached=511 died_heading=63 died_tried_earlier=84 died_never_tried=764 other_tried=45 other_never=312 pickups_not_flagged=24
+  attempts route=new n=758 reached=450 died=48 abandoned=260 death_rate=0.063 (hatch 26 ball 11 hit 11)
+  attempts route=walked n=368 reached=37 died=11 abandoned=320 death_rate=0.030 (hatch 1 ball 6 hit 4)
+  attempts route=nomove n=10 reached=0 died=4 abandoned=6 death_rate=0.400 (hatch 0 ball 0 hit 4)
+thr=75 def=m2 spells=1779 reached=511 died_heading=12 died_tried_earlier=56 died_never_tried=843 other_tried=27 other_never=330 pickups_not_flagged=195
+  attempts route=new n=429 reached=286 died=9 abandoned=134 death_rate=0.021 (hatch 6 ball 3 hit 0)
+  attempts route=walked n=165 reached=30 died=3 abandoned=132 death_rate=0.018 (hatch 0 ball 3 hit 0)

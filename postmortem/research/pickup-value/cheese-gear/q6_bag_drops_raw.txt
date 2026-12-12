@@ -1,0 +1,451 @@
+1 coins, 1 belt
+1 coins, 1 belt
+4 cheese, 1 coins, 1 boots, 1 belt, 1 armor
+2 cheese, 2 coins, 1 boots
+1 cheese, 2 coins, 1 boots, 1 belt
+1 coins
+1 cheese, 1 coins
+4 coins, 1 boots, 1 armor
+5 coins
+5 coins
+1 coins
+1 cap
+3 coins, 1 armor
+4 coins
+1 armor
+6 coins, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+5 coins, 1 boots, 1 belt
+1 coins
+1 coins
+2 coins, 1 armor
+2 coins, 1 belt, 1 cap
+5 coins, 1 boots, 1 armor
+1 armor
+1 armor
+1 armor
+2 coins, 1 armor
+2 coins, 1 boots, 1 armor
+2 coins, 1 boots
+4 coins, 1 boots, 1 belt
+5 coins, 1 boots
+1 coins
+1 coins
+1 belt
+2 coins, 1 boots, 1 belt, 1 armor
+1 coins, 1 boots, 1 belt, 1 armor
+1 coins
+1 cheese, 5 coins, 1 belt, 1 armor
+1 coins
+5 coins, 1 boots, 1 armor
+5 coins, 1 armor
+3 coins, 1 boots, 1 armor
+3 coins
+5 coins, 1 boots, 1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+2 coins
+3 coins, 1 boots
+1 cheese, 1 coins, 1 boots, 1 armor
+1 coins, 1 boots
+1 boots
+1 coins, 1 boots, 1 belt
+4 coins
+1 armor
+1 belt
+2 coins, 1 belt
+1 armor
+1 belt
+3 cheese, 1 coins, 1 belt
+1 cheese, 4 coins, 1 boots, 1 belt, 1 armor
+2 coins
+2 coins
+1 coins
+1 coins
+7 coins, 1 boots, 1 belt
+2 coins, 1 belt
+1 coins
+2 coins, 1 boots
+1 boots
+1 coins
+7 coins, 1 boots, 1 belt
+7 coins, 1 boots, 1 belt
+1 coins
+2 coins
+2 coins, 1 belt
+1 coins
+4 coins, 1 belt, 1 armor
+2 coins
+5 coins, 1 belt, 1 armor
+1 cheese
+1 coins, 1 boots
+3 coins, 1 belt
+3 coins, 1 boots, 1 belt
+1 armor
+1 armor
+1 armor
+2 coins
+1 coins, 1 boots
+3 coins
+4 coins, 1 boots
+4 coins, 1 belt
+5 coins
+1 coins
+1 cheese, 1 armor
+2 coins, 1 armor
+1 coins, 1 armor
+2 coins, 1 armor
+2 coins, 1 boots
+3 coins
+1 belt
+1 boots
+1 cheese, 6 coins, 1 boots, 1 belt, 1 armor
+1 coins
+1 coins, 1 boots
+1 belt
+2 coins, 1 boots
+1 boots, 1 belt, 1 armor
+5 coins
+1 belt
+1 boots
+2 coins, 1 belt
+1 belt
+1 coins, 1 belt
+1 boots
+1 coins, 1 belt
+2 coins
+4 coins, 1 boots, 1 belt, 1 armor
+2 coins, 1 boots, 1 belt
+1 coins, 1 belt, 1 armor
+1 coins
+1 coins
+7 coins, 1 boots, 1 belt
+2 coins, 1 boots, 1 belt
+2 coins, 1 boots, 1 belt
+1 coins
+1 cheese, 2 coins
+1 belt
+5 coins
+1 coins, 1 belt, 1 armor
+1 coins
+5 coins, 1 boots
+3 coins
+2 coins, 1 belt
+7 coins, 1 boots, 1 belt
+2 coins, 1 boots
+1 cheese, 1 coins
+1 coins
+5 coins, 1 boots
+3 coins, 1 belt
+1 coins
+1 coins
+1 coins, 1 boots, 1 belt, 1 armor
+4 coins
+2 cheese, 5 coins, 1 armor
+1 boots
+1 boots
+4 coins
+5 coins, 1 boots
+2 coins, 1 boots, 1 belt, 1 armor
+1 cheese
+1 coins
+7 coins, 1 boots, 1 belt, 1 armor
+2 cheese, 2 coins, 1 boots, 1 belt, 1 armor
+1 coins
+1 boots
+1 belt
+3 coins, 1 belt
+1 coins
+1 coins
+1 armor
+1 armor
+1 cheese, 2 coins
+1 cheese, 7 coins, 1 boots, 1 belt, 1 armor
+1 boots
+1 armor
+1 boots, 1 belt, 1 armor
+1 boots, 1 belt, 1 armor
+1 boots, 1 belt, 1 armor
+1 coins, 1 armor
+2 coins, 1 boots, 1 armor
+4 coins, 1 boots, 1 armor
+1 belt
+1 belt
+1 belt
+6 coins, 1 boots, 1 belt, 1 armor
+1 boots
+1 boots
+1 coins
+1 coins
+1 coins, 1 boots
+2 coins, 1 boots
+2 coins
+1 coins
+3 coins, 1 boots, 1 armor
+1 coins, 1 boots
+3 coins, 1 armor
+5 coins, 1 armor
+1 belt
+1 boots, 1 belt, 1 armor
+1 coins
+3 coins, 1 boots
+3 coins, 1 boots
+1 armor
+1 armor
+1 coins
+1 armor
+1 armor
+1 armor
+2 coins, 1 boots, 1 belt
+1 coins, 1 boots
+1 coins, 1 belt
+7 coins, 1 belt, 1 armor
+7 coins, 1 belt, 1 armor
+1 coins
+1 coins
+1 cheese
+1 coins
+2 coins, 1 boots, 1 armor
+1 coins
+2 coins, 1 boots, 1 armor
+5 coins, 1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 belt
+6 coins, 1 boots, 1 belt, 1 armor
+4 coins, 1 boots, 1 belt
+1 coins, 1 boots
+4 coins, 1 boots
+1 coins
+1 coins, 1 belt, 1 cap
+1 belt
+1 coins, 1 belt
+1 boots
+5 coins, 1 boots, 1 belt, 1 armor
+1 boots
+3 coins, 1 boots, 1 armor
+2 coins
+5 coins
+2 cheese, 4 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins, 1 boots
+2 coins, 1 belt
+5 coins, 1 boots, 1 belt
+1 coins
+5 coins, 1 armor
+1 cheese, 1 coins, 1 belt
+1 cheese, 2 coins, 1 boots, 1 belt
+2 coins, 1 boots
+5 coins, 1 boots, 1 belt
+1 coins, 1 belt
+1 coins, 1 belt
+1 armor
+1 armor
+1 coins
+1 armor
+2 coins, 1 boots, 1 armor
+2 coins, 1 belt, 1 armor
+1 coins
+3 coins
+1 armor
+1 boots
+6 coins, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+6 coins, 1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 armor
+1 cap
+1 coins, 1 boots, 1 armor
+2 coins
+5 coins, 1 boots, 1 belt
+2 coins, 1 boots
+2 coins, 1 boots, 1 armor
+5 coins, 1 boots, 1 armor
+2 coins, 1 boots, 1 armor
+1 coins, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt
+2 coins, 1 belt
+1 coins, 1 boots, 1 armor
+1 coins, 1 boots
+2 coins, 1 belt, 1 armor
+2 coins, 1 armor
+3 cheese, 7 coins, 1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 belt, 1 armor
+1 cheese, 2 coins, 1 boots, 1 belt
+6 coins, 1 boots, 1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 belt, 1 armor
+2 coins, 1 boots, 1 belt
+2 coins, 1 boots, 1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins
+7 coins, 1 boots, 1 belt, 1 armor
+4 coins, 1 boots, 1 belt
+1 belt
+1 coins, 1 boots, 1 belt
+3 coins
+7 coins, 1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 belt
+4 coins, 1 boots, 1 belt
+4 coins, 1 boots, 1 belt
+4 coins, 1 boots, 1 belt
+1 coins
+3 coins
+1 coins
+1 boots
+1 coins
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins
+2 coins
+1 coins
+4 coins
+5 coins, 1 boots, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+1 belt, 1 armor
+4 coins, 1 belt, 1 armor
+5 coins, 1 armor
+1 coins
+5 coins, 1 boots
+7 coins, 1 boots, 1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins
+4 coins, 1 belt, 1 armor
+1 coins
+4 coins, 1 belt
+1 coins, 1 belt
+1 coins, 1 boots, 1 belt
+2 coins, 1 boots, 1 belt
+1 coins, 1 belt, 1 armor
+1 coins
+1 belt
+5 coins, 1 boots
+7 coins, 1 belt, 1 armor
+1 coins, 1 belt
+7 coins, 1 boots, 1 belt
+2 coins
+2 coins
+1 coins
+1 coins, 1 belt
+1 coins
+1 boots, 1 armor
+1 coins
+1 coins
+1 coins
+5 coins, 1 armor
+1 belt
+1 belt
+1 belt
+1 belt, 1 armor
+1 coins
+1 coins
+5 coins, 1 armor
+5 coins, 1 armor
+5 coins, 1 armor
+1 coins
+7 coins, 1 boots, 1 belt, 1 armor
+1 cheese, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 cheese
+1 coins
+1 boots, 1 armor
+1 boots, 1 armor
+1 boots, 1 belt, 1 armor
+3 coins, 1 boots, 1 belt
+3 coins
+2 coins
+3 coins, 1 boots, 1 belt
+4 coins, 1 boots
+3 cheese, 7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins
+1 coins
+1 coins
+1 belt
+1 coins
+1 boots
+1 coins
+6 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins
+1 boots
+1 coins
+1 coins
+1 boots
+1 coins
+1 boots
+2 coins
+1 coins
+4 coins, 1 boots
+1 belt
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins, 1 boots
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+2 coins
+1 armor
+6 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins, 1 boots, 1 belt, 1 armor
+2 coins, 1 belt, 1 armor
+3 cheese, 7 coins, 1 boots, 1 belt, 1 armor
+1 coins, 1 belt
+2 coins
+1 boots, 1 armor
+2 coins, 1 belt
+2 coins, 1 belt
+1 belt
+1 belt
+1 coins, 1 armor
+2 coins, 1 armor
+1 coins
+1 boots, 1 belt
+2 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+2 coins, 1 belt
+7 coins, 2 boots, 1 belt, 1 armor
+7 coins, 1 boots, 1 belt, 1 armor
+1 boots
+1 boots
+1 coins, 1 boots
+5 coins
+3 coins, 1 boots
+1 coins, 1 belt
+1 coins
+2 coins
+2 coins
+2 coins, 1 belt, 1 armor
+2 coins, 1 belt, 1 armor
+6 coins, 1 boots, 1 belt, 1 armor
+1 armor
+1 coins
+1 armor
+1 coins, 1 boots
+1 coins, 1 boots, 1 belt
+2 coins
+5 coins, 1 boots
+1 boots, 1 armor
+2 coins
+1 coins
+2 coins
+7 coins, 1 boots, 1 belt
+4 coins
+7 coins, 1 boots, 1 belt, 1 armor
+1 coins
+1 cheese, 2 coins
+3 coins, 1 boots, 1 armor
+2 cheese, 5 coins, 1 boots, 1 belt, 1 armor
+6 coins, 1 boots, 1 belt, 1 armor

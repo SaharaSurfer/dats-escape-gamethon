@@ -1,0 +1,250 @@
+## A. Distinct objects seen per zone (all rounds), and observed floor per zone
+kind	zone	count	per_1000_floor_seen
+bag	inner	389	5.39
+bag	iring	106	3.86
+bag	mid	1706	4.18
+bag	oring	147	1.00
+cheese	inner	674	9.34
+cheese	iring	179	6.52
+cheese	mid	1759	4.31
+cheese	oring	208	1.42
+coin	inner	357	4.94
+coin	iring	79	2.88
+coin	mid	869	2.13
+coin	oring	121	0.82
+hatch	inner	340	4.71
+hatch	iring	28	1.02
+hatch	mid	1762	4.32
+teleport	inner	191	2.65
+teleport	iring	10	0.36
+teleport	mid	942	2.31
+floor	exit	156
+floor	inner	72201
+floor	iring	27472
+floor	mid	407985
+floor	oring	146964
+floor	spawn	12419
+
+## B. Wall neighbours of the cell (0..4, only cells whose 4 neighbours are all known; zones mid/iring/inner). 3 = dead end, 0 = open room interior
+kind	nwalls	count	share%
+bag	0	715	35.8
+bag	1	1159	58.0
+bag	2	125	6.3
+cheese	0	630	27.2
+cheese	1	1499	64.7
+cheese	2	187	8.1
+coin	0	328	29.3
+coin	1	694	62.1
+coin	2	96	8.6
+floor	0	116561	29.4
+floor	1	251470	63.4
+floor	2	28776	7.3
+hatch	0	550	27.0
+hatch	1	1383	68.0
+hatch	2	102	5.0
+teleport	0	290	28.4
+teleport	1	699	68.5
+teleport	2	31	3.0
+
+## C. Lattice class (823 maps, zones mid/iring/inner): room = both coords mod 4 in {0,3}; pillar = both in {1,2}; passage otherwise
+bag|passage	941	47.2%
+bag|pillar	88	4.4%
+bag|room	963	48.3%
+cheese|passage	1178	51.6%
+cheese|pillar	142	6.2%
+cheese|room	962	42.2%
+coin|passage	632	54.0%
+coin|pillar	77	6.6%
+coin|room	461	39.4%
+floor|passage	243113	52.4%
+floor|pillar	28377	6.1%
+floor|room	192532	41.5%
+hatch|passage	1026	53.6%
+hatch|pillar	54	2.8%
+hatch|room	833	43.5%
+teleport|passage	542	50.1%
+teleport|pillar	19	1.8%
+teleport|room	520	48.1%
+
+## D. Teleport throws: Chebyshev distance entrance->landing, radial gain, landing on unseen floor
+cheb01	69
+cheb02	86
+cheb03	166
+cheb04	269
+cheb05	305
+cheb06	280
+cheb07	397
+cheb08	445
+cheb09	262
+cheb10	19
+throws=2298 mean radial gain=-0.04 median=0.1 toward centre=1166 (51%) landed on floor never seen before=845 (37%)
+
+## E. Fate of every distinct cheese cell we saw (what happened the first time its cell was seen without the cheese)
+REAPPEARED after seen gone	1
+enemy-seen-on-cell	93
+out-of-sight(gap 2-5)	24
+out-of-sight(gap 21-100)	35
+out-of-sight(gap 6-20)	26
+out-of-sight(gap >100)	54
+still there at last sighting	945
+us	1642
+vanished-in-sight(no mouse seen)	1
+turns from first sighting to seen gone: n=1875 p25=2 median=3 p75=8
+
+## E2. Same for coins
+enemy-seen-on-cell	53
+out-of-sight(gap 2-5)	11
+out-of-sight(gap 21-100)	22
+out-of-sight(gap 6-20)	11
+out-of-sight(gap >100)	25
+still there at last sighting	552
+us	752
+
+## F. Cheese/coin density on floor seen for the FIRST time, by turn bucket (does loot run out later in the round?)
+turns	newFloor	newCheese	per1000	newCoin	per1000	|	visibleFloor(sum)	visibleCheese(sum)	per1000
+000-149	156406	865	5.53	485	3.10	|	883406	2444	2.77
+150-299	124452	501	4.03	261	2.10	|	831314	1825	2.20
+300-449	97765	380	3.89	187	1.91	|	706937	1879	2.66
+450-599	101051	308	3.05	134	1.33	|	704578	1646	2.34
+600-749	96166	316	3.29	192	2.00	|	709438	1474	2.08
+750-899	91357	298	3.26	136	1.49	|	673328	1464	2.17
+
+## F2. Same by turn bucket and zone (newly seen floor only)
+turns|zone	newFloor	newCheese	per1000	newCoin	per1000
+000-149|iring	541	1	1.85	0	0.00
+000-149|mid	100301	667	6.65	366	3.65
+000-149|oring	51410	197	3.83	119	2.31
+000-149|spawn	4133	0	0.00	0	0.00
+150-299|inner	10442	93	8.91	42	4.02
+150-299|iring	8403	43	5.12	26	3.09
+150-299|mid	83578	365	4.37	193	2.31
+150-299|oring	20092	0	0.00	0	0.00
+150-299|spawn	1922	0	0.00	0	0.00
+300-449|inner	13446	129	9.59	67	4.98
+300-449|iring	6574	44	6.69	23	3.50
+300-449|mid	59062	205	3.47	96	1.63
+300-449|oring	17375	2	0.12	1	0.06
+300-449|spawn	1308	0	0.00	0	0.00
+450-599|inner	17970	134	7.46	64	3.56
+450-599|iring	3605	26	7.21	5	1.39
+450-599|mid	55558	147	2.65	65	1.17
+450-599|oring	22097	1	0.05	0	0.00
+450-599|spawn	1793	0	0.00	0	0.00
+600-749|inner	17789	161	9.05	92	5.17
+600-749|iring	5588	27	4.83	21	3.76
+600-749|mid	54203	126	2.32	79	1.46
+600-749|oring	17047	2	0.12	0	0.00
+600-749|spawn	1461	0	0.00	0	0.00
+750-899|inner	12533	122	9.73	77	6.14
+750-899|iring	2761	23	8.33	3	1.09
+750-899|mid	55283	152	2.75	56	1.01
+750-899|oring	18943	1	0.05	0	0.00
+750-899|spawn	1802	0	0.00	0	0.00
+fine 000|mid	18287	132	7.22	89	4.87
+fine 000|oring	31242	192	6.15	117	3.74
+fine 000|spawn	2509	0	0.00	0	0.00
+fine 030|mid	21120	161	7.62	79	3.74
+fine 030|oring	5943	1	0.17	2	0.34
+fine 030|spawn	596	0	0.00	0	0.00
+fine 060|mid	20173	158	7.83	81	4.02
+fine 060|oring	6987	0	0.00	0	0.00
+fine 060|spawn	475	0	0.00	0	0.00
+fine 090|mid	20774	114	5.49	59	2.84
+fine 090|oring	3784	0	0.00	0	0.00
+fine 090|spawn	327	0	0.00	0	0.00
+fine 120|iring	541	1	1.85	0	0.00
+fine 120|mid	19947	102	5.11	58	2.91
+fine 120|oring	3454	4	1.16	0	0.00
+fine 120|spawn	226	0	0.00	0	0.00
+fine 150|inner	236	2	8.47	0	0.00
+fine 150|iring	1709	13	7.61	4	2.34
+fine 150|mid	18270	115	6.29	52	2.85
+fine 150|oring	4903	0	0.00	0	0.00
+fine 150|spawn	429	0	0.00	0	0.00
+fine 180|inner	676	5	7.40	3	4.44
+fine 180|iring	1746	3	1.72	13	7.45
+fine 180|mid	17159	59	3.44	51	2.97
+fine 180|oring	3138	0	0.00	0	0.00
+fine 180|spawn	308	0	0.00	0	0.00
+fine 210|inner	1968	13	6.61	4	2.03
+fine 210|iring	1736	5	2.88	4	2.30
+fine 210|mid	16820	73	4.34	35	2.08
+fine 210|oring	5482	0	0.00	0	0.00
+fine 210|spawn	512	0	0.00	0	0.00
+fine 240|inner	3664	34	9.28	18	4.91
+fine 240|iring	2535	15	5.92	3	1.18
+fine 240|mid	16876	73	4.33	30	1.78
+fine 240|oring	4209	0	0.00	0	0.00
+fine 240|spawn	388	0	0.00	0	0.00
+fine 270|inner	3898	39	10.01	17	4.36
+fine 270|iring	677	7	10.34	2	2.95
+fine 270|mid	14453	45	3.11	25	1.73
+fine 270|oring	2360	0	0.00	0	0.00
+fine 270|spawn	285	0	0.00	0	0.00
+
+## G. Per round: floor seen, distinct coins/cheese/bags/hatches/teleports seen, our cheese picked/eaten, evacuations, coins delivered, deaths, recalled
+round	floorSeen	coin	cheese	bag	hatch	teleport	cheesePicked	cheeseEaten	evacuated	coinsDelivered	deaths	recalled
+18510-1e793d	12573	14	73	47	35	0	0	0	0	0	0	0
+18511-3736ab	15095	37	109	62	57	0	0	0	0	0	0	0
+18512-a857d0	12712	14	22	29	34	17	11	16	0	0	38	5
+18513-cb8b3a	9741	45	82	46	44	25	29	30	0	0	12	1
+18514-3dbb93	1019	4	8	0	2	2	3	3	0	0	0	0
+18514-4d0d4b	2952	11	20	11	15	7	14	11	0	0	3	0
+18515-c97240	8256	21	48	36	30	11	20	20	0	0	9	2
+18516-6b9e20	10251	8	23	35	25	12	10	7	0	0	18	4
+18517-ed7bbc	14298	26	60	57	46	21	29	27	0	0	18	4
+18518-b23bb3	17878	20	43	41	55	28	17	15	0	0	28	7
+18519-9cf716	14896	11	44	42	38	37	19	17	0	0	38	7
+18520-f50846	2810	9	26	17	10	2	12	10	0	0	2	0
+18520-fa89b5	11708	22	25	39	28	22	17	17	0	0	35	0
+18521-02c86e	16967	8	27	44	33	28	16	16	0	0	69	0
+18522-7a4240	6833	14	17	17	26	17	11	11	0	0	20	0
+18523-410818	10316	9	36	35	41	11	20	19	0	0	29	3
+18524-5ae1a4	6212	29	66	44	21	17	36	32	0	0	3	0
+18525-68941e	7806	38	75	32	29	10	35	37	0	0	9	2
+18526-9fab89	9433	12	9	10	15	7	7	7	0	0	36	2
+18527-d7235c	12010	44	61	39	45	16	32	32	0	0	23	0
+18528-fa04ec	12628	16	43	38	33	20	16	13	0	0	24	6
+18529-a773f4	9891	7	35	39	32	20	19	24	0	0	30	2
+18530-9d16a8	9994	8	29	35	35	9	23	22	0	0	13	1
+18531-a8b623	9015	22	23	26	25	20	18	18	0	0	16	3
+18532-230dd9	9869	50	95	52	31	36	67	65	0	0	2	0
+18533-2aa0f1	10069	18	26	39	25	15	24	24	0	0	22	7
+18534-7191d5	10180	55	107	49	53	39	58	53	0	0	3	0
+18535-fe9445	9005	15	15	16	25	15	12	12	0	0	19	6
+18536-35ca1a	9475	19	49	32	33	16	31	26	0	0	15	6
+18537-1e418d	7983	15	24	23	17	8	17	19	0	0	11	2
+18538-1751b2	10014	27	71	48	42	19	46	43	1	5	8	0
+18539-2d3c7e	9321	42	45	40	33	23	36	35	0	0	4	1
+18540-3271a9	9441	54	93	68	44	28	52	52	0	0	3	0
+18541-ad903c	10104	37	70	42	22	21	45	32	0	0	4	1
+18542-eb0a10	10561	40	80	50	27	22	31	24	2	14	3	0
+18543-02caaf	7758	24	68	37	24	8	40	28	0	0	6	1
+18544-2a75c8	13684	26	35	36	38	15	25	25	0	0	16	5
+18545-dea1d8	7748	23	41	37	20	7	33	23	0	0	8	4
+18546-b6c7c6	8551	12	28	24	22	14	22	21	0	0	9	0
+18547-8cac0d	7132	36	62	31	19	10	35	25	2	14	3	0
+18548-2b9508	8569	10	10	16	18	8	10	11	0	0	14	6
+18549-111de0	8062	4	13	14	9	7	8	7	0	0	19	6
+18550-af2473	11872	10	19	34	27	16	14	13	0	0	26	7
+18551-5ee779	6944	6	44	33	14	8	19	11	0	0	6	0
+18552-0487ab	7036	3	4	21	24	8	4	6	0	0	17	0
+18553-cf4bde	10994	36	67	58	44	27	43	41	0	0	11	0
+18554-06f96a	10230	10	10	38	32	20	5	5	0	0	29	5
+18555-f8f418	9335	11	23	27	23	12	22	11	0	0	14	3
+18556-379431	919	4	4	6	0	0	0	0	0	0	1	0
+18556-b24bc5	10492	16	39	50	41	28	31	30	0	0	6	1
+18557-a11840	19282	18	25	41	59	33	13	10	0	0	44	7
+18558-993201	16418	9	19	36	60	31	13	15	0	0	37	6
+18559-03e935	14343	36	108	48	65	34	68	57	4	28	16	0
+18560-230905	12613	41	49	52	47	24	36	33	1	5	11	0
+18561-68a7eb	4590	7	12	9	17	5	10	8	0	0	13	0
+18562-d36d9e	12372	34	63	43	41	29	46	46	0	0	14	0
+18563-faebf2	13177	21	40	57	44	14	26	23	0	0	25	0
+18564-53787c	9575	48	59	44	35	23	42	34	0	0	5	0
+18565-70a8a5	14130	29	57	39	50	30	43	38	1	7	26	3
+18566-e6c0d3	13391	9	23	46	48	23	16	18	0	0	31	3
+18567-0f6e1e	13282	31	43	38	49	18	33	34	0	0	38	1
+18569-25af83	15841	29	59	60	52	26	40	28	3	15	28	4
+18570-a50e09	13128	32	55	45	48	30	40	35	0	0	29	4
+18571-8719f4	14413	30	62	48	54	34	45	45	0	0	38	2

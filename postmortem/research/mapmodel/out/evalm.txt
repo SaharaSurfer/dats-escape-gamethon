@@ -1,0 +1,14 @@
+| model / subset | n | acc | logloss | brier |
+|---|---|---|---|---|
+| model near | 891143 | 0.865 | 0.317 | 0.099 |
+| model frontier | 326591 | 0.876 | 0.276 | 0.086 |
+| model frontier T=100 | 6332 | 0.892 | 0.239 | 0.075 |
+| model frontier T=300 | 10027 | 0.866 | 0.297 | 0.093 |
+| model int-frontier | 190762 | 0.836 | 0.340 | 0.108 |
+| model ring-frontier | 129174 | 0.940 | 0.174 | 0.052 |
+| model+leaf near | 891143 | 0.865 | 0.317 | 0.099 |
+| model+leaf frontier | 326591 | 0.876 | 0.276 | 0.086 |
+| model+leaf frontier T=100 | 6332 | 0.892 | 0.239 | 0.075 |
+| model+leaf frontier T=300 | 10027 | 0.866 | 0.297 | 0.093 |
+| model+leaf int-frontier | 190762 | 0.836 | 0.340 | 0.108 |
+| model+leaf ring-frontier | 129174 | 0.940 | 0.174 | 0.052 |

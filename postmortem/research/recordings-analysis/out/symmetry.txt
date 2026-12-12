@@ -1,0 +1,129 @@
+# 56 maps, 98910 interior passage units with known state
+
+## within-map, pooled over maps, per transform (shift in blocks; 2 blocks = 4 cells)
+L	tx	ty	pairs	agree	kappa
+rot180	-4	2	3692	0.531	+0.049
+rot270	2	-4	3032	0.524	+0.044
+rot90	-4	-2	3032	0.524	+0.044
+rot90	-2	0	3174	0.523	+0.044
+rot270	0	-2	3174	0.523	+0.044
+rot90	-2	-2	3165	0.522	+0.041
+rot270	2	-2	3165	0.522	+0.041
+id	-2	-2	68849	0.526	+0.040
+mirrorX	0	0	9224	0.509	+0.012
+rot180	0	0	3722	0.513	+0.011
+rot90	0	0	3255	0.507	+0.011
+rot270	0	0	3255	0.507	+0.011
+diag	0	0	6990	0.510	+0.009
+antidiag	0	0	6118	0.496	-0.018
+mirrorY	0	0	8364	0.494	-0.025
+rot270	-4	4	3118	0.480	-0.042
+mirrorY	0	4	8116	0.484	-0.044
+rot180	4	2	3486	0.488	-0.044
+
+## within-map best transform per map (n>=30 unit pairs)
+18510-1e793d+	mirrorY(0,-2)	n=2450	agree=0.550	kappa=+0.09
+18516-6b9e20+	rot90(-4,-4)	n=438	agree=0.575	kappa=+0.15
+18519-9cf716	rot90(-2,0)	n=74	agree=0.649	kappa=+0.30
+18520-f50846	id(-2,2)	n=286	agree=0.559	kappa=+0.09
+18520-fa89b5	rot90(4,0)	n=49	agree=0.673	kappa=+0.33
+18521-02c86e	rot90(-4,2)	n=79	agree=0.646	kappa=+0.29
+18522-7a4240	id(0,-4)	n=607	agree=0.542	kappa=+0.07
+18523-410818	mirrorY(-4,0)	n=47	agree=0.617	kappa=+0.23
+18524-5ae1a4	diag(-2,2)	n=686	agree=0.551	kappa=+0.09
+18525-68941e	diag(4,-4)	n=242	agree=0.570	kappa=+0.13
+18526-9fab89	rot90(-2,-2)	n=60	agree=0.667	kappa=+0.33
+18527-d7235c	rot90(2,2)	n=30	agree=0.667	kappa=+0.33
+18528-fa04ec	antidiag(2,2)	n=44	agree=0.773	kappa=+0.49
+18529-a773f4	rot180(4,4)	n=60	agree=0.600	kappa=+0.19
+18530-9d16a8	rot180(2,-4)	n=292	agree=0.582	kappa=+0.16
+18531-a8b623	mirrorY(0,-2)	n=64	agree=0.594	kappa=+0.19
+18532-230dd9	mirrorX(2,0)	n=34	agree=0.706	kappa=+0.40
+18533-2aa0f1	diag(-4,4)	n=38	agree=0.684	kappa=+0.37
+18534-7191d5	antidiag(-2,4)	n=166	agree=0.590	kappa=+0.18
+18535-fe9445	mirrorX(2,-4)	n=36	agree=0.694	kappa=+0.33
+18536-35ca1a	antidiag(2,2)	n=252	agree=0.595	kappa=+0.18
+18537-1e418d	rot90(-4,4)	n=103	agree=0.573	kappa=+0.13
+18538-1751b2	id(-2,2)	n=1114	agree=0.543	kappa=+0.08
+18539-2d3c7e	rot90(-2,2)	n=32	agree=0.688	kappa=+0.33
+18540-3271a9	antidiag(0,4)	n=362	agree=0.566	kappa=+0.13
+18541-ad903c	mirrorY(-4,-2)	n=362	agree=0.569	kappa=+0.12
+18542-eb0a10	mirrorX(4,0)	n=56	agree=0.679	kappa=+0.28
+18543-02caaf	diag(-2,2)	n=266	agree=0.609	kappa=+0.18
+18544-2a75c8	mirrorY(0,2)	n=72	agree=0.639	kappa=+0.23
+18545-dea1d8	mirrorX(4,0)	n=32	agree=0.625	kappa=+0.24
+18546-b6c7c6	id(-4,4)	n=747	agree=0.539	kappa=+0.07
+18547-8cac0d	antidiag(0,0)	n=146	agree=0.644	kappa=+0.29
+18548-2b9508	id(-2,-2)	n=563	agree=0.572	kappa=+0.14
+18549-111de0	rot180(-4,2)	n=46	agree=0.739	kappa=+0.48
+18550-af2473	rot90(-2,-2)	n=61	agree=0.590	kappa=+0.19
+18551-5ee779	id(-2,-4)	n=514	agree=0.554	kappa=+0.09
+18552-0487ab	rot90(2,4)	n=46	agree=0.630	kappa=+0.25
+18553-cf4bde	mirrorX(0,0)	n=200	agree=0.580	kappa=+0.16
+18554-06f96a	mirrorX(4,-2)	n=113	agree=0.619	kappa=+0.23
+18555-f8f418	mirrorX(2,-4)	n=201	agree=0.542	kappa=+0.08
+18556-379431	id(-2,0)	n=30	agree=0.600	kappa=+0.07
+18556-b24bc5	diag(-4,4)	n=116	agree=0.603	kappa=+0.20
+18557-a11840	rot180(4,-4)	n=276	agree=0.645	kappa=+0.27
+18558-993201	rot180(-2,4)	n=282	agree=0.638	kappa=+0.26
+18559-03e935	rot180(4,2)	n=68	agree=0.647	kappa=+0.28
+18560-230905	diag(0,0)	n=108	agree=0.648	kappa=+0.29
+18561-68a7eb	mirrorX(0,-4)	n=44	agree=0.864	kappa=+0.64
+18562-d36d9e	diag(-2,0)	n=467	agree=0.552	kappa=+0.09
+18563-faebf2	mirrorX(-2,-4)	n=67	agree=0.612	kappa=+0.20
+18564-53787c	id(-2,-2)	n=1292	agree=0.532	kappa=+0.05
+18565-70a8a5	mirrorX(0,0)	n=52	agree=0.654	kappa=+0.31
+18566-e6c0d3	mirrorY(-4,0)	n=37	agree=0.811	kappa=+0.61
+18567-0f6e1e	mirrorY(0,0)	n=38	agree=0.737	kappa=+0.45
+18569-25af83	mirrorY(-4,-4)	n=77	agree=0.636	kappa=+0.26
+18570-a50e09	rot90(-2,-4)	n=48	agree=0.625	kappa=+0.26
+18571-8719f4	mirrorX(2,-2)	n=500	agree=0.560	kappa=+0.10
+
+## cross-map: identity (no transform), and best of 200 transforms per pair (n>=30)
+identity, pooled over 1540 map pairs: 94313 unit pairs, agree 0.504, kappa +0.002
+pairs with some transform at n>=30: 1422; histogram of best kappa:
+  [-0.4,-0.3): 1
+  [-0.3,-0.2): 1
+  [-0.1,0.0): 2
+  [0.0,0.1): 23
+  [0.1,0.2): 277
+  [0.2,0.3): 599
+  [0.3,0.4): 400
+  [0.4,0.5): 100
+  [0.5,0.6): 16
+  [0.6,0.7): 2
+  [0.7,0.8): 1
+top 10 pairs by best kappa:
+  18533-2aa0f1 18560-230905 rot90(0,4) n=40 agree=0.850 kappa=+0.70
+  18549-111de0 18562-d36d9e mirrorX(4,2) n=32 agree=0.812 kappa=+0.62
+  18522-7a4240 18569-25af83 diag(-4,2) n=32 agree=0.812 kappa=+0.61
+  18523-410818 18542-eb0a10 mirrorY(2,0) n=32 agree=0.812 kappa=+0.59
+  18510-1e793d+ 18539-2d3c7e mirrorX(-4,0) n=33 agree=0.788 kappa=+0.58
+  18522-7a4240 18561-68a7eb id(2,-4) n=37 agree=0.784 kappa=+0.57
+  18516-6b9e20+ 18538-1751b2 rot180(0,0) n=33 agree=0.788 kappa=+0.56
+  18537-1e418d 18571-8719f4 rot180(-4,2) n=36 agree=0.778 kappa=+0.56
+  18528-fa04ec 18545-dea1d8 rot180(2,-2) n=35 agree=0.771 kappa=+0.55
+  18529-a773f4 18562-d36d9e diag(2,0) n=39 agree=0.769 kappa=+0.54
+
+## polar rotation by a degrees, cell level, interior cells, pooled over maps
+median agreement over angles 0.5398 (min 0.5236, max 0.6344)
+top 12 angles:
+  270 deg: agree 0.6344 on 19485 pairs
+  90 deg: agree 0.6344 on 19485 pairs
+  358 deg: agree 0.5574 on 358577 pairs
+  2 deg: agree 0.5573 on 358515 pairs
+  88 deg: agree 0.5547 on 18869 pairs
+  272 deg: agree 0.5542 on 18850 pairs
+  179 deg: agree 0.5538 on 22927 pairs
+  359 deg: agree 0.5537 on 458980 pairs
+  1 deg: agree 0.5537 on 459078 pairs
+  181 deg: agree 0.5537 on 22917 pairs
+  211 deg: agree 0.5506 on 24479 pairs
+  149 deg: agree 0.5503 on 24496 pairs
+  at 30 deg: agree 0.5358 on 36264 pairs
+  at 45 deg: agree 0.5411 on 40200 pairs
+  at 60 deg: agree 0.5364 on 26101 pairs
+  at 72 deg: agree 0.5377 on 35104 pairs
+  at 90 deg: agree 0.6344 on 19485 pairs
+  at 120 deg: agree 0.5458 on 31422 pairs
+  at 180 deg: agree 0.5428 on 23068 pairs

@@ -1,0 +1,7 @@
+armor picked=164 left=165 P(left)=0.502
+belt picked=145 left=152 P(left)=0.512
+boots picked=135 left=121 P(left)=0.473
+cap picked=284 left=41 P(left)=0.126
+cheese picked=1615 left=79 P(left)=0.047
+coin picked=727 left=46 P(left)=0.060
+left-in-bag events 80

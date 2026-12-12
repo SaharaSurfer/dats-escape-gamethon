@@ -1,0 +1,237 @@
+## A/B. zone bucket | visFloorCells enemiesSeen enemies/1000cells | ourMouseTurns %enemySeen %enemyWithin11 | moving: enemyHits/100 hatch/100 ball/100 | stationary: turns %near enemyHits/100 hatch/100 ball/100 deaths
+a spawn a<50           cells=    9270 en=   136 dens= 14.67 | mt=  1512 seen= 48.2% near= 39.4% | mv hit= 0.00 hatch= 0.00 ball= 0.00 | still=   611 near= 34.2% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+a spawn all            cells=       0 en=     0 dens=  0.00 | mt=  4665 seen= 57.0% near= 39.9% | mv hit= 0.03 hatch= 0.00 ball= 0.00 | still=  1473 near= 40.4% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+a spawn b50-149        cells=    4057 en=    50 dens= 12.32 | mt=   315 seen= 57.8% near= 29.2% | mv hit= 0.00 hatch= 0.00 ball= 0.00 | still=    53 near= 24.5% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+a spawn c150-299       cells=    6135 en=    71 dens= 11.57 | mt=   415 seen= 53.5% near= 30.4% | mv hit= 0.00 hatch= 0.00 ball= 0.00 | still=    54 near= 22.2% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+a spawn d300-599       cells=    9955 en=    94 dens=  9.44 | mt=  1356 seen= 65.1% near= 47.0% | mv hit= 0.11 hatch= 0.00 ball= 0.00 | still=   444 near= 53.6% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+a spawn e600+          cells=   10236 en=   160 dens= 15.63 | mt=  1067 seen= 60.3% near= 38.7% | mv hit= 0.00 hatch= 0.00 ball= 0.00 | still=   311 near= 39.5% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+b ring1 a<50           cells=  169617 en=  5262 dens= 31.02 | mt=  3301 seen= 98.4% near= 85.4% | mv hit= 5.70 hatch= 0.00 ball= 0.00 | still=   196 near= 85.7% hit= 6.63 hatch= 0.00 ball= 0.00 deaths=0
+b ring1 all            cells=       0 en=     0 dens=  0.00 | mt= 13058 seen= 95.1% near= 71.2% | mv hit= 5.20 hatch= 0.00 ball= 0.00 | still=   781 near= 80.3% hit= 4.35 hatch= 0.00 ball= 0.00 deaths=0
+b ring1 b50-149        cells=  104187 en=  1262 dens= 12.11 | mt=  1223 seen= 91.0% near= 62.6% | mv hit= 5.92 hatch= 0.00 ball= 0.00 | still=   109 near= 78.0% hit= 3.67 hatch= 0.00 ball= 0.00 deaths=0
+b ring1 c150-299       cells=  136156 en=  1999 dens= 14.68 | mt=  1966 seen= 93.3% near= 61.9% | mv hit= 3.80 hatch= 0.00 ball= 0.00 | still=    96 near= 81.2% hit= 2.08 hatch= 0.00 ball= 0.00 deaths=0
+b ring1 d300-599       cells=  223071 en=  4013 dens= 17.99 | mt=  3321 seen= 94.1% near= 69.0% | mv hit= 6.79 hatch= 0.00 ball= 0.00 | still=   229 near= 77.3% hit= 5.24 hatch= 0.00 ball= 0.00 deaths=0
+b ring1 e600+          cells=  231039 en=  3663 dens= 15.85 | mt=  3247 seen= 95.3% near= 67.7% | mv hit= 3.68 hatch= 0.00 ball= 0.00 | still=   151 near= 78.8% hit= 1.99 hatch= 0.00 ball= 0.00 deaths=0
+c -4..-10 a<50         cells=   28320 en=   527 dens= 18.61 | mt=  1765 seen= 68.8% near= 58.6% | mv hit= 1.70 hatch= 0.12 ball= 0.00 | still=   116 near= 68.1% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+c -4..-10 all          cells=       0 en=     0 dens=  0.00 | mt=  8315 seen= 51.1% near= 41.2% | mv hit= 1.81 hatch= 0.32 ball= 0.21 | still=   589 near= 41.8% hit= 0.51 hatch= 0.00 ball= 0.00 deaths=0
+c -4..-10 b50-149      cells=   19149 en=   115 dens=  6.01 | mt=  1128 seen= 35.0% near= 27.1% | mv hit= 1.23 hatch= 0.19 ball= 0.00 | still=    71 near= 12.7% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+c -4..-10 c150-299     cells=   21235 en=   198 dens=  9.32 | mt=  1155 seen= 56.7% near= 46.5% | mv hit= 2.32 hatch= 0.58 ball= 0.19 | still=   120 near= 60.0% hit= 0.83 hatch= 0.00 ball= 0.00 deaths=0
+c -4..-10 d300-599     cells=   41207 en=   298 dens=  7.23 | mt=  2157 seen= 45.9% near= 36.6% | mv hit= 2.28 hatch= 0.25 ball= 0.30 | still=   138 near= 34.8% hit= 0.72 hatch= 0.00 ball= 0.00 deaths=0
+c -4..-10 e600+        cells=   44970 en=   232 dens=  5.16 | mt=  2110 seen= 47.0% near= 36.0% | mv hit= 1.48 hatch= 0.51 ball= 0.41 | still=   144 near= 26.4% hit= 0.69 hatch= 0.00 ball= 0.00 deaths=0
+d -11..-20 a<50        cells=   39254 en=   640 dens= 16.30 | mt=  2432 seen= 60.3% near= 51.4% | mv hit= 2.55 hatch= 1.51 ball= 0.78 | still=   240 near= 50.0% hit= 1.67 hatch= 0.00 ball= 0.00 deaths=0
+d -11..-20 all         cells=       0 en=     0 dens=  0.00 | mt= 16028 seen= 30.4% near= 24.3% | mv hit= 1.66 hatch= 1.20 ball= 0.65 | still=  4319 near= 13.1% hit= 0.46 hatch= 0.05 ball= 0.02 deaths=0
+d -11..-20 b50-149     cells=   36265 en=   125 dens=  3.45 | mt=  2345 seen= 18.3% near= 13.8% | mv hit= 1.16 hatch= 1.32 ball= 0.68 | still=   447 near=  9.4% hit= 0.22 hatch= 0.45 ball= 0.22 deaths=0
+d -11..-20 c150-299    cells=   29065 en=   197 dens=  6.78 | mt=  2207 seen= 32.1% near= 25.1% | mv hit= 1.28 hatch= 1.46 ball= 0.73 | still=   560 near= 27.5% hit= 0.18 hatch= 0.00 ball= 0.00 deaths=0
+d -11..-20 d300-599    cells=   59190 en=   382 dens=  6.45 | mt=  4207 seen= 27.0% near= 20.3% | mv hit= 1.45 hatch= 1.03 ball= 0.61 | still=  1102 near=  7.5% hit= 0.27 hatch= 0.00 ball= 0.00 deaths=0
+d -11..-20 e600+       cells=   67566 en=   390 dens=  5.77 | mt=  4837 seen= 23.4% near= 18.9% | mv hit= 1.74 hatch= 0.94 ball= 0.52 | still=  1970 near=  8.5% hit= 0.56 hatch= 0.00 ball= 0.00 deaths=0
+e -21..-33 a<50        cells=   39908 en=   399 dens= 10.00 | mt=  2337 seen= 47.5% near= 37.1% | mv hit= 1.47 hatch= 1.03 ball= 0.49 | still=   296 near= 32.4% hit= 0.68 hatch= 0.00 ball= 0.00 deaths=0
+e -21..-33 all         cells=       0 en=     0 dens=  0.00 | mt= 16910 seen= 28.8% near= 21.8% | mv hit= 1.02 hatch= 1.19 ball= 0.51 | still=  2506 near= 19.1% hit= 0.28 hatch= 0.00 ball= 0.00 deaths=0
+e -21..-33 b50-149     cells=   45383 en=   188 dens=  4.14 | mt=  2739 seen= 22.2% near= 15.6% | mv hit= 0.92 hatch= 1.31 ball= 0.40 | still=   229 near= 13.1% hit= 0.44 hatch= 0.00 ball= 0.00 deaths=0
+e -21..-33 c150-299    cells=   42299 en=   206 dens=  4.87 | mt=  2518 seen= 26.7% near= 21.4% | mv hit= 1.12 hatch= 1.35 ball= 1.21 | still=   367 near= 30.2% hit= 0.27 hatch= 0.00 ball= 0.00 deaths=0
+e -21..-33 d300-599    cells=   69266 en=   355 dens=  5.13 | mt=  4047 seen= 28.5% near= 22.6% | mv hit= 0.95 hatch= 1.17 ball= 0.28 | still=   463 near= 22.7% hit= 0.43 hatch= 0.00 ball= 0.00 deaths=0
+e -21..-33 e600+       cells=   78924 en=   443 dens=  5.61 | mt=  5269 seen= 25.2% near= 17.7% | mv hit= 0.87 hatch= 1.14 ball= 0.44 | still=  1151 near= 11.8% hit= 0.09 hatch= 0.00 ball= 0.00 deaths=0
+f -34..-60 a<50        cells=   43481 en=   353 dens=  8.12 | mt=  2683 seen= 32.5% near= 26.9% | mv hit= 0.94 hatch= 1.35 ball= 0.21 | still=   247 near= 17.0% hit= 0.40 hatch= 0.00 ball= 0.00 deaths=0
+f -34..-60 all         cells=       0 en=     0 dens=  0.00 | mt= 32744 seen= 23.6% near= 18.5% | mv hit= 0.76 hatch= 1.33 ball= 0.56 | still=  5957 near= 27.6% hit= 0.12 hatch= 0.00 ball= 0.02 deaths=0
+f -34..-60 b50-149     cells=  115160 en=   396 dens=  3.44 | mt=  6176 seen= 20.0% near= 14.3% | mv hit= 0.80 hatch= 1.24 ball= 0.52 | still=   784 near= 12.1% hit= 0.13 hatch= 0.00 ball= 0.13 deaths=0
+f -34..-60 c150-299    cells=   97314 en=   360 dens=  3.70 | mt=  5330 seen= 20.5% near= 14.8% | mv hit= 1.02 hatch= 1.49 ball= 0.53 | still=   840 near= 12.7% hit= 0.60 hatch= 0.00 ball= 0.00 deaths=0
+f -34..-60 d300-599    cells=  177165 en=   834 dens=  4.71 | mt= 10103 seen= 28.1% near= 23.9% | mv hit= 0.56 hatch= 1.36 ball= 0.60 | still=  2442 near= 48.7% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+f -34..-60 e600+       cells=  146455 en=   528 dens=  3.61 | mt=  8452 seen= 20.1% near= 14.7% | mv hit= 0.71 hatch= 1.26 ball= 0.71 | still=  1644 near= 13.0% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+g -61..-100 a<50       cells=    9718 en=    44 dens=  4.53 | mt=   585 seen= 23.2% near= 20.0% | mv hit= 0.95 hatch= 3.05 ball= 0.19 | still=    60 near=  5.0% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+g -61..-100 all        cells=       0 en=     0 dens=  0.00 | mt= 28437 seen= 13.1% near=  9.0% | mv hit= 0.40 hatch= 1.57 ball= 0.54 | still=  3988 near= 11.3% hit= 0.10 hatch= 0.00 ball= 0.05 deaths=0
+g -61..-100 b50-149    cells=  110960 en=   523 dens=  4.71 | mt=  6484 seen= 20.3% near= 16.7% | mv hit= 0.59 hatch= 1.39 ball= 0.59 | still=  1095 near= 28.2% hit= 0.09 hatch= 0.00 ball= 0.09 deaths=0
+g -61..-100 c150-299   cells=  119805 en=   183 dens=  1.53 | mt=  6472 seen= 12.0% near=  6.4% | mv hit= 0.21 hatch= 1.64 ball= 0.40 | still=  1172 near=  2.6% hit= 0.00 hatch= 0.00 ball= 0.09 deaths=0
+g -61..-100 d300-599   cells=  142562 en=   270 dens=  1.89 | mt=  7310 seen= 11.0% near=  7.6% | mv hit= 0.42 hatch= 1.51 ball= 0.69 | still=   942 near=  6.7% hit= 0.21 hatch= 0.00 ball= 0.00 deaths=0
+g -61..-100 e600+      cells=  135493 en=   168 dens=  1.24 | mt=  7586 seen=  9.2% near=  5.3% | mv hit= 0.33 hatch= 1.59 ball= 0.48 | still=   719 near=  6.4% hit= 0.14 hatch= 0.00 ball= 0.00 deaths=0
+h deepmid a<50         cells=     604 en=     0 dens=  0.00 | mt=    52 seen=  0.0% near=  0.0% | mv hit= 0.00 hatch= 0.00 ball= 0.00 | still=     1 near=  0.0% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+h deepmid all          cells=       0 en=     0 dens=  0.00 | mt= 49293 seen=  7.2% near=  4.3% | mv hit= 0.14 hatch= 1.51 ball= 0.47 | still=  7171 near=  6.2% hit= 0.01 hatch= 0.00 ball= 0.01 deaths=0
+h deepmid b50-149      cells=   94288 en=   119 dens=  1.26 | mt=  4576 seen= 10.5% near=  5.9% | mv hit= 0.05 hatch= 1.88 ball= 0.75 | still=   596 near=  7.0% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+h deepmid c150-299     cells=  250184 en=   413 dens=  1.65 | mt= 12147 seen= 11.6% near=  6.8% | mv hit= 0.16 hatch= 1.58 ball= 0.47 | still=  2104 near=  6.5% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+h deepmid d300-599     cells=  364407 en=   247 dens=  0.68 | mt= 17835 seen=  4.7% near=  2.9% | mv hit= 0.05 hatch= 1.33 ball= 0.45 | still=  2191 near=  3.2% hit= 0.00 hatch= 0.00 ball= 0.05 deaths=0
+h deepmid e600+        cells=  298405 en=   237 dens=  0.79 | mt= 14683 seen=  5.6% near=  3.6% | mv hit= 0.27 hatch= 1.56 ball= 0.40 | still=  2279 near=  8.7% hit= 0.04 hatch= 0.00 ball= 0.00 deaths=0
+i ring2+inner all      cells=       0 en=     0 dens=  0.00 | mt= 20475 seen=  4.6% near=  2.0% | mv hit= 0.03 hatch= 2.05 ball= 0.68 | still=  2644 near=  1.9% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+i ring2+inner b50-149  cells=     722 en=     0 dens=  0.00 | mt=     2 seen=  0.0% near=  0.0% | mv hit= 0.00 hatch= 0.00 ball= 0.00 | still=     0 near=  0.0% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+i ring2+inner c150-299 cells=  111808 en=    32 dens=  0.29 | mt=  1835 seen=  4.7% near=  0.4% | mv hit= 0.06 hatch= 2.50 ball= 1.10 | still=   194 near=  0.5% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+i ring2+inner d300-599 cells=  272300 en=   198 dens=  0.73 | mt=  8402 seen=  5.1% near=  2.5% | mv hit= 0.06 hatch= 2.21 ball= 0.63 | still=  1295 near=  2.5% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+i ring2+inner e600+    cells=  325440 en=   151 dens=  0.46 | mt= 10236 seen=  4.1% near=  1.9% | mv hit= 0.00 hatch= 1.85 ball= 0.65 | still=  1155 near=  1.6% hit= 0.00 hatch= 0.00 ball= 0.00 deaths=0
+
+## C. stationary runs >= 20 turns: round mouse zone from to len nearTurns enemyHits trapHits ballHits died
+18513-cb8b3a d593da09 h deepmid 551 690 139 0 0 0 0 false
+18513-cb8b3a d593da09 h deepmid 691 731 40 0 0 0 0 false
+18513-cb8b3a d593da09 h deepmid 732 761 29 0 0 0 0 false
+18513-cb8b3a d593da09 h deepmid 803 899 96 0 0 0 0 false
+18515-c97240 69886ca3 h deepmid 116 297 181 0 0 0 0 false
+18515-c97240 82a55613 h deepmid 116 298 182 0 0 0 0 false
+18515-c97240 b49d22cb h deepmid 116 298 182 0 0 0 0 false
+18515-c97240 6a8a54cd h deepmid 116 298 182 0 0 0 0 false
+18515-c97240 cde8778a b ring1 857 877 20 21 0 0 0 false
+18516-6b9e20 f7272d81 g -61..-100 294 466 172 0 0 0 0 false
+18516-6b9e20 b9fc82cb e -21..-33 639 808 169 1 0 0 0 false
+18516-6b9e20 1c513b4c e -21..-33 639 808 169 1 0 0 0 false
+18516-6b9e20 ee5fb7bf e -21..-33 642 808 166 1 0 0 0 false
+18516-6b9e20 5656afce e -21..-33 639 809 170 1 0 0 0 false
+18516-6b9e20 b9917168 f -34..-60 639 809 170 1 0 0 0 false
+18518-b23bb3 7f9c2874 d -11..-20 405 429 24 3 0 0 0 false
+18518-b23bb3 c4d33299 d -11..-20 405 429 24 3 1 0 0 false
+18518-b23bb3 89592821 h deepmid 464 484 20 2 0 0 0 false
+18518-b23bb3 7c9ff8d0 h deepmid 464 484 20 2 0 0 0 false
+18521-02c86e ad89cc57 e -21..-33 187 207 20 21 0 0 0 false
+18522-7a4240 c0401b07 f -34..-60 359 620 261 252 0 0 0 false
+18522-7a4240 0c32af0e f -34..-60 357 621 264 255 0 0 0 false
+18522-7a4240 c2ee4950 f -34..-60 360 621 261 252 0 0 0 false
+18522-7a4240 2e128b37 f -34..-60 360 622 262 253 0 0 0 false
+18523-410818 8bf9b844 d -11..-20 437 457 20 0 0 0 0 false
+18523-410818 b08950c2 c -4..-10 437 457 20 0 0 0 0 false
+18525-68941e 6420b6f3 h deepmid 492 521 29 0 0 0 0 false
+18526-9fab89 6235d2d1 g -61..-100 204 226 22 0 0 0 0 false
+18526-9fab89 24e5c7df g -61..-100 204 226 22 0 0 0 0 false
+18526-9fab89 6235d2d1 g -61..-100 240 261 21 0 0 0 0 false
+18526-9fab89 24e5c7df g -61..-100 240 261 21 0 0 0 0 false
+18526-9fab89 6235d2d1 g -61..-100 265 300 35 0 0 0 0 false
+18526-9fab89 24e5c7df g -61..-100 265 300 35 0 0 1 0 false
+18526-9fab89 00ce8028 d -11..-20 382 406 24 9 0 0 0 false
+18526-9fab89 4c4d8ddf d -11..-20 385 407 22 6 0 0 0 false
+18526-9fab89 24e5c7df d -11..-20 385 407 22 6 0 0 0 false
+18526-9fab89 0c3ddbe7 b ring1 571 594 23 20 4 0 0 true
+18526-9fab89 24e5c7df b ring1 571 600 29 25 2 0 0 false
+18526-9fab89 fced3710 b ring1 571 602 31 26 0 0 0 false
+18529-a773f4 e41fd484 d -11..-20 402 422 20 1 0 0 0 false
+18530-9d16a8 4c24a371 h deepmid 406 427 21 0 0 0 0 false
+18531-a8b623 b5ffdac8 f -34..-60 372 434 62 1 0 0 0 false
+18531-a8b623 616d4383 f -34..-60 369 434 65 1 0 0 0 false
+18531-a8b623 d98f043e f -34..-60 372 436 64 1 0 0 0 false
+18531-a8b623 d98f043e f -34..-60 442 463 21 0 0 0 0 false
+18531-a8b623 b5ffdac8 f -34..-60 440 463 23 0 0 0 0 false
+18531-a8b623 616d4383 f -34..-60 440 463 23 0 0 0 0 false
+18534-7191d5 80da3f0a g -61..-100 243 276 33 0 0 0 0 false
+18535-fe9445 4782eb95 d -11..-20 404 453 49 0 0 0 0 false
+18535-fe9445 4782eb95 d -11..-20 459 500 41 0 0 0 0 false
+18535-fe9445 5a6fdb83 g -61..-100 578 631 53 0 0 0 0 false
+18535-fe9445 f4724ce1 g -61..-100 578 631 53 0 0 0 0 false
+18536-35ca1a 074083b1 f -34..-60 166 188 22 0 0 0 0 false
+18536-35ca1a ec289085 g -61..-100 168 188 20 0 0 0 0 false
+18536-35ca1a 074083b1 g -61..-100 201 274 73 0 0 0 0 false
+18537-1e418d a655ad57 f -34..-60 721 742 21 13 0 0 0 false
+18537-1e418d 90d09884 g -61..-100 801 847 46 0 0 0 0 false
+18538-1751b2 cb32dea8 g -61..-100 461 484 23 0 0 0 0 false
+18538-1751b2 158969ae g -61..-100 462 485 23 0 0 0 0 false
+18539-2d3c7e 12347801 h deepmid 279 304 25 2 0 0 0 false
+18541-ad903c f96d72fa i ring2+inner 687 716 29 0 0 0 0 false
+18541-ad903c c3a6fbf6 i ring2+inner 685 716 31 0 0 0 0 false
+18542-eb0a10 b885b277 i ring2+inner 752 773 21 2 0 0 0 false
+18544-2a75c8 750adab2 d -11..-20 359 385 26 3 0 0 0 false
+18544-2a75c8 9810dd9e d -11..-20 360 385 25 3 2 0 0 false
+18548-2b9508 217d373b g -61..-100 437 479 42 0 0 0 0 false
+18548-2b9508 a002f63b g -61..-100 439 479 40 0 0 0 0 false
+18548-2b9508 af584a6d g -61..-100 438 480 42 0 0 0 0 false
+18548-2b9508 217d373b d -11..-20 536 726 190 1 2 0 0 true
+18548-2b9508 c4b0755e d -11..-20 548 735 187 10 5 0 0 true
+18548-2b9508 0b8a735e d -11..-20 548 736 188 11 0 0 0 false
+18548-2b9508 cad9813e d -11..-20 548 738 190 13 0 0 0 false
+18548-2b9508 ae890d2f d -11..-20 548 741 193 16 4 0 0 true
+18549-111de0 832e8dd8 e -21..-33 339 361 22 10 2 0 0 true
+18549-111de0 f654f7db e -21..-33 337 364 27 14 1 0 0 false
+18549-111de0 154df8d9 e -21..-33 339 368 29 15 0 0 0 false
+18549-111de0 d2dcfa0c d -11..-20 551 770 219 4 1 0 0 false
+18549-111de0 d2dcfa0c d -11..-20 775 816 41 9 3 0 0 true
+18549-111de0 a903d30d d -11..-20 551 817 266 15 4 0 0 true
+18549-111de0 9fffc792 d -11..-20 551 819 268 16 0 0 0 false
+18549-111de0 832e8dd8 d -11..-20 551 819 268 16 0 0 0 false
+18549-111de0 12287bbd d -11..-20 551 826 275 22 0 0 0 false
+18550-af2473 d0f9c0c0 g -61..-100 172 192 20 0 0 0 0 false
+18550-af2473 d0f9c0c0 g -61..-100 196 235 39 2 0 0 0 false
+18550-af2473 bc3c8546 g -61..-100 194 235 41 2 0 0 0 false
+18550-af2473 bc3c8546 h deepmid 833 860 27 0 0 0 0 false
+18551-5ee779 641ed251 h deepmid 220 260 40 5 0 0 0 false
+18551-5ee779 6881443b h deepmid 222 260 38 5 0 0 0 false
+18551-5ee779 ee78027e h deepmid 224 261 37 4 0 0 0 false
+18551-5ee779 47d5f91d h deepmid 223 261 38 4 0 0 0 false
+18551-5ee779 ee78027e h deepmid 272 311 39 0 0 0 0 false
+18551-5ee779 47d5f91d h deepmid 272 311 39 0 0 0 0 false
+18551-5ee779 6881443b h deepmid 268 311 43 2 0 0 0 false
+18551-5ee779 641ed251 h deepmid 267 316 49 2 0 0 0 false
+18551-5ee779 641ed251 h deepmid 518 558 40 0 0 0 0 false
+18551-5ee779 ee78027e h deepmid 518 558 40 0 0 0 0 false
+18551-5ee779 47d5f91d h deepmid 518 558 40 0 0 0 0 false
+18552-0487ab 7ab2e79f f -34..-60 274 304 30 1 0 0 0 false
+18552-0487ab 5c567f05 f -34..-60 267 304 37 2 0 0 0 false
+18552-0487ab fe755663 f -34..-60 274 309 35 3 0 0 0 false
+18552-0487ab 10e8a125 f -34..-60 274 323 49 8 0 0 0 false
+18552-0487ab 5c567f05 f -34..-60 336 361 25 18 0 0 0 false
+18552-0487ab fe755663 f -34..-60 335 376 41 27 0 0 0 false
+18552-0487ab 7ab2e79f f -34..-60 691 898 207 7 0 0 0 false
+18552-0487ab 48b3921e f -34..-60 698 898 200 5 0 0 0 false
+18552-0487ab fe755663 f -34..-60 701 898 197 5 0 0 0 false
+18553-cf4bde bb0778c0 i ring2+inner 315 347 32 0 0 0 0 false
+18553-cf4bde eb114387 i ring2+inner 307 360 53 0 0 0 0 false
+18553-cf4bde eb114387 i ring2+inner 566 601 35 0 0 0 0 false
+18553-cf4bde 836eec1d i ring2+inner 816 867 51 0 0 0 0 false
+18554-06f96a dfd5278c e -21..-33 201 221 20 5 0 0 0 false
+18554-06f96a 1b4a7e24 h deepmid 691 783 92 20 2 0 0 true
+18554-06f96a dfd5278c h deepmid 691 785 94 25 0 0 0 false
+18554-06f96a d7d578b0 h deepmid 691 786 95 24 0 0 0 false
+18554-06f96a 47fc635d h deepmid 680 786 106 23 0 0 0 false
+18554-06f96a ace013ca h deepmid 691 786 95 25 0 0 0 false
+18554-06f96a 0f65c1e8 h deepmid 691 786 95 26 0 0 0 false
+18554-06f96a 8e88644d h deepmid 691 786 95 25 0 0 0 false
+18555-f8f418 bcfe9206 d -11..-20 122 187 65 8 0 0 0 false
+18555-f8f418 95d3f95d d -11..-20 122 187 65 9 0 0 0 false
+18555-f8f418 d0401f2c d -11..-20 122 187 65 8 0 0 0 false
+18555-f8f418 729b8e2b d -11..-20 122 187 65 8 0 0 0 false
+18555-f8f418 1edb5304 e -21..-33 118 192 74 11 0 0 0 false
+18555-f8f418 402d789e d -11..-20 119 199 80 12 0 0 0 false
+18555-f8f418 063727ff d -11..-20 121 206 85 14 0 0 0 false
+18555-f8f418 402d789e h deepmid 596 655 59 0 0 0 0 false
+18556-b24bc5 5c5607a5 g -61..-100 97 118 21 22 0 0 0 false
+18556-b24bc5 ed6dae8b g -61..-100 91 127 36 37 0 0 0 false
+18556-b24bc5 f61e6a08 g -61..-100 90 127 37 38 1 0 0 false
+18556-b24bc5 ddf89008 g -61..-100 99 127 28 29 0 0 0 false
+18556-b24bc5 a998545b g -61..-100 95 190 95 34 0 0 0 false
+18556-b24bc5 3740731b g -61..-100 119 190 71 10 0 0 0 false
+18556-b24bc5 5c5607a5 g -61..-100 128 190 62 1 0 0 0 false
+18556-b24bc5 ed6dae8b g -61..-100 129 191 62 0 0 0 0 false
+18556-b24bc5 f61e6a08 g -61..-100 128 191 63 1 0 0 0 false
+18556-b24bc5 ddf89008 g -61..-100 128 191 63 1 0 0 0 false
+18556-b24bc5 a998545b i ring2+inner 344 379 35 0 0 0 0 false
+18556-b24bc5 3740731b i ring2+inner 343 379 36 0 0 0 0 false
+18556-b24bc5 5c5607a5 i ring2+inner 343 379 36 0 0 0 0 false
+18558-993201 a46c517a f -34..-60 63 87 24 12 0 0 0 false
+18558-993201 ff2a3e2e f -34..-60 63 87 24 12 0 0 0 false
+18558-993201 a46c517a f -34..-60 88 116 28 3 0 0 0 false
+18558-993201 cf9b7391 f -34..-60 63 116 53 16 0 0 0 false
+18559-03e935 a5e415cb i ring2+inner 385 429 44 0 0 0 0 false
+18559-03e935 86f8b56b h deepmid 857 899 42 0 0 0 0 false
+18560-230905 99bf072f h deepmid 162 185 23 3 0 0 0 false
+18560-230905 e7b862ba h deepmid 162 185 23 3 0 0 0 false
+18560-230905 480073b3 h deepmid 162 185 23 3 0 0 0 false
+18560-230905 e7b862ba h deepmid 203 235 32 7 0 0 0 false
+18560-230905 e7b862ba h deepmid 404 435 31 0 0 0 0 false
+18560-230905 e7b862ba h deepmid 442 524 82 10 0 0 0 false
+18561-68a7eb e7f7600e i ring2+inner 249 899 650 7 0 0 0 false
+18564-53787c de8bbc93 h deepmid 390 428 38 0 0 0 0 false
+18564-53787c 74f91f94 h deepmid 390 428 38 0 0 0 0 false
+18564-53787c 74f91f94 h deepmid 444 468 24 0 0 0 0 false
+18566-e6c0d3 803b31fe f -34..-60 160 184 24 0 0 0 0 false
+18566-e6c0d3 e64b0c9c f -34..-60 160 184 24 1 0 0 0 false
+18566-e6c0d3 b7ae700a f -34..-60 152 184 32 2 0 0 0 false
+18566-e6c0d3 6b7edae0 f -34..-60 160 190 30 0 0 0 0 false
+18566-e6c0d3 e64b0c9c f -34..-60 191 212 21 8 4 0 0 true
+18566-e6c0d3 b7ae700a h deepmid 588 614 26 3 0 0 0 false
+18570-a50e09 836f6801 h deepmid 841 861 20 0 0 0 0 false
+18571-8719f4 093daeff b ring1 363 404 41 3 1 0 0 false
+18571-8719f4 04f296fc b ring1 363 404 41 3 0 0 0 false
+18571-8719f4 d12a857e g -61..-100 511 594 83 1 0 0 0 false
+18571-8719f4 17de8497 f -34..-60 511 594 83 0 0 0 0 false
+18571-8719f4 dede09a5 g -61..-100 511 594 83 1 0 0 0 false
+18571-8719f4 093daeff g -61..-100 511 594 83 0 0 0 0 false
+18571-8719f4 da8eb7a4 g -61..-100 511 594 83 1 0 0 0 false
+18571-8719f4 41803369 g -61..-100 511 594 83 1 0 0 0 false
+18571-8719f4 0ac2d825 g -61..-100 511 594 83 0 0 0 0 false
+18571-8719f4 093daeff f -34..-60 653 736 83 0 0 0 0 false
+## C summary: zone runs turns enemyHits trapHits ballHits died
+f -34..-60 [33 2766 4 0 0 1]
+d -11..-20 [28 3007 22 0 0 5]
+c -4..-10 [1 20 0 0 0 0]
+i ring2+inner [12 1053 0 0 0 0]
+h deepmid [45 2749 2 0 0 1]
+b ring1 [6 185 7 0 0 1]
+g -61..-100 [37 1912 1 1 0 0]
+e -21..-33 [10 866 3 0 0 1]

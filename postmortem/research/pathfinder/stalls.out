@@ -1,0 +1,83 @@
+in episodes: steps walked 231509, of them onto never-walked cells 44256 (19%), new floor cells seen 104196 (5.0 per squad-turn)
+episodes >= 60 turns with no new closest approach: 136, 20845 squad-turns, 65054 mouse-turns
+  follow          23989
+  exit            12940
+  wait            11576
+  teleport         4575
+  blocked          3933
+  waypoint         2451
+  cheese           1383
+  bag              1360
+  hold-jam         1358
+  heal              487
+  coin              432
+  cover             197
+  dash              115
+  squad              81
+  look               76
+  regroup            55
+  patrol             40
+  pursue              6
+whole corpus: steps 721828 fresh 191599 (27%)
+FROZEN 18561-68a7eb 249-899 (650 turns) mouse-turns 650 steps 0 best r=136 goals map[blocked:650]
+FROZEN 18549-111de0 547-829 (282 turns) mouse-turns 1372 steps 52 best r=377 goals map[blocked:92 dash:6 exit:5 follow:14 wait:1255]
+FROZEN 18548-2b9508 531-752 (221 turns) mouse-turns 1049 steps 94 best r=371 goals map[blocked:72 cover:2 dash:4 exit:11 follow:19 wait:940 waypoint:1]
+FROZEN 18515-c97240 103-307 (204 turns) mouse-turns 812 steps 316 best r=285 goals map[bag:2 blocked:5 cheese:2 exit:196 follow:603 heal:1 hold-jam:3]
+FROZEN 18552-0487ab 698-898 (200 turns) mouse-turns 600 steps 4 best r=344 goals map[blocked:200 follow:2 wait:398]
+FROZEN 18516-6b9e20 639-830 (191 turns) mouse-turns 937 steps 316 best r=359 goals map[blocked:11 exit:9 follow:204 hold-jam:498 patrol:16 regroup:27 wait:172]
+FROZEN 18554-06f96a 685-788 (103 turns) mouse-turns 710 steps 170 best r=272 goals map[exit:8 follow:26 hold-jam:4 wait:672]
+FROZEN 18556-b24bc5 93-191 (98 turns) mouse-turns 576 steps 62 best r=312 goals map[bag:1 blocked:316 dash:1 exit:6 follow:9 heal:1 hold-jam:9 wait:233]
+FROZEN 18555-f8f418 118-207 (89 turns) mouse-turns 616 steps 112 best r=371 goals map[blocked:16 cover:1 dash:3 exit:1 follow:33 hold-jam:6 wait:552 waypoint:4]
+FROZEN 18552-0487ab 250-325 (75 turns) mouse-turns 314 steps 144 best r=348 goals map[bag:7 blocked:92 cover:1 dash:3 exit:7 follow:25 wait:177 waypoint:2]
+frozen episodes (<1 step per mouse-turn): 10, 2113 squad-turns, 7636 mouse-turns
+longest 25:
+    steps 7805 fresh 1710 (22%) seen 3581
+  18524-5ae1a4 turns 176-899 (723) best r=204 mouse-turns 1464: follow=649 exit=417 waypoint=216 bag=67 cheese=32
+    steps 0 fresh 0 (0%) seen 0
+  18561-68a7eb turns 249-899 (650) best r=136 mouse-turns 650: blocked=650
+    steps 8754 fresh 1047 (12%) seen 2370
+  18543-02caaf turns 317-899 (582) best r=211 mouse-turns 1746: follow=912 exit=404 wait=139 teleport=98 bag=58
+    steps 8213 fresh 913 (11%) seen 2039
+  18545-dea1d8 turns 431-899 (468) best r=203 mouse-turns 1790: follow=864 exit=264 teleport=202 wait=200 bag=64
+    steps 1965 fresh 298 (15%) seen 473
+  18522-7a4240 turns 322-742 (420) best r=308 mouse-turns 1463: hold-jam=747 exit=399 follow=287 blocked=12 bag=8
+    steps 6061 fresh 418 (7%) seen 994
+  18551-5ee779 turns 368-771 (403) best r=203 mouse-turns 1608: follow=767 wait=310 exit=256 teleport=162 bag=46
+    steps 2998 fresh 436 (15%) seen 827
+  18537-1e418d turns 241-607 (366) best r=313 mouse-turns 882: follow=304 exit=241 wait=126 cheese=74 teleport=55
+    steps 3565 fresh 560 (16%) seen 1183
+  18556-b24bc5 turns 478-809 (331) best r=42 mouse-turns 871: follow=297 teleport=175 exit=140 wait=116 waypoint=42
+    steps 3540 fresh 582 (16%) seen 1219
+  18542-eb0a10 turns 349-669 (320) best r=101 mouse-turns 895: teleport=250 follow=221 exit=178 wait=90 blocked=63
+    steps 2280 fresh 335 (15%) seen 667
+  18536-35ca1a turns 306-618 (312) best r=223 mouse-turns 644: follow=152 teleport=120 exit=85 waypoint=80 wait=79
+    steps 6182 fresh 1172 (19%) seen 2542
+  18532-230dd9 turns 316-624 (308) best r=31 mouse-turns 1228: follow=455 exit=362 waypoint=157 cheese=86 wait=81
+    steps 2807 fresh 633 (23%) seen 1674
+  18539-2d3c7e turns 383-687 (304) best r=203 mouse-turns 606: exit=233 follow=200 teleport=61 wait=43 cheese=25
+    steps 52 fresh 25 (48%) seen 103
+  18549-111de0 turns 547-829 (282) best r=377 mouse-turns 1372: wait=1255 blocked=92 follow=14 dash=6 exit=5
+    steps 3058 fresh 414 (14%) seen 816
+  18531-a8b623 turns 297-578 (281) best r=203 mouse-turns 1079: wait=384 follow=374 exit=226 coin=63 blocked=18
+    steps 3635 fresh 1009 (28%) seen 2286
+  18540-3271a9 turns 198-474 (276) best r=203 mouse-turns 825: follow=379 exit=206 wait=55 cheese=45 teleport=43
+    steps 6546 fresh 1181 (18%) seen 3133
+  18560-230905 turns 375-646 (271) best r=72 mouse-turns 1444: teleport=408 follow=401 blocked=210 exit=193 cheese=117
+    steps 4121 fresh 277 (7%) seen 619
+  18532-230dd9 turns 635-899 (264) best r=5 mouse-turns 799: follow=384 exit=115 cheese=84 blocked=64 waypoint=62
+    steps 4225 fresh 489 (12%) seen 789
+  18533-2aa0f1 turns 358-620 (262) best r=251 mouse-turns 1045: follow=559 exit=220 wait=181 bag=24 blocked=20
+    steps 3068 fresh 426 (14%) seen 742
+  18546-b6c7c6 turns 639-899 (260) best r=26 mouse-turns 600: follow=256 exit=215 wait=48 teleport=46 bag=15
+    steps 2527 fresh 598 (24%) seen 1218
+  18534-7191d5 turns 641-898 (257) best r=13 mouse-turns 514: follow=175 waypoint=166 exit=69 teleport=41 bag=20
+    steps 1453 fresh 458 (32%) seen 953
+  18525-68941e turns 644-899 (255) best r=137 mouse-turns 255: exit=161 waypoint=55 bag=22 heal=8 cheese=7
+    steps 3184 fresh 515 (16%) seen 508
+  18523-410818 turns 218-462 (244) best r=271 mouse-turns 734: follow=423 waypoint=110 exit=93 wait=66 blocked=14
+    steps 94 fresh 14 (15%) seen 14
+  18548-2b9508 turns 531-752 (221) best r=371 mouse-turns 1049: wait=940 blocked=72 follow=19 exit=11 dash=4
+    steps 1164 fresh 507 (44%) seen 1207
+  18538-1751b2 turns 684-899 (215) best r=3 mouse-turns 215: exit=158 teleport=20 cheese=13 heal=8 waypoint=5
+    steps 2841 fresh 339 (12%) seen 1156
+  18549-111de0 turns 43-251 (208) best r=343 mouse-turns 851: follow=439 exit=185 wait=158 teleport=22 cheese=13

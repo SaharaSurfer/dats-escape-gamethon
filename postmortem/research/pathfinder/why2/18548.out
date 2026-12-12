@@ -1,0 +1,46 @@
+commands identical to recorded: 1565/2317
+plan ms p50 254 p95 824 max 1459; >1s 20
+ALL MICE
+  noPath:follow                                turns    985  unused steps    4969
+  shortPath:follow                             turns    629  unused steps    1793
+  noPath:exit/sweepCut                         turns    131  unused steps     661
+  regroupSlow                                  turns     43  unused steps     163
+  shortPath:exit/D29-stopBeforeProbableWall    turns     30  unused steps     140
+  noPath:exit/D29-stopBeforeProbableWall       turns     16  unused steps     112
+  shortPath:exit/sweepCut                      turns     21  unused steps      72
+  noTrace(teleport-wait/jam-hold)              turns      9  unused steps      47
+  trimmed:end                                  turns     22  unused steps      42
+  shortPath:teleport                           turns     12  unused steps      41
+  cover(step off sweep/trap)                   turns      9  unused steps      40
+  shortPath:bag                                turns      8  unused steps      27
+  regroupWait                                  turns      4  unused steps      26
+  shortPath:coin                               turns      7  unused steps      25
+  shortPath:cheese                             turns      7  unused steps      23
+  noPath:exit                                  turns      4  unused steps      20
+  trimmedToZero:end                            turns      3  unused steps      15
+  shortPath:exit/ok                            turns     10  unused steps      14
+  trimmed:next                                 turns      6  unused steps      12
+  trimmedToZero:next                           turns      2  unused steps      10
+  noPath:exit/noFrontier-descend               turns      2  unused steps      10
+  trimmed:end+next                             turns      1  unused steps       3
+  dash                                         turns      7  unused steps       0
+  full                                         turns   1492  unused steps       0
+  heal                                         turns     13  unused steps       0
+LEADERS
+  noPath:exit/sweepCut                         turns    131  unused steps     661
+  regroupSlow                                  turns     43  unused steps     163
+  shortPath:exit/D29-stopBeforeProbableWall    turns     30  unused steps     140
+  noPath:exit/D29-stopBeforeProbableWall       turns     16  unused steps     112
+  shortPath:exit/sweepCut                      turns     21  unused steps      72
+  shortPath:teleport                           turns     11  unused steps      38
+  regroupWait                                  turns      4  unused steps      26
+  cover(step off sweep/trap)                   turns      5  unused steps      24
+  shortPath:bag                                turns      6  unused steps      19
+  shortPath:cheese                             turns      4  unused steps      16
+  shortPath:exit/ok                            turns     10  unused steps      14
+  shortPath:coin                               turns      3  unused steps      12
+  noPath:exit/noFrontier-descend               turns      2  unused steps      10
+  trimmed:next                                 turns      4  unused steps       8
+  trimmedToZero:end                            turns      1  unused steps       5
+  trimmed:end                                  turns      3  unused steps       4
+  full                                         turns    585  unused steps       0

@@ -1,0 +1,24 @@
+## pillar cell floor rate by its horizontal-passage neighbour (h) and vertical-passage neighbour (v)
+h v	floor	n	rate
+FF	19032	56287	0.338
+FW	41	29286	0.001
+WF	46	29670	0.002
+WW	9	7986	0.001
+
+## passage cell floor rate by the label of its partner cell along the joining axis (same block)
+partner=F	187647	203117	0.924
+partner=W	15442	50483	0.306
+
+## fully observed interior pillar blocks: 2x2 pattern (top row / bottom row)
+FW/FW	999
+WW/WF	1254
+FF/FF	550
+WW/FW	1278
+FF/FW	4
+WW/FF	957
+WF/WF	1024
+WF/WW	1280
+FW/WW	1279
+FF/WW	977
+WW/WW	6699
+FW/FF	3

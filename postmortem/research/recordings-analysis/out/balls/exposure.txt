@@ -1,0 +1,22 @@
+  entry; ball listed at N-1; hit=false                         3636
+  entry; ball listed at N-1; hit=true                          58
+  entry; ball never seen on lane before; hit=false             156
+  entry; ball never seen on lane before; hit=true              78
+  entry; ball seen earlier, not at N-1; hit=false              1786
+  entry; ball seen earlier, not at N-1; hit=true               75
+  first entry of the squad into a lane                         559
+  hit log, no intersection with an exact lane (other ball)     546
+  intersection & hit log                                       227
+  intersection, NO hit log                                     637
+  lane entries (step from off-lane onto lane cell)             5789
+exact lanes 597: probability an interior lane cell is in the 7-cell sweep on a random turn: mean 0.49, min 0.10, max 0.79
+period (turns) histogram: map[3:186 4:3 5:3 6:18 7:44 8:14 9:3 10:32 11:20 13:103 14:36 16:4 17:77 19:4 20:1 22:4 23:2 24:3 25:19 26:4 29:9 34:3 37:3 38:1 40:1]
+ball listed when an own mouse is on / beside its exact lane (mouse-frames, listed):
+  adjacent parallel row, facing away                   5299   2511 (47%)
+  adjacent parallel row, facing toward ball            4368   4102 (94%)
+  adjacent parallel row, perpendicular                 5141   3875 (75%)
+  adjacent parallel row, same coord                     807    807 (100%)
+  on lane, facing away                                  747    299 (40%)
+  on lane, facing toward ball                           805    785 (98%)
+  on lane, perpendicular                               1154   1137 (99%)
+  on lane, same coord                                    17     17 (100%)

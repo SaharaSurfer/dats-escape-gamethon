@@ -1,0 +1,124 @@
+rounds without team logs (excluded): [18510-1e793d 18511-3736ab]
+ball hit log lines: 773  map[cap:60 death:273 hp:440]; without frame N-1: 0
+lane identification:
+  no ball ever seen on either line through hit cell                      105
+  only lane through hit cell (ends unknown or sweep miss)                47
+  only lane, oracle sweep MISSES hit cell                                11
+  oracle sweep covers hit cell                                           610
+turns since the lane's last sighting (at N-1):
+  0 (visible N-1)                                                        175
+  1-3                                                                    15
+  11-50                                                                  77
+  4-10                                                                   68
+  >50                                                                    32
+  never before                                                           406
+tags:
+  a first time any own mouse on hit cell                                 649
+  a hit cell seen floor by N-1                                           674
+  a hit cell unseen at N-1                                               99
+  b (unidentified) some ball seen on row/col of hit cell before          13
+  b lane unidentified                                                    105
+  b lane: no sighting before N-1                                         301
+  b lane: seen before                                                    367
+  c ball visible in frame N (result)                                     367
+  c ball visible in frame N-1                                            175
+  c oracle ball cell visible in N-1                                      170
+  d moved                                                                703
+  d stationary: no path sent                                             44
+  d stationary: path sent, 0 steps                                       12
+  d stationary: path sent, no move result (dropped/late?)                14
+  e start cell on this turn's sweep                                      98
+  e start on sweep; exactly predictable at N-2 (D28 rule)                71
+  e started the turn on the lane                                         114
+  f extra mouse in multi hit                                             120
+  f multi-mouse hit                                                      208
+  g hit cell = end cell of move                                          388
+  g hit cell = intermediate cell                                         325
+  g hit cell = start cell                                                60
+  h lane seen, no oracle                                                 28
+  h oracle lane unavailable (multi-ball or inconsistent)                 47
+  h seen; an end unknown at N-1                                          84
+  h seen; an end unknown at N-1; >=2 sightings                           43
+  h seen; exact prediction possible at N-1 (an end only from a known wall) 181
+  h seen; exact prediction possible at N-1 (both ends seen reflecting)   74
+  i entered lane this turn; entry cell NOT swept                         64
+  i entered lane this turn; entry cell itself swept                      445
+  t teleported this turn                                                 38
+  z oracle sweep intersects entered cells (hit rule)                     610
+  z oracle sweep misses entered cells                                    11
+
+== category cross-tab ==
+| category | hits | hp | cap | death | stationary | extra mouse in multi-hit | entered lane, entry cell not swept | entered lane, entry swept | hit cell unseen at N-1 | start on sweep | start on sweep & predictable at N-2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S1 seen earlier; exactly predictable at N-1 | 95 | 61 | 5 | 29 | 5 | 10 | 16 | 70 | 2 | 8 | 8 |
+| S2 seen earlier; an end unknown; >=2 sightings | 28 | 20 | 2 | 6 | 0 | 3 | 5 | 23 | 1 | 0 | 0 |
+| S3 seen earlier; an end unknown, 1 sighting / no oracle | 46 | 23 | 4 | 19 | 1 | 2 | 2 | 23 | 5 | 2 | 0 |
+| T  teleport landed mouse on the sweep | 38 | 20 | 6 | 12 | 10 | 0 | 0 | 30 | 10 | 0 | 0 |
+| U1 never seen before; lane seen later | 294 | 200 | 34 | 60 | 9 | 37 | 29 | 228 | 51 | 17 | 0 |
+| U2 never seen on either line through hit cell | 101 | 32 | 5 | 64 | 5 | 5 | 0 | 0 | 30 | 0 | 0 |
+| V1 ball visible at N-1; mouse stationary | 40 | 17 | 1 | 22 | 40 | 9 | 0 | 0 | 0 | 39 | 34 |
+| V2 ball visible at N-1; mouse moved along/off the lane into the sweep | 44 | 16 | 1 | 27 | 0 | 17 | 0 | 0 | 0 | 32 | 29 |
+| V3 ball visible at N-1; mouse stepped onto the lane into the sweep | 87 | 51 | 2 | 34 | 0 | 37 | 12 | 71 | 0 | 0 | 0 |
+| total | 773 | 440 | 60 | 273 | 70 | 120 | 64 | 445 | 99 | 98 | 71 |
+
+== per round: all deaths T V1 V2 V3 S1 S2 S3 U1 U2 ==
+18512-a857d0	10	3	0	0	0	1	0	0	2	6	1
+18513-cb8b3a	11	5	1	0	1	0	0	0	1	5	3
+18514-4d0d4b	1	0	0	1	0	0	0	0	0	0	0
+18515-c97240	5	2	0	2	0	1	0	0	0	2	0
+18516-6b9e20	4	2	1	0	0	0	0	0	0	3	0
+18517-ed7bbc	10	4	1	2	0	0	1	0	0	5	1
+18518-b23bb3	10	3	0	2	0	2	1	0	2	2	1
+18519-9cf716	19	8	0	1	0	3	7	1	0	5	2
+18520-f50846	1	0	0	1	0	0	0	0	0	0	0
+18520-fa89b5	40	22	0	2	15	16	3	0	0	2	2
+18521-02c86e	97	57	0	8	27	45	4	0	0	9	4
+18522-7a4240	12	5	0	3	0	0	4	0	0	4	1
+18523-410818	10	5	0	4	0	0	1	0	2	0	3
+18524-5ae1a4	15	3	1	0	0	4	7	0	0	3	0
+18525-68941e	9	1	1	0	0	0	6	0	0	2	0
+18526-9fab89	6	1	0	1	0	0	1	0	0	3	1
+18527-d7235c	15	5	0	0	0	0	1	0	1	10	3
+18528-fa04ec	15	6	0	0	0	0	7	0	0	7	1
+18529-a773f4	18	5	1	2	0	0	2	2	2	7	2
+18530-9d16a8	9	3	0	0	0	0	3	0	2	4	0
+18531-a8b623	7	2	1	0	0	0	2	0	0	3	1
+18532-230dd9	30	2	0	0	0	0	22	2	1	3	2
+18533-2aa0f1	18	7	0	0	0	0	12	3	0	3	0
+18534-7191d5	7	1	0	0	0	0	0	1	1	5	0
+18535-fe9445	8	1	0	0	0	2	1	2	0	2	1
+18536-35ca1a	9	4	0	0	0	0	1	0	3	3	2
+18537-1e418d	13	3	1	0	0	1	2	1	0	4	4
+18538-1751b2	8	0	0	0	0	0	0	1	3	4	0
+18539-2d3c7e	5	0	1	0	0	0	0	1	1	2	0
+18540-3271a9	10	1	0	0	0	0	0	2	1	5	2
+18541-ad903c	6	0	0	0	0	0	0	1	1	2	2
+18542-eb0a10	8	1	0	0	0	0	0	0	0	6	2
+18543-02caaf	7	1	1	0	0	0	0	0	1	3	2
+18544-2a75c8	12	3	1	0	0	0	0	0	0	8	3
+18545-dea1d8	16	4	0	0	0	3	2	0	2	9	0
+18546-b6c7c6	2	0	0	0	0	0	0	0	0	2	0
+18547-8cac0d	9	2	0	0	0	0	0	0	1	8	0
+18548-2b9508	6	2	1	0	0	0	0	1	1	3	0
+18549-111de0	5	1	1	1	0	0	1	0	1	1	0
+18550-af2473	15	8	0	3	0	0	0	4	1	7	0
+18551-5ee779	2	0	1	0	0	0	0	0	0	1	0
+18552-0487ab	5	3	0	2	0	0	0	1	0	0	2
+18553-cf4bde	15	5	0	0	0	0	0	2	1	10	2
+18554-06f96a	9	4	3	0	0	0	0	0	0	5	1
+18555-f8f418	2	0	0	1	0	0	0	0	0	1	0
+18556-b24bc5	4	2	3	0	0	0	0	0	0	1	0
+18557-a11840	9	4	0	0	0	0	0	0	0	7	2
+18558-993201	14	4	2	1	0	0	0	0	0	8	3
+18559-03e935	13	0	4	0	0	0	0	0	0	9	0
+18560-230905	13	3	1	0	0	0	1	0	1	6	4
+18561-68a7eb	8	1	0	0	0	4	0	0	0	3	1
+18562-d36d9e	12	2	0	1	0	0	0	0	0	11	0
+18563-faebf2	22	8	0	0	0	0	2	1	3	12	4
+18564-53787c	13	4	2	0	0	0	0	0	0	7	4
+18565-70a8a5	17	7	3	0	0	0	0	1	0	13	0
+18566-e6c0d3	11	6	0	1	0	0	0	0	1	5	4
+18567-0f6e1e	20	9	1	0	0	0	0	1	1	6	11
+18569-25af83	12	5	1	0	0	0	0	0	4	6	1
+18570-a50e09	29	11	1	1	1	5	1	0	4	15	1
+18571-8719f4	25	12	3	0	0	0	0	0	1	6	15

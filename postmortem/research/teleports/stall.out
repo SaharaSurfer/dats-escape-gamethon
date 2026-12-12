@@ -1,0 +1,6 @@
+band	stallsBroken	medianLen	brokenWithThrowInLast30	stallsNeverBroken(medianLen)
+1 r>300	379	112	83 (22%)	68 (151)
+2 205-300	137	134	53 (39%)	104 (265)
+3 100-205	79	120	39 (49%)	74 (199)
+4 30-100	19	106	16 (84%)	19 (321)
+5 <=30	8	58	6 (75%)	13 (186)

@@ -1,0 +1,10 @@
+bags=451 meanCoins=2.44 meanCheese=0.10 P(cap)=0.009 P(armor)=0.370 P(boots)=0.448 P(belt)=0.430 P(coins>0)=0.794 P(anyGear)=0.721
+coins=0 93
+coins=1 123
+coins=2 77
+coins=3 30
+coins=4 26
+coins=5 37
+coins=6 11
+coins=7 54
+pickups=605 meanCoins=1.63 meanCheese=0.13 meanGear=0.72 P(coins>0)=0.698 P(gear)=0.559

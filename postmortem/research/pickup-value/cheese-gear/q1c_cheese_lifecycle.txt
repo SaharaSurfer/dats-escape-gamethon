@@ -1,0 +1,118 @@
+lives=1438
+cheese units picked (state delta): 1713; eaten 1452; delay pickup->eat turns: median 21 q25 1 q75 76 mean 54.8 (n=1452)
+delay distribution: <=5:558 6-20:165 21-50:245 51-100:217 >100:267
+fate of each picked cheese unit:
+  eaten	1452
+  end_ball	55
+  end_evac	41
+  end_hatch	6
+  end_hit	1
+  end_recall	32
+  end_roundend	126
+fate by slot (slot = number held after pickup):
+  slot1_eaten	993
+  slot1_end_ball	17
+  slot1_end_evac	3
+  slot1_end_hatch	3
+  slot1_end_recall	20
+  slot1_end_roundend	35
+  slot2_eaten	229
+  slot2_end_ball	13
+  slot2_end_evac	4
+  slot2_end_hatch	2
+  slot2_end_hit	1
+  slot2_end_recall	9
+  slot2_end_roundend	20
+  slot3_eaten	104
+  slot3_end_ball	8
+  slot3_end_evac	12
+  slot3_end_hatch	1
+  slot3_end_recall	2
+  slot3_end_roundend	23
+  slot4_eaten	125
+  slot4_end_ball	17
+  slot4_end_evac	22
+  slot4_end_recall	1
+  slot4_end_roundend	47
+  slot5_eaten	1
+  slot5_end_roundend	1
+lives that died with cheese in pocket: 36 (units 62)
+HP before eating (frame before):
+  hp=5	1
+  hp=10	1
+  hp=20	31
+  hp=25	286
+  hp=30	9
+  hp=40	11
+  hp=50	898
+  hp=55	2
+  hp=70	41
+  hp=75	144
+  hp=80	22
+  hp=90	6
+eats=1452; eats at HP>50 (overheal): 215
+eats per life:
+  ate=0	1004
+  ate=1	183
+  ate=2	89
+  ate=3	43
+  ate=4	25
+  ate=5	18
+  ate=6	13
+  ate=7	16
+  ate=8	8
+  ate=9	7
+  ate=10	2
+  ate=11	8
+  ate=12	4
+  ate=13	2
+  ate=14	4
+  ate=15	3
+  ate=16	2
+  ate=18	2
+  ate=19	2
+  ate=20	1
+  ate=22	1
+  ate=24	1
+picks per life:
+  picks=0	975
+  picks=1	184
+  picks=2	86
+  picks=3	53
+  picks=4	25
+  picks=5	23
+  picks=6	15
+  picks=7	12
+  picks=8	10
+  picks=9	10
+  picks=10	8
+  picks=11	8
+  picks=12	5
+  picks=13	3
+  picks=14	3
+  picks=15	6
+  picks=16	1
+  picks=18	4
+  picks=19	1
+  picks=20	3
+  picks=22	1
+  picks=25	1
+  picks=26	1
+max cheese held per life:
+  maxHeld=0	975
+  maxHeld=1	308
+  maxHeld=2	75
+  maxHeld=3	12
+  maxHeld=4	68
+lives reaching iring/inner: 109; cheese in pocket at first iring frame:
+  cheese=0	63
+  cheese=1	22
+  cheese=2	13
+  cheese=3	4
+  cheese=4	7
+evacuees' cheese at first iring frame: [2 2 2 1 2 1 3 4 1 1 0 4 2 2]
+pickups by band / eats by band:
+  O	pick=497	eat=401
+  M	pick=416	eat=337
+  I	pick=419	eat=355
+  C	pick=381	eat=359
