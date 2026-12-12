@@ -63,12 +63,13 @@ type Control struct {
 	Waypoint  *Waypoint  `json:"waypoint,omitempty"`
 }
 
-// Waypoint sends the squad of the named round to a cell, over the preset
-// in play. The order ends when one mouse stands on the cell with the others
-// within 6 cells of it (or 10 turns after the first stood there), when no
-// mouse is left on the map, or when the bot knows no way there; a new one
-// replaces it. The
-// bot shows the standing order as `waypoint` in each turn's debug output.
+// Waypoint sends the squad to a cell in the named round, overriding its preset.
+// On a known teleport, each squad steps on the entrance. The order stands
+// across respawns until the human gives it again or the round ends.
+// On a plain cell the order ends when one mouse stands there with the others
+// within 6 cells, 10 turns after the first arrives, when no mice remain,
+// or when the bot knows no way there. A new waypoint replaces the old one.
+// The bot shows the standing order as `waypoint` in its debug output.
 type Waypoint struct {
 	Round    string `json:"round"`
 	Position [2]int `json:"position"`

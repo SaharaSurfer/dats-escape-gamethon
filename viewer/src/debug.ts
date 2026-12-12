@@ -41,6 +41,12 @@ export function waypointResult(debug: unknown): string {
   if (!result) return "";
   const [, x, y, reason] = result;
   const point = `(${x}, ${y})`;
+  if (reason.startsWith("served:")) {
+    const status = reason.includes("the squad did not close up")
+      ? `Время сбора у телепорта ${point} истекло.`
+      : `Отряд прошёл через телепорт ${point}.`;
+    return `${status} Приказ действует для следующих отрядов.`;
+  }
   if (reason === "reached") return `Отряд у точки ${point}. Приказ выполнен.`;
   if (reason.startsWith("reached:"))
     return `Мышь дошла до ${point}. Время сбора истекло.`;

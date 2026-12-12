@@ -374,3 +374,56 @@ func TestRearmedHatchUnderWalkingMouse(t *testing.T) {
 		t.Fatalf("hatch before %+v, after %+v", before.Traps[cell], trap)
 	}
 }
+
+func TestWaitingTeleport(t *testing.T) {
+	// Round 18547: frame 650 shows a mouse on [423,395] after it waited
+	// at the known entrance [427,403] with no move result.
+	for _, tc := range []struct {
+		name    string
+		frame   int
+		mouseID string
+		pos     string
+		walk    bool
+		result  string
+		fired   int
+	}{
+		{"waiting", 650, "a", "[423,395]", false, "", 649},
+		{"stayed", 650, "a", "[427,403]", false, "", 644},
+		{"other mouse", 650, "b", "[423,395]", false, "", 644},
+		{"gap", 652, "a", "[423,395]", false, "", 644},
+		{"out of range", 650, "a", "[400,390]", false, "", 644},
+		{"sent walk", 650, "a", "[426,403]", true, "", 644},
+		{"executed walk", 650, "a", "[426,403]", false,
+			`{"mouseId":"a","action":"move","steps":1}`, 644},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := NewWorld()
+			for _, raw := range []string{
+				`{"roundId":"r","turnNo":645,"trapEvents":[
+				{"type":"teleport","position":[427,403]}]}`,
+				`{"roundId":"r","turnNo":649,"mice":[
+				{"id":"a","position":[427,403]}]}`,
+			} {
+				if err := w.Update([]byte(raw)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.walk {
+				w.RecordMoves(game.Moves{RoundId: "r", TurnNo: 649,
+					Mice: []game.CommandMouse{{Id: "a", Path: [][]int{{426, 403}}}}})
+			}
+			before := *w
+			raw := fmt.Sprintf(`{"roundId":"r","turnNo":%d,
+				"mice":[{"id":"%s","position":%s}],"moves":[%s]}`,
+				tc.frame, tc.mouseID, tc.pos, tc.result)
+			if err := w.Update([]byte(raw)); err != nil {
+				t.Fatal(err)
+			}
+			at := Cell{427, 403}
+			if w.Traps[at].FiredTurn != tc.fired ||
+				before.Traps[at].FiredTurn != 644 {
+				t.Fatal(w.Traps[at], before.Traps[at])
+			}
+		})
+	}
+}

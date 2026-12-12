@@ -115,6 +115,33 @@ func (w *World) RecordMoves(cmd game.Moves) {
 	}
 }
 
+// Round 18547: a mouse waiting on a teleport can be thrown with no move
+// result. Check the same mouse on consecutive frames at an armed entrance.
+func (w *World) waitingMouseThrown(mouse game.DtoMouse) bool {
+	for _, r := range w.State.Moves {
+		if r.MouseId == mouse.Id && (r.Action == "move" || r.Action == "dash" ||
+			r.Steps > 0 || r.Reason == "teleport") {
+			return false
+		}
+	}
+	if w.command.TurnNo+1 == w.State.TurnNo {
+		for _, cmd := range w.command.Mice {
+			if cmd.Id == mouse.Id && (len(cmd.Path) > 0 || cmd.Target != "") {
+				return false
+			}
+		}
+	}
+	for _, now := range w.State.Mice {
+		if now.Id == mouse.Id {
+			dx := now.Position[0] - mouse.Position[0]
+			dy := now.Position[1] - mouse.Position[1]
+			distance := max(dx, -dx, dy, -dy)
+			return distance > 0 && distance <= 10
+		}
+	}
+	return false
+}
+
 func (w *World) observeTraps(prev *World) error {
 	found := make(map[Cell]StationaryTrap)
 	// Round 18542, decision 22: a hatch under the mouse fires before
@@ -124,7 +151,11 @@ func (w *World) observeTraps(prev *World) error {
 		for _, mouse := range prev.State.Mice {
 			p := Cell(mouse.Position)
 			trap := w.Traps[p]
-			if trap.Type == "hatch" && trap.Active(prev.State.TurnNo) {
+			if !trap.Active(prev.State.TurnNo) {
+				continue
+			}
+			if trap.Type == "hatch" ||
+				(trap.Type == "teleport" && w.waitingMouseThrown(mouse)) {
 				trap.FiredTurn = prev.State.TurnNo
 				found[p] = trap
 			}
