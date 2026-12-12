@@ -42,8 +42,8 @@ const throwA = `{"mouseId":"a","action":"move","requested":1,"steps":1,
 
 func TestOrderThroughATeleport(t *testing.T) {
 	// Our human orders the squad onto the teleport that threw a. a holds
-	// where it landed; b steps on the teleport, armed as it is, and the
-	// order ends once it has thrown b too.
+	// where it landed; b steps on the teleport, armed as it is. Once it has
+	// thrown b too the order stands for the next squad.
 	w, step := teleportWorld(t, "r90")
 	step(1, "[302,300]", "[298,300]", "", nil)
 	w.RecordMoves(game.Moves{RoundId: "r90", TurnNo: 1,
@@ -65,9 +65,35 @@ func TestOrderThroughATeleport(t *testing.T) {
 	_, debug = step(11, "[306,300]", "[304,303]",
 		`{"mouseId":"b","action":"move","requested":3,"steps":3,
 			"reason":"teleport","alive":true,"position":[304,303]}`, nil)
-	if !strings.Contains(debug.Note,
-		"waypoint [303,300] reached: the teleport threw every mouse") {
-		t.Fatalf("note %q: want the order reached", debug.Note)
+	served := "waypoint [303,300] served: the teleport threw every " +
+		"mouse; the order stands"
+	if !strings.Contains(debug.Note, served) {
+		t.Fatalf("note %q: want the order served and standing", debug.Note)
+	}
+	// The squad it served plays on by the preset, and the note says so
+	// once.
+	moves, debug = step(12, "[306,300]", "[304,303]", "", nil)
+	if debug.Waypoint != nil || strings.Contains(debug.Note, "waypoint") ||
+		len(moves.Mice) == 0 || len(moves.Mice[0].Path) == 0 {
+		t.Fatalf("moves %+v, debug %+v: want the squad to the exit",
+			moves.Mice, debug)
+	}
+	// b comes back on the map: the order sends it through again, and a,
+	// served, holds.
+	_, debug = step(13, "[306,300]", "[298,300]",
+		`{"mouseId":"b","action":"move","requested":0,"steps":0,
+			"reason":"spawn","alive":true,"position":[298,300]}`, nil)
+	if len(debug.Waypoint) != 2 || debug.Waypoint[0] != 303 ||
+		!strings.Contains(debug.Note, "b: teleport [303,300]") ||
+		!strings.Contains(debug.Note, "a: wait at [306,300]") {
+		t.Fatalf("debug %+v: want b sent to the teleport", debug)
+	}
+	// The order given again is cancelled.
+	SetWaypoint("r90", cell{303, 300})
+	_, debug = step(14, "[306,300]", "[298,300]", "", nil)
+	if debug.Waypoint != nil || !strings.Contains(debug.Note,
+		"waypoint [303,300] cancelled by our human") {
+		t.Fatalf("debug %+v: want the order cancelled", debug)
 	}
 }
 

@@ -34,8 +34,8 @@ func LoadPresets(path string) (map[string]Preset, error) {
 // Debug is what the planner tells the viewer about its choice.
 type Debug struct {
 	Note string `json:"note"`
-	// Waypoint is where our human has sent the squad, while that order
-	// stands.
+	// Waypoint is where our human has sent the squad, while it walks
+	// there.
 	Waypoint []int `json:"waypoint,omitempty"`
 	// Shut are the unseen cells the planner takes for walls (see shut),
 	// those beside seen floor, for the viewer to draw apart from the walls we saw.
