@@ -597,8 +597,14 @@ func Plan(
 		}
 		planned := len(path) > 0
 		path = path[:min(len(path), speed)]
-		if goal == "teleport" {
-			// D25: it neither waits for the column nor slows for it.
+		// D4: near the exit a carrier waits for no one. In round
+		// 18540-3271a9, turns 843-851, a leader with 7 coins 23 cells
+		// from the exit stood 9 turns for a mate, then followed it off
+		// after a bag, and nobody got out.
+		home := carrier && dest == exit &&
+			manhattan(from, exit) <= exitNear
+		if goal == "teleport" || home {
+			// It neither waits for the column nor slows for it (D25).
 		} else if i == head[col] && waiting[col] {
 			path = nil // wait for the column to regroup
 		} else if isLeader && (slowing[col] || behind > formationSpread+slack &&
@@ -690,6 +696,8 @@ const (
 	leaderPace      = 2
 	// regroupSpread is how far behind a member makes its leader wait.
 	regroupSpread = 18
+	// exitNear is how close to the exit a carrier leads on at full pace.
+	exitNear = 40
 )
 
 // cover is the cells within steps of from that no hazard touches.

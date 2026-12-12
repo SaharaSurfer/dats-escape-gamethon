@@ -338,6 +338,26 @@ func TestLeaderWalksOnSlowlyWhileTheGapCloses(t *testing.T) {
 	}
 }
 
+func TestCarrierNearTheExitWaitsForNoOne(t *testing.T) {
+	// Leader a is 20 cells north of the exit, e 30 cells behind it with
+	// more coins. With coins a walks on at full pace; empty, it waits. In
+	// round 18540-3271a9, turns 843-851, a leader with 7 coins 23 cells
+	// from the exit stood 9 turns for its mate, and nobody got out.
+	for _, tc := range []struct {
+		coins, steps int
+	}{{3, 5}, {0, 0}} {
+		got := plan(t, fmt.Sprintf(`{"roundId":"r17c-%d","turnNo":1,"mice":[
+			{"id":"a","position":[450,430],"hp":100,"speed":5,
+				"pocket":{"coins":%d}},
+			{"id":"e","position":[450,400],"hp":100,"speed":5,
+				"pocket":{"coins":4}}]}`,
+			tc.coins, tc.coins))
+		if a := got["a"]; len(a) != tc.steps {
+			t.Fatalf("%d coins: leader path %v, want %d steps", tc.coins, a, tc.steps)
+		}
+	}
+}
+
 func TestStopsShortOfABallsSweep(t *testing.T) {
 	// A ball rolls down column 452 across the mouse's way south: the
 	// mouse keeps its way and stops short of the sweep.
