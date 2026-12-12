@@ -199,6 +199,12 @@ A hatch fires under a mouse that starts a turn on it once it is armed again, eve
 - Status: guess (2026-12-12). Not yet tried on the server; the replay cannot show the turns saved, since the recorded mice never faced [251,535].
 - Served by: `beyond`, `holes` and `frontierPath` in `bot/planner/frontier.go`.
 
+**D30. Walk the way we know before finding a new one.** The leader chooses the frontier that makes the whole way to the exit shortest: steps over seen floor to it, plus the way on through the unseen. A squad finding its way makes far less ground a turn than one walking floor it knows, so a step of the way on counts as several steps over seen floor (preset knob `ahead`). A squad that respawns on ground joined over seen floor to where the last one got then walks the known way to the deepest frontier left, and one that knows a whole way to the exit walks it, rather than start anew beside the spawn (our human, 2026-12-12).
+
+- Evidence: round `18543-02caaf`, turns 6–152: the squad made 251 cells toward the exit in 146 turns, 1.7 a turn against 5 over floor it knows, so about 3. `TestMazeRuns` (60 × 60 rooms, 6 mazes, 4 mice, 20% loops), `ahead` 1, 2, 3, 4: 63, 61, 64, 61 turns first in: no difference, and it has no respawn.
+- Status: guess (2026-12-12). Preset `expand` sets `ahead` to 3; `frontier` leaves it at 1. Not yet tried on the server or in ModelZone's simulator.
+- Served by: `frontierPath` in `bot/planner/frontier.go`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.

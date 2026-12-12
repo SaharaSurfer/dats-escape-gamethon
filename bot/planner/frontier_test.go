@@ -30,11 +30,11 @@ func TestFrontierPathStaysWithTheLocalFrontier(t *testing.T) {
 	// A small margin turns the mouse back; a larger one keeps it going.
 	g, f := corridor()
 	from := cell{500, 436}
-	p, _ := frontierPath(g, f, from, 5, 1, cell{}, false)
+	p, _ := frontierPath(g, f, from, 5, 1, cell{}, false, 1)
 	if len(p) == 0 || p[0][1] != 437 {
 		t.Fatalf("margin 1: want a step south, got %v", p)
 	}
-	p, _ = frontierPath(g, f, from, 5, 20, cell{}, false)
+	p, _ = frontierPath(g, f, from, 5, 20, cell{}, false, 1)
 	if len(p) < 2 || p[0] != (cell{500, 435}) || p[1] != (cell{500, 434}) {
 		t.Fatalf("margin 20: want the unseen cell north, got %v", p)
 	}
@@ -45,7 +45,7 @@ func TestFrontierPathLeavesADeadEnd(t *testing.T) {
 	// back to the one it left behind, whatever the margin.
 	g, f := corridor()
 	g.terrain[cell{500, 434}] = model.Wall
-	p, _ := frontierPath(g, f, cell{500, 435}, 5, 1000, cell{}, false)
+	p, _ := frontierPath(g, f, cell{500, 435}, 5, 1000, cell{}, false, 1)
 	if len(p) < 5 || p[4] != (cell{500, 440}) {
 		t.Fatalf("want 5 steps south, got %v", p)
 	}
@@ -64,19 +64,19 @@ func TestFrontierPathLeavesAClosedHole(t *testing.T) {
 		g.terrain[c] = model.Wall
 	}
 	f := newField(g, exit, game.ExitRadius)
-	p, _ := frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false)
+	p, _ := frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false, 1)
 	if len(p) < 5 || p[4] != (cell{500, 441}) {
 		t.Fatalf("want 5 steps south, got %v", p)
 	}
 	// D26: nor does it keep walking to the hole once it chose it.
-	p, unseen := frontierPath(g, f, cell{500, 436}, 5, 20, cell{499, 437}, true)
+	p, unseen := frontierPath(g, f, cell{500, 436}, 5, 20, cell{499, 437}, true, 1)
 	if len(p) < 5 || p[4] != (cell{500, 441}) || unseen == (cell{499, 437}) {
 		t.Fatalf("kept the hole: want 5 steps south, got %v to %v", p, unseen)
 	}
 	// Opened to unseen ground beyond, the cell is a frontier again.
 	delete(g.terrain, cell{498, 437})
 	f = newField(g, exit, game.ExitRadius)
-	p, _ = frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false)
+	p, _ = frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false, 1)
 	if len(p) < 2 || p[1] != (cell{499, 437}) {
 		t.Fatalf("open: want the unseen cell west, got %v", p)
 	}
@@ -117,11 +117,11 @@ func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
 	// It stops on the floor beside the cell, which shows it: in round
 	// 18543-02caaf, turn 385, the leader was ordered on into such a cell,
 	// a wall. Beside it and still not seeing it, the mouse tries the step.
-	p, unseen := frontierPath(g, f, cell{500, 438}, 5, 20, cell{}, false)
+	p, unseen := frontierPath(g, f, cell{500, 438}, 5, 20, cell{}, false, 1)
 	if unseen != (cell{499, 442}) || len(p) != 4 || p[3] != (cell{500, 442}) {
 		t.Fatalf("want 4 steps south to [500,442], got %v to %v", p, unseen)
 	}
-	p, unseen = frontierPath(g, f, cell{500, 442}, 5, 20, cell{}, false)
+	p, unseen = frontierPath(g, f, cell{500, 442}, 5, 20, cell{}, false, 1)
 	if unseen != (cell{499, 442}) || len(p) == 0 || p[0] != (cell{499, 442}) {
 		t.Fatalf("want a step onto [499,442], got %v to %v", p, unseen)
 	}
@@ -131,7 +131,7 @@ func TestFrontierPathEndsFacingTheUnseen(t *testing.T) {
 	// At the south end the field leads west into the unseen cell: the
 	// path steps onto it.
 	g, f := corridor()
-	p, _ := frontierPath(g, f, cell{500, 448}, 3, 20, cell{}, false)
+	p, _ := frontierPath(g, f, cell{500, 448}, 3, 20, cell{}, false, 1)
 	want := []cell{{500, 449}, {500, 450}, {499, 450}}
 	if len(p) < 3 || p[0] != want[0] || p[1] != want[1] || p[2] != want[2] {
 		t.Fatalf("want %v, got %v", want, p)
@@ -143,17 +143,17 @@ func TestFrontierPathKeepsItsUnseenCell(t *testing.T) {
 	// but the mouse chose the unseen cell north and keeps walking to it.
 	g, f := corridor()
 	from := cell{500, 441}
-	p, _ := frontierPath(g, f, from, 5, 20, cell{}, false)
+	p, _ := frontierPath(g, f, from, 5, 20, cell{}, false, 1)
 	if len(p) == 0 || p[0][1] != 442 {
 		t.Fatalf("no target: want a step south, got %v", p)
 	}
-	p, unseen := frontierPath(g, f, from, 5, 20, cell{500, 434}, true)
+	p, unseen := frontierPath(g, f, from, 5, 20, cell{500, 434}, true, 1)
 	if len(p) == 0 || p[0][1] != 440 || unseen != (cell{500, 434}) {
 		t.Fatalf("kept north: want a step north to [500,434], got %v to %v",
 			p, unseen)
 	}
 	g.terrain[cell{500, 434}] = model.Wall
-	p, _ = frontierPath(g, f, from, 5, 20, cell{500, 434}, true)
+	p, _ = frontierPath(g, f, from, 5, 20, cell{500, 434}, true, 1)
 	if len(p) == 0 || p[0][1] != 442 {
 		t.Fatalf("seen a wall: want a step south, got %v", p)
 	}
@@ -165,9 +165,26 @@ func TestFrontierPathWaitsOutASweepToItsUnseenCell(t *testing.T) {
 	// and keeps the cell, rather than turning south.
 	g, f := corridor()
 	g.hazard = map[cell]bool{{500, 438}: true}
-	p, unseen := frontierPath(g, f, cell{500, 441}, 5, 20, cell{500, 434}, true)
+	p, unseen := frontierPath(g, f, cell{500, 441}, 5, 20, cell{500, 434}, true, 1)
 	if unseen != (cell{500, 434}) || len(p) != 2 || p[1] != (cell{500, 439}) {
 		t.Fatalf("want 2 steps north to [500,439] keeping [500,434], got %v to %v",
 			p, unseen)
+	}
+}
+
+func TestFrontierPathWalksTheKnownWayToTheDeeperFrontier(t *testing.T) {
+	// D30: from the north end the frontier at the south end is 14 steps
+	// back over seen floor and 15 unseen steps nearer the exit. Unseen
+	// steps counted alike, the margin keeps the mouse at the north end;
+	// counted as 3 seen steps each, it walks back the way it knows.
+	g, f := corridor()
+	from := cell{500, 436}
+	p, _ := frontierPath(g, f, from, 5, 20, cell{}, false, 1)
+	if len(p) == 0 || p[0][1] != 435 {
+		t.Fatalf("unseen steps alike: want north, got %v", p)
+	}
+	p, _ = frontierPath(g, f, from, 5, 20, cell{}, false, 3)
+	if len(p) == 0 || p[0][1] != 437 {
+		t.Fatalf("unseen steps thrice: want south, got %v", p)
 	}
 }

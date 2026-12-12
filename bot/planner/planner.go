@@ -576,7 +576,7 @@ func Plan(
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen cell
 				path, unseen = frontierPath(mg, *toExit(), from, speed,
-					margin, k.at, ok)
+					margin, k.at, ok, max(1, int(p["ahead"])))
 				if i := slices.Index(path, unseen); i >= 0 {
 					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
 					aimed = true

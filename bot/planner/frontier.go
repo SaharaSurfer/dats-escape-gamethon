@@ -26,6 +26,11 @@ const frontierSearchNodes = 40000
 // it chose before, while it is still unseen and still may be open, unless
 // another frontier makes the whole way shorter by more than margin. The
 // unseen cell the path heads for comes back with it.
+//
+// D30: a step of the way on through the unseen counts as ahead steps over
+// seen floor, since a squad finding its way makes that much less ground a
+// turn than one walking floor it knows. So a squad back at the spawn walks
+// the known way to the deepest frontier it left rather than start anew.
 func frontierPath(
 	g grid,
 	f field,
@@ -33,6 +38,7 @@ func frontierPath(
 	steps, margin int,
 	keep cell,
 	keeping bool,
+	ahead int,
 ) ([]cell, cell) {
 	dist := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
@@ -70,8 +76,8 @@ func frontierPath(
 				if d <= frontierLocal && (localH < 0 || h < localH) {
 					local, localH = c, h
 				}
-				if globalCost < 0 || d+h < globalCost {
-					global, globalCost = c, d+h
+				if globalCost < 0 || d+ahead*h < globalCost {
+					global, globalCost = c, d+ahead*h
 				}
 			}
 		}
@@ -88,12 +94,12 @@ func frontierPath(
 		return f.descend(g, from, steps), cell{-1, -1}
 	}
 	goal := global
-	if localH >= 0 && globalCost+margin >= dist[local]+localH {
+	if localH >= 0 && globalCost+margin >= dist[local]+ahead*localH {
 		goal = local
 	}
 	next, _ := beyond(g, f, goal, closed)
 	if k, ok := kept(g, f, keep, dist); keeping && ok &&
-		globalCost+margin >= dist[k]+f.distance(keep) {
+		globalCost+margin >= dist[k]+ahead*f.distance(keep) {
 		goal, next = k, keep
 	}
 	path := unwind(prev, from, goal)
