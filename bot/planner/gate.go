@@ -13,13 +13,13 @@ import (
 //
 // So a mouse left behind takes the teleport too. It is left behind when no
 // way over seen floor leads to the mouse of ours nearest the exit, and
-// that one is over gateGain nearer. A teleport is worth a try when it has
+// that one is nearer: once a teleport has put a mouse ahead, its mates
+// follow (our human, 2026-12-12). A teleport is worth a try when it has
 // thrown a mouse of ours onto that mouse's ground before; the mouse walks
 // up to gateWalk cells to it, and gives up after gateTries landings
 // elsewhere.
 const (
 	gateRadius = 10
-	gateGain   = 40
 	gateTries  = 4
 	gateWalk   = 60
 )
@@ -83,7 +83,7 @@ func gates(
 	var home map[cell]bool
 	for _, mo := range live {
 		at := cell(mo.Position)
-		if f.distance(at) <= bestD+gateGain ||
+		if f.distance(at) <= bestD ||
 			gating.tries[mo.Id] >= gateTries {
 			continue
 		}

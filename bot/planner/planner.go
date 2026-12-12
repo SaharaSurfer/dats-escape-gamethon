@@ -97,7 +97,7 @@ func Plan(
 	// and hazards, and neither fight nor pick up loot.
 	dest, destReach, destName := exit, game.ExitRadius, "exit"
 	var debug Debug
-	at, marching := ordered(s, live, &note)
+	at, marching, thrown := ordered(w, live, &note)
 	if marching {
 		dest, destReach, destName = at, 0, "waypoint"
 		debug.Waypoint = at[:]
@@ -146,11 +146,21 @@ func Plan(
 	for _, c := range idle(s) {
 		g.hazard[c], still[c] = true, true
 	}
+	// An order through a teleport opens it, unless a ball sweeps it.
+	sweep := sweeps(w)
+	if thrown != nil && !sweep[dest] {
+		delete(g.hazard, dest)
+		delete(still, dest)
+	}
+	// D27: a squad that gets no nearer the exit tries a teleport.
+	stuck := stalled(s, live, marching, int(p["stuck"])) && !marching
 	// D25: a mouse left behind takes the teleport that threw a mate on.
+	// gates learns where each teleport throws our mice even under an
+	// order.
 	var gate map[cell]bool
 	var leftBehind map[string]bool
 	toGate := g // seen floor, with the gates open
-	if !marching && len(live) > 1 {
+	if len(live) > 0 {
 		known := grid{terrain: w.Terrain, seenOnly: true, walked: w.Walked}
 		gate, leftBehind = gates(w, known, func() *field {
 			eg := careful // the field most mice use this turn
@@ -159,6 +169,9 @@ func Plan(
 			exitFields[eg.untested] = &f
 			return &f
 		}, live)
+		if marching {
+			gate, leftBehind = nil, nil
+		}
 		// A mouse stepped on each gate, seen or not.
 		toGate.seenOnly, toGate.walked = true, maps.Clone(w.Walked)
 		toGate.hazard = maps.Clone(g.hazard)
@@ -334,20 +347,38 @@ func Plan(
 				continue
 			}
 		}
-		if leftBehind[mo.Id] && gate[from] {
+		// A mouse an order's teleport threw holds where it landed while
+		// its mates come through.
+		hold := thrown[mo.Id]
+		// The teleports the mouse may step on this turn, and the grid
+		// and the walk that take it there.
+		var jump map[cell]bool
+		var jg grid
+		walk := regroupSearchNodes
+		switch {
+		case leftBehind[mo.Id]: // D25
+			jump, jg, walk = gate, toGate, gateWalk
+		case thrown != nil && !thrown[mo.Id]: // an order through one
+			jump, jg = map[cell]bool{dest: true}, mg
+		case stuck && isLeader: // D27
+			jump = teleports(w)
+			jg, walk = through(mg, jump, sweep), stuckWalk
+		}
+		if jump[from] {
 			// It fires under the mouse once it is armed again.
-			ends[from], gating.sent[mo.Id] = true, true
+			ends[from] = true
+			gating.sent[mo.Id] = leftBehind[mo.Id]
 			fmt.Fprintf(&note, "%s: teleport %s, waiting on it\n",
 				mo.Id, str(from))
 			continue
 		}
-		if leftBehind[mo.Id] {
-			path = nearest(toGate, from, gate, lootSearchNodes)
-			if len(path) > gateWalk {
+		if jump != nil {
+			path = nearest(jg, from, jump, lootSearchNodes)
+			if len(path) > walk {
 				path = nil
 			}
 			if path != nil {
-				goal, gating.sent[mo.Id] = "teleport", true
+				goal, gating.sent[mo.Id] = "teleport", leftBehind[mo.Id]
 			}
 		}
 		// D4: the exit comes first; loot only on the way there. D17: the
@@ -450,7 +481,7 @@ func Plan(
 		if path != nil {
 			end = path[len(path)-1]
 			delete(loot, end) // D3: one mouse per coin or cheese
-		} else if !isLeader && !solo[i] {
+		} else if !isLeader && !solo[i] && !hold {
 			// When the only way to the leader crosses a ball's lane,
 			// the member walks up to the sweep and crosses once it
 			// has moved on.
@@ -486,7 +517,9 @@ func Plan(
 			}
 		}
 		aimed := false // D26: the leader keeps a frontier cell
-		if path == nil {
+		if path == nil && hold {
+			goal, end = "hold", from
+		} else if path == nil {
 			goal, end = destName, dest
 			if isLeader && dest != exit && toExit().distance(from) < 0 {
 				dropWaypoint(&note, dest, "dropped: no known way there")
@@ -533,7 +566,7 @@ func Plan(
 			id, ok := kept[c]
 			t, trap := w.Traps[c]
 			return ends[c] || ok && id != mo.Id ||
-				trap && t.Active(s.TurnNo+1) && (goal != "teleport" || !gate[c])
+				trap && t.Active(s.TurnNo+1) && (goal != "teleport" || !jump[c])
 		}
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
