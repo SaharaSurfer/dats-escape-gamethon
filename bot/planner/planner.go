@@ -37,6 +37,9 @@ type Debug struct {
 	// Waypoint is where our human has sent the squad, while that order
 	// stands.
 	Waypoint []int `json:"waypoint,omitempty"`
+	// Shut are the unseen cells the planner takes for walls (see shut),
+	// for the viewer to draw apart from the walls we saw.
+	Shut [][2]int `json:"shut,omitempty"`
 }
 
 // Rules constants, from contracts/rules-source.md.
@@ -106,6 +109,7 @@ func Plan(
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
 		pillars: pillars(w.Terrain), lined: lined(w.Terrain)}
+	debug.Shut = cellList(g.shut)
 	// D13: every mouse but the leader pays extra for a cell no mouse has
 	// walked, since only such a cell can hide a hatch that never fired. In
 	// round 18521-02c86e 15 of 34 hatch falls were members off the cells
@@ -1529,4 +1533,16 @@ func unwind(prev map[cell]cell, from, to cell) []cell {
 	}
 	slices.Reverse(path)
 	return path
+}
+
+// cellList is the set's cells in a fixed order, for the debug output.
+func cellList(set map[cell]bool) [][2]int {
+	list := make([][2]int, 0, len(set))
+	for c := range set {
+		list = append(list, [2]int(c))
+	}
+	slices.SortFunc(list, func(a, b [2]int) int {
+		return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[1], b[1]))
+	})
+	return list
 }
