@@ -37,12 +37,6 @@ func hit(attack, target string) int {
 	return sideHit
 }
 
-// fighter reports whether a mouse hunts: D6, fighters carry nothing, and
-// D16, a mouse that one hatch would kill does not pick fights.
-func fighter(mo game.DtoMouse) bool {
-	return mo.Pocket.Coins == 0 && mo.Hp > maxHP-cheeseHeal
-}
-
 // An enemy that has stood on one cell for blockerTurns turns within
 // blockerRange cells of a mouse of ours blocks the squad: in round
 // 18522-7a4240, turns 357-481, one stood in a corridor two cells wide, in
@@ -53,15 +47,14 @@ const (
 )
 
 // foes remembers, for one round, where each enemy stood last turn, for
-// how many turns it has stood there, which enemies have attacked near our
-// mice, and where our own mice stand this turn.
+// how many turns it has stood there, and where our own mice stand this
+// turn.
 var foes struct {
-	round   string
-	turn    int
-	at      map[string]cell
-	still   map[string]int
-	hostile map[string]bool
-	ours    map[cell]bool
+	round string
+	turn  int
+	at    map[string]cell
+	still map[string]int
+	ours  map[cell]bool
 }
 
 // idle are the cells of the enemies that have not moved since last turn.
@@ -77,14 +70,12 @@ func idle(s *game.State) []cell {
 	return cells
 }
 
-// targets are the enemies our mice may fight: one that has dashed within
-// reach of our mice, so is attacking them, or one standing still since last
-// turn, a free kill. Every other enemy is left alone.
+// targets are the enemies we see, any of which a mouse may strike under
+// the rules of dash. It also notes how long each has stood still.
 func targets(w *model.World) []game.DtoEnemyMouse {
 	s := &w.State
 	if foes.round != s.RoundId {
-		foes.round, foes.at, foes.hostile =
-			s.RoundId, map[string]cell{}, map[string]bool{}
+		foes.round, foes.at = s.RoundId, map[string]cell{}
 	}
 	var fair []game.DtoEnemyMouse
 	at, still := map[string]cell{}, map[string]int{}
@@ -100,19 +91,11 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 		}
 		c := cell(e.Position)
 		at[e.Id] = c
-		for _, mo := range s.Mice {
-			if e.DashCooldown > 0 && mo.Hp > 0 && len(mo.Position) == 2 &&
-				manhattan(c, cell(mo.Position)) <= boostRange+1 {
-				foes.hostile[e.Id] = true
-			}
-		}
 		last, seen := foes.at[e.Id]
 		if seen && last == c && foes.turn == s.TurnNo-1 {
 			still[e.Id] = foes.still[e.Id] + 1
 		}
-		if foes.hostile[e.Id] || still[e.Id] > 0 {
-			fair = append(fair, e)
-		}
+		fair = append(fair, e)
 	}
 	foes.turn, foes.at, foes.still = s.TurnNo, at, still
 	return fair
@@ -120,8 +103,9 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 
 // dash is the best dash attack mo can make this turn, or nil. The head
 // keeps its facing through a dash, so mo strikes from the cell just short
-// of the target along its own facing. D9: only to defend, or for a kill.
-// D10: a kill first, then the bigger hit and the most coins.
+// of the target along its own facing. D9: only for a kill in one hit (our
+// human, 2026-12-12), so never at a mouse in armour. D10: of two kills,
+// the one with the most coins.
 //
 // D28: no dash ends on a cell of next, where a ball rolls next turn. In
 // round 18552-0487ab, turn 266, a mouse dashed up column 764 to
@@ -149,11 +133,7 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 			(strike == from || !foes.ours[strike])
 		dmg := hit(mo.Facing, e.Facing)
 		kill := dmg >= e.Hp
-		// An attacker is struck back from any side but the front; an idle
-		// enemy only by an empty mouse whose hit kills it (D6).
-		if !blocker && (e.Equipment.Armor > 0 ||
-			foes.hostile[e.Id] && dmg == frontHit && !kill ||
-			!foes.hostile[e.Id] && (!kill || !fighter(mo))) {
+		if !blocker && (e.Equipment.Armor > 0 || !kill) {
 			continue
 		}
 		cmd := strikeCommand(g, mo, from, e, ends, next)

@@ -460,7 +460,7 @@ func Plan(
 		var path []cell
 		var loot map[cell]bool
 		var goal string
-		// D9: fight only to defend, or for a free kill; a leader never.
+		// D9: fight only for a kill in one hit; a leader never.
 		if mo.Hp > maxHP-cheeseHeal && !marching && !isLeader {
 			if cmd := dash(g, mo, from, targets, ends, next); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]

@@ -30,11 +30,11 @@ func planMoves(t *testing.T, state string) map[string]game.CommandMouse {
 
 func TestDashesIntoAnEnemysBack(t *testing.T) {
 	// Both face right; the enemy is 5 cells ahead, so a hit lands on its
-	// back: walk 4 cells and strike its cell.
+	// back and kills it: walk 4 cells and strike its cell.
 	got := planMoves(t, `{"roundId":"f1","turnNo":1,
 		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[315,310],"hp":100,"facing":"right",
+		"enemy":[{"id":"x","position":[315,310],"hp":50,"facing":"right",
 			"dashCooldown":2,"seenBy":["a"]}]}`)
 	a := got["a"]
 	if a.Target != "x" || len(a.Path) != 5 || a.Path[4][0] != 315 || a.Boost {
@@ -57,21 +57,21 @@ func TestNoFrontalDashUnlessItKills(t *testing.T) {
 	}
 }
 
-func TestCarrierStrikesBackAtAnAttacker(t *testing.T) {
-	// D9: a carrier fights only to defend itself.
+func TestNoStrikeBackWithoutAKill(t *testing.T) {
+	// D9: an attacker one hit does not kill is left alone.
 	got := planMoves(t, `{"roundId":"f4","turnNo":1,
 		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1,"coins":3}}],
 		"enemy":[{"id":"x","position":[312,310],"hp":100,"facing":"right",
 			"dashCooldown":2,"seenBy":["a"]}]}`)
-	if got["a"].Target != "x" {
-		t.Fatalf("command %+v, want the carrier to strike back", got["a"])
+	if got["a"].Target != "" {
+		t.Fatalf("command %+v, want no dash that does not kill", got["a"])
 	}
 }
 
 func TestLeavesAPassingEnemyAlone(t *testing.T) {
-	// The enemy has not attacked and is seen for the first time: no fight,
-	// though its back is open.
+	// One hit in the back leaves the enemy alive: no fight, though its
+	// back is open.
 	got := planMoves(t, `{"roundId":"f5","turnNo":1,
 		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
@@ -104,20 +104,20 @@ func TestDashesAtAnIdleEnemy(t *testing.T) {
 	}
 }
 
-func TestSideHitOnAnAttacker(t *testing.T) {
-	// The enemy faces up, across our facing: a side hit, taken only because
-	// it is attacking.
+func TestSideHitThatKills(t *testing.T) {
+	// The enemy faces up, across our facing: a side hit does 30, taken
+	// only when that kills.
 	state := `{"roundId":"f7","turnNo":1,
 		"mice":[{"id":"0","position":[300,340],"hp":100,"speed":5},
 			{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[314,310],"hp":100,"facing":"up",
-			"dashCooldown":%d,"seenBy":["a"]}]}`
-	if a := planMoves(t, fmt.Sprintf(state, 0))["a"]; a.Target != "" {
-		t.Fatalf("command %+v, want no side hit on a bystander", a)
+		"enemy":[{"id":"x","position":[314,310],"hp":%d,"facing":"up",
+			"dashCooldown":2,"seenBy":["a"]}]}`
+	if a := planMoves(t, fmt.Sprintf(state, 31))["a"]; a.Target != "" {
+		t.Fatalf("command %+v, want no side hit that leaves it alive", a)
 	}
-	if a := planMoves(t, fmt.Sprintf(state, 2))["a"]; a.Target != "x" {
-		t.Fatalf("command %+v, want a side hit on the attacker", a)
+	if a := planMoves(t, fmt.Sprintf(state, 30))["a"]; a.Target != "x" {
+		t.Fatalf("command %+v, want the killing side hit", a)
 	}
 }
 
