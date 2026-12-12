@@ -18,5 +18,13 @@
     "frontier": 20,
     "stuck": 40,
     "split": 3
+  },
+  "file": {
+    "untested": 2,
+    "gap": 3,
+    "scout": 1,
+    "room": 8,
+    "frontier": 20,
+    "stuck": 40
   }
 }

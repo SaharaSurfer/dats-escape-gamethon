@@ -114,6 +114,21 @@ func frontierPath(
 	// The frontiers are judged once the search is done: whether an unseen
 	// hole is closed depends on all the floor the mouse can reach.
 	closed := holes(g, f, dist)
+	cost := f.distance
+	if g.room > 0 {
+		cache := map[cell]int{}
+		cost = func(c cell) int {
+			if v, ok := cache[c]; ok {
+				return v
+			}
+			h := f.distance(c)
+			if h > 0 {
+				h += roomPenalty(g, f, c, g.room)
+			}
+			cache[c] = h
+			return h
+		}
+	}
 	var local, global cell
 	localH, globalCost := -1, -1
 	for d, bucket := range buckets {
@@ -124,7 +139,7 @@ func frontierPath(
 			if g.apart != nil && manhattan(c, *g.apart) <= splitApart {
 				continue // D33: the other team's
 			}
-			if _, h := beyond(g, f, c, closed); h >= 0 && !g.noRest[c] {
+			if _, h := beyond(g, f, c, closed, cost); h >= 0 && !g.noRest[c] {
 				if d <= frontierLocal && (localH < 0 || h < localH) {
 					local, localH = c, h
 				}
@@ -152,10 +167,10 @@ func frontierPath(
 	if near {
 		goal = local
 	}
-	next, _ := beyond(g, f, goal, closed)
+	next, _ := beyond(g, f, goal, closed, cost)
 	if k, ok := kept(g, f, keep, dist); keeping && ok && !g.noRest[k] &&
 		(!near || dist[k] <= keptNear) &&
-		globalCost+margin >= dist[k]+ahead*f.distance(keep) {
+		globalCost+margin >= dist[k]+ahead*cost(keep) {
 		goal, next = k, keep
 	}
 	path = unwind(prev, from, goal)
@@ -274,7 +289,8 @@ func kept(g grid, f field, keep cell, dist map[cell]int) (cell, bool) {
 // the way from there. An exit cell is its own way on, at price 0. The
 // price is -1 where c is no frontier. An unseen cell closed reports, when
 // closed is not nil, leads nowhere new.
-func beyond(g grid, f field, c cell, closed func(cell) bool) (cell, int) {
+func beyond(g grid, f field, c cell, closed func(cell) bool,
+	cost func(cell) int) (cell, int) {
 	if f.distance(c) == 0 {
 		return c, 0
 	}
@@ -296,6 +312,7 @@ func beyond(g grid, f field, c cell, closed func(cell) bool) (cell, int) {
 		if (g.shut[n] || g.pillars.wall(n)) && h >= f.distance(c) {
 			continue
 		}
+		h = cost(n)
 		if best < 0 || h < best {
 			next, best = n, h
 		}
@@ -312,4 +329,35 @@ func clearOf(path []cell, sweep map[cell]bool, steps int) []cell {
 		}
 	}
 	return path
+}
+
+// roomPenalty measures unknown space reachable behind this opening within
+// four cardinal steps. Known floor or walls must not connect unrelated pockets.
+func roomPenalty(g grid, f field, start cell, weight int) int {
+	const radius, enough = 4, 20
+	var ring [2*radius + 1][2*radius + 1]bool
+	ring[radius][radius] = true
+	queue := [enough]cell{start}
+	count, end := 1, 1
+	for begin, depth := 0, 0; depth < radius && begin < end; depth++ {
+		for _, at := range queue[begin:end] {
+			for _, n := range neighbours(at) {
+				x, y := radius+n[0]-start[0], radius+n[1]-start[1]
+				if ring[x][y] {
+					continue
+				}
+				ring[x][y] = true
+				if !mayOpen(g, f, n) || g.pinched[n] {
+					continue
+				}
+				queue[count] = n
+				count++
+				if count == enough {
+					return 0
+				}
+			}
+		}
+		begin, end = end, count
+	}
+	return (enough - count) * weight / (enough - 1)
 }

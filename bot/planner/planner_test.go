@@ -207,7 +207,7 @@ func TestLeaderWaitsForTheColumn(t *testing.T) {
 	for _, tc := range []struct {
 		e     string
 		steps int
-	}{{"[290,300]", leaderPace}, {"[280,300]", 0}} {
+	}{{"[290,300]", 5 / 2}, {"[280,300]", 0}} {
 		got := plan(t, `{"roundId":"r14","turnNo":1,"mice":[
 			{"id":"a","position":[300,300],"hp":100,"speed":5},
 			{"id":"e","position":`+tc.e+`,"hp":100,"speed":5}]}`)
@@ -314,7 +314,7 @@ func TestLeaderStopsWaitingForAGapThatDoesNotClose(t *testing.T) {
 
 func TestLeaderWalksOnSlowlyWhileTheGapCloses(t *testing.T) {
 	// e is 30 cells behind, then 25: a stands on the first turn and walks
-	// on at leaderPace once e closes in. In round 18540-3271a9, turns
+	// on at half pace once e closes in. In round 18540-3271a9, turns
 	// 843-851, a leader 23 steps from the exit stood 9 turns while its
 	// mate closed from 69 cells to 19.
 	w := model.NewWorld()
@@ -332,7 +332,7 @@ func TestLeaderWalksOnSlowlyWhileTheGapCloses(t *testing.T) {
 				a = m.Path
 			}
 		}
-		if want := min(turn, 1) * leaderPace; len(a) != want {
+		if want := min(turn, 1) * (5 / 2); len(a) != want {
 			t.Fatalf("turn %d: leader path %v, want %d steps", turn+1, a, want)
 		}
 	}

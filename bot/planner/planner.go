@@ -363,17 +363,30 @@ func Plan(
 	// a mate's cell in 320 turns). The column is that much longer before
 	// the leader slows for it.
 	gap := int(p["gap"])
+	scout := p["scout"] > 0
+	var columnSize [2]int
+	var trail [2]columnStep
+	fresh := map[cell]bool{}
 	slack := gap * (len(live) - 1)
 	var rank [2]int     // the members planned so far, per column
 	var straggle [2]int // how far each column's last member is behind
 	for i, mo := range live {
-		d := manhattan(cell(mo.Position), led[column[i]])
+		col := column[i]
+		d := manhattan(cell(mo.Position), led[col])
+		if scout {
+			d -= columnSize[col] * (gap + 1)
+		}
+		columnSize[col]++
 		if solo[i] || leftBehind[mo.Id] {
 			continue // no leader waits for it
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
 	}
-	waiting, slowing := regrouping(s.RoundId, s.TurnNo, live, head, straggle)
+	if scout {
+		slack = 0
+	} // straggle already discounts the desired formation
+	waiting, slowing := regrouping(s.RoundId, s.TurnNo, live, head, straggle,
+		regroupSpread+slack)
 	targets := targets(w)
 	kept := reserveCheese(g, live, cheese)
 	jam := jammed(s, team)
@@ -394,6 +407,9 @@ func Plan(
 	}
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
+		col := column[i]
+		previous := trail[col]
+		trail[col] = columnStep{from: from}
 		alone := jam[team[mo.Id]]
 		if alone && freed(team[mo.Id]) {
 			fmt.Fprintf(&note, "%s: hold at %s after a jam\n", mo.Id, str(from))
@@ -410,11 +426,14 @@ func Plan(
 			delete(still, from)
 			clear(exitFields)
 		}
-		col := column[i]
 		dest, destReach, destName := dest[col], destReach[col], destName[col]
 		marching, thrown := march[col].on, march[col].thrown
 		isLeader := i == head[col]
 		leader := led[col]
+		formation := scout && !marching && !alone && !solo[i] && !leftBehind[mo.Id] &&
+			manhattan(leader, dest) > formationSpread &&
+			manhattan(from, dest) > formationSpread
+		inFile := formation && !isLeader
 		behind := straggle[col]
 		// D16: a hatch takes half of max HP and a ball three quarters, so a
 		// mouse below full HP eats before it moves, under a waypoint order
@@ -477,7 +496,7 @@ func Plan(
 			if frontier == nil {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				fg := mg
-				fg.jumps, fg.noRest = gating.jumps, rest
+				fg.jumps, fg.noRest, fg.room = gating.jumps, rest, int(p["room"])
 				if at, ok := headed(1-col, s.TurnNo); ok && team != nil {
 					fg.apart = &at // D33
 				}
@@ -557,6 +576,14 @@ func Plan(
 			// back for it the turn after, 6 steps off and one too many.
 			toLoot := func(goals map[cell]bool) []cell {
 				lg := mg
+				if inFile {
+					lg.triedOnly, lg.walked = true, w.Walked
+					goals = maps.Clone(goals)
+					maps.DeleteFunc(goals, func(c cell, _ bool) bool {
+						return !w.Walked[c] || manhattan(c, previous.end()) < gap+1 ||
+							manhattan(c, previous.end()) > gap+1+formationSpread
+					})
+				}
 				lg.hazard = maps.Clone(mg.hazard)
 				for c := range goals {
 					if !still[c] {
@@ -637,9 +664,17 @@ func Plan(
 			// D2. D21: a body lies where a trap fired, so its bag is
 			// worth the walk only to a mouse that can use what is in
 			// it and gets there before the trap is armed again.
+			// A bag mostly lies where a mouse died, on a hatch: of 1,007
+			// first walks onto a bag's cell 155 set off a hatch we did
+			// not know, against 1.25 % for empty floor (ModelZone,
+			// 2026-12-12). So a mouse that hatch would kill leaves a
+			// bag on a cell no mouse has walked.
 			goal, loot = "bag", map[cell]bool{}
 			for c := range bags {
 				t, trap := w.Traps[c]
+				if frail(mo) && mo.Equipment.Cap == 0 && !trap && !w.Walked[c] {
+					continue
+				}
 				if wants(mo, seen.holds[c]) && !still[c] && (!trap ||
 					manhattan(from, c) <=
 						speed*(t.FiredTurn+trapRest-1-s.TurnNo)) {
@@ -665,6 +700,9 @@ func Plan(
 		if path != nil {
 			end = path[len(path)-1]
 			delete(loot, end) // D3: one mouse per coin or cheese
+		} else if inFile && !hold {
+			goal, end = "follow", previous.end()
+			path = previous.follow(mg, still, w.Walked, fresh, from, gap+1, speed)
 		} else if !isLeader && !solo[i] && !hold {
 			// When the only way to the leader crosses a ball's lane,
 			// the member walks up to the sweep and crosses once it
@@ -788,7 +826,8 @@ func Plan(
 			path = nil // wait for the column to regroup
 		} else if isLeader && (slowing[col] || behind > formationSpread+slack &&
 			behind <= regroupSpread) {
-			path = path[:min(len(path), leaderPace)] // let the column close up
+			// Let the column close up, at half pace.
+			path = path[:min(len(path), speed/2)]
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
 		// one path never move: stop short of a claimed cell.
@@ -838,7 +877,15 @@ func Plan(
 			continue
 		}
 		ends[path[len(path)-1]] = true
-		if !carrier {
+		trail[col].path = path
+		if scout {
+			for _, c := range path {
+				if !w.Walked[c] {
+					fresh[c] = true
+				}
+			}
+		}
+		if !carrier && !scout {
 			for _, c := range path {
 				careful.walked[c] = true
 			}
@@ -869,11 +916,15 @@ func rememberPaths(moves game.Moves) {
 }
 
 // formationSpread is how far, in cells, a member strays from the leader
-// for loot; a member farther off slows the leader to leaderPace steps.
+// for loot.
 const (
 	formationSpread = 6
-	leaderPace      = 2
-	// regroupSpread is how far behind a member makes its leader wait.
+	// regroupSpread is how far behind a member makes its leader wait,
+	// past the column's slack (D23). With 7
+	// mice and speed 8 a column in good order is itself 18 cells long: in
+	// rounds 18558-993201 and 18559-03e935 the leader sent 2 steps or
+	// none on 27 and 24 % of its turns, on 4 in 5 of them with a mate
+	// over 18 cells off, against 12 % in round 18557-a11840 at speed 5.
 	regroupSpread = 18
 	// exitNear is how close to the exit a carrier leads on at full pace.
 	exitNear = 40
@@ -916,9 +967,9 @@ var regroup struct {
 }
 
 // regrouping reports, per column, whether its leader waits for the column
-// or walks on slowly: a member is over regroupSpread behind and the gap
+// or walks on slowly: a member is over spread behind and the gap
 // has narrowed within regroupPatience turns. While the gap narrows (this
-// turn or the last) the leader walks on at leaderPace, since the straggler
+// turn or the last) the leader walks on at half pace, since the straggler
 // closes in anyway; it stands while the gap holds or grows. In round
 // 18540-3271a9, turns 843-851, a leader 23 steps from the exit stood 9
 // turns while its mate closed from 69 cells to 19, and in round
@@ -931,12 +982,13 @@ func regrouping(
 	live []game.DtoMouse,
 	head [2]int,
 	straggle [2]int,
+	spread int,
 ) (wait, slow [2]bool) {
 	if regroup.round != round {
 		regroup.round, regroup.leader = round, [2]string{}
 	}
 	for col, i := range head {
-		if i < 0 || straggle[col] <= regroupSpread {
+		if i < 0 || straggle[col] <= spread {
 			regroup.leader[col] = ""
 			continue
 		}
@@ -1026,7 +1078,9 @@ type grid struct {
 	noRest map[cell]bool
 	// seenOnly keeps a search to the cells we know are floor: those seen
 	// and those walked.
-	seenOnly bool
+	seenOnly  bool
+	triedOnly bool // restrict movement to confirmed footprints
+	room      int  // maximum frontier penalty for a small unknown region
 	// apart is the unseen cell the other team's leader heads for (D33): a
 	// frontier within splitApart of it is left to that team.
 	apart *cell
@@ -1677,7 +1731,7 @@ func spawnCells(w *model.World) map[cell]bool {
 // show us.
 func open(g grid, c cell) bool {
 	return c[0] >= 0 && c[1] >= 0 && g.terrain[c] != model.Wall &&
-		!g.hazard[c] &&
+		!g.hazard[c] && (!g.triedOnly || g.walked[c]) &&
 		(!g.seenOnly || g.terrain[c] == model.Floor || g.walked[c])
 }
 

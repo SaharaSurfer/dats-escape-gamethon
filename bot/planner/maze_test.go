@@ -20,6 +20,10 @@ import (
 type maze struct {
 	size int
 	wall map[cell]bool
+	// spawn, when set, is where the squad starts; depth then collects,
+	// per turn, how near the centre the nearest mouse has been.
+	spawn []cell
+	depth []int
 }
 
 const mazeSight = 25 // cells; recordings show terrain revealed this far
@@ -155,7 +159,7 @@ func (m maze) shortest(from cell) int {
 // did (or limit), the steps the squad took, and of those the steps onto
 // cells no mouse had walked before (where a hidden hatch could lie). A
 // mouse in the exit leaves the map, as on the server.
-func (m maze) run(p Preset, n, limit int, id string) (
+func (m *maze) run(p Preset, n, limit int, id string) (
 	first, all, steps, unwalked int,
 ) {
 	w := &model.World{Terrain: map[cell]model.Terrain{},
@@ -164,6 +168,9 @@ func (m maze) run(p Preset, n, limit int, id string) (
 	start := m.start()
 	for i := 0; i < n; i++ {
 		at := cell{start[0] - i%2, start[1] + i/2%2}
+		if m.spawn != nil {
+			at = m.spawn[i]
+		}
 		w.State.Mice = append(w.State.Mice, game.DtoMouse{
 			Id: fmt.Sprintf("m%d", i), Position: at[:], Facing: "left",
 			Hp: maxHP, Speed: baseSpeed})
@@ -173,6 +180,7 @@ func (m maze) run(p Preset, n, limit int, id string) (
 		facing[d] = name
 	}
 	first = limit
+	nearest := 1 << 30
 	for turns := 1; turns <= limit; turns++ {
 		w.State.TurnNo = turns
 		m.reveal(w)
@@ -220,6 +228,7 @@ func (m maze) run(p Preset, n, limit int, id string) (
 			}
 			end := path[len(path)-1]
 			mo.Position = end[:]
+			nearest = min(nearest, radius(end, m.size))
 			steps += len(path) - 1
 			w.State.Moves = append(w.State.Moves, game.DtoMoveResult{
 				MouseId: mo.Id, Action: "move", Steps: len(path) - 1,
@@ -231,6 +240,9 @@ func (m maze) run(p Preset, n, limit int, id string) (
 			}
 		}
 		w.State.Mice = stay
+		if m.spawn != nil {
+			m.depth = append(m.depth, nearest)
+		}
 		if len(stay) == 0 {
 			return first, turns, steps, unwalked
 		}
