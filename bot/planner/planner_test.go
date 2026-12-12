@@ -1244,3 +1244,40 @@ func TestKeepsACoinThatFallsOffTheWay(t *testing.T) {
 		t.Fatalf("note %q, want it to keep walking to the coin", d.Note)
 	}
 }
+
+func TestLeavesACoinWhoseWayGrewLonger(t *testing.T) {
+	// D26: on turn 2 a wall seen since makes the way to the coin longer
+	// than on turn 1. The coin still lies on the way to the exit, round
+	// the wall, but the mouse drops it and does not take it up again.
+	var walls []string
+	for y := 295; y <= 301; y++ {
+		walls = append(walls, fmt.Sprintf("[304,%d]", y))
+	}
+	w := model.NewWorld()
+	var d Debug
+	for _, state := range []string{
+		`{"roundId":"r81","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],"coins":[[306,300,1]]}`,
+		`{"roundId":"r81","turnNo":2,"mice":[
+			{"id":"a","position":[301,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],"coins":[[306,300,1]],
+			"walls":[` + strings.Join(walls, ",") + `]}`,
+		`{"roundId":"r81","turnNo":3,"mice":[
+			{"id":"a","position":[301,302],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],"coins":[[306,300,1]]}`,
+	} {
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		_, d = Plan(w, nil, 100*time.Millisecond)
+		if strings.Contains(state, `"turnNo":1`) &&
+			!strings.HasPrefix(d.Note, "a: coin [306,300]") {
+			t.Fatalf("turn 1: note %q, want the coin", d.Note)
+		}
+		if !strings.Contains(state, `"turnNo":1`) &&
+			strings.HasPrefix(d.Note, "a: coin") {
+			t.Fatalf("note %q, want the coin dropped", d.Note)
+		}
+	}
+}

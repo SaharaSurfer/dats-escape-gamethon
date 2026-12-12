@@ -402,6 +402,7 @@ func Plan(
 				if path != nil && len(path) <= a.length {
 					return path
 				}
+				giveUp(mo.Id, a.at, s.TurnNo)
 			}
 			loot := onTheWay(all, *toExit(), from, detour)
 			if !isLeader {
@@ -417,6 +418,11 @@ func Plan(
 			for l := range all {
 				if manhattan(l, from) <= near {
 					loot[l] = true
+				}
+			}
+			for l := range loot {
+				if givenUp(mo.Id, l, s.TurnNo) {
+					delete(loot, l)
 				}
 			}
 			// The straight line may hide a wall: a long way round is
