@@ -133,10 +133,7 @@ func (w *World) waitingMouseThrown(mouse game.DtoMouse) bool {
 	}
 	for _, now := range w.State.Mice {
 		if now.Id == mouse.Id {
-			dx := now.Position[0] - mouse.Position[0]
-			dy := now.Position[1] - mouse.Position[1]
-			distance := max(dx, -dx, dy, -dy)
-			return distance > 0 && distance <= 10
+			return withinThrow(Cell(mouse.Position), Cell(now.Position))
 		}
 	}
 	return false
