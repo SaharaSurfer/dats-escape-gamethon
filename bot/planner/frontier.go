@@ -21,7 +21,19 @@ const frontierSearchNodes = 40000
 // behind only when none is local, or when that one makes the whole way to
 // the exit shorter by more than margin: the plain descent of f turns back
 // as soon as another way looks one step shorter.
-func frontierPath(g grid, f field, from cell, steps, margin int) []cell {
+//
+// D26: with keeping set, the mouse keeps walking to keep, the unseen cell
+// it chose before, while it is still unseen and still may be open, unless
+// another frontier makes the whole way shorter by more than margin. The
+// unseen cell the path heads for comes back with it.
+func frontierPath(
+	g grid,
+	f field,
+	from cell,
+	steps, margin int,
+	keep cell,
+	keeping bool,
+) ([]cell, cell) {
 	dist := map[cell]int{from: 0}
 	prev := map[cell]cell{from: from}
 	buckets := [][]cell{{from}}
@@ -55,14 +67,19 @@ func frontierPath(g grid, f field, from cell, steps, margin int) []cell {
 		}
 	}
 	if globalCost < 0 {
-		return f.descend(g, from, steps)
+		return f.descend(g, from, steps), cell{-1, -1}
 	}
 	goal := global
 	if localH >= 0 && globalCost+margin >= dist[local]+localH {
 		goal = local
 	}
+	next, _ := beyond(g, f, goal)
+	if k, ok := kept(g, f, keep, dist); keeping && ok &&
+		globalCost+margin >= dist[k]+f.distance(keep) {
+		goal, next = k, keep
+	}
 	path := unwind(prev, from, goal)
-	if next, _ := beyond(g, f, goal); next != goal {
+	if next != goal {
 		path = append(path, next)
 		goal = next
 	}
@@ -74,7 +91,23 @@ func frontierPath(g grid, f field, from cell, steps, margin int) []cell {
 		}
 		path = append(path, c)
 	}
-	return path
+	return path, next
+}
+
+// kept is the frontier cell nearest from, by dist, beside the unseen cell
+// keep, if keep still may be open.
+func kept(g grid, f field, keep cell, dist map[cell]int) (cell, bool) {
+	if g.terrain[keep] != model.Unknown || f.distance(keep) < 0 ||
+		g.hazard[keep] || g.shut[keep] || g.pillars.wall(keep) {
+		return keep, false
+	}
+	best, found := keep, false
+	for _, n := range neighbours(keep) {
+		if d, ok := dist[n]; ok && (!found || d < dist[best]) {
+			best, found = n, true
+		}
+	}
+	return best, found
 }
 
 // beyond is where the way goes on from the frontier cell c: its unseen

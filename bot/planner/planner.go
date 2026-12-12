@@ -84,6 +84,7 @@ func Plan(
 ) (game.Moves, Debug) {
 	locateExit(&w.State)
 	s := &w.State
+	startAims(s.RoundId)
 	var note strings.Builder
 	var live []game.DtoMouse
 	for _, mo := range s.Mice {
@@ -358,6 +359,15 @@ func Plan(
 			if marching {
 				return nil
 			}
+			// D26: a target still there is kept, on or off the way from
+			// here, while the way to it grows no longer.
+			if a, ok := keeping(mo.Id, goal, s.TurnNo); ok && all[a.at] {
+				path := nearest(mg, from, map[cell]bool{a.at: true},
+					lootSearchNodes)
+				if path != nil && len(path) <= a.length {
+					return path
+				}
+			}
 			loot := onTheWay(all, *toExit(), from, detour)
 			if !isLeader {
 				// Loot beside the mouse itself is one move away, even
@@ -475,6 +485,7 @@ func Plan(
 				path = path[:max(0, len(path)-cut)]
 			}
 		}
+		aimed := false // D26: the leader keeps a frontier cell
 		if path == nil {
 			goal, end = destName, dest
 			if isLeader && dest != exit && toExit().distance(from) < 0 {
@@ -482,9 +493,24 @@ func Plan(
 			}
 			if margin := int(p["frontier"]); margin > 0 && isLeader &&
 				!marching {
-				path = frontierPath(mg, *toExit(), from, speed, margin)
+				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
+				var unseen cell
+				path, unseen = frontierPath(mg, *toExit(), from, speed,
+					margin, k.at, ok)
+				if i := slices.Index(path, unseen); i >= 0 {
+					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
+					aimed = true
+				}
 			} else {
 				path = toExit().descend(mg, from, speed)
+			}
+		}
+		switch goal {
+		case "cheese", "bag", "coin":
+			commit(mo.Id, goal, end, s.TurnNo, len(path), speed)
+		default:
+			if !aimed {
+				delete(aims.of, mo.Id)
 			}
 		}
 		planned := len(path) > 0

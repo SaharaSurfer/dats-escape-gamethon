@@ -166,6 +166,12 @@ Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess 
 - Status: guess (our human, 2026-12-12); the landing is random, so a try may need repeating. Not yet tried on the server.
 - Served by: `gates` in `bot/planner/gate.go`, `leftBehind` and the follow block in `Plan`.
 
+**D26. A mouse keeps its target until it gets there.** Once a mouse goes for a piece of cheese, a bag or a coin, it walks on to it whether or not it still lies on the way from where the mouse now stands. It drops the target when the target is gone or kept for a mate, when the way to it grows longer than when it chose it, after twice the turns the walk should take, or when something comes first: healing, a dash, a sweep to step off, the teleport, a waypoint. The leader likewise walks on to the unseen cell of the frontier it chose until that cell is seen, unless another frontier makes the whole way shorter by more than the preset's margin (D20). A member still follows where its leader ends each turn.
+
+- Evidence: round `18531-a8b623`, turns 373–432: the leader stepped between [716,247] and [720,248] for 60 turns, the coin on [720,256] on its way from the one cell and off it from the other, while three mates waited; again on turns 441–461. Round `18530-9d16a8`, turns 117–128: the same with a bag on [695,404]. Round `18528-fa04ec`, turns 783–864: the last mouse, at 25 HP, walked among four cells for 80 turns as its frontier changed each turn. In rounds 18528–18531 the leader turned back on 25–44% of the turns it moved.
+- Status: guess (our human, 2026-12-12). Replayed on round `18531-a8b623`: the leader keeps the coin on turns 368–375. `TestMazeRuns` (mazes of 60 × 60 rooms, no loot): one mouse, 12 mazes, 3% loops, 185 turns before and 196 after; no loops, 346 and 326; squad of 4, 8 mazes, 194 and 175. That is within noise. Not yet tried on the server.
+- Served by: `aims` in `bot/planner/aim.go`, `reach` in `Plan`, `kept` in `frontierPath`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.

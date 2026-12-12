@@ -1209,3 +1209,37 @@ func TestFollowerKeepsToSeenFloor(t *testing.T) {
 		}
 	}
 }
+
+func TestKeepsACoinThatFallsOffTheWay(t *testing.T) {
+	// D26: on turn 1 the coin lies on the way to the exit. On turn 2
+	// walls seen since put it far off the way from where the mouse stands,
+	// yet the way to it is no longer: the mouse keeps walking to it. In
+	// round 18531-a8b623, turns 373-432, the leader stepped between a coin
+	// and the exit for 60 turns.
+	var walls []string
+	for y := 0; y <= 320; y++ {
+		walls = append(walls, fmt.Sprintf("[313,%d]", y))
+	}
+	for x := 200; x <= 312; x++ {
+		walls = append(walls, fmt.Sprintf("[%d,301]", x))
+	}
+	w := model.NewWorld()
+	var d Debug
+	for _, state := range []string{
+		`{"roundId":"r80","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],"coins":[[312,300,1]]}`,
+		`{"roundId":"r80","turnNo":2,"mice":[
+			{"id":"a","position":[305,300],"hp":100,"speed":5,
+				"pocket":{"cheese":2}}],"coins":[[312,300,1]],
+			"walls":[` + strings.Join(walls, ",") + `]}`,
+	} {
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		_, d = Plan(w, nil, 100*time.Millisecond)
+	}
+	if !strings.HasPrefix(d.Note, "a: coin [312,300]") {
+		t.Fatalf("note %q, want it to keep walking to the coin", d.Note)
+	}
+}
