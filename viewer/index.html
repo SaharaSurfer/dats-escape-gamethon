@@ -123,6 +123,21 @@
       .turn-readout {
         display: grid;
       }
+      #turn-tick {
+        width: 100%;
+        max-width: 5rem;
+        height: 3px;
+        margin-block: 2px;
+        background: #35424a;
+        overflow: hidden;
+        border-radius: 2px;
+      }
+      #turn-tick > span {
+        display: block;
+        height: 100%;
+        background: #85d8b8;
+        transform-origin: left;
+      }
       #late-status {
         color: #ffad9a;
         font-size: 12px;
@@ -735,7 +750,15 @@
         <div class="round-readout">
           <span id="context">Ожидаем раунд</span>
           <div class="turn-readout">
-            <span id="turn"></span><span id="late-status" hidden></span>
+            <span id="turn"></span>
+            <span
+              id="turn-tick"
+              title="До следующего хода"
+              aria-hidden="true"
+              hidden
+              ><span></span
+            ></span>
+            <span id="late-status" hidden></span>
           </div>
           <details id="round-details" hidden>
             <summary aria-label="Сведения о раунде">Сведения</summary>

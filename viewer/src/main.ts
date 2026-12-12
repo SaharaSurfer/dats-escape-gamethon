@@ -120,6 +120,7 @@ const base = () => `http://${host}:${ports[botSel.value]}`;
 // sample. The map memory belongs to the view's round, so it resets too.
 function resetView(): void {
   liveReceived = "";
+  showTurnTick();
   waypointFeedback = undefined;
   orderAudience.value = "all";
   picked.clear();
@@ -445,6 +446,44 @@ function liveTurn() {
   return latest;
 }
 
+const tick = $("turn-tick");
+let tickFrame: Turn | undefined;
+let countdown: Animation | undefined;
+
+function showTurnTick(turn?: Turn): void {
+  if (turn && state.following && !roundSel.value && turn === tickFrame) return;
+  countdown?.cancel();
+  countdown = undefined;
+  tickFrame = undefined;
+  tick.hidden = true;
+  if (!turn || turn !== liveTurn()) return;
+
+  const seconds = (turn.state as State).nextTurnIn;
+  const duration =
+    typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0
+      ? seconds * 1000
+      : timing.medianGap(state.turns.slice(-16));
+  if (!duration && seconds !== 0) return;
+
+  // received timestamps the arena before planning and broadcasting it.
+  const now = Date.now();
+  const elapsed = Math.max(0, now - Date.parse(turn.received));
+  if (!Number.isFinite(elapsed)) return;
+  const remaining = Math.max(0, duration - elapsed);
+  const run = Math.min(
+    remaining,
+    Math.max(0, state.lastLineAt + SILENCE_MS - now),
+  );
+  const scale = (ms: number) => `scaleX(${duration ? ms / duration : 0})`;
+  tickFrame = turn;
+  tick.hidden = false;
+  countdown = tick.firstElementChild!.animate(
+    [{ transform: scale(remaining) }, { transform: scale(remaining - run) }],
+    { duration: run, fill: "forwards" },
+  );
+}
+if (import.meta.hot) import.meta.hot.dispose(() => showTurnTick());
+
 function recallSquad() {
   const latest = liveTurn();
   if (!latest || recallSentFor === liveReceived) return;
@@ -502,6 +541,7 @@ function show(): void {
   slider.max = String(Math.max(state.turns.length - 1, 0));
   if (state.following) slider.value = slider.max;
   const t = state.turns[Number(slider.value)];
+  showTurnTick(t);
   // The label shows the arena's turn number, not the slider index: a
   // recording starts mid-round, so index 0 can be turn 405.
   const turnNo = (t?.state as { turnNo?: number } | undefined)?.turnNo;
@@ -892,6 +932,7 @@ function connect(): void {
   sock.onclose = () => {
     if (state.ws !== sock) return;
     liveReceived = "";
+    countdown?.pause();
     recallButton.disabled = true;
     status.textContent = "Нет связи · повторяем";
     status.classList.remove("online");
