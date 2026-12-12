@@ -120,7 +120,6 @@ function resetView(): void {
 
 const strategies: Record<string, string> = {
   column: "Колонна",
-  scouts: "Разведчики",
   frontier: "Поиск прохода",
   RAIDER: "Патруль",
   portal: "К порталу",
