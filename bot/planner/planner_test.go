@@ -1402,3 +1402,34 @@ func TestLeavesAPassageCellWithAWallBehindIt(t *testing.T) {
 		}
 	}
 }
+
+func TestAnOrderIsWalkedOverKnownFloor(t *testing.T) {
+	// Round 18552-0487ab, turns 78-101. The floor we know runs from
+	// [300,300] east to [303,300], south to [303,304] and west to the
+	// waypoint [300,304]; the cells straight between are unseen. The
+	// leader a takes the known way, east. Its mate b on [302,304], nearer
+	// the waypoint than a, walks to the waypoint, not to a.
+	var cells []string
+	for i := 0; i <= 3; i++ {
+		cells = append(cells, fmt.Sprintf("[%d,300]", 300+i),
+			fmt.Sprintf("[%d,304]", 300+i), fmt.Sprintf("[303,%d]", 301+i))
+	}
+	w := model.NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"r73","turnNo":1,
+		"mice":[{"id":"a","position":[300,300],"hp":100,"speed":5},
+			{"id":"b","position":[302,304],"hp":100,"speed":5}],
+		"cells":[` + strings.Join(cells, ",") + `]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	SetWaypoint("r73", cell{300, 304})
+	moves, d := Plan(w, nil, 100*time.Millisecond)
+	SetWaypoint("", cell{})
+	if len(moves.Mice) != 2 {
+		t.Fatalf("moves %+v, want two; note %q", moves.Mice, d.Note)
+	}
+	a, b := moves.Mice[0].Path, moves.Mice[1].Path
+	if end := b[len(b)-1]; a[0][0] != 301 || end[0] != 300 || end[1] != 304 {
+		t.Fatalf("a walks %v and b %v; note %q", a, b, d.Note)
+	}
+}

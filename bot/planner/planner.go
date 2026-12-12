@@ -250,6 +250,10 @@ func Plan(
 	// teleport took the leader 15 cells off, and its mate, 3 cells from
 	// the waypoint, left it to chase the leader through walls it had not
 	// seen.
+	// So does a member nearer the waypoint, over floor we know, than its
+	// leader. In round 18552-0487ab, turn 78, the teleport on [315,40]
+	// threw the leader to [311,33], 50 steps round; its four mates, 4 to
+	// 8 steps from the waypoint [315,38], walked 15 turns round to it.
 	solo := make([]bool, len(live))
 	if len(live) > 0 {
 		led[0] = cell(live[0].Position)
@@ -261,8 +265,13 @@ func Plan(
 			if at == led[0] {
 				continue
 			}
-			solo[i+1] = marching &&
-				nearest(known, at, to, lootSearchNodes) == nil
+			if marching {
+				way := nearest(known, at, to, regroupSearchNodes)
+				there := nearest(known, at, map[cell]bool{dest: true},
+					regroupSearchNodes)
+				solo[i+1] = way == nil ||
+					there != nil && len(there) < len(way)
+			}
 			if nearest(steady, at, to, regroupSearchNodes) == nil {
 				column[i+1] = 1
 				if head[1] < 0 {
@@ -611,7 +620,22 @@ func Plan(
 			if isLeader && dest != exit && toExit().distance(from) < 0 {
 				dropWaypoint(&note, dest, "dropped: no known way there")
 			}
-			if margin := int(p["frontier"]); margin > 0 && isLeader &&
+			// An order is walked over floor we know when a way there is
+			// known, up to a sweep that lies across it: the field takes
+			// every unseen cell for open and leads off to try them. Same
+			// round, turns 82-101: the leader, 70 known steps from the
+			// waypoint [315,36], walked west and south for a shorter way
+			// and found none.
+			var way []cell
+			if marching {
+				kg := steady
+				kg.seenOnly, kg.walked = true, w.Walked
+				way = nearest(kg, from, map[cell]bool{dest: true},
+					regroupSearchNodes)
+			}
+			if way != nil {
+				path = clearOf(way, g.hazard, speed)
+			} else if margin := int(p["frontier"]); margin > 0 && isLeader &&
 				!marching {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen, via cell
