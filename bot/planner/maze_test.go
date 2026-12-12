@@ -150,9 +150,12 @@ func (m maze) shortest(from cell) int {
 	return -1
 }
 
-// run walks a squad of n mice from the east edge until one stands in the
-// exit, and returns the turns that took, or limit.
-func (m maze) run(p Preset, n, limit int, id string) (turns, steps int) {
+// run walks a squad of n mice from the east edge until all stand in the
+// exit, and returns the turn the first got there and the turn the last
+// did (or limit), the steps the squad took, and of those the steps onto
+// cells no mouse had walked before (where a hidden hatch could lie). A
+// mouse in the exit leaves the map, as on the server.
+func (m maze) run(p Preset, n, limit int, id string) (first, all, steps, unwalked int) {
 	w := &model.World{Terrain: map[cell]model.Terrain{},
 		Walked: map[cell]bool{}}
 	w.State = game.State{RoundId: id, Size: []int{m.size, m.size}}
@@ -167,7 +170,8 @@ func (m maze) run(p Preset, n, limit int, id string) (turns, steps int) {
 	for name, d := range dirs {
 		facing[d] = name
 	}
-	for turns = 1; turns <= limit; turns++ {
+	first = limit
+	for turns := 1; turns <= limit; turns++ {
 		w.State.TurnNo = turns
 		m.reveal(w)
 		moves, _ := Plan(w, p, time.Second)
@@ -202,9 +206,13 @@ func (m maze) run(p Preset, n, limit int, id string) (turns, steps int) {
 				ends[walked[i][len(walked[i])-1]] = true
 			}
 		}
+		var stay []game.DtoMouse
 		for i := range w.State.Mice {
 			mo, path := &w.State.Mice[i], walked[i]
 			for k, c := range path[1:] {
+				if !w.Walked[c] {
+					unwalked++
+				}
 				w.Walked[c] = true
 				mo.Facing = facing[cell{c[0] - path[k][0], c[1] - path[k][1]}]
 			}
@@ -215,11 +223,17 @@ func (m maze) run(p Preset, n, limit int, id string) (turns, steps int) {
 				MouseId: mo.Id, Action: "move", Steps: len(path) - 1,
 				Reason: reason[i]})
 			if exitGap(end) == 0 {
-				return turns, steps
+				first = min(first, turns)
+			} else {
+				stay = append(stay, *mo)
 			}
 		}
+		w.State.Mice = stay
+		if len(stay) == 0 {
+			return first, turns, steps, unwalked
+		}
 	}
-	return limit, steps
+	return first, limit, steps, unwalked
 }
 
 func (m maze) start() cell {
@@ -228,7 +242,9 @@ func (m maze) start() cell {
 
 // MAZE="rooms seeds squad loops" go test ./bot/planner -run TestMazeRuns -v
 // prints, per preset of bot/presets.json or of the file in PRESETS, the
-// turns each maze took, its steps and its true shortest way. The mazes
+// turn the first mouse reached the exit in each maze, the turn the last
+// did, the squad's steps, its steps onto cells no mouse had walked, and
+// the maze's true shortest way. The mazes
 // have no traps, loot or enemies: it compares ways of finding the exit.
 func TestMazeRuns(t *testing.T) {
 	args := strings.Fields(os.Getenv("MAZE"))
@@ -249,17 +265,18 @@ func TestMazeRuns(t *testing.T) {
 	}
 	const limit = 1000
 	for name, p := range presets {
-		total := 0
+		var firsts, alls, steps, unwalked int
 		var each []string
 		for seed := 1; seed <= seeds; seed++ {
 			m := newMaze(rooms, loops, int64(seed))
-			turns, steps := m.run(p, squad, limit,
+			f, a, s, u := m.run(p, squad, limit,
 				fmt.Sprintf("%s-%d", name, seed))
-			total += turns
-			each = append(each, fmt.Sprintf("%d/%d/%d", turns, steps,
+			firsts, alls, steps, unwalked = firsts+f, alls+a, steps+s, unwalked+u
+			each = append(each, fmt.Sprintf("%d/%d/%d/%d/%d", f, a, s, u,
 				m.shortest(m.start())))
 		}
-		fmt.Printf("%-10s mean %4d turns  (turns/steps/shortest) %s\n",
-			name, total/seeds, strings.Join(each, " "))
+		fmt.Printf("%-10s mean %4d turns, all in %4d, steps %5d, unwalked %4d"+
+			"  (first/all/steps/unwalked/shortest) %s\n", name, firsts/seeds,
+			alls/seeds, steps, unwalked, strings.Join(each, " "))
 	}
 }

@@ -215,6 +215,19 @@ func Plan(
 	// it on the one turn it could cross the lane.
 	steady := g
 	steady.hazard = still
+	// The squad fans out to the frontiers at a fork, scouts ahead.
+	var sq *squad
+	if p["fan"] > 0 && !marching && !jammed(s) {
+		eg := g
+		eg.hazard, eg.trail = still, recent
+		if exitFields[0] == nil {
+			f := newField(eg, dest, destReach)
+			exitFields[0] = &f
+		}
+		known := steady
+		known.seenOnly, known.walked = true, w.Walked
+		sq, live = fanOut(p, s.TurnNo, s.RoundId, live, g, *exitFields[0], known)
+	}
 	var led [2]cell // where each column's leader ends this turn
 	column := make([]int, len(live))
 	head := [2]int{0, -1}
@@ -256,7 +269,8 @@ func Plan(
 	var straggle [2]int // how far each column's last member is behind
 	for i, mo := range live {
 		d := manhattan(cell(mo.Position), led[column[i]])
-		if solo[i] || leftBehind[mo.Id] {
+		if solo[i] || leftBehind[mo.Id] ||
+			column[i] == 0 && sq.apart(mo.Id, live[0].Id) {
 			continue // no leader waits for it
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
@@ -296,6 +310,11 @@ func Plan(
 		col := column[i]
 		isLeader := i == head[col]
 		leader := led[col]
+		behind := straggle[col]
+		if sq != nil && col == 0 {
+			isLeader, leader = sq.lead(mo.Id, moves)
+			behind = sq.straggle(mo.Id)
+		}
 		// D16: a hatch takes half of max HP and a ball three quarters, so a
 		// mouse below full HP eats before it moves, under a waypoint order
 		// too (our human, 2026-12-12).
@@ -523,9 +542,13 @@ func Plan(
 				}
 			}
 			rank[col]++
+			place := rank[col]
+			if sq != nil && col == 0 {
+				place = sq.place(mo.Id)
+			}
 			// At the exit or a waypoint the column closes up: every mouse
 			// must reach it.
-			if cut := (gap + 1) * rank[col]; gap > 0 &&
+			if cut := (gap + 1) * place; gap > 0 &&
 				manhattan(leader, dest) > formationSpread {
 				path = path[:max(0, len(path)-cut)]
 			}
@@ -542,8 +565,13 @@ func Plan(
 				!marching {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen cell
-				path, unseen = frontierPath(mg, *toExit(), from, speed,
+				fg := mg
+				fg.hazard = sq.unclaimed(mg.hazard, w.Terrain)
+				path, unseen = frontierPath(fg, *toExit(), from, speed,
 					margin, k.at, ok)
+				if sq != nil && unseen != (cell{-1, -1}) {
+					sq.claimed = append(sq.claimed, unseen)
+				}
 				if i := slices.Index(path, unseen); i >= 0 {
 					commit(mo.Id, "frontier", unseen, s.TurnNo, i+1, speed)
 					aimed = true
@@ -566,10 +594,10 @@ func Plan(
 		path = path[:min(len(path), speed)]
 		if goal == "teleport" {
 			// D25: it neither waits for the column nor slows for it.
-		} else if isLeader && waiting[col] {
+		} else if i == head[col] && waiting[col] {
 			path = nil // wait for the column to regroup
-		} else if isLeader && straggle[col] > formationSpread+slack &&
-			straggle[col] <= regroupSpread {
+		} else if isLeader && behind > formationSpread+slack &&
+			behind <= regroupSpread {
 			path = path[:min(len(path), leaderPace)] // let the column close up
 		}
 		// Ties for an end cell cost every claimant a step, so two mice on
