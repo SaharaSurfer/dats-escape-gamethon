@@ -253,3 +253,39 @@ func TestNoDashEndsWhereABallRollsNext(t *testing.T) {
 		t.Fatalf("command %+v, want no dash onto the ball's lane", a)
 	}
 }
+
+func TestLeavesLootOnALaneNoTurnCanEndOn(t *testing.T) {
+	// D28, after round 18552-0487ab, turns 274-322 and 696-898, where the
+	// bags of crushed mates lay on a ball's lane. The lane of the test
+	// above, with cheese on [44,50]: the ball sweeps it or rolls there
+	// next on every turn. The mouse beside it on [44,49] has no cheese,
+	// and walks on each turn rather than wait for the piece.
+	var c []string
+	for x := 41; x <= 50; x++ {
+		c = append(c, fmt.Sprintf("[%d,50]", x), fmt.Sprintf("[%d,49]", x))
+	}
+	balls := []string{`[47,50],"facing":"right"`,
+		`[47,50],"facing":"left"`, `[41,50],"facing":"left"`}
+	w := model.NewWorld()
+	for turn := 1; turn <= 6; turn++ {
+		if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r102",
+			"turnNo":%d,"mice":[{"id":"a","position":[44,49],"hp":100,
+				"speed":5}],
+			"cheese":[[44,50]],"cells":[%s],"walls":[[40,50],[51,50]],
+			"traps":[{"type":"ball","position":%s}]}`, turn,
+			strings.Join(c, ","), balls[(turn-1)%3]))); err != nil {
+			t.Fatal(err)
+		}
+		moves, d := Plan(w, nil, 100*time.Millisecond)
+		if len(moves.Mice) != 1 || len(moves.Mice[0].Path) == 0 {
+			t.Fatalf("turn %d: moves %+v, want the mouse to walk on; note %q",
+				turn, moves.Mice, d.Note)
+		}
+		for _, s := range moves.Mice[0].Path {
+			if s[1] == 50 {
+				t.Fatalf("turn %d: path %v, want none onto the lane", turn,
+					moves.Mice[0].Path)
+			}
+		}
+	}
+}

@@ -121,6 +121,9 @@ func frontierPath(
 			if dist[c] != d {
 				continue
 			}
+			if g.apart != nil && manhattan(c, *g.apart) <= splitApart {
+				continue // D33: the other team's
+			}
 			if _, h := beyond(g, f, c, closed); h >= 0 && !g.noRest[c] {
 				if d <= frontierLocal && (localH < 0 || h < localH) {
 					local, localH = c, h
@@ -133,6 +136,12 @@ func frontierPath(
 	}
 	if keeping && closed(keep) {
 		keeping = false // nothing beyond it to find
+	}
+	if globalCost < 0 && g.apart != nil {
+		// D33: no other frontier, so the teams share this way.
+		g.hazard, g.apart = sweep, nil
+		return frontierPath(g, f, from, steps, margin, keep, keeping, ahead,
+			still)
 	}
 	if globalCost < 0 {
 		g.hazard = sweep

@@ -91,7 +91,8 @@ func locateExit(s *game.State) { exit = cell(game.MapCenter(s.Size)) }
 // The squad heads for the exit in one column behind its leader (D4, D17),
 // picking up cheese (D16) and coins (D1) only on the way. A healthy mouse
 // dashes only at an enemy attacking our mice, or at an idle one the hit
-// kills (D9, D10). D12: walking off at once leaves the spawn.
+// kills (D9, D10). D12: walking off at once leaves the spawn. D33: with
+// the preset's "split" set, the squad walks as two such columns.
 func Plan(
 	w *model.World,
 	p Preset,
@@ -167,6 +168,7 @@ func Plan(
 	// An order through a teleport opens it, unless a ball sweeps it.
 	sweep := sweeps(w)
 	next := nextSweeps(w) // D28: no turn ends where a ball rolls next
+	rest := noRest(w)     // nor, ever, where one rolls this turn or the next
 	// D13: a trap fires under a mouse that starts the next turn on it
 	// once it is armed again (round 18540-3271a9, turn 83).
 	armed := func(c cell) bool {
@@ -210,10 +212,12 @@ func Plan(
 	if relieved == nil {
 		relieved = map[string]bool{}
 	}
+	team := split(s.RoundId, live, int(p["split"])) // D33
 	for _, a := range live {
 		for _, b := range live {
-			if fitter(b, a) > 0 && manhattan(cell(a.Position),
-				cell(b.Position)) <= regroupSpread {
+			if team[a.Id] == team[b.Id] && fitter(b, a) > 0 &&
+				manhattan(cell(a.Position),
+					cell(b.Position)) <= regroupSpread {
 				relieved[a.Id] = true
 			}
 		}
@@ -222,10 +226,18 @@ func Plan(
 	// mouse stands within reach: in round 18535-fe9445, turns 404-500, the
 	// lead passed to and fro as a less fit mouse drifted 18 cells off its
 	// mates, each leader waited for the other, and no mouse moved.
-	keeps := squadLead.round == s.RoundId && !relieved[squadLead.id]
+	// D33: under a split the first team comes first, each team behind
+	// the leader it had.
+	keeps := func(mo game.DtoMouse) bool {
+		return squadLead.round == s.RoundId && !relieved[mo.Id] &&
+			squadLead.id[team[mo.Id]] == mo.Id
+	}
 	slices.SortFunc(live, func(a, b game.DtoMouse) int {
-		if keeps && (a.Id == squadLead.id) != (b.Id == squadLead.id) {
-			if a.Id == squadLead.id {
+		if team[a.Id] != team[b.Id] {
+			return team[a.Id] - team[b.Id]
+		}
+		if keeps(a) != keeps(b) {
+			if keeps(a) {
 				return -1
 			}
 			return 1
@@ -240,7 +252,7 @@ func Plan(
 			strings.Compare(a.Id, b.Id))
 	})
 	if len(live) > 0 {
-		squadLead.round, squadLead.id = s.RoundId, live[0].Id
+		squadLead.round, squadLead.id[0] = s.RoundId, live[0].Id
 	}
 	// A teleport can drop the leader beyond a wall. The members cut off
 	// from it walk as a second column behind the first of them. Each
@@ -273,8 +285,16 @@ func Plan(
 		known.seenOnly, known.walked = true, w.Walked
 		for i, mo := range live[1:] {
 			at := cell(mo.Position)
-			to := map[cell]bool{led[0]: true}
-			if at == led[0] {
+			if team[mo.Id] == 1 { // D33: the second team is a column
+				column[i+1] = 1
+				if head[1] < 0 {
+					head[1], led[1], squadLead.id[1] = i+1, at, mo.Id
+					continue
+				}
+			}
+			lead := led[column[i+1]]
+			to := map[cell]bool{lead: true}
+			if at == lead {
 				continue
 			}
 			if marching {
@@ -284,7 +304,8 @@ func Plan(
 				solo[i+1] = way == nil ||
 					there != nil && len(there) < len(way)
 			}
-			if nearest(steady, at, to, regroupSearchNodes) == nil {
+			if team == nil &&
+				nearest(steady, at, to, regroupSearchNodes) == nil {
 				column[i+1] = 1
 				if head[1] < 0 {
 					head[1], led[1] = i+1, at
@@ -406,10 +427,16 @@ func Plan(
 			if frontier == nil {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				fg := mg
-				fg.jumps, fg.noRest = gating.jumps, noRest(w)
+				fg.jumps, fg.noRest = gating.jumps, rest
+				if at, ok := headed(1-col, s.TurnNo); ok && team != nil {
+					fg.apart = &at // D33
+				}
 				path, unseen, via := frontierPath(fg, *toExit(), from, speed,
 					int(p["frontier"]), k.at, ok, max(1, int(p["ahead"])),
 					still)
+				if team != nil && unseen != (cell{-1, -1}) {
+					heading(col, unseen, s.TurnNo)
+				}
 				frontier = func() ([]cell, cell, cell) {
 					return path, unseen, via
 				}
@@ -465,6 +492,13 @@ func Plan(
 			if marching {
 				return nil
 			}
+			// D28: loot on a cell no turn can end on is no target: the
+			// mouse would wait beside it for good. In round 18552-0487ab
+			// the bags of mice a ball had crushed lay on its lane, on
+			// [764,412] and [72,525]; the leader stood one step from
+			// them on turns 274-322 and 696-898 and its column behind it.
+			all = maps.Clone(all)
+			maps.DeleteFunc(all, func(c cell, _ bool) bool { return rest[c] })
 			// D28: loot a ball only rolls over stays a target, and the
 			// mouse waits beside it for the turn it can end there. In
 			// round 18550-af2473, turns 196-235, the bag on [403,91] lay
@@ -807,8 +841,12 @@ func cover(g grid, from cell, steps int) map[cell]bool {
 	return safe
 }
 
-// squadLead remembers, for one round, the mouse that led last turn.
-var squadLead struct{ round, id string }
+// squadLead remembers, for one round, the mouse that led each team last
+// turn; without a split (D33) the one squad is team 0.
+var squadLead struct {
+	round string
+	id    [2]string
+}
 
 // regroupPatience is how many turns a leader waits for a gap that does not
 // close: the way back to it may run through dead ends the followers have
@@ -935,6 +973,9 @@ type grid struct {
 	// seenOnly keeps a search to the cells we know are floor: those seen
 	// and those walked.
 	seenOnly bool
+	// apart is the unseen cell the other team's leader heads for (D33): a
+	// frontier within splitApart of it is left to that team.
+	apart *cell
 }
 
 // cost is the price of standing on c on the way to a goal.
