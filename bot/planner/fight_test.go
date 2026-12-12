@@ -28,22 +28,22 @@ func TestDashesIntoAnEnemysBack(t *testing.T) {
 	// Both face right; the enemy is 5 cells ahead, so a hit lands on its
 	// back: walk 4 cells and strike its cell.
 	got := planMoves(t, `{"roundId":"f1","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+		"enemy":[{"id":"x","position":[315,310],"hp":100,"facing":"right",
 			"dashCooldown":2,"seenBy":["a"]}]}`)
 	a := got["a"]
-	if a.Target != "x" || len(a.Path) != 5 || a.Path[4][0] != 15 || a.Boost {
-		t.Fatalf("command %+v, want a 4-step dash striking [15,10]", a)
+	if a.Target != "x" || len(a.Path) != 5 || a.Path[4][0] != 315 || a.Boost {
+		t.Fatalf("command %+v, want a 4-step dash striking [315,310]", a)
 	}
 }
 
 func TestNoFrontalDashUnlessItKills(t *testing.T) {
 	// D9: face to face, a hit does 20 and invites the reply.
 	state := `{"roundId":"f2","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[13,10],"hp":%d,"facing":"left",
+		"enemy":[{"id":"x","position":[313,310],"hp":%d,"facing":"left",
 			"dashCooldown":2,"seenBy":["a"]}]}`
 	if a := planMoves(t, fmt.Sprintf(state, 100))["a"]; a.Target != "" {
 		t.Fatalf("command %+v, want no frontal dash", a)
@@ -56,9 +56,9 @@ func TestNoFrontalDashUnlessItKills(t *testing.T) {
 func TestCarrierStrikesBackAtAnAttacker(t *testing.T) {
 	// D9: a carrier fights only to defend itself.
 	got := planMoves(t, `{"roundId":"f4","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1,"coins":3}}],
-		"enemy":[{"id":"x","position":[12,10],"hp":100,"facing":"right",
+		"enemy":[{"id":"x","position":[312,310],"hp":100,"facing":"right",
 			"dashCooldown":2,"seenBy":["a"]}]}`)
 	if got["a"].Target != "x" {
 		t.Fatalf("command %+v, want the carrier to strike back", got["a"])
@@ -69,9 +69,9 @@ func TestLeavesAPassingEnemyAlone(t *testing.T) {
 	// The enemy has not attacked and is seen for the first time: no fight,
 	// though its back is open.
 	got := planMoves(t, `{"roundId":"f5","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+		"enemy":[{"id":"x","position":[315,310],"hp":100,"facing":"right",
 			"seenBy":["a"]}]}`)
 	if a := got["a"]; a.Target != "" {
 		t.Fatalf("command %+v, want the passing enemy left alone", a)
@@ -79,13 +79,13 @@ func TestLeavesAPassingEnemyAlone(t *testing.T) {
 }
 
 func TestDashesAtAnIdleEnemy(t *testing.T) {
-	// The enemy stands on [15,10] two turns running, and one hit in the
+	// The enemy stands on [315,310] two turns running, and one hit in the
 	// back kills it: a free kill.
 	w := model.NewWorld()
 	const state = `{"roundId":"f6","turnNo":%d,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[15,10],"hp":50,"facing":"right",
+		"enemy":[{"id":"x","position":[315,310],"hp":50,"facing":"right",
 			"seenBy":["a"]}]}`
 	var moves game.Moves
 	for turn := 1; turn <= 2; turn++ {
@@ -103,9 +103,9 @@ func TestSideHitOnAnAttacker(t *testing.T) {
 	// The enemy faces up, across our facing: a side hit, taken only because
 	// it is attacking.
 	state := `{"roundId":"f7","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[14,10],"hp":100,"facing":"up",
+		"enemy":[{"id":"x","position":[314,310],"hp":100,"facing":"up",
 			"dashCooldown":%d,"seenBy":["a"]}]}`
 	if a := planMoves(t, fmt.Sprintf(state, 0))["a"]; a.Target != "" {
 		t.Fatalf("command %+v, want no side hit on a bystander", a)
@@ -120,9 +120,9 @@ func TestLeavesAnIdleEnemyItCannotKill(t *testing.T) {
 	// alive, so the mouse walks on.
 	w := model.NewWorld()
 	const state = `{"roundId":"f8","turnNo":%d,
-		"mice":[{"id":"a","position":[10,10],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
-		"enemy":[{"id":"x","position":[15,10],"hp":100,"facing":"right",
+		"enemy":[{"id":"x","position":[315,310],"hp":100,"facing":"right",
 			"seenBy":["a"]}]}`
 	var moves game.Moves
 	for turn := 1; turn <= 2; turn++ {
@@ -143,11 +143,11 @@ func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
 	// its mate b walks round the enemy's cell, not through it.
 	w := model.NewWorld()
 	const state = `{"roundId":"f8","turnNo":%d,
-		"mice":[{"id":"a","position":[450,300],"hp":100,"speed":5,
+		"mice":[{"id":"a","position":[750,600],"hp":100,"speed":5,
 			"facing":"down","pocket":{"coins":2}},
-			{"id":"b","position":[450,299],"hp":100,"speed":5,
+			{"id":"b","position":[750,599],"hp":100,"speed":5,
 			"facing":"down","pocket":{"coins":3}}],
-		"enemy":[{"id":"x","position":[450,301],"hp":100,"facing":"left",
+		"enemy":[{"id":"x","position":[750,601],"hp":100,"facing":"left",
 			"equipment":{"armor":1},"seenBy":["a"]}]}`
 	var moves game.Moves
 	for turn := 1; turn <= 4; turn++ {
@@ -168,5 +168,19 @@ func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
 				t.Fatalf("b walks %v, through the standing enemy", m.Path)
 			}
 		}
+	}
+}
+
+func TestNoDashInTheSpawnBand(t *testing.T) {
+	// Our human, 2026-12-12: the squad spent too long fighting where it
+	// spawns. The same back hit as in TestDashesIntoAnEnemysBack, at the
+	// map's edge, is not taken.
+	got := planMoves(t, `{"roundId":"f9","turnNo":1,
+		"mice":[{"id":"a","position":[10,500],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1}}],
+		"enemy":[{"id":"x","position":[15,500],"hp":100,"facing":"right",
+			"dashCooldown":2,"seenBy":["a"]}]}`)
+	if got["a"].Target != "" {
+		t.Fatalf("command %+v, want no dash in the spawn band", got["a"])
 	}
 }

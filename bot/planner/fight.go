@@ -127,8 +127,14 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 // round 18552-0487ab, turn 266, a mouse dashed up column 764 to
 // [764,407], the ball on [764,406] rolled over it on turns 267 and 268,
 // and it died.
+//
+// D9: a mouse in the spawn band does not dash (our human, 2026-12-12: the
+// squad spent too long fighting there).
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	ends, next map[cell]bool) *game.CommandMouse {
+	if !pastSpawn(from) {
+		return nil
+	}
 	var best *game.CommandMouse
 	bestScore := 0
 	for _, e := range enemies {
@@ -165,6 +171,12 @@ func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 		best = cmd
 	}
 	return best
+}
+
+// pastSpawn reports that c lies inside the ring of the spawn band.
+func pastSpawn(c cell) bool {
+	dx, dy, r := c[0]-exit[0], c[1]-exit[1], exit[0]-spawnBand
+	return dx*dx+dy*dy <= r*r
 }
 
 // Strike from the cell just behind the target along the attacker's facing.
