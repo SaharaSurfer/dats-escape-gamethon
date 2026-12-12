@@ -613,10 +613,15 @@ func Plan(
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
 		}
-		if len(path) == 0 && (g.hazard[from] || next[from]) {
+		under, trapped := w.Traps[from]
+		if len(path) == 0 && (g.hazard[from] || next[from] ||
+			trapped && under.Active(s.TurnNo+1)) {
 			// D14: step off the sweep, whatever the mouse was doing. In
 			// that round, turns 795 and 797, a member stood blocked on a
 			// sweep it had 5 steps to leave.
+			// D13: and off a trap before it is armed again. In round
+			// 18540-3271a9, turns 79-83, a mouse stood blocked on the
+			// hatch [171,584] that had halved it, and the hatch killed it.
 			safe := cover(g, from, speed)
 			for c := range safe {
 				if taken(c) {

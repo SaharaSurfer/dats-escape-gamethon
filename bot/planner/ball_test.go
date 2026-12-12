@@ -161,3 +161,26 @@ func TestBallSweepingACellEveryTurnWallsItOff(t *testing.T) {
 		t.Fatalf("blocked %v, want [44,50]", got)
 	}
 }
+
+func TestWaitingMouseStepsOffATrapBeforeItIsArmedAgain(t *testing.T) {
+	// D13, after round 18540-3271a9, turns 79-83: the leader a waits for
+	// its mate b, 19 cells behind, on the hatch [59,50] that fired on turn
+	// 1. The hatch is armed again on turn 6, so on turn 5 a steps off it.
+	cells, walls := laneCorridor()
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r98","turnNo":5,
+		"mice":[{"id":"a","position":[59,50],"hp":50,"speed":5},
+			{"id":"b","position":[40,50],"hp":40,"speed":5}],
+		"cells":[%s],"walls":[%s]}`, cells, walls))); err != nil {
+		t.Fatal(err)
+	}
+	w.Traps = map[model.Cell]model.StationaryTrap{
+		{59, 50}: {Type: "hatch", FiredTurn: 1}}
+	moves, d := Plan(w, Preset{"gap": 2}, 100*time.Millisecond)
+	for _, m := range moves.Mice {
+		if m.Id == "a" && len(m.Path) > 0 {
+			return
+		}
+	}
+	t.Fatalf("a stays on the hatch; note %q", d.Note)
+}
