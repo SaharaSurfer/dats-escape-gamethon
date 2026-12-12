@@ -208,3 +208,23 @@ func TestFrontierPathTurnsFromNoFrontierForASweep(t *testing.T) {
 		t.Fatalf("standing hazard: want a step south, got %v", p)
 	}
 }
+
+func TestPinchedCellsLieInsideTheSpawnBand(t *testing.T) {
+	// D18: an unseen cell between two seen walls is left out of every way
+	// inside the spawn band, and only priced as a probable wall in it.
+	exit = cell{411, 411}
+	terrain := map[cell]model.Terrain{}
+	for _, x := range []int{300, 20} {
+		terrain[cell{x, 410}] = model.Wall
+		terrain[cell{x, 412}] = model.Wall
+	}
+	p := pinched(terrain)
+	if !p[cell{300, 411}] || p[cell{20, 411}] {
+		t.Fatalf("pinched %v, want [300,411] alone", p)
+	}
+	g := grid{terrain: terrain, shut: shut(terrain), pinched: p}
+	if in, out := g.cost(cell{300, 411}), g.cost(cell{20, 411}); in <= never ||
+		out != 1+unlikely {
+		t.Fatalf("prices %d inside and %d in the band", in, out)
+	}
+}

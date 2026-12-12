@@ -108,7 +108,8 @@ func Plan(
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
-		pillars: pillars(w.Terrain), lined: lined(w.Terrain)}
+		pinched: pinched(w.Terrain), pillars: pillars(w.Terrain),
+		lined: lined(w.Terrain)}
 	debug.Shut = besideFloor(g.shut, w.Terrain)
 	// D13: every mouse but the leader pays extra for a cell no mouse has
 	// walked, since only such a cell can hide a hatch that never fired. In
@@ -823,6 +824,9 @@ type grid struct {
 	// shut holds the unseen cells that are almost surely walls: unlikely
 	// is the extra price of each.
 	shut map[cell]bool
+	// pinched holds the unseen cells between two seen walls inside the
+	// spawn band: never is the extra price of each.
+	pinched map[cell]bool
 	// pillars knows where the unseen cells between four rooms are almost
 	// surely walls too, at the same price.
 	pillars pillarSight
@@ -845,6 +849,9 @@ func (g grid) cost(c cell) int {
 	}
 	if g.lined[c] {
 		price += doubtful
+	}
+	if g.pinched[c] {
+		price += never
 	}
 	if g.untested == 0 || g.walked[c] {
 		return price
@@ -976,6 +983,42 @@ func shut(terrain map[cell]model.Terrain) map[cell]bool {
 		s[c] = true
 	}
 	return s
+}
+
+// spawnBand is how far inside the middle of the map's edge the spawn band
+// begins: the outer ring runs 18 cells inside it, and ModelZone drew the
+// band 8 cells inside the ring.
+const spawnBand = 26
+
+// never is the extra price of a cell in pinched: a way through one is
+// taken only when every other way is closed.
+const never = 1000
+
+// pinched are the unseen cells between two seen walls on opposite sides,
+// inside the spawn band: no way there is one cell wide, so the searches
+// leave them out while any other way is open (our human, 2026-12-12). On
+// the 32 maps of 823 cells to round 18546-b6c7c6, of such cells within
+// 385 of the centre seen later, 4516 were walls and none floor; the one
+// way one cell wide found there, [548,263] in round 18532-230dd9, showed
+// its floor and its walls at once. In the spawn band 624 cells of floor
+// lie between two walls (model/analysis/one-cell-passages-18546.md).
+func pinched(terrain map[cell]model.Terrain) map[cell]bool {
+	p := map[cell]bool{}
+	r := exit[0] - spawnBand
+	for c, t := range terrain {
+		if t != model.Wall {
+			continue
+		}
+		for _, d := range [2]cell{{1, 0}, {0, 1}} {
+			m := add(c, d, 1)
+			dx, dy := m[0]-exit[0], m[1]-exit[1]
+			if terrain[m] == model.Unknown &&
+				terrain[add(c, d, 2)] == model.Wall && dx*dx+dy*dy < r*r {
+				p[m] = true
+			}
+		}
+	}
+	return p
 }
 
 // A mouse walking along a wall sees the floor far ahead and the wall only
