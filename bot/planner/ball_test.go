@@ -89,3 +89,75 @@ func TestSkipsLootWhereABallRollsNext(t *testing.T) {
 		t.Fatalf("note %q, want the coin left", d.Note)
 	}
 }
+
+func TestMemberWalksUpToASweepPastTheGap(t *testing.T) {
+	// The ball on [55,50] sweeps [55..61,50] this turn, across column 59
+	// between member b on [59,45] and its leader a on [59,58]. b walks up
+	// to the sweep: the gap it keeps behind its mate does not shorten a
+	// path cut at a sweep, where no mate stands. In round 18535-fe9445,
+	// turns 404-500, the last member's path up to a sweep lost all but
+	// one cell to the gap, and it never crossed the lane.
+	cells, walls := laneCorridor()
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r95","turnNo":1,
+		"mice":[{"id":"a","position":[59,58],"hp":100,"speed":5},
+			{"id":"b","position":[59,45],"hp":100,"speed":5}],
+		"cells":[%s],"walls":[%s],
+		"traps":[{"type":"ball","position":[55,50],"facing":"right"}]}`,
+		cells, walls))); err != nil {
+		t.Fatal(err)
+	}
+	moves, d := Plan(w, Preset{"gap": 2}, 100*time.Millisecond)
+	for _, m := range moves.Mice {
+		if m.Id == "b" {
+			if end := m.Path[len(m.Path)-1]; end[0] != 59 || end[1] != 49 {
+				t.Fatalf("b ends on %v, want [59,49]; note %q", end, d.Note)
+			}
+			return
+		}
+	}
+	t.Fatalf("b does not move; note %q", d.Note)
+}
+
+func TestLeaderKeepsTheLead(t *testing.T) {
+	// b, the fitter, leads a. When a drifts farther than regroupSpread
+	// from b, b keeps the lead: in round 18535-fe9445, turns 404-500, the
+	// lead passed to and fro between a frail mouse and its mates as it
+	// drifted 18 cells off them, and each leader waited for the other.
+	w := model.NewWorld()
+	for i, pos := range []string{"[25,10]", "[40,10]"} {
+		if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r96",
+			"turnNo":%d,"mice":[{"id":"b","position":[10,10],"hp":100,"speed":5},
+				{"id":"a","position":%s,"hp":50,"speed":5}]}`,
+			i+1, pos))); err != nil {
+			t.Fatal(err)
+		}
+		_, d := Plan(w, nil, 100*time.Millisecond)
+		if !strings.HasPrefix(d.Note, "b:") {
+			t.Fatalf("turn %d: note %q, want b to lead", i+1, d.Note)
+		}
+	}
+}
+
+func TestBallSweepingACellEveryTurnWallsItOff(t *testing.T) {
+	// Row 50 is floor from x 41 to 50, a lane of 10 cells. The ball on
+	// [44,50] facing right sweeps [44..50,50], then [50..44,50], then
+	// [44..41..44,50]: [44,50] every turn, as [774,332] in round
+	// 18535-fe9445, turns 404-500.
+	var c []string
+	for x := 41; x <= 50; x++ {
+		c = append(c, fmt.Sprintf("[%d,50]", x))
+	}
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r97","turnNo":1,
+		"mice":[{"id":"a","position":[45,45],"hp":100,"speed":5}],
+		"cells":[%s],"walls":[[40,50],[51,50]],
+		"traps":[{"type":"ball","position":[44,50],"facing":"right"}]}`,
+		strings.Join(c, ",")))); err != nil {
+		t.Fatal(err)
+	}
+	got := blockedLanes(w)
+	if len(got) != 1 || !got[cell{44, 50}] {
+		t.Fatalf("blocked %v, want [44,50]", got)
+	}
+}

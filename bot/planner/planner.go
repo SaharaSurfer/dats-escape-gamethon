@@ -123,6 +123,7 @@ func Plan(
 	// sweep moves each turn and would swing the way from one corridor to
 	// another. The move takes a downhill step clear of it, or stops.
 	still := standing(w)
+	maps.Copy(still, blockedLanes(w)) // a cell a ball sweeps every turn
 	coins, cheese, bags := remembered(s)
 	ends := map[cell]bool{} // end cells already claimed this turn
 	// A mouse walks through any other mouse (round 18510-1e793d, turn
@@ -194,7 +195,18 @@ func Plan(
 			}
 		}
 	}
+	// The leader keeps the lead until it dies, is left behind or a fitter
+	// mouse stands within reach: in round 18535-fe9445, turns 404-500, the
+	// lead passed to and fro as a less fit mouse drifted 18 cells off its
+	// mates, each leader waited for the other, and no mouse moved.
+	keeps := squadLead.round == s.RoundId && !relieved[squadLead.id]
 	slices.SortFunc(live, func(a, b game.DtoMouse) int {
+		if keeps && (a.Id == squadLead.id) != (b.Id == squadLead.id) {
+			if a.Id == squadLead.id {
+				return -1
+			}
+			return 1
+		}
 		if relieved[a.Id] != relieved[b.Id] {
 			if relieved[a.Id] {
 				return 1
@@ -204,6 +216,9 @@ func Plan(
 		return cmp.Or(gear(b)-gear(a), a.Pocket.Coins-b.Pocket.Coins,
 			strings.Compare(a.Id, b.Id))
 	})
+	if len(live) > 0 {
+		squadLead.round, squadLead.id = s.RoundId, live[0].Id
+	}
 	// A teleport can drop the leader beyond a wall. The members cut off
 	// from it walk as a second column behind the first of them. Each
 	// column regroups: its leader slows while a member straggles, and
@@ -547,8 +562,12 @@ func Plan(
 				place = sq.place(mo.Id)
 			}
 			// At the exit or a waypoint the column closes up: every mouse
-			// must reach it.
-			if cut := (gap + 1) * place; gap > 0 &&
+			// must reach it. A path cut at a sweep keeps its length: no
+			// mate stands at its end. In round 18535-fe9445, turns
+			// 404-500, the last member's path up to a sweep, 10 cells,
+			// lost 9 to the gap, and it never crossed the lane.
+			if cut := (gap + 1) * place; gap > 0 && len(path) > 0 &&
+				path[len(path)-1] == leader &&
 				manhattan(leader, dest) > formationSpread {
 				path = path[:max(0, len(path)-cut)]
 			}
@@ -697,6 +716,9 @@ func cover(g grid, from cell, steps int) map[cell]bool {
 	}
 	return safe
 }
+
+// squadLead remembers, for one round, the mouse that led last turn.
+var squadLead struct{ round, id string }
 
 // regroupPatience is how many turns a leader waits for a gap that does not
 // close: the way back to it may run through dead ends the followers have
