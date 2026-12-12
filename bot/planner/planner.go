@@ -40,6 +40,18 @@ type Debug struct {
 	// Shut are the unseen cells the planner takes for walls (see shut),
 	// those beside seen floor, for the viewer to draw apart from the walls we saw.
 	Shut [][2]int `json:"shut,omitempty"`
+	// Frontier is the frontier the first leader walks to this turn.
+	Frontier *Frontier `json:"frontier,omitempty"`
+}
+
+// Frontier is a leader's choice of frontier, for the viewer: the seen
+// floor cell beside the unseen one it heads for, the steps to it over
+// floor we know, and whether it kept the unseen cell from a turn before.
+type Frontier struct {
+	MouseID string `json:"mouseId"`
+	Cell    [2]int `json:"cell"`
+	Kept    bool   `json:"kept"`
+	Cost    int    `json:"cost"`
 }
 
 // Rules constants, from contracts/rules-source.md.
@@ -650,6 +662,23 @@ func Plan(
 					aimed = true
 				} else if ok && unseen == k.at {
 					aimed = true // it waits for a sweep to pass
+				}
+				if debug.Frontier == nil && unseen != (cell{-1, -1}) {
+					kg := steady
+					kg.seenOnly, kg.walked = true, w.Walked
+					beside := map[cell]bool{}
+					for _, n := range neighbours(unseen) {
+						beside[n] = true
+					}
+					at := from
+					way := nearest(kg, from, beside, regroupSearchNodes)
+					if len(way) > 0 {
+						at = way[len(way)-1]
+					}
+					if way != nil || beside[from] {
+						debug.Frontier = &Frontier{MouseID: mo.Id, Cell: at,
+							Kept: ok && unseen == k.at, Cost: len(way)}
+					}
 				}
 			} else {
 				path = toExit().descend(mg, from, speed)
