@@ -65,3 +65,59 @@ func leftBehindPath(t *testing.T, ahead int) [][]int {
 	}
 	return a
 }
+
+func TestMateLooksRoundWhileOneTakesTheTeleport(t *testing.T) {
+	// D25, after round 18564-53787c, turns 340-640: four mice took the
+	// teleport on [408,184] 50 times between them, one every five turns
+	// with the rest standing beside it. Here the teleport on [303,300]
+	// threw b ahead; a, nearest it, takes it, and c looks round its own
+	// ground instead of standing behind a.
+	const round = "r64"
+	w := model.NewWorld()
+	step := func(state string) (map[string][][]int, string) {
+		t.Helper()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, d := Plan(w, Preset{"frontier": 20}, 100*time.Millisecond)
+		got := map[string][][]int{}
+		for _, m := range moves.Mice {
+			got[m.Id] = m.Path
+		}
+		return got, d.Note
+	}
+	const mice = `"mice":[
+		{"id":"a","position":[300,300],"hp":100,"speed":5,
+			"pocket":{"cheese":2},"equipment":{"cap":1}},
+		{"id":"b","position":%s,"hp":100,"speed":5,
+			"pocket":{"cheese":2},"equipment":{"cap":1}},
+		{"id":"c","position":[298,300],"hp":100,"speed":5,
+			"pocket":{"cheese":2},"equipment":{"cap":1}}]`
+	step(fmt.Sprintf(`{"roundId":%q,"turnNo":1,`+mice+`,
+		"cells":[[301,300],[299,300],[298,301],[298,302]],
+		"walls":[[297,300],[298,299],[299,299],[300,299],[301,299],
+			[299,301],[300,301],[301,301],[297,301],[299,302],[297,302]]}`,
+		round, "[302,300]"))
+	w.RecordMoves(game.Moves{RoundId: round, TurnNo: 1,
+		Mice: []game.CommandMouse{{Id: "b", Path: [][]int{{303, 300}}}}})
+	step(fmt.Sprintf(`{"roundId":%q,"turnNo":2,`+mice+`,
+		"moves":[{"mouseId":"b","action":"move","requested":1,"steps":1,
+			"reason":"teleport","alive":true,"position":[306,300]}]}`,
+		round, "[306,300]"))
+	var floor []string
+	for y := 300; y <= 310; y++ {
+		floor = append(floor, fmt.Sprintf("[306,%d]", y))
+	}
+	got, note := step(fmt.Sprintf(`{"roundId":%q,"turnNo":10,`+mice+`,
+		"cells":[%s]}`, round, "[306,310]", strings.Join(floor, ",")))
+	if a := got["a"]; len(a) != 3 || a[2][0] != 303 {
+		t.Fatalf("a: path %v, want three steps onto the teleport; note %q",
+			a, note)
+	}
+	if !strings.Contains(note, "c: look") {
+		t.Fatalf("note %q, want c looking round", note)
+	}
+	if c := got["c"]; len(c) == 0 || c[len(c)-1][0] == 303 {
+		t.Fatalf("c: path %v, want a way to the unseen", c)
+	}
+}

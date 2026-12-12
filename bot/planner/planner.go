@@ -252,6 +252,21 @@ func Plan(
 			toGate.walked[c] = true
 		}
 	}
+	// D25: one mouse at a time takes a gate, the one on it or nearest it;
+	// its mates look round their own ground meanwhile.
+	sender, senderAt := "", 0
+	for _, mo := range live {
+		if !leftBehind[mo.Id] {
+			continue
+		}
+		d := math.MaxInt
+		for c := range gate {
+			d = min(d, manhattan(cell(mo.Position), c))
+		}
+		if sender == "" || d < senderAt || d == senderAt && mo.Id < sender {
+			sender, senderAt = mo.Id, d
+		}
+	}
 	// D25: a mouse left behind leads no one.
 	relieved := maps.Clone(leftBehind)
 	if relieved == nil {
@@ -519,10 +534,27 @@ func Plan(
 		// and the walk that take it there.
 		var jump map[cell]bool
 		var jg grid
+		var look []cell // D25: the way of a mouse looking round
+		var lookAt cell
 		walk := regroupSearchNodes
 		switch {
 		case leftBehind[mo.Id]: // D25
 			jump, jg, walk = gate, toGate, gateWalk
+			if mo.Id != sender && !jump[from] {
+				// A throw takes one mouse every five turns, and a mate
+				// beside the gate only stands: it looks round instead,
+				// for a way the gate does not lead.
+				// D31 would lead it to the gate again, so no throw is
+				// part of its way.
+				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
+				fg := mg
+				fg.noRest, fg.room = rest, int(p["room"])
+				if way, unseen, _ := frontierPath(fg, *toExit(), from, speed,
+					int(p["frontier"]), k.at, ok, max(1, int(p["ahead"])),
+					still); len(way) > 0 {
+					look, lookAt, jump = way, unseen, nil
+				}
+			}
 		case thrown != nil && !thrown[mo.Id]: // an order through one
 			jump, jg = map[cell]bool{dest: true}, mg
 		case isLeader && !marching && len(gating.jumps[from]) > 0:
@@ -707,7 +739,7 @@ func Plan(
 		} else if inFile && !hold {
 			goal, end = "follow", previous.end()
 			path = previous.follow(mg, still, w.Walked, fresh, from, gap+1, speed)
-		} else if !isLeader && !solo[i] && !hold {
+		} else if !isLeader && !solo[i] && !hold && look == nil {
 			// When the only way to the leader crosses a ball's lane,
 			// the member walks up to the sweep and crosses once it
 			// has moved on.
@@ -748,6 +780,13 @@ func Plan(
 			}
 		}
 		aimed := false // D26: the leader keeps a frontier cell
+		if path == nil && look != nil {
+			goal, path, end = "look", look, look[len(look)-1]
+			if i := slices.Index(path, lookAt); i >= 0 {
+				commit(mo.Id, "frontier", lookAt, s.TurnNo, i+1, speed)
+			}
+			aimed = true
+		}
 		if path == nil && hold {
 			goal, end = "hold", from
 		} else if path == nil {
