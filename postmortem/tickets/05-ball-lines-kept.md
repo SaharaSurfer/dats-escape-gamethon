@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (qtsszyll); browser checks and ~63 ambiguous crushes left
 
 **Area:** model, viewer
 
