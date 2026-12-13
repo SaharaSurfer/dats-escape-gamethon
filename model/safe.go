@@ -115,24 +115,15 @@ func abs(v int) int {
 	return v
 }
 
-// ballLines returns the cells of every ball line the tracks know, and
+// ballLines returns the cells of every ball line kept this round, and
 // those of lanes with an end we saw: a turnaround, or a wall just past
 // the span. OQ5: a ball can turn before visible floor ends, so a lane
 // never extends past the span the ball was seen to cover.
 func (w *World) ballLines() (line, lane map[Cell]bool) {
 	line, lane = map[Cell]bool{}, map[Cell]bool{}
-	for _, t := range w.Balls {
-		axis := laneAxis(t.LastSeen.Facing)
-		if t.lane == nil || axis < 0 {
-			continue
-		}
-		c := Cell(t.LastSeen.Position)
-		lo, hi := c, c
-		lo[axis], hi[axis] = t.lane.lo-1, t.lane.hi+1
-		ended := t.lane.closedLo || t.lane.closedHi ||
-			w.Terrain[lo] == Wall || w.Terrain[hi] == Wall
-		for v := t.lane.lo; v <= t.lane.hi; v++ {
-			c[axis] = v
+	for _, l := range w.Lanes() {
+		ended := l.LoSeen || l.HiSeen
+		for _, c := range laneCells(l) {
 			line[c] = true
 			if ended {
 				lane[c] = true

@@ -1,6 +1,10 @@
 package model
 
-import "github.com/saharasurfer/dats-escape-gamethon/game"
+import (
+	"slices"
+
+	"github.com/saharasurfer/dats-escape-gamethon/game"
+)
 
 // Round 18510-1e793d, turns 148–149 and 241–242.
 const ballSpeed = 6
@@ -354,4 +358,33 @@ func (w *World) BallDanger(t BallTrack) []Cell {
 		path = append(path, c)
 	}
 	return path
+}
+
+// ballSwept reports whether a ball may have swept p on the turn from prev
+// to w: a ball now in view within one sweep of p along p's line, or p in
+// the danger of a ball prev tracked. The state names no ball behind a
+// fatal trap stop: the team logs on our recordings name 216 of those
+// stops ball crushes and 370 hatch deaths (docs/RULES.md).
+func (w *World) ballSwept(prev *World, p []int) bool {
+	if len(p) != 2 {
+		return false
+	}
+	c := Cell(p)
+	for _, b := range w.State.Traps {
+		axis := laneAxis(b.Facing)
+		if b.Type == "ball" && len(b.Position) == 2 && axis >= 0 &&
+			b.Position[1-axis] == c[1-axis] &&
+			abs(b.Position[axis]-c[axis]) <= ballSpeed {
+			return true
+		}
+	}
+	if prev.State.RoundId != w.State.RoundId {
+		return false
+	}
+	for _, t := range prev.Balls {
+		if slices.Contains(prev.BallDanger(t), c) {
+			return true
+		}
+	}
+	return false
 }

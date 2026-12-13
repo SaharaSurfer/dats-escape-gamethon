@@ -31,6 +31,7 @@ func (b *bot) run(ctx context.Context) {
 	round, played := "", -1
 	var logs *logBook
 	var layer safeLayer
+	var lanes laneLayer
 	for ctx.Err() == nil {
 		start := time.Now()
 		a, err := b.client.fetchState(ctx)
@@ -49,6 +50,7 @@ func (b *bot) run(ctx context.Context) {
 			round, played = a.round, -1
 			w = model.NewWorld()
 			layer = safeLayer{}
+			lanes = laneLayer{}
 			if err := b.rec.restore(b.server, round, w); err != nil {
 				log.Printf("restore: %v", err)
 			}
@@ -97,6 +99,7 @@ func (b *bot) run(ctx context.Context) {
 			Reply:    reply,
 			Debug:    mustJSON(withBelief(debug, w)),
 			Safe:     layer.next(w),
+			Lanes:    lanes.next(w),
 			Preset:   name,
 			PresetBy: by,
 			FetchMs:  ms(fetch),

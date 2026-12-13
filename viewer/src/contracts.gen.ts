@@ -83,6 +83,10 @@ export interface Turn {
    * Safe is the safe-cell layer's change this turn, from the model.
    */
   safe?: SafeCells;
+  /**
+   * Lanes is the ball-lane layer this turn, from the model.
+   */
+  lanes?: BallLanes;
   preset: string;
   presetBy: string;
   /**
@@ -151,6 +155,35 @@ export const ClassLoot = 5;
  * ClassTrapRing: exactly 3 from a known trap or lane.
  */
 export const ClassTrapRing = 6;
+/**
+ * BallLanes is the ball-lane layer: every ball line the model saw this
+ * round (postmortem/DECISIONS.md, Balls). With Full set, Lanes is the
+ * whole list: the bot sends it when the list changed, on its first turn
+ * and now and then for a viewer that skipped a turn; otherwise the list
+ * last sent stands. Next holds, as [x1, y1, x2, y2] with x1 <= x2 and
+ * y1 <= y2, the cells each ball with a known schedule covers from this
+ * turn to the next. A turn with neither carries no Lanes.
+ */
+export interface BallLanes {
+  full?: boolean;
+  lanes?: BallLane[];
+  next?: number /* int */[][];
+}
+/**
+ * BallLane is one ball line, from its end cell Lo to its end cell Hi
+ * along a row, or a column when Vertical. A ball rolled over every cell
+ * from Lo to Hi, so all are floor. LoSeen and HiSeen: we saw that end, a
+ * ball turning there or a wall just past it. Period is the turns a ball
+ * takes there and back, 0 while unknown.
+ */
+export interface BallLane {
+  lo: number /* int */[];
+  hi: number /* int */[];
+  vertical?: boolean;
+  loSeen?: boolean;
+  hiSeen?: boolean;
+  period?: number /* int */;
+}
 /**
  * Control is a message from a viewer to a live bot. Exactly one field is set.
  */

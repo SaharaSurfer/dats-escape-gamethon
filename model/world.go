@@ -24,6 +24,9 @@ const (
 type StationaryTrap struct {
 	Type      string
 	FiredTurn int
+	// crush: a fatal trap stop with no trap event, the only sign of this
+	// hatch. A ball crush looks the same; dropBallCrushes tells them apart.
+	crush bool
 }
 
 func (t StationaryTrap) Active(turn int) bool {
@@ -40,6 +43,8 @@ type World struct {
 	Balls   []BallTrack
 	// Belief is the predicted map, nil while the state gives no size.
 	Belief *belief.Belief
+	// lanes keeps every ball line seen this round (lanes.go).
+	lanes []laneRecord
 	// Items holds the coin, cheese or bag last seen on each cell.
 	Items   map[Cell]string
 	command game.Moves
@@ -101,6 +106,7 @@ func (w *World) Update(raw json.RawMessage) error {
 		next.Traps = w.Traps
 		next.Balls = w.Balls
 		next.Belief = w.Belief
+		next.lanes = w.lanes
 		next.Items = w.Items
 		next.command = w.command
 	}
@@ -117,6 +123,8 @@ func (w *World) Update(raw json.RawMessage) error {
 	if next.Belief != nil {
 		next.Belief.Observe(state.Cells, state.Walls)
 	}
+	next.keepLanes()
+	next.dropBallCrushes()
 	next.observeItems()
 	*w = next
 	return nil
@@ -181,7 +189,8 @@ func (w *World) observeTraps(prev *World) error {
 			if len(e.Position) != 2 {
 				return fmt.Errorf("trap event must have two coordinates")
 			}
-			found[Cell(e.Position)] = StationaryTrap{e.Type, w.State.TurnNo - 1}
+			found[Cell(e.Position)] = StationaryTrap{Type: e.Type,
+				FiredTurn: w.State.TurnNo - 1}
 		}
 	}
 	for _, r := range w.State.Moves {
@@ -189,7 +198,9 @@ func (w *World) observeTraps(prev *World) error {
 		var kind string
 		switch r.Reason {
 		case "trap":
-			if balls[r.MouseId] {
+			// A ball stops only the mouse it kills: a survivor's trap is
+			// a hatch. A death a ball may have dealt is a ball crush.
+			if balls[r.MouseId] || !r.Alive && w.ballSwept(prev, r.Position) {
 				continue
 			}
 			kind, pos = "hatch", r.Position
@@ -200,7 +211,9 @@ func (w *World) observeTraps(prev *World) error {
 		}
 		if len(pos) == 2 {
 			if _, explicit := found[Cell(pos)]; !explicit {
-				found[Cell(pos)] = StationaryTrap{kind, w.State.TurnNo - 1}
+				found[Cell(pos)] = StationaryTrap{Type: kind,
+					FiredTurn: w.State.TurnNo - 1,
+					crush:     kind == "hatch" && !r.Alive}
 			}
 		}
 	}

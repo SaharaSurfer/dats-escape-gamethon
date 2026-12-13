@@ -48,7 +48,9 @@ type Turn struct {
 	// Debug is the planner's debug output.
 	Debug json.RawMessage `json:"debug"`
 	// Safe is the safe-cell layer's change this turn, from the model.
-	Safe     *SafeCells `json:"safe,omitempty"`
+	Safe *SafeCells `json:"safe,omitempty"`
+	// Lanes is the ball-lane layer this turn, from the model.
+	Lanes    *BallLanes `json:"lanes,omitempty"`
 	Preset   string     `json:"preset"`
 	PresetBy string     `json:"presetBy"`
 	// FetchMs is the round trip that fetched State, PlanMs the planning
@@ -100,6 +102,33 @@ const (
 	// ClassTrapRing: exactly 3 from a known trap or lane.
 	ClassTrapRing = 6
 )
+
+// BallLanes is the ball-lane layer: every ball line the model saw this
+// round (postmortem/DECISIONS.md, Balls). With Full set, Lanes is the
+// whole list: the bot sends it when the list changed, on its first turn
+// and now and then for a viewer that skipped a turn; otherwise the list
+// last sent stands. Next holds, as [x1, y1, x2, y2] with x1 <= x2 and
+// y1 <= y2, the cells each ball with a known schedule covers from this
+// turn to the next. A turn with neither carries no Lanes.
+type BallLanes struct {
+	Full  bool       `json:"full,omitempty"`
+	Lanes []BallLane `json:"lanes,omitempty"`
+	Next  [][4]int   `json:"next,omitempty"`
+}
+
+// BallLane is one ball line, from its end cell Lo to its end cell Hi
+// along a row, or a column when Vertical. A ball rolled over every cell
+// from Lo to Hi, so all are floor. LoSeen and HiSeen: we saw that end, a
+// ball turning there or a wall just past it. Period is the turns a ball
+// takes there and back, 0 while unknown.
+type BallLane struct {
+	Lo       [2]int `json:"lo"`
+	Hi       [2]int `json:"hi"`
+	Vertical bool   `json:"vertical,omitempty"`
+	LoSeen   bool   `json:"loSeen,omitempty"`
+	HiSeen   bool   `json:"hiSeen,omitempty"`
+	Period   int    `json:"period,omitempty"`
+}
 
 // Control is a message from a viewer to a live bot. Exactly one field is set.
 type Control struct {

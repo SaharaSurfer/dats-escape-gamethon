@@ -22,6 +22,7 @@ import { Memory } from "./world";
 import { lines as sampleLines } from "./sample";
 import { state } from "./store";
 import { SAFE_CLASSES, safeAt } from "./safe";
+import { LANE_LEGEND, lanesAt } from "./lanes";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
 // A bot that only serves recordings, and plays no round, listens on 8083.
@@ -89,6 +90,7 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   trailLifetime?: number;
   safeLayer?: boolean;
   hiddenLayer?: boolean;
+  laneLayer?: boolean;
   zoom?: number;
   center?: [number, number];
   belief?: boolean;
@@ -130,6 +132,30 @@ safeLayer.onchange = () => {
   saved.safeLayer = safeLayer.checked;
   persist();
   showSafeLegend();
+  show();
+};
+
+// The ball-lane layer (lanes.ts) shows with its legend while ticked.
+const laneLayer = $<HTMLInputElement>("lane-layer");
+laneLayer.checked = saved.laneLayer ?? false;
+$("lane-legend").replaceChildren(
+  ...LANE_LEGEND.map(({ color, label }) => {
+    const row = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = "sw";
+    swatch.style.background = color;
+    row.append(swatch, label);
+    return row;
+  }),
+);
+const showLaneLegend = () => {
+  $("lane-legend").hidden = !laneLayer.checked;
+};
+showLaneLegend();
+laneLayer.onchange = () => {
+  saved.laneLayer = laneLayer.checked;
+  persist();
+  showLaneLegend();
   show();
 };
 
@@ -727,6 +753,7 @@ function show(): void {
       trailLifetime,
       marks,
       safe: safeLayer.checked ? safeAt(state.turns, index) : undefined,
+      lanes: laneLayer.checked ? lanesAt(state.turns, index) : undefined,
       hidden: hiddenLayer.checked ? hidden : undefined,
       shut: shutOf(t.debug),
       belief: beliefOn.checked ? state.belief : undefined,

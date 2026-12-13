@@ -33,6 +33,7 @@ Hatches interrupt movement and inflict 50% of max HP. Teleports interrupt and mo
 - Each `coins` or `cheese` entry is one item at `[x, y]`. Ground equipment, including a single item, appears in `bags`. The current rules reveal a bag’s position from a distance and its remaining contents when one of our mice stands on it. Round `18513-cb8b3a` included zero-valued inventory fields on distant bags. Treat their contents as unknown until a mouse stands there.
 - Across 881 distinct recorded frames in that round, all 165 coin entries and 321 cheese entries had two coordinates. No frame included a top-level `boots`, `belts`, `armors` or `caps` field.
 - The server still sends `trapEvents` for traps triggered on the preceding move. For example, result frames 34, 57 and 60 of the same round carry ball events. Continue consuming the field when present and treat an omitted field as empty.
+- Later rounds carry no `trapEvents` at all (151 of 168 recording files have none), so a move result with reason `trap` names no trap type. A ball stops only a mouse it kills: on the recordings with a team log, every `trap` result of a surviving mouse is a logged hatch, while 216 fatal `trap` results are logged ball crushes against 370 logged hatch deaths. `model/world.go` takes a fatal stop for a ball crush when a ball may have swept the cell, and `model/lanes.go` drops such a hatch once a ball line runs through it.
 
 ## Scoring and offline checks
 

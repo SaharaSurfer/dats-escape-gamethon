@@ -53,7 +53,8 @@ func TestRecordingsAreServedWithTheLayersOfThisBuild(t *testing.T) {
 	if err := json.Unmarshal([]byte(first[1]), &l); err != nil {
 		t.Fatal(err)
 	}
-	if l.Turn.Safe == nil || !l.Turn.Safe.Full || l.Turn.Preset != "kept" {
+	if l.Turn.Safe == nil || !l.Turn.Safe.Full || l.Turn.Preset != "kept" ||
+		l.Turn.Lanes == nil || !l.Turn.Lanes.Full {
 		t.Fatalf("turn 1 lost its layer or its fields: %s", first[1])
 	}
 

@@ -60,7 +60,8 @@ func TestRecordedThrowRisk(t *testing.T) {
 				checked = true
 			}
 			if !checked || w.State.TurnNo != tc.turn+1 ||
-				w.Traps[tc.entrance] != (StationaryTrap{"teleport", tc.turn}) {
+				w.Traps[tc.entrance] !=
+					(StationaryTrap{Type: "teleport", FiredTurn: tc.turn}) {
 				t.Fatal("missing decision or result recording", w.State.TurnNo)
 			}
 			for _, m := range w.State.Moves {
@@ -79,7 +80,7 @@ func TestThrowCandidates(t *testing.T) {
 	w.State.Size = []int{15, 15}
 	w.State.TurnNo = 20
 	at := Cell{4, 5}
-	w.Traps = map[Cell]StationaryTrap{at: {"teleport", 16}}
+	w.Traps = map[Cell]StationaryTrap{at: {Type: "teleport", FiredTurn: 16}}
 	w.Terrain = map[Cell]Terrain{{5, 5}: Wall, {12, 11}: Floor}
 	w.State.Mice = []game.DtoMouse{{Id: "m", Position: []int{3, 5}}}
 	w.State.Enemy = []game.DtoEnemyMouse{{Position: []int{4, 6}}}

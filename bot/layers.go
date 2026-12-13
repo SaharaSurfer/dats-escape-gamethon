@@ -72,13 +72,15 @@ func replay(path string, world *model.World, out io.Writer) error {
 	}
 	defer func() { _ = f.Close() }()
 	var layer safeLayer
+	var lanes laneLayer
 	in := bufio.NewReader(f)
 	for {
 		line, err := in.ReadBytes('\n')
 		if len(bytes.TrimSpace(line)) > 0 {
 			if out == nil {
 				feed(line, world)
-			} else if _, werr := out.Write(relayer(line, world, &layer)); werr != nil {
+			} else if _, werr := out.Write(
+				relayer(line, world, &layer, &lanes)); werr != nil {
 				return werr
 			}
 		}
@@ -103,7 +105,8 @@ func feed(line []byte, world *model.World) {
 
 // relayer returns the recording line with its layers replaced by world's.
 // A line the model cannot read is returned as it is.
-func relayer(line []byte, world *model.World, layer *safeLayer) []byte {
+func relayer(line []byte, world *model.World, layer *safeLayer,
+	lanes *laneLayer) []byte {
 	var top map[string]json.RawMessage
 	if json.Unmarshal(line, &top) != nil || top["turn"] == nil {
 		return line
@@ -127,6 +130,11 @@ func relayer(line []byte, world *model.World, layer *safeLayer) []byte {
 		}
 		debug["belief"] = mustJSON(b)
 		fields["debug"] = mustJSON(debug)
+	}
+	if l := lanes.next(world); l != nil {
+		fields["lanes"] = mustJSON(l)
+	} else {
+		delete(fields, "lanes")
 	}
 	top["turn"] = mustJSON(fields)
 	return append(mustJSON(top), '\n')

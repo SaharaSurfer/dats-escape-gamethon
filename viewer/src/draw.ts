@@ -12,6 +12,7 @@ import type { HiddenTraps, Turn } from "./contracts.gen";
 import { drawGoals, type MouseGoal } from "./goals";
 import { drawMovement } from "./movement";
 import { SAFE_CLASSES } from "./safe";
+import { drawLanes, type Lanes } from "./lanes";
 import type { HudLine, Mark } from "./debug";
 import { FACING, STATIONARY, type Memory } from "./world";
 
@@ -36,6 +37,8 @@ export interface DrawOpts {
   safe?: Map<string, number>;
   // A simulated round's hidden traps, when shown.
   hidden?: HiddenTraps;
+  // The ball-lane layer (lanes.ts), when shown.
+  lanes?: Lanes;
   // The viewport: zoom over the fit scale, centred on a cell (the bounds'
   // middle when unset). The canvas keeps its size; the scale inside it
   // changes.
@@ -344,6 +347,17 @@ export function draw(
     ctx.stroke();
     ctx.restore();
   }
+
+  if (opts.lanes)
+    drawLanes(
+      ctx,
+      opts.lanes,
+      cell,
+      ox,
+      oy,
+      opts.memory,
+      opts.turn ?? Number.POSITIVE_INFINITY,
+    );
 
   // These are geometric guides, including on parts of the map still in fog.
   if (rings) {
