@@ -3,7 +3,6 @@
 // is set (contracts.SafeCells), so a frame's layer is the last full set
 // before it with every later change applied.
 import {
-  ClassLoot,
   ClassNearLane,
   ClassNearTrap,
   ClassSuspectBag,
@@ -13,14 +12,15 @@ import {
 } from "./contracts.gen";
 
 // Fill colours and legend labels by class: greens for safe from hatches,
-// orange and red for risk.
+// orange and yellow for risk. Both "within 2" classes share one entry, and
+// a class without an entry (loot) is not tinted.
+const nearTrap = { color: "#26a69a", label: "До 2 от ловушки или линии шара" };
 export const SAFE_CLASSES: Record<number, { color: string; label: string }> = {
   [ClassWalked]: { color: "#2e7d32", label: "Пройдено" },
-  [ClassNearTrap]: { color: "#26a69a", label: "До 2 от люка или телепорта" },
-  [ClassNearLane]: { color: "#7cb342", label: "До 2 от линии шара" },
-  [ClassLoot]: { color: "#c0ca33", label: "Монета или сыр: люк редко" },
+  [ClassNearTrap]: nearTrap,
+  [ClassNearLane]: nearTrap,
   [ClassSuspectBag]: { color: "#ff7043", label: "Мешок: возможно, на люке" },
-  [ClassTrapRing]: { color: "#e53935", label: "Ровно 3 от ловушки: риск выше" },
+  [ClassTrapRing]: { color: "#fdd835", label: "Ровно 3 от ловушки: риск выше" },
 };
 
 // The layer at frame `index`, keyed "x,y". Empty when no frame up to it

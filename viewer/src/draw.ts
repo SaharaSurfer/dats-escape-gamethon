@@ -304,8 +304,10 @@ export function draw(
         (!seen || seen.kind === "wall" || seen.firstSeen > asOf)
       )
         continue;
+      const tint = SAFE_CLASSES[k];
+      if (!tint) continue;
       const [x, y] = key.split(",").map(Number);
-      ctx.fillStyle = SAFE_CLASSES[k]?.color ?? "#ff1744";
+      ctx.fillStyle = tint.color;
       ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
     }
     ctx.restore();

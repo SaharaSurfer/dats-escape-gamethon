@@ -113,7 +113,7 @@ trailLife.onblur = () => {
 const safeLayer = $<HTMLInputElement>("safe-layer");
 safeLayer.checked = saved.safeLayer ?? false;
 $("safe-legend").replaceChildren(
-  ...Object.values(SAFE_CLASSES).map(({ color, label }) => {
+  ...[...new Set(Object.values(SAFE_CLASSES))].map(({ color, label }) => {
     const row = document.createElement("span");
     const swatch = document.createElement("i");
     swatch.className = "sw";
