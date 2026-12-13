@@ -18,7 +18,7 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [10](10-preset-recall-criteria.md) | Preset survives a restart; recall criteria in the preset | none       | bot, viewer       | ready |
 | [11](11-predicted-map.md)          | Predicted map with a belief layer                        | none       | model, viewer     | done  |
 | [12](12-sim-realism.md)            | Simulator realism                                        | 02         | simulator         | ready |
-| [13](13-dense-field.md)            | Dense distance field (prefactor)                         | none       | bot               | ready |
+| [13](13-dense-field.md)            | Dense distance field (prefactor)                         | none       | bot               | done  |
 | [14](14-cell-prices.md)            | Cell prices from the predicted map and hatch zones       | 04, 11, 13 | bot               | ready |
 | [15](15-ball-schedule.md)          | Ball schedule in time                                    | 05, 13     | bot               | ready |
 | [16](16-leader-search.md)          | Space-time leader search with reservations               | 14, 15     | bot               | ready |
