@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (pmmqpmtk)
 
 **Area:** bot
 
 **Source:** BACKLOG A1 (prerequisite)
 
-- [ ] One command starts the bot in this mode with no game token present
-- [ ] The viewer lists and plays every recording on disk
-- [ ] No request leaves the machine for a game server in this mode
-- [ ] The devenv process list has an entry for it, and the way to start it is documented
+- [x] One command starts the bot in this mode with no game token present
+- [x] The viewer lists and plays every recording on disk
+- [x] No request leaves the machine for a game server in this mode
+- [x] The devenv process list has an entry for it, and the way to start it is documented
