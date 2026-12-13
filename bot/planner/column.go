@@ -27,7 +27,7 @@ func (p columnStep) follow(g grid, still, walked, fresh map[cell]bool,
 		return []cell{}
 	}
 	goals := map[cell]bool{target: true}
-	g.triedOnly, g.seenOnly, g.walked = true, true, walked
+	g.triedOnly, g.seenOnly, g.walked, g.mates = true, true, walked, nil
 	hazard := g.hazard
 	for _, triedOnly := range []bool{true, false} {
 		g.triedOnly = triedOnly

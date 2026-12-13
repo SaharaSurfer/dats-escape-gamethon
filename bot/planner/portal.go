@@ -59,7 +59,7 @@ func planPortal(w *model.World, p Preset) (game.Moves, Debug) {
 		lead := squad[0]
 		scoutGrid := g
 		if lead.Pocket.Coins > 0 {
-			scoutGrid.untested = int(p["untested"])
+			scoutGrid.hit = int(p["hatch"])
 		}
 		f := newField(scoutGrid, exit, game.ExitRadius)
 		trail := []cell{cell(lead.Position)}

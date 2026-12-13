@@ -99,14 +99,14 @@ func frontierPath(
 				buckets[nd] = append(buckets[nd], n)
 			}
 			for _, to := range g.jumps[c] {
-				reach(to, d+jumpCost)
+				reach(to, d+jumpCost*unit)
 			}
 			if g.hazard[c] && c != from {
 				continue // an armed entrance: the mouse walks no further
 			}
 			for _, n := range neighbours(c) {
 				if !g.hazard[n] || len(g.jumps[n]) > 0 {
-					reach(n, d+g.cost(n))
+					reach(n, d+g.cost(n, 0))
 				}
 			}
 		}
@@ -123,7 +123,7 @@ func frontierPath(
 			}
 			h := f.distance(c)
 			if h > 0 {
-				h += roomPenalty(g, f, c, g.room)
+				h += roomPenalty(g, f, c, g.room) * unit
 			}
 			cache[c] = h
 			return h
@@ -140,7 +140,7 @@ func frontierPath(
 				continue // D33: the other team's
 			}
 			if _, h := beyond(g, f, c, closed, cost); h >= 0 && !g.noRest[c] {
-				if d <= frontierLocal && (localH < 0 || h < localH) {
+				if d <= frontierLocal*unit && (localH < 0 || h < localH) {
 					local, localH = c, h
 				}
 				if globalCost < 0 || d+ahead*h < globalCost {
@@ -163,14 +163,15 @@ func frontierPath(
 		return f.descend(g, from, steps), via, via
 	}
 	goal := global
-	near := localH >= 0 && globalCost+margin >= dist[local]+ahead*localH
+	near := localH >= 0 &&
+		globalCost+margin*unit >= dist[local]+ahead*localH
 	if near {
 		goal = local
 	}
 	next, _ := beyond(g, f, goal, closed, cost)
 	if k, ok := kept(g, f, keep, dist); keeping && ok && !g.noRest[k] &&
-		(!near || dist[k] <= keptNear) &&
-		globalCost+margin >= dist[k]+ahead*cost(keep) {
+		(!near || dist[k] <= keptNear*unit) &&
+		globalCost+margin*unit >= dist[k]+ahead*cost(keep) {
 		goal, next = k, keep
 	}
 	path = unwind(prev, from, goal)
@@ -195,7 +196,7 @@ func frontierPath(
 	// such orders in the recordings to that round all 32 met a wall
 	// (model/analysis/narrow-gaps-18543.md). A mouse already beside the
 	// cell that still does not see it tries the step.
-	if next != goal && len(path) > 0 && (g.shut[next] || g.pillars.wall(next)) {
+	if next != goal && len(path) > 0 && g.likelyWall(next) {
 		return clearOf(path, sweep, steps), next, via
 	}
 	if next != goal {
@@ -266,7 +267,7 @@ func holes(g grid, f field, reach map[cell]int) func(cell) bool {
 // mayOpen reports that the unseen cell keep still may be open.
 func mayOpen(g grid, f field, keep cell) bool {
 	return g.terrain[keep] == model.Unknown && f.distance(keep) >= 0 &&
-		!g.shut[keep] && !g.pillars.wall(keep)
+		!g.likelyWall(keep)
 }
 
 // kept is the frontier cell nearest from, by dist, beside the unseen cell
@@ -309,7 +310,7 @@ func beyond(g grid, f field, c cell, closed func(cell) bool,
 		// the inner ring led through [251,535], behind a seen wall that
 		// no mouse ever faced, and the leader came back three times to
 		// work the pocket's frontiers.
-		if (g.shut[n] || g.pillars.wall(n)) && h >= f.distance(c) {
+		if g.likelyWall(n) && h >= f.distance(c) {
 			continue
 		}
 		h = cost(n)

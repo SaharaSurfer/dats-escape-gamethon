@@ -20,7 +20,7 @@ func TestPortalFiveFromSpawn(t *testing.T) {
 	found := false
 	for turn := 1; turn <= 4; turn++ {
 		w.State.TurnNo = turn
-		moves, _ := planPortal(w, Preset{"untested": 2})
+		moves, _ := planPortal(w, Preset{"hatch": 32})
 		ends := map[cell]bool{}
 		for _, cmd := range moves.Mice {
 			if len(cmd.Path) == 0 || len(cmd.Path) > 5 || cmd.Target != "" {

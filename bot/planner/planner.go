@@ -13,7 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
@@ -44,9 +43,6 @@ type Debug struct {
 	// Teams is each live mouse's team, 0 or 1, while the squad walks as
 	// two (D33).
 	Teams map[string]int `json:"teams,omitempty"`
-	// Shut are the unseen cells the planner takes for walls (see shut),
-	// those beside seen floor, for the viewer to draw apart from the walls we saw.
-	Shut [][2]int `json:"shut,omitempty"`
 	// Frontier is the frontier the first leader walks to this turn.
 	Frontier *Frontier `json:"frontier,omitempty"`
 }
@@ -159,26 +155,20 @@ func Plan(
 	marching := march[0].on || march[1].on
 	moves := game.Moves{RoundId: s.RoundId, TurnNo: s.TurnNo}
 
-	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
-		pinched: pinched(w.Terrain), pillars: pillars(w.Terrain),
-		lined: lined(w.Terrain), foes: nearFoes(s)}
-	g.board = newBoard(g)
-	debug.Shut = besideFloor(g.shut, w.Terrain)
-	// D13: every mouse but the leader pays extra for a cell no mouse has
-	// walked, since only such a cell can hide a hatch that never fired. In
+	// D36: a cell costs its hatch risk, an unseen one its guess too. In
 	// round 18521-02c86e 15 of 34 hatch falls were members off the cells
-	// their leader had tried. The paths empty teammates plan this turn
-	// count as walked: they go first.
-	careful := g
-	careful.walked = maps.Clone(w.Walked)
-	if careful.walked == nil {
-		careful.walked = map[cell]bool{}
-	}
-	careful.untested = int(p["untested"])
-	// By where it leads and the price of an untested cell.
+	// their leader had tried. The cells a mate walks this turn count as
+	// walked where it gets there first: a hatch there fires under it.
+	safe := w.SafeCells()
+	g := grid{terrain: w.Terrain, hazard: hazards(w), walked: w.Walked,
+		mates: map[cell]int{}, hit: int(p["hatch"]), safe: safe,
+		guess: predicted(w, p["wallBet"]), pinched: pinched(w.Terrain),
+		foes: nearFoes(s)}
+	g.board = newBoard(g)
+	// By where it leads and whether a hatch kills the mouse.
 	type fieldKey struct {
-		dest     cell
-		untested int
+		dest  cell
+		frail bool
 	}
 	exitFields := map[fieldKey]*field{}
 	recent := recentTrail(w)
@@ -222,17 +212,7 @@ func Plan(
 	}
 	// D16: a mouse eats before a step a trap there could kill it on.
 	lines := ballLines(w)
-	var safe map[cell]int
-	unproven := func(c cell) bool {
-		if safe == nil {
-			safe = w.SafeCells()
-		}
-		switch safe[c] {
-		case contracts.ClassWalked, contracts.ClassNearTrap, contracts.ClassNearLane:
-			return false
-		}
-		return true
-	}
+	unproven := func(c cell) bool { return hatchRisk(safe[c]) > 0 }
 	for t, m := range march {
 		if m.thrown != nil && !sweep[dest[t]] {
 			delete(g.hazard, dest[t])
@@ -250,10 +230,10 @@ func Plan(
 	if len(live) > 0 {
 		known := grid{terrain: w.Terrain, seenOnly: true, walked: w.Walked}
 		gate, leftBehind = gates(w, known, func() *field {
-			eg := careful // the field most mice use this turn
+			eg := g // the field most mice use this turn
 			eg.hazard, eg.trail = still, recent
 			f := newField(eg, dest[0], destReach[0])
-			exitFields[fieldKey{dest[0], eg.untested}] = &f
+			exitFields[fieldKey{dest[0], eg.frail}] = &f
 			return &f
 		}, live)
 		if marching {
@@ -261,6 +241,7 @@ func Plan(
 		}
 		// A mouse stepped on each gate, seen or not.
 		toGate.seenOnly, toGate.walked = true, maps.Clone(w.Walked)
+		toGate.mates = nil
 		toGate.hazard = maps.Clone(g.hazard)
 		for c := range gate {
 			delete(toGate.hazard, c)
@@ -356,7 +337,7 @@ func Plan(
 	if len(live) > 0 {
 		led[0] = cell(live[0].Position)
 		known := steady
-		known.seenOnly, known.walked = true, w.Walked
+		known.seenOnly, known.mates = true, nil
 		for i, mo := range live[1:] {
 			at := cell(mo.Position)
 			if team[mo.Id] == 1 { // D33: the second team is a column
@@ -503,13 +484,10 @@ func Plan(
 		}
 		carrier := mo.Pocket.Coins > 0
 		mg := g
-		if carrier || !isLeader {
-			mg = careful
-		}
-		if frail(mo) && !isLeader {
+		if hardy(mo) == 0 {
 			// The next hatch kills it: 4 of the 7 mice hatches killed
 			// in that round were frail members off tried cells.
-			mg.untested = max(mg.untested, frailUntested)
+			mg.hit, mg.frail = int(p["hatchDeath"]), true
 		}
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		speed := mo.Speed
@@ -517,7 +495,7 @@ func Plan(
 			speed = baseSpeed
 		}
 		toExit := func() *field {
-			key := fieldKey{dest, mg.untested}
+			key := fieldKey{dest, mg.frail}
 			if exitFields[key] == nil {
 				eg := mg
 				eg.hazard, eg.trail = still, recent
@@ -646,7 +624,7 @@ func Plan(
 			toLoot := func(goals map[cell]bool) []cell {
 				lg := mg
 				if inFile {
-					lg.triedOnly, lg.walked = true, w.Walked
+					lg.triedOnly, lg.mates = true, nil
 					goals = maps.Clone(goals)
 					maps.DeleteFunc(goals, func(c cell, _ bool) bool {
 						return !w.Walked[c] || manhattan(c, previous.end()) < gap+1 ||
@@ -741,11 +719,11 @@ func Plan(
 			// first walks onto a bag's cell 155 set off a hatch we did
 			// not know, against 1.25 % for empty floor (ModelZone,
 			// 2026-12-12). So a mouse that hatch would kill leaves a
-			// bag on a cell no mouse has walked.
+			// bag of unknown source alone (D36).
 			goal, loot = "bag", map[cell]bool{}
 			for c := range bags {
 				t, trap := w.Traps[c]
-				if frail(mo) && mo.Equipment.Cap == 0 && !trap && !w.Walked[c] {
+				if mg.shunned(c) {
 					continue
 				}
 				if wants(mo, seen.holds[c]) && !still[c] && (!trap ||
@@ -841,7 +819,7 @@ func Plan(
 			var way []cell
 			if marching {
 				kg := steady
-				kg.seenOnly, kg.walked = true, w.Walked
+				kg.seenOnly, kg.mates = true, nil
 				way = nearest(kg, from, map[cell]bool{dest: true},
 					regroupSearchNodes)
 			}
@@ -865,7 +843,7 @@ func Plan(
 				}
 				if debug.Frontier == nil && unseen != (cell{-1, -1}) {
 					kg := steady
-					kg.seenOnly, kg.walked = true, w.Walked
+					kg.seenOnly, kg.mates = true, nil
 					beside := map[cell]bool{}
 					for _, n := range neighbours(unseen) {
 						beside[n] = true
@@ -976,9 +954,11 @@ func Plan(
 				}
 			}
 		}
-		if !carrier && !scout {
-			for _, c := range path {
-				careful.walked[c] = true
+		if !scout {
+			for k, c := range path {
+				if at, ok := g.mates[c]; !ok || k+1 < at {
+					g.mates[c] = k + 1
+				}
 			}
 		}
 		if isLeader {
@@ -1126,7 +1106,7 @@ func onTheWay(
 	for l := range loot {
 		j := f.at(l)
 		if j >= 0 && f.dist[j] >= 0 &&
-			manhattan(from, l)+int(f.dist[j]-f.dist[i]) <= detour {
+			manhattan(from, l)*unit+int(f.dist[j]-f.dist[i]) <= detour*unit {
 			way[l] = true
 		}
 	}
@@ -1139,25 +1119,24 @@ type grid struct {
 	terrain map[cell]model.Terrain
 	hazard  map[cell]bool
 	// walked holds the cells some mouse has stood on or crossed: no
-	// unfired hatch lies there. untested is the extra price of any other
-	// cell; zero prices every cell alike.
-	walked   map[cell]bool
-	untested int
+	// unfired hatch lies there. mates holds the cells mates walk this
+	// turn, by the step at which the first gets there.
+	walked map[cell]bool
+	mates  map[cell]int
+	// D36: safe classes cells by hatch risk (World.SafeCells), and a
+	// hatch costs the mouse hit steps, 0 pricing every cell alike. A
+	// frail mouse dies of a hatch: it never steps on a suspect bag.
+	safe  map[cell]int
+	hit   int
+	frail bool
+	// guess is the predicted map, nil without one: unseen cells are open.
+	guess *guess
 	// trail holds the cells our mice walked lately: retread is the extra
 	// price of each, so the way to the exit turns to new ground.
 	trail map[cell]bool
-	// shut holds the unseen cells that are almost surely walls: unlikely
-	// is the extra price of each.
-	shut map[cell]bool
 	// pinched holds the unseen cells between two seen walls inside the
 	// spawn band: never is the extra price of each.
 	pinched map[cell]bool
-	// pillars knows where the unseen cells between four rooms are almost
-	// surely walls too, at the same price.
-	pillars pillarSight
-	// lined holds the unseen cells a seen wall probably runs on into:
-	// doubtful is the extra price of each.
-	lined map[cell]bool
 	// jumps holds, by entrance, where each teleport has thrown our mice
 	// (D31). Only the leader's way by frontiers takes them.
 	jumps map[cell][]cell
@@ -1191,121 +1170,12 @@ const (
 	trailTurns = 30
 )
 
-// unlikely is the extra price of a cell in shut: enough that a mouse walks
-// 40 cells round before it tries one.
-const unlikely = 40
-
 // The maze is a lattice with a period of 4 cells: rooms of 2x2 cells where
 // both coordinates are 0 or 3 mod 4, and between two rooms a passage 2
-// cells wide. A wall closes a passage over its full width: beside a wall
-// cell in a passage, the cell across the width was a wall 1990 times of
-// 2015 in round 18513-cb8b3a and 690 of 709 in 18514-4d0d4b.
+// cells wide.
 
 // roomLine reports whether the rooms lie on coordinate v.
 func roomLine(v int) bool { return v%4 == 0 || v%4 == 3 }
-
-// across is the cell beside c over the width of the passage c lies in.
-func across(c cell) (cell, bool) {
-	mate := func(v int) int {
-		if v%4 == 3 {
-			return v + 1
-		}
-		return v - 1
-	}
-	switch xr, yr := roomLine(c[0]), roomLine(c[1]); {
-	case xr && !yr:
-		return cell{mate(c[0]), c[1]}, true
-	case yr && !xr:
-		return cell{c[0], mate(c[1])}, true
-	}
-	return c, false
-}
-
-// behind is the cell beside c along the length of the passage c lies in.
-func behind(c cell) (cell, bool) {
-	mate := func(v int) int {
-		if v%4 == 1 {
-			return v + 1
-		}
-		return v - 1
-	}
-	switch xr, yr := roomLine(c[0]), roomLine(c[1]); {
-	case xr && !yr:
-		return cell{c[0], mate(c[1])}, true
-	case yr && !xr:
-		return cell{mate(c[0]), c[1]}, true
-	}
-	return c, false
-}
-
-// shut are the unseen cells that are almost surely walls, so the searches
-// price them out. One kind is a passage cell beside a seen wall across the
-// width: a mouse heading for one finds a wall. That kind is left out when
-// over an eighth of the seen pairs break the rule: the organisers may
-// change how they build the maze. The other kind is a cell between two
-// seen walls on opposite sides: no way in this maze is one cell wide. Of
-// 1207 such cells seen later in 12 recordings to round 18527-d7235c, 1189
-// were walls; in round 18525-68941e, turn 831, a mouse spent two turns on
-// one that the pillar rule took for open.
-// The same holds for a step from seen floor into an unseen cell where a
-// seen wall stands on each side of the step, beside either cell: the gap
-// stepped through is one cell wide. Of 579 such cells in those recordings
-// 526 were walls; in round 18528-fa04ec, turn 76, the leader walked into
-// one round a corridor's end.
-// The last kind is a passage cell with a seen wall behind it along the
-// passage: a wall that closes a passage is two cells thick, and where it
-// is one, the cell before it is a dead end one cell deep. Of 1264 such
-// cells stepped into from floor in 12 recordings of rounds 18534 to 18539,
-// 1076 were walls, and 58 moves were cut on one in rounds 18536 to 18539.
-func shut(terrain map[cell]model.Terrain) map[cell]bool {
-	s := map[cell]bool{}
-	var squeezed []cell
-	walls, open := 0, 0
-	wall := func(c cell) bool { return terrain[c] == model.Wall }
-	for c, t := range terrain {
-		if t == model.Floor {
-			for _, d := range [4]cell{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-				u, side := add(c, d, 1), cell{d[1], d[0]}
-				if terrain[u] == model.Unknown &&
-					(wall(add(u, side, 1)) || wall(add(c, side, 1))) &&
-					(wall(add(u, side, -1)) || wall(add(c, side, -1))) {
-					squeezed = append(squeezed, u)
-				}
-			}
-		}
-		if t != model.Wall {
-			continue
-		}
-		for _, d := range [2]cell{{1, 0}, {0, 1}} {
-			if m := add(c, d, 1); terrain[m] == model.Unknown &&
-				terrain[add(c, d, 2)] == model.Wall {
-				squeezed = append(squeezed, m)
-			}
-		}
-		if b, ok := behind(c); ok && terrain[b] == model.Unknown {
-			squeezed = append(squeezed, b)
-		}
-		m, ok := across(c)
-		if !ok {
-			continue
-		}
-		switch terrain[m] {
-		case model.Unknown:
-			s[m] = true
-		case model.Wall:
-			walls++
-		default:
-			open++
-		}
-	}
-	if open*7 > walls {
-		clear(s)
-	}
-	for _, c := range squeezed {
-		s[c] = true
-	}
-	return s
-}
 
 // spawnBand is how far inside the middle of the map's edge the spawn band
 // begins: the outer ring runs 18 cells inside it, and ModelZone drew the
@@ -1341,92 +1211,6 @@ func pinched(terrain map[cell]model.Terrain) map[cell]bool {
 		}
 	}
 	return p
-}
-
-// A mouse walking along a wall sees the floor far ahead and the wall only
-// a cell ahead: the nearer wall cells hide the farther ones. So a wall
-// seen to stand beside floor probably runs on beside that floor: of the
-// unseen cells up to wallRun along such a line, 8961 of 13219 turned out
-// walls in 12 recordings to round 18521-02c86e, against 3 in 10 of the
-// other unseen cells beside floor, and 409 of the 482 moves a wall cut
-// were cut on one. A mouse walks doubtful cells round before it tries one.
-const (
-	wallRun  = 12
-	doubtful = 5
-)
-
-func lined(terrain map[cell]model.Terrain) map[cell]bool {
-	l := map[cell]bool{}
-	for w, t := range terrain {
-		if t != model.Wall {
-			continue
-		}
-		for _, side := range neighbours(cell{}) {
-			if terrain[add(w, side, 1)] != model.Floor {
-				continue
-			}
-			for _, along := range [2]cell{{side[1], side[0]}, {-side[1], -side[0]}} {
-				for k := 1; k <= wallRun; k++ {
-					c := add(w, along, k)
-					if terrain[c] != model.Unknown ||
-						terrain[add(c, side, 1)] != model.Floor {
-						break
-					}
-					l[c] = true
-				}
-			}
-		}
-	}
-	return l
-}
-
-// pillarSight is what the seen cells between four rooms, where neither
-// coordinate lies on a room line, say about the unseen ones. Inside the
-// maze they are walls: 473 of the 517 the squad headed for were (ModelZone,
-// rounds to 18515-c97240). The outer 50 cells of the map are open ground,
-// where 2 in 3 are floor, so the maze is judged in tiles of pillarTile
-// cells: solid holds the tiles with pillarProof such cells seen as walls
-// and at most a quarter of the seen ones open. The four cells between
-// the same rooms are mostly alike, so holes holds the groups with a floor
-// cell seen.
-type pillarSight struct {
-	solid, holes map[cell]bool
-}
-
-const (
-	pillarTile  = 32
-	pillarProof = 8
-)
-
-func pillarGroup(c cell) cell { return cell{c[0] / 4, c[1] / 4} }
-
-func pillarTileOf(c cell) cell {
-	return cell{c[0] / pillarTile, c[1] / pillarTile}
-}
-
-func pillars(terrain map[cell]model.Terrain) pillarSight {
-	p := pillarSight{solid: map[cell]bool{}, holes: map[cell]bool{}}
-	walls, open := map[cell]int{}, map[cell]int{}
-	for c, t := range terrain {
-		switch {
-		case roomLine(c[0]) || roomLine(c[1]):
-		case t == model.Wall:
-			walls[pillarTileOf(c)]++
-		case t != model.Unknown:
-			open[pillarTileOf(c)]++
-			p.holes[pillarGroup(c)] = true
-		}
-	}
-	for tile, n := range walls {
-		p.solid[tile] = n >= pillarProof && open[tile]*3 <= n
-	}
-	return p
-}
-
-// wall reports that the unseen cell c is almost surely a wall.
-func (p pillarSight) wall(c cell) bool {
-	return !roomLine(c[0]) && !roomLine(c[1]) &&
-		p.solid[pillarTileOf(c)] && !p.holes[pillarGroup(c)]
 }
 
 // jammed reports that last turn no mouse made a step and one was stopped
@@ -1512,9 +1296,6 @@ func reserveCheese(
 	}
 	return kept
 }
-
-// frailUntested is the price of an untested cell to a frail member.
-const frailUntested = 20
 
 // frail is a mouse the next hatch kills.
 func frail(mo game.DtoMouse) bool { return mo.Hp <= maxHP/2 }
@@ -1795,8 +1576,15 @@ func spawnCells(w *model.World) map[cell]bool {
 // show us.
 func open(g grid, c cell) bool {
 	return c[0] >= 0 && c[1] >= 0 && g.terrain[c] != model.Wall &&
-		!g.hazard[c] && (!g.triedOnly || g.walked[c]) &&
-		(!g.seenOnly || g.terrain[c] == model.Floor || g.walked[c])
+		!g.hazard[c] && !g.shunned(c) && (!g.triedOnly || g.tried(c)) &&
+		(!g.seenOnly || g.terrain[c] == model.Floor || g.tried(c))
+}
+
+// tried reports that a mouse of ours has walked c, or a mate walks it this
+// turn.
+func (g grid) tried(c cell) bool {
+	_, ok := g.mates[c]
+	return ok || g.walked[c]
 }
 
 func neighbours(c cell) [4]cell {
@@ -1817,26 +1605,42 @@ func nearest(
 	if len(goals) == 0 {
 		return nil
 	}
-	dist := map[cell]int{from: 0}
-	prev := map[cell]cell{from: from}
+	// Each cell reached: the price of the cheapest way there, its steps
+	// and the cell before.
+	type reached struct {
+		price, steps int
+		prev         cell
+	}
+	seen := map[cell]reached{from: {prev: from}}
 	buckets := [][]cell{{from}} // cells by price so far
 	for d := 0; d < len(buckets); d++ {
 		for _, c := range buckets[d] {
-			if dist[c] != d {
+			at := seen[c]
+			if at.price != d {
 				continue // reached more cheaply since
 			}
 			if goals[c] && c != from {
-				return unwind(prev, from, c)
+				var path []cell
+				for ; c != from; c = seen[c].prev {
+					path = append(path, c)
+				}
+				slices.Reverse(path)
+				return path
 			}
-			if len(prev) >= limit {
+			if len(seen) >= limit {
 				return nil
 			}
 			for _, n := range neighbours(c) {
-				nd := d + g.cost(n)
-				if old, seen := dist[n]; seen && old <= nd || !open(g, n) {
+				// A step costs a unit at least.
+				old, ok := seen[n]
+				if ok && old.price <= d+unit || !open(g, n) {
 					continue
 				}
-				dist[n], prev[n] = nd, c
+				nd := d + g.cost(n, at.steps+1)
+				if ok && old.price <= nd {
+					continue
+				}
+				seen[n] = reached{nd, at.steps + 1, c}
 				for len(buckets) <= nd {
 					buckets = append(buckets, nil)
 				}
@@ -1855,23 +1659,4 @@ func unwind(prev map[cell]cell, from, to cell) []cell {
 	}
 	slices.Reverse(path)
 	return path
-}
-
-// besideFloor is the set's cells beside seen floor, where a mouse could
-// step, in a fixed order, for the debug output. The rest, behind seen
-// walls, would be thousands of cells a turn.
-func besideFloor(set map[cell]bool, terrain map[cell]model.Terrain) [][2]int {
-	var list [][2]int
-	for c := range set {
-		for _, d := range [4]cell{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-			if terrain[add(c, d, 1)] == model.Floor {
-				list = append(list, [2]int(c))
-				break
-			}
-		}
-	}
-	slices.SortFunc(list, func(a, b [2]int) int {
-		return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[1], b[1]))
-	})
-	return list
 }

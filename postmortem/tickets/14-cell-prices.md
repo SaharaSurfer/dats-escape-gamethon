@@ -10,7 +10,7 @@
 
 **Source:** README 4; DECISIONS, Hatches and safe cells
 
-- [ ] The old wall-guess costs are deleted
-- [ ] The price values live in the preset
+- [x] The old wall-guess costs are deleted
+- [x] The price values live in the preset
 - [ ] On the bench, hatch hits per new cell and wall-cut moves fall against the previous build, by the paired runner
-- [ ] A mouse at 50 HP or less without a cap does not step on a suspect bag (unit test)
+- [x] A mouse at 50 HP or less without a cap does not step on a suspect bag (unit test)

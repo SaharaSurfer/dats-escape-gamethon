@@ -1,6 +1,8 @@
 {
   "frontier": {
-    "untested": 2,
+    "wallBet": 8,
+    "hatch": 32,
+    "hatchDeath": 1600,
     "gap": 2,
     "frontier": 20,
     "stuck": 40,
@@ -8,7 +10,9 @@
     "eatAnywhere": 50
   },
   "expand": {
-    "untested": 2,
+    "wallBet": 8,
+    "hatch": 32,
+    "hatchDeath": 1600,
     "gap": 2,
     "frontier": 20,
     "stuck": 40,
@@ -17,7 +21,9 @@
     "eatAnywhere": 50
   },
   "corridor": {
-    "untested": 2,
+    "wallBet": 8,
+    "hatch": 32,
+    "hatchDeath": 1600,
     "gap": 2,
     "frontier": 20,
     "stuck": 40,

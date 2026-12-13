@@ -4,33 +4,34 @@ import (
 	"math"
 	"slices"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
+	"github.com/saharasurfer/dats-escape-gamethon/model/belief"
 )
+
+// unit is how many units of price make one step: the hatch risk of a
+// cell is worth a fraction of a step to a mouse the hatch does not kill,
+// and the searches add up whole units.
+const unit = 4
 
 // mark is the set of reasons a cell costs more than a plain step.
 type mark uint8
 
 const (
-	markTrail    mark = 1 << iota // in g.trail
-	markUnlikely                  // in g.shut, or an unseen pillar cell
-	markLined                     // in g.lined
-	markPinched                   // in g.pinched
-	markFoe                       // in g.foes
-	markNoRest                    // in g.noRest
-	markWalked                    // in g.walked
+	markTrail   mark = 1 << iota // in g.trail
+	markPinched                  // in g.pinched
+	markFoe                      // in g.foes
+	markNoRest                   // in g.noRest
+	markWalked                   // in g.walked, or a mate's step before
 )
 
-// price is the price of standing on a cell with marks m.
-func price(m mark, untested int) int32 {
+// price is the price, in units, of standing on a cell with marks m, with
+// unseen the price of the cell's guess while it is unseen and hatch the
+// price of its hatch risk.
+func price(m mark, unseen, hatch int32) int32 {
 	p := int32(1)
 	if m&markTrail != 0 {
 		p += retread
-	}
-	if m&markUnlikely != 0 {
-		p += unlikely
-	}
-	if m&markLined != 0 {
-		p += doubtful
 	}
 	if m&markPinched != 0 {
 		p += never
@@ -45,15 +46,54 @@ func price(m mark, untested int) int32 {
 		// cut at this sweep or the next.
 		p++
 	}
-	if untested != 0 && m&markWalked == 0 {
-		p += int32(untested)
+	p = p*unit + unseen
+	if m&markWalked == 0 {
+		p += hatch
 	}
 	return p
 }
 
-// marks are the marks of c in g, read from its board inside the map.
-// Walked counts only where untested does.
-func (g grid) marks(c cell) mark {
+// hatchRisk is the chance that a cell of World.SafeCells class class
+// hides a hatch that has not fired (postmortem/DECISIONS.md, Hatches and
+// safe cells, from research/trap-spacing): none on walked floor, within
+// 2 of a fired hatch or teleport, or by a ball lane with an end we saw;
+// 0.2% under a coin or cheese; 2.0% at exactly 3 from a known trap; 1.5%
+// on other floor. A bag of unknown source counts as a hatch: of 1,007
+// first walks onto a bag's cell, 155 set one off (D21).
+func hatchRisk(class int) float64 {
+	switch class {
+	case contracts.ClassWalked, contracts.ClassNearTrap,
+		contracts.ClassNearLane:
+		return 0
+	case contracts.ClassLoot:
+		return 0.002
+	case contracts.ClassTrapRing:
+		return 0.02
+	case contracts.ClassSuspectBag:
+		return 1
+	}
+	return 0.015
+}
+
+// hatchPrice is the price, in units, of the hatch risk of class to a
+// mouse a hatch costs hit steps: its expected loss.
+func hatchPrice(hit, class int) int32 {
+	return int32(math.Round(float64(hit*unit) * hatchRisk(class)))
+}
+
+// hatchPrices are hatchPrice of every class.
+func hatchPrices(hit int) []int32 {
+	out := make([]int32, contracts.ClassTrapRing+1)
+	for class := range out {
+		out[class] = hatchPrice(hit, class)
+	}
+	return out
+}
+
+// marks are the marks of c in g, read from its board inside the map, for
+// a mouse that gets there at step k of this turn's move: a mate that gets
+// there at an earlier step sets off any hatch first.
+func (g grid) marks(c cell, k int) mark {
 	var m mark
 	if i := g.board.at(c); i >= 0 {
 		m = g.board.marks[i]
@@ -66,7 +106,7 @@ func (g grid) marks(c cell) mark {
 	if g.noRest[c] {
 		m |= markNoRest
 	}
-	if g.untested != 0 && g.walked[c] {
+	if at, ok := g.mates[c]; g.walked[c] || ok && at < k {
 		m |= markWalked
 	}
 	return m
@@ -75,12 +115,6 @@ func (g grid) marks(c cell) mark {
 // staticMarks are the marks of c that a board holds.
 func (g grid) staticMarks(c cell) mark {
 	var m mark
-	if g.shut[c] || g.terrain[c] == model.Unknown && g.pillars.wall(c) {
-		m |= markUnlikely
-	}
-	if g.lined[c] {
-		m |= markLined
-	}
 	if g.pinched[c] {
 		m |= markPinched
 	}
@@ -90,18 +124,148 @@ func (g grid) staticMarks(c cell) mark {
 	return m
 }
 
-// cost is the price of standing on c on the way to a goal.
-func (g grid) cost(c cell) int { return int(price(g.marks(c), g.untested)) }
+// zone is the SafeCells class of c.
+func (g grid) zone(c cell) int {
+	if i := g.board.at(c); i >= 0 {
+		return int(g.board.zone[i])
+	}
+	return g.safe[c]
+}
 
-// board is the turn's terrain and the marks that stay put through the
-// turn, as dense arrays over the square [0, 2R] that holds the map around
-// its centre (R, R). The grids of a turn copied from one share its
-// terrain, shut, lined, pinched, pillars and foes, so one board serves
-// them all: a grid with other sets of those needs a board of its own.
+// shunned reports that the mouse g plans for never steps on c: a bag of
+// unknown source, to a mouse the hatch it hides would kill.
+func (g grid) shunned(c cell) bool {
+	return g.frail && g.zone(c) == contracts.ClassSuspectBag
+}
+
+// cost is the price, in units, of standing on c on the way to a goal,
+// reached at step k of this turn's move.
+func (g grid) cost(c cell, k int) int {
+	var unseen int32
+	if g.terrain[c] == model.Unknown {
+		unseen = g.guess.cost(c)
+	}
+	return int(price(g.marks(c, k), unseen, hatchPrice(g.hit, g.zone(c))))
+}
+
+// probableWall is the chance of floor below which an unseen cell counts
+// as a probable wall: the mouse looks at it before stepping in (D29).
+const probableWall = 0.5
+
+// likelyWall reports that c is unseen and probably a wall.
+func (g grid) likelyWall(c cell) bool {
+	return g.terrain[c] == model.Unknown && g.guess.floor(c) < probableWall
+}
+
+// guess is the predicted map (World.Belief) as prices, over a map of side
+// size: for each cell the chance that it is floor, and the price, in
+// units, of a step onto it while unseen. A way through unseen cells is
+// open with the product of their chances, so pricing each at
+// -wallBet*ln p prices a way at -wallBet*ln of the chance it is open:
+// a way e times less likely to be open is worth wallBet more steps round.
+// The prototype that measured 61.5 turns against 67.3 for the D18 rules
+// over 160 cells priced 8 steps (postmortem/README.md, section 4).
+type guess struct {
+	size  int
+	p     []float32
+	price []int32
+}
+
+// minFloor bounds the chance of floor the price reads, so that the price
+// of the least likely cell stays near the 40 steps of the rules it
+// replaced at a bet of 8.
+const minFloor = 0.01
+
+func (q *guess) at(c cell) int {
+	if q == nil {
+		return -1
+	}
+	return index(q.size, c)
+}
+
+// floor is the chance that c is floor, 1 without a guess there.
+func (q *guess) floor(c cell) float64 {
+	if i := q.at(c); i >= 0 {
+		return float64(q.p[i])
+	}
+	return 1
+}
+
+// cost is the price of c while unseen, 0 without a guess there.
+func (q *guess) cost(c cell) int32 {
+	if i := q.at(c); i >= 0 {
+		return q.price[i]
+	}
+	return 0
+}
+
+func (q *guess) set(i int, p, bet float64) {
+	q.p[i] = float32(p)
+	q.price[i] = int32(math.Round(-unit * bet * math.Log(max(p, minFloor))))
+}
+
+// guessed keeps the round's guess from turn to turn: a cell's chance
+// changes only when a cell within 2 of it is first seen, so a turn
+// re-reads the cells within 2 of those in sight.
+var guessed struct {
+	round  string
+	turn   int
+	bet    float64
+	belief *belief.Belief
+	q      *guess
+}
+
+// predicted is the guess of w's predicted map at bet steps a factor e of
+// the chance of floor, nil while w has none.
+func predicted(w *model.World, bet float64) *guess {
+	b, s := w.Belief, &w.State
+	if b == nil || len(s.Size) != 2 {
+		return nil
+	}
+	k := &guessed
+	if k.q != nil && k.round == s.RoundId && k.belief == b && k.bet == bet &&
+		k.turn == s.TurnNo {
+		return k.q
+	}
+	n := s.Size[0]
+	if k.q == nil || k.round != s.RoundId || k.belief != b || k.bet != bet ||
+		k.turn+1 != s.TurnNo || k.q.size != n {
+		q := &guess{size: n, p: make([]float32, n*n),
+			price: make([]int32, n*n)}
+		for i := range q.p {
+			q.set(i, b.P(i%n, i/n), bet)
+		}
+		k.q = q
+	} else {
+		for _, layer := range [2][][]int{s.Cells, s.Walls} {
+			for _, at := range layer {
+				if len(at) != 2 {
+					continue
+				}
+				for y := at[1] - 2; y <= at[1]+2; y++ {
+					for x := at[0] - 2; x <= at[0]+2; x++ {
+						if i := index(n, cell{x, y}); i >= 0 {
+							k.q.set(i, b.P(x, y), bet)
+						}
+					}
+				}
+			}
+		}
+	}
+	k.round, k.turn, k.bet, k.belief = s.RoundId, s.TurnNo, bet, b
+	return k.q
+}
+
+// board is the turn's terrain and the marks and zones that stay put
+// through the turn, as dense arrays over the square [0, 2R] that holds the
+// map around its centre (R, R). The grids of a turn copied from one share
+// its terrain, pinched, foes and safe, so one board serves them all: a
+// grid with other sets of those needs a board of its own.
 type board struct {
 	size    int
 	terrain []model.Terrain
-	marks   []mark // markUnlikely, markLined, markPinched and markFoe
+	marks   []mark  // markPinched and markFoe
+	zone    []uint8 // the SafeCells class
 }
 
 // at is the index of c on b, -1 off it or without a board.
@@ -115,28 +279,17 @@ func (b *board) at(c cell) int {
 func newBoard(g grid) *board {
 	n := 2*exit[0] + 1
 	b := &board{size: n, terrain: make([]model.Terrain, n*n),
-		marks: make([]mark, n*n)}
+		marks: make([]mark, n*n), zone: make([]uint8, n*n)}
 	for c, t := range g.terrain {
 		if i := b.at(c); i >= 0 {
 			b.terrain[i] = t
 		}
 	}
-	stamp(b, b.marks, g.shut, markUnlikely)
-	stamp(b, b.marks, g.lined, markLined)
 	stamp(b, b.marks, g.pinched, markPinched)
 	stamp(b, b.marks, g.foes, markFoe)
-	for tile, solid := range g.pillars.solid {
-		if !solid {
-			continue
-		}
-		for y := tile[1] * pillarTile; y < (tile[1]+1)*pillarTile; y++ {
-			for x := tile[0] * pillarTile; x < (tile[0]+1)*pillarTile; x++ {
-				c := cell{x, y}
-				if i := b.at(c); i >= 0 && b.terrain[i] == model.Unknown &&
-					g.pillars.wall(c) {
-					b.marks[i] |= markUnlikely
-				}
-			}
+	for c, class := range g.safe {
+		if i := b.at(c); i >= 0 {
+			b.zone[i] = uint8(class)
 		}
 	}
 	return b
@@ -151,8 +304,8 @@ func stamp(b *board, marks []mark, set map[cell]bool, k mark) {
 	}
 }
 
-// field is the price of the way to one goal from each cell of the board,
-// taking unseen cells as open.
+// field is the price, in units, of the way to one goal from each cell of
+// the board, taking unseen cells as open at the price of their guess.
 type field struct {
 	size int
 	dist []int32 // -1 where the goal is out of reach
@@ -184,7 +337,8 @@ const keptFields = 4
 
 // newField prices the way to every cell within reach of goal, searching
 // out from that zone over the board, with a bucket queue: every price is
-// a small whole number.
+// a small whole number. A mate's steps this turn count as unwalked: the
+// field does not know at which step the mouse gets there.
 func newField(g grid, goal cell, reach int) field {
 	b := g.board
 	if b == nil {
@@ -196,6 +350,7 @@ func newField(g grid, goal cell, reach int) field {
 	stamp(b, marks, g.noRest, markNoRest)
 	stamp(b, marks, g.walked, markWalked)
 	prices := make([]int32, n*n) // 0 where a cell is blocked
+	hatch := hatchPrices(g.hit)
 	top := int32(1)
 	for y := range n {
 		for x := range n {
@@ -204,12 +359,19 @@ func newField(g grid, goal cell, reach int) field {
 				continue
 			}
 			m := marks[i]
-			if (roomLine(x) || roomLine(y)) && m&^markFoe == 0 {
+			if (roomLine(x) || roomLine(y)) && m&^(markFoe|markWalked) == 0 {
 				// The price table this replaced gave a cell on a room line
 				// in no other set the plain price, foe or not.
-				m = 0
+				m &^= markFoe
 			}
-			prices[i] = price(m, g.untested)
+			var unseen int32
+			if b.terrain[i] == model.Unknown {
+				unseen = g.guess.cost(cell{x, y})
+			}
+			if g.frail && b.zone[i] == contracts.ClassSuspectBag {
+				continue
+			}
+			prices[i] = price(m, unseen, hatch[b.zone[i]])
 			top = max(top, prices[i])
 		}
 	}

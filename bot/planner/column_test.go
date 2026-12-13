@@ -50,15 +50,15 @@ func TestConnectedSpaceBeyondEntrance(t *testing.T) {
 	}
 	f := field{size: 25, dist: make([]int32, 25*25)}
 	for i := range f.dist {
-		f.dist[i] = 10
+		f.dist[i] = 10 * unit
 	}
 	north, south := cell{10, 9}, cell{10, 11}
-	f.dist[f.at(north)] = 9
+	f.dist[f.at(north)] = 9 * unit
 	path, goal, _ := frontierPath(g, f, from, 1, 1, cell{}, false, 1, nil)
 	if goal != south || len(path) == 0 || path[0] != south {
 		t.Fatal(path, goal)
 	}
-	f.dist[f.at(north)] = 1 // enough progress to outweigh the narrow passage
+	f.dist[f.at(north)] = unit // enough progress to outweigh the narrow passage
 	_, goal, _ = frontierPath(g, f, from, 1, 1, cell{}, false, 1, nil)
 	if goal != north {
 		t.Fatal(goal)

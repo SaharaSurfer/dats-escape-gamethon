@@ -3,21 +3,28 @@ package planner
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
 func plan(t *testing.T, state string) map[string][][]int {
 	t.Helper()
+	return planWith(t, nil, state)
+}
+
+func planWith(t *testing.T, p Preset, state string) map[string][][]int {
+	t.Helper()
 	w := model.NewWorld()
 	if err := w.Update(json.RawMessage(state)); err != nil {
 		t.Fatal(err)
 	}
-	moves, _ := Plan(w, nil, 100*time.Millisecond)
+	moves, _ := Plan(w, p, 100*time.Millisecond)
 	paths := map[string][][]int{}
 	for _, m := range moves.Mice {
 		paths[m.Id] = m.Path
@@ -229,18 +236,17 @@ func TestFollowerTakesOnlyLootBesideTheColumn(t *testing.T) {
 	}
 }
 
-func TestCarrierKeepsToWalkedCells(t *testing.T) {
-	// A full carrier north of the exit: the column beside its own is
-	// walked, its own is not, so it steps aside rather than straight on.
-	// An empty mouse takes the straight way.
+func TestKeepsToWalkedCells(t *testing.T) {
+	// D36: a mouse north of the exit: the column beside its own is walked,
+	// its own is not, so with a price on a hatch it steps aside rather
+	// than straight on. With none it takes the straight way.
 	for _, tc := range []struct {
-		coins int
+		hatch float64
 		want  []int
-	}{{5, []int{449, 400}}, {0, []int{450, 401}}} {
+	}{{32, []int{449, 400}}, {0, []int{450, 401}}} {
 		w := model.NewWorld()
-		state := fmt.Sprintf(`{"roundId":"w1","turnNo":1,
-			"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5,
-				"pocket":{"coins":%d}}]}`, tc.coins)
+		state := `{"roundId":"w1","turnNo":1,
+			"mice":[{"id":"a","position":[450,400],"hp":100,"speed":5}]}`
 		if err := w.Update(json.RawMessage(state)); err != nil {
 			t.Fatal(err)
 		}
@@ -248,9 +254,10 @@ func TestCarrierKeepsToWalkedCells(t *testing.T) {
 		for y := 400; y <= 450; y++ {
 			w.Walked[model.Cell{449, y}] = true
 		}
-		moves, _ := Plan(w, Preset{"untested": 2}, 100*time.Millisecond)
+		moves, _ := Plan(w, Preset{"hatch": tc.hatch}, 100*time.Millisecond)
 		if p := moves.Mice[0].Path; p[0][0] != tc.want[0] || p[0][1] != tc.want[1] {
-			t.Fatalf("%d coins: path %v, want first step %v", tc.coins, p, tc.want)
+			t.Fatalf("hatch %v: path %v, want first step %v", tc.hatch, p,
+				tc.want)
 		}
 	}
 }
@@ -429,21 +436,6 @@ func TestStopsOnABagOnTheWay(t *testing.T) {
 	}
 }
 
-func TestLeavesAPassageHalfSeenAsWall(t *testing.T) {
-	// The exit lies south-east. South is walled; the passage east shows a
-	// wall in one of its two cells, [301,299], and [301,300] is unseen.
-	// Walls close a passage over its full width, so the mouse takes
-	// another way rather than try the unseen half.
-	got := plan(t, `{"roundId":"r32","turnNo":1,"mice":[
-		{"id":"a","position":[300,300],"hp":100,"speed":5,
-			"pocket":{"cheese":1}}],
-		"walls":[[301,299],[299,301],[300,301]]}`)
-	a := got["a"]
-	if len(a) == 0 || (a[0][0] == 301 && a[0][1] == 300) {
-		t.Fatalf("path %v, want a way that avoids [301,300]", a)
-	}
-}
-
 func TestOneMouseMovesAfterAJam(t *testing.T) {
 	// Round 18515-c97240, turns 156-237: the server cut four paths short
 	// at a spawn room it had not shown, the mice then tied for one cell
@@ -481,16 +473,17 @@ func TestFrailMouseStillLeadsFarFromTheOthers(t *testing.T) {
 }
 
 func TestLeavesUnseenPillarCellsOnceTheMazeShowsThem(t *testing.T) {
-	// The cells between four rooms are walls. The exit lies south-east of
-	// a mouse in the passage at [301,300], which is walled to the east.
-	// South of it [301,301] is such a cell and unseen: with 8 of them
-	// seen as walls nearby, the mouse goes round through the room to its
-	// west.
+	// The cells between four rooms are mostly walls. The exit lies
+	// south-east of a mouse in the passage at [301,300], which is walled
+	// to the east. South of it [301,301] is such a cell and unseen: with
+	// 8 of them seen as walls nearby, the predicted map gives it 1 in 4,
+	// and the mouse goes round through the room to its west.
 	walls := "[302,300],[302,299]"
 	for i := range 4 {
 		walls += fmt.Sprintf(",[%d,309],[%d,310]", 289+4*i, 289+4*i)
 	}
-	got := plan(t, `{"roundId":"r35","turnNo":1,"mice":[
+	got := planWith(t, Preset{"wallBet": 8}, `{"roundId":"r35","turnNo":1,
+		"size":[901,901],"mice":[
 		{"id":"a","position":[301,300],"hp":100,"speed":5,
 			"pocket":{"cheese":1}}],
 		"walls":[`+walls+`]}`)
@@ -823,14 +816,16 @@ func TestWalksOnBesideAWallSeenToStart(t *testing.T) {
 	// it. The leader stood to the north-east, so each turn the followers
 	// turned east into the first unseen cell of that wall and lost the
 	// rest of the move. The wall seen at [301,299] and [301,300] probably
-	// runs on beside the seen floor, so the follower keeps to the corridor.
+	// runs on beside the seen floor (the predicted map gives the next
+	// cells 1 in 5), so the follower keeps to the corridor.
 	var cells []string
 	for y := 290; y <= 300; y++ {
 		for x := 298; x <= 300; x++ {
 			cells = append(cells, fmt.Sprintf("[%d,%d]", x, y))
 		}
 	}
-	got := plan(t, fmt.Sprintf(`{"roundId":"r41","turnNo":1,"mice":[
+	got := planWith(t, Preset{"wallBet": 8}, fmt.Sprintf(`{"roundId":"r41",
+		"turnNo":1,"size":[901,901],"mice":[
 		{"id":"a","position":[307,286],"hp":100,"speed":5,
 			"pocket":{"cheese":1}},
 		{"id":"b","position":[300,300],"hp":100,"speed":5,
@@ -903,7 +898,7 @@ func TestMemberKeepsToWalkedCells(t *testing.T) {
 	for y := 400; y <= 410; y++ {
 		w.Walked[model.Cell{449, y}] = true
 	}
-	moves, _ := Plan(w, Preset{"untested": 2}, 100*time.Millisecond)
+	moves, _ := Plan(w, Preset{"hatch": 32}, 100*time.Millisecond)
 	for _, m := range moves.Mice {
 		if m.Id == "b" && (len(m.Path) == 0 || m.Path[0][0] != 449) {
 			t.Fatalf("b walks %v, want its first step onto column 449",
@@ -1216,9 +1211,11 @@ func TestLeavesACellBetweenTwoWalls(t *testing.T) {
 func TestLeavesAStepThroughAOneCellGap(t *testing.T) {
 	// The exit lies due south. A wall stands west of the unseen
 	// [450,301] and another east of the mouse's own cell, so the step
-	// south squeezes through a gap one cell wide: the mouse walks round
-	// (round 18528-fa04ec, turn 76, [376,41]).
-	got := plan(t, `{"roundId":"r76","turnNo":1,"mice":[
+	// south squeezes through a gap one cell wide, which the predicted map
+	// gives 1 in 8: the mouse walks round (round 18528-fa04ec, turn 76,
+	// [376,41]).
+	got := planWith(t, Preset{"wallBet": 8}, `{"roundId":"r76","turnNo":1,
+		"size":[901,901],"mice":[
 		{"id":"a","position":[450,300],"hp":100,"speed":5,
 			"pocket":{"cheese":1}}],
 		"cells":[[450,300]],"walls":[[449,301],[451,300]]}`)
@@ -1416,5 +1413,46 @@ func TestAnOrderIsWalkedOverKnownFloor(t *testing.T) {
 	a, b := moves.Mice[0].Path, moves.Mice[1].Path
 	if end := b[len(b)-1]; a[0][0] != 301 || end[0] != 300 || end[1] != 304 {
 		t.Fatalf("a walks %v and b %v; note %q", a, b, d.Note)
+	}
+}
+
+func TestOnlyAHardyMouseStepsOnASuspectBag(t *testing.T) {
+	// D36: a bag of unknown source counts as a hatch. The corridor east
+	// holds one on [303,300]; the west end is walled. A mouse at 50 HP
+	// without a cap does not step on it; one above 50 HP, or wearing a
+	// cap, walks on over it.
+	walls := "[299,300]"
+	for x := 299; x <= 310; x++ {
+		walls += fmt.Sprintf(",[%d,299],[%d,301]", x, x)
+	}
+	for _, tc := range []struct {
+		hp, cap int
+		over    bool
+	}{{50, 0, false}, {51, 0, true}, {50, 1, true}} {
+		got := planWith(t, Preset{"hatch": 32, "hatchDeath": 1600},
+			fmt.Sprintf(`{"roundId":"bag-%d-%d","turnNo":1,"mice":[
+			{"id":"a","position":[300,300],"hp":%d,"speed":8,
+				"equipment":{"cap":%d}}],
+			"walls":[%s],"bags":[{"position":[303,300]}]}`,
+				tc.hp, tc.cap, tc.hp, tc.cap, walls))["a"]
+		over := slices.ContainsFunc(got, func(c []int) bool {
+			return c[0] == 303 && c[1] == 300
+		})
+		if over != tc.over {
+			t.Fatalf("%d HP, cap %d: path %v, over the bag %v, want %v",
+				tc.hp, tc.cap, got, over, tc.over)
+		}
+	}
+}
+
+func TestAMateFirstOnACellMakesItWalked(t *testing.T) {
+	// D36: a mate that gets to a cell at step 2 of this turn sets off any
+	// hatch there before a mouse that gets there at step 3, not before
+	// one that gets there at step 2.
+	c := cell{300, 300}
+	g := grid{hit: 32, mates: map[cell]int{c: 2}}
+	if same, later := g.cost(c, 2), g.cost(c, 3); same != later+
+		int(hatchPrice(32, contracts.ClassNone)) || later != unit {
+		t.Fatalf("prices %d at the mate's step and %d after", same, later)
 	}
 }

@@ -87,14 +87,15 @@ func TestFrontierPathLeavesAClosedHole(t *testing.T) {
 func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
 	// Seen walls box in the corridor and the exit. The only way to the
 	// exit the field knows leads west through [499,442], an unseen cell
-	// shut takes for a wall; the unseen lane north of the corridor leads
-	// out of the box, so its way to the exit comes back the same way.
+	// the predicted map takes for a wall; the unseen lane north of the
+	// corridor leads out of the box, so its way to the exit comes back the
+	// same way.
 	// The mouse goes to look at [499,442] rather than walk north, so the
 	// field stops leading through it unseen: in round 18540-3271a9, turns
 	// 229-360, every frontier in the pocket by the inner ring looked near
 	// the exit through [251,535], behind a seen wall.
 	exit = cell{450, 450}
-	g := grid{terrain: map[cell]model.Terrain{}, shut: map[cell]bool{}}
+	g := grid{terrain: map[cell]model.Terrain{}}
 	for x := 440; x <= 510; x++ {
 		for y := 420; y <= 460; y++ {
 			g.terrain[cell{x, y}] = model.Wall
@@ -114,7 +115,7 @@ func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
 			delete(g.terrain, cell{x, y})
 		}
 	}
-	g.shut[cell{499, 442}] = true
+	g.guess = guessing(901, map[cell]float64{{499, 442}: 0.1})
 	f := newField(g, exit, game.ExitRadius)
 	// It stops on the floor beside the cell, which shows it: in round
 	// 18543-02caaf, turn 385, the leader was ordered on into such a cell,
@@ -214,7 +215,7 @@ func TestFrontierPathTurnsFromNoFrontierForASweep(t *testing.T) {
 
 func TestPinchedCellsLieInsideTheSpawnBand(t *testing.T) {
 	// D18: an unseen cell between two seen walls is left out of every way
-	// inside the spawn band, and only priced as a probable wall in it.
+	// inside the spawn band, and priced only by its guess in it.
 	exit = cell{411, 411}
 	terrain := map[cell]model.Terrain{}
 	for _, x := range []int{300, 20} {
@@ -225,9 +226,10 @@ func TestPinchedCellsLieInsideTheSpawnBand(t *testing.T) {
 	if !p[cell{300, 411}] || p[cell{20, 411}] {
 		t.Fatalf("pinched %v, want [300,411] alone", p)
 	}
-	g := grid{terrain: terrain, shut: shut(terrain), pinched: p}
-	if in, out := g.cost(cell{300, 411}), g.cost(cell{20, 411}); in <= never ||
-		out != 1+unlikely {
+	g := grid{terrain: terrain, pinched: p,
+		guess: guessing(823, map[cell]float64{{300, 411}: 0.1, {20, 411}: 0.1})}
+	in, out := g.cost(cell{300, 411}, 0), g.cost(cell{20, 411}, 0)
+	if in <= never*unit || out != unit+int(g.guess.cost(cell{20, 411})) {
 		t.Fatalf("prices %d inside and %d in the band", in, out)
 	}
 }
@@ -259,4 +261,17 @@ func TestFrontierPathTakesATeleportThatThrewUs(t *testing.T) {
 	if via != gate || len(p) != 0 {
 		t.Fatalf("on it: want a wait by %v, got %v by %v", gate, p, via)
 	}
+}
+
+// guessing is a guess over a map of side n that every unseen cell is
+// floor but those of p, at a bet of 8 steps.
+func guessing(n int, p map[cell]float64) *guess {
+	q := &guess{size: n, p: make([]float32, n*n), price: make([]int32, n*n)}
+	for i := range q.p {
+		q.p[i] = 1
+	}
+	for c, v := range p {
+		q.set(index(n, c), v, 8)
+	}
+	return q
 }
