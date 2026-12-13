@@ -1,0 +1,46 @@
+# Simulator: state and candidate improvements
+
+The trap simulator our teammate built during the event (`model/mazegen/`, from the branch `model/trap-sim`) is the base of the offline bench in [README.md](README.md), section 6, step 2. This file records what it does today, what we measured on 2026-12-14, and the improvements we may make. The improvements are candidates: none is decided or built.
+
+How to run it and what its output fields mean: [model/mazegen/README.md](../model/mazegen/README.md). Its first experiment (D29 and hatch step-off over 12 paired maps): [model/analysis/paired-planner-18543.md](../model/analysis/paired-planner-18543.md).
+
+## What it does today
+
+One command plays a full solo round of the real Go planner and a preset on a generated map and prints one JSON line:
+
+```sh
+go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
+```
+
+- **Simulated:** directional vision and unseen terrain; hatches, balls and teleports at the observed densities (1.21%, 0.34% and 0.55% of eligible floor, none near a spawn); loot and gear; healing; collisions between mates; recall, respawn and exit scoring with penalties; the server's decision deadlines (a late decision becomes a wait).
+- **Reported:** evacuations, coins delivered, deaths by cause (hatch, ball, spawn), trap hits, closest approach to the exit, expeditions, score and penalties, planning time.
+- **Not simulated:** opponents.
+- **Approximate, by its own readme:** trap placement, teleport landings, ring access, supply.
+- It builds against the current planner unchanged and its tests pass. It needs Go and a C++17 compiler; CUDA is optional and absent on our machine.
+
+## Measured on 2026-12-14
+
+- **Speed, one round alone:** 900 turns in 138 seconds on one core, about 0.15 seconds per turn. The server took about 1.8 seconds per turn in the finals (27.5 minutes per round), so one core plays about 10 times faster than the server.
+- **Where the time goes:** mostly our planner (median 72 ms per turn, 95th percentile 170 ms).
+- **In parallel:** each round uses one core. 16 rounds at once on 20 cores finished in 7.9 minutes, about 30 seconds per map. Each round slowed to 426 seconds and 43 decisions missed the real-time deadline, so the results are distorted. About 6–8 rounds at once is the safe limit today.
+- **It is far easier than the server.** `frontier` on seeds 2–17 evacuated in 15 of 16 rounds (118 mice, 274 coins, 97 deaths: 18 hatch, 52 ball, 27 at spawn). Live we evacuated in 7 of 62 rounds. Only differences between builds mean anything, not absolute numbers. These figures include the 43 late decisions and are not a clean baseline.
+- **It is noisy.** Our teammate's estimate: about 85 paired maps to resolve a mean difference of 2 coins.
+
+## Candidate improvements, in order
+
+1. **Count the deadline in simulated time.** Today the deadline is wall-clock, so load from parallel runs turns decisions into waits. With a simulated clock, 20 rounds in parallel give the same result as one. First, because every later comparison depends on it.
+2. **A paired runner.** One command plays two builds on the same seeds and prints the per-map difference with an interval. The map is the unit of comparison. Without git worktrees (blocked here), it needs a way to build two revisions side by side.
+3. **The dense numbers in the output** (README section 1, Measuring progress): turns to pass each ring, HP lost per new cell by cause, coins carried past ring 2, deaths by cause and turn, turns from a respawn back to the previous depth.
+4. **Realism,** to bring the evacuation rate down towards the server's:
+   - the fitted maze generator from [research/mapmodel/](research/mapmodel/) (`cmd/sim`); the current one was fitted to two rounds;
+   - the measured trap spacing ([research/trap-spacing/REPORT.md](research/trap-spacing/REPORT.md)): a trap-free 5×5 square around every trap, and no trap on or within 2 cells of a ball lane. Today it clears a diamond of radius 2 and places balls without regard to traps;
+   - teleport landings as measured ([README.md](README.md), section 2): a fresh random free cell within Euclidean radius 10, never on a hatch or teleport;
+   - ball lanes as measured: length 7–72 with a median of 13, none on the rings' excluded bands;
+   - loot placement by zone, with no hatches under coins or cheese.
+5. **A check of the simulator against recordings.** Replay the planner on recorded rounds and compare the dense numbers per trip (hatch hits per new cell, turns to ring 2) with the simulator's, so we know which numbers it can be trusted on.
+6. **Opponents.** Last and largest. Enemies caused 24.5% of our HP loss, mostly in the spawn band. Until this exists, fight and spawn-band rules are judged on live rounds. A cheap first form: scripted groups of about 3 mice patrolling ring 1 that dash when they can.
+
+## Open points
+
+- `model/mazegen/` is copied into the working copy from `model/trap-sim` and not yet committed.
+- The run steps in `model/mazegen/README.md` use `git worktree`; they need rewriting for `jj`.

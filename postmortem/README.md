@@ -303,4 +303,4 @@ The recordings are published as a GitHub release of this repository; unpack it i
 
 The teleport, phases, map-model and pathfinder analyses had no written report; their findings are recorded in this document only.
 
-Decisions taken after comparing a top-6 team's bot with ours are in [DECISIONS.md](DECISIONS.md).
+Decisions taken after comparing a top-6 team's bot with ours are in [DECISIONS.md](DECISIONS.md). The state of the simulator and its candidate improvements are in [SIMULATOR.md](SIMULATOR.md).
