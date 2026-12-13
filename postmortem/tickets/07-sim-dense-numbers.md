@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Simulated rounds play in the viewer); 06 (Dense numbers from a recording, with a scoreboard)
 
-**Status:** ready-for-agent
+**Status:** done (lnxkzmru)
 
 **Area:** simulator
 
