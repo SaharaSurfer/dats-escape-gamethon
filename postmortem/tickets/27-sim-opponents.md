@@ -4,7 +4,7 @@
 
 **Blocked by:** 12 (Simulator realism)
 
-**Status:** ready-for-agent
+**Status:** done (vwvstmxl)
 
 **Area:** simulator
 
