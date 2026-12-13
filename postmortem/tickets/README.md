@@ -34,3 +34,4 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [26](26-sim-vs-recordings.md)      | Simulator checked against recordings                     | 07, 12     | simulator         | ready |
 | [27](27-sim-opponents.md)          | Simulator opponents                                      | 12         | simulator         | done  |
 | [28](28-exit-chain.md)             | Repeat a mate's teleport chain to the exit               | none       | bot, model        | ready |
+| [29](29-map-memory.md)             | Carry the map from round to round                        | —          | bot, model, viewer| ready |
