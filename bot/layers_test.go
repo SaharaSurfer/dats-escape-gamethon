@@ -23,7 +23,8 @@ func TestRecordingsAreServedWithTheLayersOfThisBuild(t *testing.T) {
 	}
 	line := func(turn, x string) string {
 		return `{"turn":{"state":{"roundId":"r1","turnNo":` + turn +
-			`,"mice":[{"id":"m","hp":100,"position":[` + x + `,5]}]},` +
+			`,"size":[20,20],"cells":[[` + x + `,5]],` +
+			`"mice":[{"id":"m","hp":100,"position":[` + x + `,5]}]},` +
 			`"preset":"kept"}}` + "\n"
 	}
 	// A restart split the round: the second file starts from the first's world.
@@ -70,6 +71,16 @@ func TestRecordingsAreServedWithTheLayersOfThisBuild(t *testing.T) {
 	}
 	if !l.Turn.Safe.Full || walked < 3 {
 		t.Fatalf("second file's layer forgot the first: %+v", l.Turn.Safe)
+	}
+	// The predicted map starts full in each file, beside the recorded debug.
+	var debug struct {
+		Belief *contracts.Belief `json:"belief"`
+	}
+	if err := json.Unmarshal(l.Turn.Debug, &debug); err != nil {
+		t.Fatal(err)
+	}
+	if debug.Belief == nil || !debug.Belief.Full || len(debug.Belief.D) == 0 {
+		t.Fatalf("second file's predicted map is not full: %s", l.Turn.Debug)
 	}
 	if got := get("test-r1.logs.jsonl"); got != "as stored\n" {
 		t.Fatalf("team log changed: %q", got)

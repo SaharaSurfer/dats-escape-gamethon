@@ -33,7 +33,7 @@ func serveRecordings(dir string) http.Handler {
 		}
 		world := model.NewWorld()
 		for _, earlier := range earlierFiles(dir, name) {
-			if err := replay(earlier, world, io.Discard); err != nil {
+			if err := replay(earlier, world, nil); err != nil {
 				log.Printf("layers: %v", err)
 			}
 		}
@@ -63,7 +63,8 @@ func earlierFiles(dir, name string) []string {
 }
 
 // replay feeds one recording to world and writes its lines to out, each
-// turn carrying the layers world gives after that turn.
+// turn carrying the layers world gives after that turn. With a nil out it
+// only feeds the world, so the next file starts with full layers.
 func replay(path string, world *model.World, out io.Writer) error {
 	f, err := os.Open(path)
 	if err != nil {
@@ -75,7 +76,9 @@ func replay(path string, world *model.World, out io.Writer) error {
 	for {
 		line, err := in.ReadBytes('\n')
 		if len(bytes.TrimSpace(line)) > 0 {
-			if _, werr := out.Write(relayer(line, world, &layer)); werr != nil {
+			if out == nil {
+				feed(line, world)
+			} else if _, werr := out.Write(relayer(line, world, &layer)); werr != nil {
 				return werr
 			}
 		}
@@ -85,6 +88,16 @@ func replay(path string, world *model.World, out io.Writer) error {
 		if err != nil {
 			return err
 		}
+	}
+}
+
+// feed gives world the turn in a recording line, if it is one.
+func feed(line []byte, world *model.World) {
+	var l struct {
+		Turn *contracts.Turn `json:"turn"`
+	}
+	if json.Unmarshal(line, &l) == nil && l.Turn != nil {
+		_ = world.UpdateRecorded(*l.Turn)
 	}
 }
 
@@ -106,6 +119,14 @@ func relayer(line []byte, world *model.World, layer *safeLayer) []byte {
 		fields["safe"] = mustJSON(s)
 	} else {
 		delete(fields, "safe")
+	}
+	if b := world.Belief.Delta(); b != nil {
+		var debug map[string]json.RawMessage
+		if json.Unmarshal(fields["debug"], &debug) != nil || debug == nil {
+			debug = map[string]json.RawMessage{} // no debug output recorded
+		}
+		debug["belief"] = mustJSON(b)
+		fields["debug"] = mustJSON(debug)
 	}
 	top["turn"] = mustJSON(fields)
 	return append(mustJSON(top), '\n')
