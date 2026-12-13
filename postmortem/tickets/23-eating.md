@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (urstlkuz); bench box waits for the paired runner
 
 **Area:** bot
 

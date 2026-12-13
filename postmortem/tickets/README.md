@@ -28,7 +28,7 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [20](20-teleport-policy.md)        | Teleport policy                                          | 17, 18, 19 | bot               | ready |
 | [21](21-round-logic.md)            | Round logic                                              | 10         | bot               | ready |
 | [22](22-spawn-rim.md)              | Spawn and rim rules                                      | none       | bot               | ready |
-| [23](23-eating.md)                 | Eating thresholds                                        | none       | bot               | ready |
+| [23](23-eating.md)                 | Eating thresholds                                        | none       | bot               | done  |
 | [24](24-loot-value.md)             | Loot value                                               | 16         | bot               | ready |
 | [25](25-defensive-fighting.md)     | Defensive fighting                                       | none       | bot               | ready |
 | [26](26-sim-vs-recordings.md)      | Simulator checked against recordings                     | 07, 12     | simulator         | ready |
