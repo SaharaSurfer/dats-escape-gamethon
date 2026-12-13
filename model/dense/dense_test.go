@@ -83,6 +83,33 @@ func TestTripsSplitOnRespawnWithSameIDs(t *testing.T) {
 	}
 }
 
+// Enemy hits in the spawn band count on their own, a death by its last HP;
+// a hit further in does not.
+func TestSpawnEnemyHP(t *testing.T) {
+	hit := func(hp int) string {
+		return "mouse " + id + " was hit in the side for 30 from [410 20] (HP " +
+			itoa(hp) + ")"
+	}
+	c := NewCounter([]Log{{hit(70), before(2)}, {hit(40), before(3)},
+		{hit(10), before(4)}, {hit(0), before(5)},
+		{"mouse " + id + " was killed by a hit", before(5)}})
+	for _, l := range []contracts.Line{
+		turn(t, 1, mice(100, 411, 20)),
+		turn(t, 2, mice(70, 411, 20)),
+		turn(t, 3, mice(40, 411, 100)),
+		turn(t, 4, mice(10, 411, 20)),
+		turn(t, 5, `"cells":[[411,20]]`),
+	} {
+		if err := c.Add(l); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if r := c.Round(); r.SpawnEnemyHP != 70 || r.HPLost[Enemy] != 100 {
+		t.Errorf("spawn enemy hp %d, enemy hp %v; want 70 and 100",
+			r.SpawnEnemyHP, r.HPLost)
+	}
+}
+
 // Without a team log a trap event names the cause.
 func TestTrapEventNamesCauseWithoutLog(t *testing.T) {
 	c := NewCounter(nil)

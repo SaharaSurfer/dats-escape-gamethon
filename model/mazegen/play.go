@@ -26,6 +26,13 @@ var engineSource []byte
 
 const squadSize = 7
 
+// dashPath is the longest path an order carries: a dash's steps in boots
+// and the target's cell (maxPath in native/round.cu).
+const dashPath = 14
+
+// groupSize is the mice in a group of opponents (native/round.cu).
+const groupSize = 3
+
 // planBudget is the planner's time per decision.
 const planBudget = 350 * time.Millisecond
 
@@ -35,23 +42,28 @@ type counters struct {
 	FirstExit, LastExit, LostCoins, Walked, HatchHits, BallHits, Teleports int32
 	CapBlocks, GearPicked, SpawnDeaths, HatchDeaths, BallDeaths            int32
 	SuccessfulParties, FirstPartyExits                                     int32
+	// Deaths to enemy hits and enemies we killed; absent without opponents.
+	EnemyDeaths int32 `json:",omitempty"`
+	Kills       int32 `json:",omitempty"`
 }
 
 type frame struct {
-	Turn, Party, Cells, Balls, Events, Notes int32
-	Mice                                     [squadSize][10]int32
-	Moves                                    [squadSize][8]int32
-	Stats                                    counters
+	Turn, Party, Cells, Balls, Events, Notes, Enemies int32
+	Mice                                              [squadSize][11]int32
+	Moves                                             [squadSize][8]int32
+	Stats                                             counters
 }
 
 var items = []string{"coin", "cheese", "boots", "belt", "armor", "cap"}
 var reasons = []string{"", "invalid", "wall", "spawn", "collision",
 	"trap", "teleport", "dead", "recalled", "border"}
-var actions = []string{"wait", "move", "turn", "heal", "recall"}
+var actions = []string{"wait", "move", "turn", "heal", "recall", "dash"}
 var traps = []string{"", "hatch", "teleport", "ball"}
 
 // A note is a line of the team log; its kinds match native/round.cu.
-type note struct{ Kind, Mouse, Pos, Amount, HP, Points int32 }
+type note struct {
+	Kind, Mouse, Pos, Amount, HP, Points, Side, Blocked, Enemy int32
+}
 
 const (
 	spawnDamage = iota
@@ -59,7 +71,24 @@ const (
 	ballDamage
 	evacuation
 	penalty
+	hitTaken
+	killedByHit
+	hitGiven
+	kill
+	immunityGiven
 )
+
+// sides and blocks word how a hit landed, as the server does.
+var sides = []string{"front", "side", "back"}
+var blocks = []string{"", ", blocked by immunity or the spawn,",
+	", blocked by the armor,"}
+
+// noteLimit is the most notes a turn can carry (native/round.cu, main).
+func noteLimit(balls, enemies int) int {
+	return squadSize*(balls+7) + 2*enemies + 1
+}
+
+func enemyID(id int32) string { return fmt.Sprintf("enemy-%d", id) }
 
 // message words a note as the server's team log does, so that model/dense
 // reads a simulated round's as it reads a live one's.
@@ -86,6 +115,21 @@ func (n note) message(id string, p []int) string {
 	case n.Kind == evacuation:
 		return fmt.Sprintf("mouse %s evacuated from centre with %d coin(s) (+%d)",
 			id, n.Amount, n.Points)
+	case n.Kind == hitTaken:
+		return fmt.Sprintf("mouse %s was hit in the %s%s for %d from %v (HP %d)",
+			id, sides[n.Side], blocks[n.Blocked], n.Amount, p, max(n.HP, 0))
+	case n.Kind == killedByHit:
+		return fmt.Sprintf("mouse %s was killed by a hit", id)
+	case n.Kind == hitGiven:
+		return fmt.Sprintf(
+			"mouse %s hit enemy %s in the %s%s for %d (enemy HP %d)",
+			id, enemyID(n.Enemy), sides[n.Side], blocks[n.Blocked], n.Amount,
+			max(n.HP, 0))
+	case n.Kind == kill:
+		return fmt.Sprintf("mouse %s killed enemy %s, +%d points (total %d)",
+			id, enemyID(n.Enemy), n.Points, n.Amount)
+	case n.Kind == immunityGiven:
+		return fmt.Sprintf("mouse %s gave up its spawn immunity by attacking", id)
 	}
 	return fmt.Sprintf("trip lost %d mice — points penalty %d", n.Amount, n.Points)
 }
@@ -106,9 +150,23 @@ func decode(in io.Reader, values ...any) error {
 	}
 	return nil
 }
-func (a *arena) initialize(out *bufio.Writer, seed int64, limit int) error {
+
+// initialize sends the arena with groups of opponents on the outer zone
+// (1), ring 1 (2) on it.
+func (a *arena) initialize(out *bufio.Writer, seed int64, limit,
+	groups int) error {
 	h := [7]int32{0x4d5a5232, int32(a.Stride), int32(limit), int32(seed),
-		int32(len(a.starts)), int32(len(a.balls))}
+		int32(len(a.starts)), int32(len(a.balls)), int32(groups)}
+	ground := make([]byte, len(a.Pix))
+	for i, v := range a.Pix {
+		if (v == floor || v == ringFloor) &&
+			a.zone(cell{i % a.Stride, i / a.Stride}) == zoneOuter {
+			ground[i] = 1
+			if v == ringFloor {
+				ground[i] = 2
+			}
+		}
+	}
 	sites, loot := make([]byte, len(a.Pix)), make([]byte, len(a.Pix))
 	for p, t := range a.sites {
 		sites[p[1]*a.Stride+p[0]] = byte(slices.Index(traps, t))
@@ -125,8 +183,19 @@ func (a *arena) initialize(out *bufio.Writer, seed int64, limit int) error {
 		balls = append(balls, [2]int32{int32(b.pos[1]*a.Stride + b.pos[0]),
 			int32(slices.Index(axes[:], b.dir))})
 	}
-	return encode(out, h, a.Pix, sites, loot, starts, balls)
+	return encode(out, h, a.Pix, sites, loot, starts, balls, ground)
 }
+
+// enemySight is an enemy our mice see (EnemySight in native/round.cu):
+// its inventory, then the cells it entered last turn.
+type enemySight struct {
+	ID, Pos, HP, Face, Ready, Seen         int32
+	Coins, Cheese, Boots, Belt, Armor, Cap int32
+	Walks                                  int32
+	Walked                                 [4]int32
+}
+
+func speed(boots int32) int { return 5 + 2*int(boots) }
 
 func mouseID(party int32, slot int) string {
 	return fmt.Sprintf("%d-%d", party, slot)
@@ -138,12 +207,16 @@ func (f *frame) observation(in io.Reader, w int, round string,
 	prev int32) (game.State, []string, error) {
 	s := game.State{TurnNo: int(f.Turn), RoundId: round, Size: []int{w, w}}
 	pos := func(p int32) []int { return []int{int(p) % w, int(p) / w} }
+	// A dash on turn N cools down to 3 on N+1 and 0 on N+4, when the next
+	// one is allowed (final round 18569, turns 41–44).
+	cooldown := func(ready int32) int { return max(0, int(ready-f.Turn)) }
 	for i, m := range f.Mice {
 		if m[1] > 0 {
 			s.Mice = append(s.Mice, game.DtoMouse{Id: mouseID(f.Party, i),
 				Position: pos(m[0]), Hp: int(m[1]), Facing: faces[m[2]],
-				ImmunityTurns: int(m[3]), Speed: 5 + 2*int(m[6]),
-				Pocket: game.DtoMousePocket{Coins: int(m[4]), Cheese: int(m[5])},
+				ImmunityTurns: int(m[3]), Speed: speed(m[6]),
+				DashCooldown: cooldown(m[10]),
+				Pocket:       game.DtoMousePocket{Coins: int(m[4]), Cheese: int(m[5])},
 				Equipment: game.DtoMouseEquipment{Boots: int(m[6]), Belt: int(m[7]),
 					Armor: int(m[8]), Cap: int(m[9])}})
 		}
@@ -159,8 +232,27 @@ func (f *frame) observation(in io.Reader, w int, round string,
 	balls := make([][2]int32, f.Balls)
 	events := make([][3]int32, f.Events)
 	notes := make([]note, f.Notes)
-	if err := decode(in, cells, balls, events, notes); err != nil {
+	enemies := make([]enemySight, f.Enemies)
+	if err := decode(in, cells, balls, events, notes, enemies); err != nil {
 		return s, nil, err
+	}
+	for _, e := range enemies {
+		d := game.DtoEnemyMouse{Id: enemyID(e.ID), Position: pos(e.Pos),
+			Hp: int(e.HP), Facing: faces[e.Face], TeamId: "sim",
+			DashCooldown: cooldown(e.Ready), Speed: speed(e.Boots),
+			Pocket: game.DtoMousePocket{Coins: int(e.Coins),
+				Cheese: int(e.Cheese)},
+			Equipment: game.DtoMouseEquipment{Boots: int(e.Boots),
+				Belt: int(e.Belt), Armor: int(e.Armor), Cap: int(e.Cap)}}
+		for i := range squadSize {
+			if e.Seen>>i&1 != 0 {
+				d.SeenBy = append(d.SeenBy, mouseID(f.Party, i))
+			}
+		}
+		for _, p := range e.Walked[:e.Walks] {
+			d.Walked = append(d.Walked, pos(p))
+		}
+		s.Enemy = append(s.Enemy, d)
 	}
 	// A parallel device emits observations in arbitrary scheduling order.
 	slices.SortFunc(cells, func(a, b [10]int32) int {
@@ -204,11 +296,21 @@ func (f *frame) observation(in io.Reader, w int, round string,
 	return s, log, nil
 }
 
+// An order is Order in native/round.cu: sent, heal, facing, invalid,
+// equipment, path length, the target enemy's id or 0, and the path.
+type order [7 + dashPath]int32
+
+// newOrder is the order of a mouse sent no command.
+func newOrder() (o order) {
+	o[2] = -1
+	return o
+}
+
 func sendOrders(out *bufio.Writer, w int, f *frame, cmd game.Moves) error {
-	var orders [squadSize][13]int32
+	var orders [squadSize]order
 	for i := range orders {
 		o := &orders[i]
-		o[2] = -1
+		*o = newOrder()
 		for _, c := range cmd.Mice {
 			if c.Id != mouseID(f.Party, i) {
 				continue
@@ -216,8 +318,14 @@ func sendOrders(out *bufio.Writer, w int, f *frame, cmd game.Moves) error {
 			o[0] = 1
 			o[1] = int32(c.Heal)
 			o[2] = int32(slices.Index(faces[:], c.Facing))
-			if c.Target != "" || c.Boost || (c.Facing != "" && o[2] < 0) {
+			// OQ6: the planner never boosts, and what a boost adds is unknown.
+			if c.Boost || (c.Facing != "" && o[2] < 0) {
 				o[3] = 1
+			}
+			if c.Target != "" {
+				if _, err := fmt.Sscanf(c.Target, "enemy-%d", &o[6]); err != nil {
+					o[3] = 1
+				}
 			}
 			for _, k := range c.Equip {
 				if j := slices.Index(items, k); j >= 2 {
@@ -227,15 +335,15 @@ func sendOrders(out *bufio.Writer, w int, f *frame, cmd game.Moves) error {
 			o[5] = int32(len(c.Path))
 			previous := cell{int(f.Mice[i][0]) % w, int(f.Mice[i][0]) / w}
 			for j, p := range c.Path {
-				if j >= 7 || len(p) != 2 ||
+				if j >= dashPath || len(p) != 2 ||
 					abs(p[0]-previous[0])+abs(p[1]-previous[1]) != 1 {
 					o[3] = 1
 					break
 				}
 				previous = cell(p)
-				o[6+j] = -1
+				o[7+j] = -1
 				if p[0] >= 0 && p[0] < w && p[1] >= 0 && p[1] < w {
-					o[6+j] = int32(p[1]*w + p[0])
+					o[7+j] = int32(p[1]*w + p[0])
 				}
 			}
 		}
@@ -279,7 +387,8 @@ func deadlines(file string) (map[int]time.Duration, time.Duration, error) {
 }
 
 // result is the outcome of a round. It depends only on the build, preset,
-// map, turn limit and deadlines, never on the machine's speed or load.
+// map, turn limit, opponents and deadlines, never on the machine's speed
+// or load.
 type result struct {
 	Seed                                        int64
 	Preset                                      string
@@ -295,8 +404,9 @@ type result struct {
 // however long the planner really took. The measured planning times go to
 // stderr. With record set, the round is written there as a recording of
 // server "sim", its arena's traps on the first turn, and its team log.
-func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
-	budget time.Duration, engine, timing, record string,
+// groups is the number of opponent groups.
+func (a *arena) play(seed int64, name string, p planner.Preset,
+	limit, groups int, budget time.Duration, engine, timing, record string,
 	dist []int) (r result, err error) {
 	cuts, median, err := deadlines(timing)
 	if err != nil {
@@ -391,7 +501,7 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	}()
 	out := bufio.NewWriter(pipe)
 	in := bufio.NewReader(stdout)
-	if err = a.initialize(out, seed, limit); err != nil {
+	if err = a.initialize(out, seed, limit, groups); err != nil {
 		return r, err
 	}
 	world := model.NewWorld()
@@ -408,7 +518,8 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 		if int(f.Turn) != turn || f.Cells < 0 || int(f.Cells) > len(dist) ||
 			f.Balls < 0 || int(f.Balls) > len(a.balls) || f.Events < 0 ||
 			int(f.Events) > squadSize*(len(a.balls)+2) || f.Notes < 0 ||
-			int(f.Notes) > squadSize*(len(a.balls)+4)+1 {
+			int(f.Notes) > noteLimit(len(a.balls), groups*groupSize) ||
+			f.Enemies < 0 || int(f.Enemies) > groups*groupSize {
 			return r, fmt.Errorf("invalid arena frame %d", turn)
 		}
 		s, messages, err := f.observation(in, a.Stride, id, prev)

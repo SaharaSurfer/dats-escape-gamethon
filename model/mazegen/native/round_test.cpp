@@ -11,11 +11,17 @@ struct Board {
     Arena a{};
     unsigned char tiles[n]{}, traps[n]{}, loose[n]{}, visible[n]{};
     Inventory bags[n]{};
-    int ready[n]{}, start = 2 * w + 2;
+    int ready[n]{}, foe[n]{}, start = 2 * w + 2;
     Event events[32]{};
     Note notes[64]{};
     Ball balls[2]{};
     Sight sights[n]{};
+    // One group of opponents, the floor outside the spawn their ground.
+    Enemy enemies[groupSize]{};
+    Group groups[1]{};
+    EnemySight enemySights[groupSize]{};
+    unsigned char territory[n]{};
+    int home[n]{}, ring[n]{};
     Board() {
         a.w = w;
         a.n = n;
@@ -27,6 +33,7 @@ struct Board {
         a.loose = loose;
         a.bags = bags;
         a.ready = ready;
+        a.foe = foe;
         a.events = events;
         a.notes = notes;
         a.balls = balls;
@@ -34,12 +41,20 @@ struct Board {
         a.nstarts = 1;
         a.visible = visible;
         a.sight = sights;
+        a.enemies = enemies;
+        a.groups = groups;
+        a.enemySight = enemySights;
+        a.territory = territory;
+        a.home = home;
+        a.ring = ring;
         for (int p = 0; p < n; ++p)
             if (p % w > 0 && p % w < w - 1 && p / w > 0 && p / w < w - 1)
-                tiles[p] = floorTile;
+                tiles[p] = territory[p] = floorTile;
         for (int y = 1; y <= 3; y++)
-            for (int x = 1; x <= 3; x++)
+            for (int x = 1; x <= 3; x++) {
                 tiles[cell(x, y)] = spawn;
+                territory[cell(x, y)] = 0;
+            }
         for (auto &o : a.orders)
             o.face = -1;
     }
@@ -47,6 +62,16 @@ struct Board {
     Mouse &mouse(int i, int p, int hp = 100) {
         a.mice[i] = {p, hp, 3, 0, {}};
         return a.mice[i];
+    }
+    Enemy &enemy(int e, int p, int face, int hp = 100) {
+        a.ne = groupSize;
+        auto &x = enemies[e];
+        x = {};
+        x.body = {p, hp, face, 0, {}};
+        x.id = e + 1;
+        x.target = x.prev = -1;
+        foe[p] = e + 1;
+        return x;
     }
     void path(int i, std::initializer_list<int> cells) {
         auto &o = a.orders[i];
@@ -303,7 +328,139 @@ static void lethalBallDropsAtContact() {
     assert(b.bags[p + 1].amount[coin] == 3 && b.bags[p + 3].amount[coin] == 0);
 }
 
+// An enemy whose dash is ready strikes a mouse it sees from the cell before
+// it, keeping its facing; it strikes again once the dash has cooled down,
+// and meanwhile closes in. It spares an immune mouse; armour takes a hit.
+static void enemyDashes() {
+    Board b;
+    int p = b.cell(10, 8);
+    auto &m = b.mouse(0, p);
+    auto &x = b.enemy(0, p - 4, 0);
+    b.tick();
+    assert(m.hp == 70 && x.body.pos == p - 1 && x.body.face == 0);
+    assert(x.body.ready == 5 && x.nwalked == 3 && x.walked[2] == p - 1);
+    const Note &n = b.notes[0];
+    assert(b.a.noteCount == 1 && n.kind == hitTaken && n.pos == p - 1 &&
+           n.amount == 30 && n.hp == 70 && n.side == hitFlank && n.enemy == 1);
+    for (int k = 0; k < 3; k++)
+        b.tick();
+    assert(m.hp == 70);
+    m.face = 0;
+    b.tick();
+    assert(m.hp == 20 && b.notes[0].side == hitBack);
+    b.a.turn = x.body.ready;
+    m.bag.amount[coin] = 2;
+    b.tick();
+    assert(m.hp <= 0 && b.a.stats.enemyDeaths == 1 && b.a.stats.deaths == 1);
+    assert(b.notes[1].kind == killedByHit && b.bags[p].amount[coin] == 2);
+
+    Board immune;
+    auto &spared = immune.mouse(0, p);
+    spared.immune = 3;
+    auto &idle = immune.enemy(0, p - 4, 0);
+    immune.tick();
+    assert(spared.hp == 100 && idle.body.ready == 0);
+
+    Board cooling;
+    cooling.mouse(0, p);
+    auto &hunter = cooling.enemy(0, p - 6, 0);
+    hunter.body.ready = 99;
+    cooling.tick();
+    assert(hunter.body.pos == p - 1 && cooling.a.noteCount == 0);
+    cooling.tick();
+    assert(hunter.body.pos == p - 1);
+
+    Board armoured;
+    auto &guarded = armoured.mouse(0, p);
+    guarded.bag.amount[armor] = 1;
+    armoured.enemy(0, p - 1, 0);
+    armoured.tick();
+    assert(guarded.hp == 100 && !guarded.bag.amount[armor]);
+    assert(armoured.notes[0].blocked == armored && armoured.notes[0].amount == 0);
+}
+
+// Our dash keeps the mouse's facing and ends its immunity; a kill scores a
+// point and drops the enemy's bag. A dash before the cooldown is invalid.
+static void ourDashes() {
+    Board b;
+    int p = b.cell(6, 8);
+    auto &m = b.mouse(0, p);
+    m.face = 0;
+    m.immune = 2;
+    auto &x = b.enemy(0, p + 3, 0, 50);
+    x.body.bag.amount[coin] = 2;
+    x.body.ready = 99;
+    observeEnemies(&b.a);
+    assert(b.a.enemySightCount == 1 && b.enemySights[0].seen == 1);
+    b.path(0, {p + 1, p + 2, p + 3});
+    b.a.orders[0].target = x.id;
+    b.tick();
+    assert(m.pos == p + 2 && m.face == 0 && !m.immune && m.ready == 5);
+    assert(b.a.moves[0].action == dashAct && b.a.moves[0].steps == 2);
+    assert(b.a.noteCount == 3 && b.notes[0].kind == immunityGiven &&
+           b.notes[1].kind == hitGiven && b.notes[1].amount == 50 &&
+           b.notes[1].side == hitBack && b.notes[2].kind == kill &&
+           b.notes[2].amount == 1 && b.notes[2].enemy == 1);
+    assert(b.a.stats.kills == 1 && b.a.stats.score == 1 && x.body.hp <= 0);
+    assert(b.bags[p + 3].amount[coin] == 2 && !b.foe[p + 3]);
+    assert(b.groups[0].respawn == 1 + respawnWait);
+
+    Board c;
+    auto &n = c.mouse(0, p);
+    n.face = 0;
+    auto &y = c.enemy(0, p + 1, 1);
+    y.body.bag.amount[armor] = 1;
+    y.body.ready = 99;
+    for (int k = 0; k < 2; k++) {
+        observeEnemies(&c.a);
+        c.path(0, {p + 1});
+        c.a.orders[0].target = y.id;
+        c.tick();
+    }
+    assert(y.body.hp == 100 && !y.body.bag.amount[armor]);
+    assert(c.a.moves[0].reason == bad && n.ready == 5);
+}
+
+// A group returns three in a row on ring 1, facing along its patrol, six
+// turns after its last mouse died, and walks round the ring.
+static void patrol() {
+    Board b;
+    for (int p = 0; p < b.n; p++)
+        if (std::max(abs(p % b.w - 8), abs(p / b.w - 8)) == 4) {
+            b.territory[p] = 2;
+            b.ring[b.a.nring++] = p;
+        }
+    b.a.ne = groupSize;
+    regroup(&b.a);
+    for (int k = 0; k < groupSize; k++) {
+        auto &x = b.enemies[k].body;
+        assert(x.hp == 100 && b.territory[x.pos] == 2 && b.foe[x.pos] == k + 1);
+        if (k)
+            assert(x.pos + dirStep(x.face, b.w) == b.enemies[k - 1].body.pos);
+    }
+    for (int t = 0; t < 20; t++) {
+        int was = b.enemies[0].body.pos;
+        b.tick();
+        for (auto &x : b.enemies)
+            assert(b.territory[x.body.pos] == 2 && b.foe[x.body.pos]);
+        assert(b.enemies[0].body.pos != was && b.enemies[0].nwalked == 4);
+    }
+    for (int k = 0; k < groupSize; k++) {
+        b.enemies[k].body.hp = 0;
+        moveEnemy(&b.a, k, -1);
+    }
+    b.groups[0].respawn = b.a.turn + respawnWait;
+    for (int t = 0; t < respawnWait; t++) {
+        assert(b.enemies[0].body.hp == 0);
+        b.tick();
+    }
+    assert(b.enemies[0].body.hp == 100 && b.enemies[0].id == groupSize + 1);
+}
+
 int main() {
+    enemyDashes();
+    ourDashes();
+    patrol();
     simultaneousStartHazard();
     lethalBallDropsAtContact();
     gearAndHealing();

@@ -29,6 +29,7 @@ go run ./bot -play=false -addr :8083 -recordings recordings
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Evacuated, Delivered                         | Mice through the exit, coins deposited                                                                                                                                 |
 | Deaths, HatchDeaths, BallDeaths, SpawnDeaths | Deaths during the whole round by cause                                                                                                                                 |
+| EnemyDeaths, Kills                           | Our mice killed by opponents and opponents we killed; absent when zero, so a round without opponents prints the same line as before they existed                       |
 | HatchHits, BallHits, CapBlocks               | Trap contacts, including hits absorbed by a cap                                                                                                                        |
 | FirstExit, LastExit                          | Decision number of the first and last evacuation, if any                                                                                                               |
 | ClosestSteps                                 | Best distance to the exit on the generated terrain with walls known, ignoring traps                                                                                    |
@@ -36,7 +37,7 @@ go run ./bot -play=false -addr :8083 -recordings recordings
 | MissedDeadlines                              | Decisions whose planner budget reached the turn's deadline, played as waits                                                                                            |
 | Dense                                        | The dense numbers (`model/dense`) of the lines the round records, with or without `-record`, as a live round's; its `round` is empty, as the id carries the wall clock |
 
-`Dense.deaths` by cause equals HatchDeaths, BallDeaths and SpawnDeaths, and `Dense.score` equals Score. `Dense.spawnDeaths` is another number: deaths of any cause inside the spawn band. `Dense.turns` counts the final state as well.
+`Dense.deaths` by cause equals HatchDeaths, BallDeaths, SpawnDeaths and EnemyDeaths, `Dense.kills` equals Kills, and `Dense.score` equals Score. `Dense.spawnDeaths` is another number: deaths of any cause inside the spawn band; `Dense.spawnEnemyHp` is the HP lost to enemy hits there. `Dense.turns` counts the final state as well.
 
 On stderr, PlanP50ms, PlanP95ms and PlanMaxms are the measured update plus planning time per decision, and Seconds the round's wall time.
 
@@ -60,7 +61,20 @@ go run ./model/mazegen -survey 4
 go run ./model/mazegen -survey 4 -maze regions
 ```
 
-The arena includes directional vision, hatches, rolling balls, teleports, loot and equipment, healing, movement collisions within the team, recall, respawn, and exit settlement. There are no opponents, so loot in the outer ring is never stripped as it is live by turn 30. Supply replenishment, unobserved terrain, early ball turnarounds (4% of lane ends live) and ring access are approximations. Replay can establish whether a patch changes an order at a recorded state. The live outcome after an alternative order requires a fresh game.
+The arena includes directional vision, hatches, rolling balls, teleports, loot and equipment, healing, movement collisions within the team, recall, respawn, exit settlement and scripted opponents (below). Supply replenishment, unobserved terrain, early ball turnarounds (4% of lane ends live) and ring access are approximations. Replay can establish whether a patch changes an order at a recorded state. The live outcome after an alternative order requires a fresh game.
+
+## Opponents
+
+`-opponents N` puts N groups of three scripted enemy mice on the map, 16 by default; `-opponents 0` plays without them and prints the result line the simulator printed before they existed, byte for byte. Opponents follow the arena's rules (`native/round.cu`):
+
+- They occupy cells: our walks stop short of them, they block sight, and no teleport throws onto them. They take the loot of the cell they end on, so ring 1 is stripped, and drop their bag when killed. They never eat or turn in place.
+- Dashes resolve after turns and healing, before recall and walking. A dash's path is at most 11 steps (13 in boots) plus the target's cell, and the head keeps its facing. A hatch or teleport on the way ends it without a hit. It strikes if the target is then right in front of the head; the next dash is allowed 4 turns later. Hits land at once: 20 from the front, 30 from the side, 50 from behind; none on a mouse that is immune or on a spawn, and armour takes one hit. Attacking ends the attacker's immunity. A kill scores us a point.
+- Our mice dash with `target` (an enemy's id) as live; `boost` stays invalid (OQ6). The state's `enemy[]` carries each enemy our mice see, with id, position, hp, facing, `dashCooldown`, `seenBy`, `walked` (its last cells), speed, pocket, equipment and team `sim`; our mice carry `dashCooldown`. The team log words hits, kills, deaths and immunity given up as the server does, so `model/dense` counts kills, deaths to enemies and HP lost to them.
+- Approximations: our dashes resolve before the enemies', each stopping short of a taken cell, and enemies walk after our mice, instead of resolving all destinations at once.
+
+The script: a group appears three in a row on a random cell of ring 1 and patrols the ring in a random direction at walking speed, on the outer zone only (ring 1 ±3 and the spawn band, where no trap lies). An enemy whose dash is ready dashes at one of our mice it sees that is not immune and not on a spawn, when the cell behind the target along its facing is within reach: the hardest hit first, then the weakest mouse. Otherwise it closes in on such a mouse within a dash's reach, stays beside it, or walks on round the ring (back to it first after a dash). A group with no mouse left returns 6 turns later elsewhere on the ring.
+
+Calibration: `Dense.spawnEnemyHp`, the HP our mice lost to enemy hits while in the spawn band (`go run ./model/scoreboard recordings`). Live, over the 23 rounds of at least 850 turns since the balance change of 12 December (18553 on, finals included): 0 to 1,225 per round, median 100, middle half 30–410, mean 246. With 16 groups, `frontier`, size 823, 900 turns, seeds 1–6 lost 100, 0, 90, 410, 0 and 220 (median 95). The number of groups matters less than how long our squad stays in the band once its immunity ends, and the squad mostly crosses it immune: 4 and 8 groups on seeds 1–2, 6 on seeds 1–6, and 12 and 24 on seeds 1–4 gave 0 to 160.
 
 ## Paired runs
 
@@ -73,7 +87,7 @@ go run ./model/mazegen -pair kstuqzqq,@ -play frontier -maps 16
 go run ./model/mazegen -pair @ -play frontier,expand -maps 16
 ```
 
-`-pair` takes one or two jj revisions (A,B) and `-play` one or two presets; one serves both sides. Each side plays seeds `-seed` to `-seed` + `-maps` − 1 with the round flags `-size`, `-turns`, `-maze`, `-traps` and `-timing`, `-workers` rounds at a time (default 4). The table goes to stdout; each finished round's score goes to stderr.
+`-pair` takes one or two jj revisions (A,B) and `-play` one or two presets; one serves both sides. Each side plays seeds `-seed` to `-seed` + `-maps` − 1 with the round flags `-size`, `-turns`, `-maze`, `-traps`, `-opponents` and `-timing`, `-workers` rounds at a time (default 4). The table goes to stdout; each finished round's score goes to stderr.
 
 For each revision the runner, without git worktrees and with read-only jj commands only:
 

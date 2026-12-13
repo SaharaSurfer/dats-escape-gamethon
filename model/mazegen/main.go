@@ -364,9 +364,16 @@ func run() error {
 		"compare revisions A,B (or one for both) with presets -play A,B")
 	maps := flag.Int("maps", 16, "maps from -seed on that -pair plays")
 	workers := flag.Int("workers", 4, "rounds -pair plays at a time")
+	// 16 groups put the HP lost to enemies in the spawn band within the
+	// range of live rounds (model/mazegen/README.md, Opponents).
+	opponents := flag.Int("opponents", 16,
+		"groups of three opponents patrolling ring 1; 0 for none")
 	flag.Parse()
 	if *turns < 1 {
 		return fmt.Errorf("turns must be positive")
+	}
+	if *opponents < 0 || *opponents > 64 {
+		return fmt.Errorf("opponents must be between 0 and 64 groups")
 	}
 	started := time.Now()
 	if *size < 97 || *size > 2047 || *size%2 == 0 {
@@ -386,7 +393,8 @@ func run() error {
 		}
 		args := []string{"-size", strconv.Itoa(*size), "-turns",
 			strconv.Itoa(*turns), "-maze", *generator,
-			"-traps=" + strconv.FormatBool(*traps)}
+			"-traps=" + strconv.FormatBool(*traps),
+			"-opponents", strconv.Itoa(*opponents)}
 		if *timing != "" {
 			abs, err := filepath.Abs(*timing)
 			if err != nil {
@@ -441,8 +449,8 @@ func run() error {
 		if !ok {
 			return fmt.Errorf("unknown preset %q", *play)
 		}
-		r, err := a.play(*seed, *play, p, *turns, planBudget, *engine, *timing,
-			*record, dist)
+		r, err := a.play(*seed, *play, p, *turns, *opponents, planBudget,
+			*engine, *timing, *record, dist)
 		if err != nil {
 			return err
 		}

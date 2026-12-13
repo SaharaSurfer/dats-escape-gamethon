@@ -10,6 +10,6 @@
 
 **Source:** SIMULATOR 6
 
-- [ ] Opponents can be switched off, and off reproduces today's results
-- [ ] Simulated HP lost to enemies in the spawn band is within the range measured on recordings
-- [ ] The bot receives enemies in its state as it does live
+- [x] Opponents can be switched off, and off reproduces today's results
+- [x] Simulated HP lost to enemies in the spawn band is within the range measured on recordings
+- [x] The bot receives enemies in its state as it does live

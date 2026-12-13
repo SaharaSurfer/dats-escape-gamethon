@@ -28,13 +28,14 @@ func TestRoundEngineParity(t *testing.T) {
 	a := populate(generate(97, 17, true), 17, true)
 	var input bytes.Buffer
 	w := bufio.NewWriter(&input)
-	if err := a.initialize(w, 17, limit); err != nil {
+	if err := a.initialize(w, 17, limit, 2); err != nil {
 		t.Fatal(err)
 	}
-	// The first party waits on spawn; later parties get new positions.
-	var wait [squadSize][13]int32
+	// The first party waits on spawn; later parties get new positions. Two
+	// groups of opponents patrol meanwhile.
+	var wait [squadSize]order
 	for i := range wait {
-		wait[i][2] = -1
+		wait[i] = newOrder()
 	}
 	for range limit {
 		if err := encode(w, int32(0), wait); err != nil {

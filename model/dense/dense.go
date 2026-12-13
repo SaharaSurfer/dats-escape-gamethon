@@ -67,7 +67,10 @@ type Round struct {
 	HPPerCell   map[string]float64 `json:"hpPerCell"`
 	SpawnKills  int                `json:"spawnKills"`
 	SpawnDeaths int                `json:"spawnDeaths"`
-	Trips       []Trip             `json:"trips"`
+	// SpawnEnemyHP is the HP lost to enemy hits in the spawn band; absent
+	// when none, as in a simulated round without opponents.
+	SpawnEnemyHP int    `json:"spawnEnemyHp,omitempty"`
+	Trips        []Trip `json:"trips"`
 }
 
 // Trip is the dense numbers of one squad. Turn counts start at the trip's
@@ -93,14 +96,15 @@ type Trip struct {
 	HPLost    map[string]int     `json:"hpLost"`
 	HPPerCell map[string]float64 `json:"hpPerCell"`
 	// CoinsPast2 sums each mouse's most coins carried inside ring 2.
-	CoinsPast2  int     `json:"coinsPast2"`
-	Deaths      []Death `json:"deaths"`
-	Evacuated   int     `json:"evacuated"`
-	CoinsOut    int     `json:"coinsOut"`
-	Recalled    int     `json:"recalled"`
-	Kills       int     `json:"kills"`
-	SpawnKills  int     `json:"spawnKills"`
-	SpawnDeaths int     `json:"spawnDeaths"`
+	CoinsPast2   int     `json:"coinsPast2"`
+	Deaths       []Death `json:"deaths"`
+	Evacuated    int     `json:"evacuated"`
+	CoinsOut     int     `json:"coinsOut"`
+	Recalled     int     `json:"recalled"`
+	Kills        int     `json:"kills"`
+	SpawnKills   int     `json:"spawnKills"`
+	SpawnDeaths  int     `json:"spawnDeaths"`
+	SpawnEnemyHP int     `json:"spawnEnemyHp,omitempty"`
 }
 
 // Death is one mouse lost. Turn is the first game state without it.
@@ -244,7 +248,12 @@ func (c *Counter) transition(t *trip, prev, s *game.State, window []Log,
 				healed = min(50*eaten, maxHP-m.Hp)
 			}
 			if lost := m.Hp + healed - cur.Hp; lost > 0 {
-				t.HPLost[cause(m.Id, lines, s, results[m.Id])] += lost
+				why := cause(m.Id, lines, s, results[m.Id])
+				t.HPLost[why] += lost
+				// Hits land before the mouse walks, where it stood.
+				if why == Enemy && g.inSpawnBand(m.Position) {
+					t.SpawnEnemyHP += lost
+				}
 			}
 			continue
 		}
@@ -278,6 +287,9 @@ func (c *Counter) transition(t *trip, prev, s *game.State, window []Log,
 		})
 		if g.inSpawnBand(pos) {
 			t.SpawnDeaths++
+			if why == Enemy {
+				t.SpawnEnemyHP += m.Hp
+			}
 		}
 	}
 }
@@ -338,6 +350,7 @@ func (c *Counter) Round() Round {
 		out.Kills += tr.Kills
 		out.SpawnKills += tr.SpawnKills
 		out.SpawnDeaths += tr.SpawnDeaths
+		out.SpawnEnemyHP += tr.SpawnEnemyHP
 		out.NewCells += tr.NewCells
 		for k, v := range tr.HPLost {
 			out.HPLost[k] += v

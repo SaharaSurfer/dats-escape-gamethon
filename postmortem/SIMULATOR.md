@@ -13,8 +13,8 @@ go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 ```
 
 - **Simulated:** the fitted maze generator (`-maze regions` selects the old one); directional vision and unseen terrain; hatches, balls and teleports at 1.21%, 0.34% and 0.55% of eligible floor (none near a spawn, in the outer ring or the spawn band), spaced and placed as measured (candidate 4); teleport landings as measured; loot by zone and gear; healing; collisions between mates; recall, respawn and exit scoring with penalties; the server's decision deadlines on a simulated clock (each decision takes exactly the planner's 350 ms budget; one whose budget reaches the deadline becomes a wait).
-- **Reported:** evacuations, coins delivered, deaths by cause (hatch, ball, spawn), trap hits, closest approach to the exit, expeditions, score and penalties, planning time (measured, on stderr, outside the result), and the dense numbers (candidate 3).
-- **Not simulated:** opponents.
+- **Reported:** evacuations, coins delivered, deaths by cause (hatch, ball, spawn, enemy), kills, trap hits, closest approach to the exit, expeditions, score and penalties, planning time (measured, on stderr, outside the result), and the dense numbers (candidate 3).
+- **Scripted, not played:** opponents, groups of three patrolling ring 1 that dash when they can (candidate 6).
 - **Approximate, by its own readme:** ring access, supply, early ball turnarounds. `-survey N` prints the generated maps' statistics beside the measured ones.
 - It builds against the current planner unchanged and its tests pass. It needs Go and a C++17 compiler; CUDA is optional and absent on our machine.
 
@@ -39,7 +39,7 @@ go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
    - loot placement by zone, with no hatches under coins or cheese.
    - Still off: the fitted maze's passages are 60% floor against 66.8% measured and its pillars 11.6% against 14.2%; 91% of lanes have L ≡ 1 mod 4 against 73%; the ball count has no measurement behind it.
 5. **A check of the simulator against recordings.** Replay the planner on recorded rounds and compare the dense numbers per trip (hatch hits per new cell, turns to ring 2) with the simulator's, so we know which numbers it can be trusted on.
-6. **Opponents.** Last and largest. Enemies caused 24.5% of our HP loss, mostly in the spawn band. Until this exists, fight and spawn-band rules are judged on live rounds. A cheap first form: scripted groups of about 3 mice patrolling ring 1 that dash when they can.
+6. **Opponents.** Built in its cheap first form (ticket 27): `-opponents N` groups of three scripted mice (16 by default, 0 for none) patrol ring 1, close in on our mice they see and dash when a hit would land, under the arena's rules for dashes, hits, armour, immunity and kills; the bot receives them in `enemy[]` as live. Enemies caused 24.5% of our HP loss live, mostly in the spawn band; the simulated HP lost to them in the band falls within the live range, but the simulated squad mostly crosses the band while immune. Rules: [model/mazegen/README.md](../model/mazegen/README.md), "Opponents".
 
 ## Open points
 
