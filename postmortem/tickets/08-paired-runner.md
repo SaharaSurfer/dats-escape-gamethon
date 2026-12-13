@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (Simulator deadline in simulated time); 07 (Simulator reports the same dense numbers)
 
-**Status:** ready-for-agent
+**Status:** done (pvrlwnqz)
 
 **Area:** simulator
 

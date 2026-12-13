@@ -13,7 +13,7 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [05](05-ball-lines-kept.md)        | Ball lines kept all round, with a lane layer             | none       | model, viewer     | done  |
 | [06](06-dense-numbers.md)          | Dense numbers from a recording, with a scoreboard        | none       | model, viewer     | done  |
 | [07](07-sim-dense-numbers.md)      | Simulator reports the same dense numbers                 | 03, 06     | simulator         | done  |
-| [08](08-paired-runner.md)          | Paired runner                                            | 02, 07     | simulator         | ready |
+| [08](08-paired-runner.md)          | Paired runner                                            | 02, 07     | simulator         | done  |
 | [09](09-hold-and-look.md)          | "Hold and look" button                                   | none       | bot, viewer       | ready |
 | [10](10-preset-recall-criteria.md) | Preset survives a restart; recall criteria in the preset | none       | bot, viewer       | ready |
 | [11](11-predicted-map.md)          | Predicted map with a belief layer                        | none       | model, viewer     | done  |
