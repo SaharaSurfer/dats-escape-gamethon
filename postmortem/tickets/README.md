@@ -20,7 +20,7 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [12](12-sim-realism.md)            | Simulator realism                                        | 02         | simulator          | done   |
 | [13](13-dense-field.md)            | Dense distance field (prefactor)                         | none       | bot                | done   |
 | [14](14-cell-prices.md)            | Cell prices from the predicted map and hatch zones       | 04, 11, 13 | bot                | merged |
-| [15](15-ball-schedule.md)          | Ball schedule in time                                    | 05, 13     | bot                | ready  |
+| [15](15-ball-schedule.md)          | Ball schedule in time                                    | 05, 13     | bot                | parked |
 | [16](16-leader-search.md)          | Space-time leader search with reservations               | 14, 15     | bot                | ready  |
 | [17](17-trail-slots.md)            | Members on trail slots                                   | 16         | bot                | ready  |
 | [18](18-enemy-walked.md)           | Enemy walked cells and inferred teleports                | none       | bot, model         | done   |
