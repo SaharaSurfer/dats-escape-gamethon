@@ -8,7 +8,7 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | ---------------------------------- | -------------------------------------------------------- | ---------- | ----------------- | ----- |
 | [01](01-serve-recordings-only.md)  | Bot serves recordings without playing                    | none       | bot               | done  |
 | [02](02-sim-clock.md)              | Simulator deadline in simulated time                     | none       | simulator         | done  |
-| [03](03-sim-rounds-in-viewer.md)   | Simulated rounds play in the viewer                      | 01         | simulator, viewer | ready |
+| [03](03-sim-rounds-in-viewer.md)   | Simulated rounds play in the viewer                      | 01         | simulator, viewer | done  |
 | [04](04-safe-cell-layer.md)        | Safe-cell layer                                          | none       | model, viewer     | done  |
 | [05](05-ball-lines-kept.md)        | Ball lines kept all round, with a lane layer             | none       | model, viewer     | ready |
 | [06](06-dense-numbers.md)          | Dense numbers from a recording, with a scoreboard        | none       | model, viewer     | done  |

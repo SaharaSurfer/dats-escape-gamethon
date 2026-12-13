@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Bot serves recordings without playing)
 
-**Status:** ready-for-agent
+**Status:** done (tzpuvmvq); browser checks left to our human
 
 **Area:** simulator, viewer
 
