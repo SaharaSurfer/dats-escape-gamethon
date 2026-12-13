@@ -1,6 +1,8 @@
 import { attacksAt, dashStatus } from "./attacks";
 import { evacuated } from "./exit";
 import { causeText, fatalEvents, roundDeaths, type Death } from "./deaths";
+import { denseSummary, denseTable, roundKey } from "./dense";
+import type { Round } from "./dense.gen";
 import type { Header, Line, Control, Turn } from "./contracts.gen";
 import { draw, drawHud, transform, clampCenter } from "./draw";
 import { trailColour } from "./movement";
@@ -132,6 +134,7 @@ function resetView(): void {
   deathLog = { url: "", retry: 0, events: [] };
   $("panel-content").hidden = true;
   $("round-details").hidden = true;
+  densePanel.open = false;
   $<HTMLDetailsElement>("round-details").open = false;
   showPreset();
   $("context").textContent = "Ожидаем раунд";
@@ -175,11 +178,7 @@ function refreshDeathLog() {
   const h = state.header;
   if (!h || roundSel.value === "sample" || !state.turns.length) return;
   const url =
-    base() +
-    "/recordings/" +
-    encodeURIComponent(
-      h.server + "-" + h.round.replace(/[\/\\: ]/g, "_") + ".logs.jsonl",
-    );
+    base() + "/recordings/" + encodeURIComponent(roundKey(h) + ".logs.jsonl");
   if (deathLog.url !== url) deathLog = { url, retry: 0, events: [] };
   const source = deathLog;
   if (Date.now() < source.retry) return;
@@ -201,6 +200,37 @@ function refreshDeathLog() {
       source.retry = Date.now() + 15000;
     }
   })();
+}
+
+// The dense numbers load each time the panel opens, so a live round's
+// are as fresh as its recording.
+const densePanel = $<HTMLDetailsElement>("dense");
+densePanel.ontoggle = () => {
+  if (densePanel.open) void refreshDense();
+};
+async function refreshDense() {
+  const h = state.header;
+  const status = $("dense-status");
+  $("dense-table").replaceChildren();
+  if (!h || roundSel.value === "sample") {
+    status.textContent = "Показатели считает бот по своим записям.";
+    return;
+  }
+  status.textContent = "Загрузка…";
+  try {
+    const response = await fetch(
+      `${base()}/dense/${encodeURIComponent(roundKey(h))}`,
+      { cache: "no-cache", signal: AbortSignal.timeout(15000) },
+    );
+    if (!response.ok) throw new Error(await response.text());
+    const round = (await response.json()) as Round;
+    if (state.header?.round !== h.round || !densePanel.open) return;
+    status.textContent = denseSummary(round);
+    $("dense-table").replaceChildren(denseTable(round));
+  } catch {
+    if (state.header?.round === h.round)
+      status.textContent = "Бот не отдал показатели.";
+  }
 }
 
 let lossCache:

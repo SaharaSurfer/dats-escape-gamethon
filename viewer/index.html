@@ -446,6 +446,42 @@
       #panel-note {
         color: #ffd29b;
       }
+      #dense {
+        margin-top: 12px;
+      }
+      #dense summary {
+        cursor: pointer;
+        color: #aedcf3;
+      }
+      #dense-table {
+        overflow-x: auto;
+      }
+      .dense {
+        border-collapse: collapse;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .dense th,
+      .dense td {
+        padding: 3px 5px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .dense thead th {
+        color: #b7c8d3;
+        font-weight: 500;
+      }
+      .dense tbody th {
+        text-align: left;
+        font-weight: 400;
+        color: #b7c8d3;
+      }
+      .dense tbody tr {
+        border-top: 1px solid #34424c;
+      }
+      .dense tbody tr:nth-child(even) {
+        background: #1e2730;
+      }
       #loss-list {
         display: grid;
         gap: 4px;
@@ -968,6 +1004,11 @@
             <h3>Последние потери от ловушек</h3>
             <div id="loss-list"></div>
           </section>
+          <details id="dense">
+            <summary>Плотные показатели раунда</summary>
+            <p id="dense-status"></p>
+            <div id="dense-table"></div>
+          </details>
         </div>
       </aside>
       <canvas id="timing" width="1200" height="110"></canvas>

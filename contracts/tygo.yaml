@@ -4,3 +4,7 @@ packages:
     type_mappings:
       time.Time: string
       json.RawMessage: unknown
+  - path: github.com/saharasurfer/dats-escape-gamethon/model/dense
+    output_path: ../viewer/src/dense.gen.ts
+    type_mappings:
+      time.Time: string
