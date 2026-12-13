@@ -47,8 +47,7 @@ type logBook struct {
 }
 
 func openLogBook(dir, server, round string) *logBook {
-	b := &logBook{path: filepath.Join(dir,
-		server+"-"+contracts.FileSafe(round)+".logs.jsonl")}
+	b := &logBook{path: filepath.Join(dir, contracts.LogName(server, round))}
 	f, err := os.Open(b.path)
 	if err != nil {
 		return b

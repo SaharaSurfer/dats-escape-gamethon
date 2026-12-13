@@ -51,6 +51,13 @@ struct Move {
 struct Event {
     int kind, pos, mouse;
 };
+// A note is what the server's team log says about a mouse: damage taken
+// (amount, and hp after it) or an evacuation (amount in coins), and a
+// trip's penalty (mouse -1, amount the mice lost). Points change the score.
+enum NoteKind { spawnDamage, hatchDamage, ballDamage, evacuation, penalty };
+struct Note {
+    int kind, mouse, pos, amount, hp, points;
+};
 struct Ball {
     int pos, dir;
     int contact[squad];
@@ -71,7 +78,8 @@ struct Stats {
 };
 struct Arena {
     int w, n, limit, nstarts, nb, turn, born, nextSpawn, expeditionLosses;
-    int expeditionExits, groupStart, eventCount, sightCount, ballSightCount;
+    int expeditionExits, groupStart, eventCount, noteCount, sightCount;
+    int ballSightCount;
     unsigned random;
     unsigned char *tiles, *traps, *loose, *visible;
     int *ready, *starts;
@@ -80,6 +88,7 @@ struct Arena {
     Sight *sight;
     BallSight *ballSight;
     Event *events;
+    Note *notes;
     Mouse mice[squad];
     Move moves[squad];
     Order orders[squad];
@@ -141,7 +150,7 @@ RULE void drop(Arena *a, int i) {
     a->stats.deaths++;
     a->expeditionLosses++;
 }
-RULE void damage(Arena *a, int i, int amount, int kind) {
+RULE void damage(Arena *a, int i, int amount, int kind, int pos) {
     Mouse &m = a->mice[i];
     if (kind != none && m.bag.amount[cap]) {
         m.bag.amount[cap] = 0;
@@ -149,6 +158,8 @@ RULE void damage(Arena *a, int i, int amount, int kind) {
         return;
     }
     m.hp -= amount;
+    int note = kind == hatch ? hatchDamage : kind == rolling ? ballDamage : spawnDamage;
+    a->notes[a->noteCount++] = {note, i, pos, amount, m.hp, 0};
     if (m.hp <= 0) {
         if (kind == hatch)
             a->stats.hatchDeaths++;
@@ -168,7 +179,7 @@ RULE bool fire(Arena *a, int i) {
     a->events[a->eventCount++] = {type, p, i};
     if (type == hatch) {
         a->stats.hatchHits++;
-        damage(a, i, 50, hatch);
+        damage(a, i, 50, hatch, p);
         a->moves[i].reason = fell;
     } else {
         // A fresh random free cell within Euclidean radius 10, never a hatch
@@ -201,6 +212,7 @@ RULE bool fire(Arena *a, int i) {
 }
 RULE void movement(Arena *a) {
     a->eventCount = 0;
+    a->noteCount = 0;
     a->groupStart = living(a);
     bool recall = a->recall && a->groupStart <= 2;
     for (int i = 0; i < squad; i++)
@@ -240,7 +252,7 @@ RULE void movement(Arena *a) {
         Mouse &m = a->mice[i];
         Move &r = a->moves[i];
         if (m.hp > 0 && a->turn - a->born >= 10 && a->tiles[m.pos] == spawn) {
-            damage(a, i, 10, none);
+            damage(a, i, 10, none, m.pos);
             if (m.hp <= 0 && r.reason == ok)
                 r.reason = dead;
         }
@@ -453,7 +465,7 @@ RULE void finish(Arena *a) {
                     m.face = step ? faceOf(hit - a->path[i][step - 1], a->w) : r.face;
                 }
                 a->stats.ballHits++;
-                damage(a, i, 75, rolling);
+                damage(a, i, 75, rolling, hit);
             }
         }
     for (int i = 0; i < squad; i++) {
@@ -465,8 +477,9 @@ RULE void finish(Arena *a) {
                 m.immune--;
             loot(a, i);
             if (a->tiles[m.pos] == portal) {
-                int coins = m.bag.amount[coin];
-                a->stats.score += 1 + 15 * coins;
+                int coins = m.bag.amount[coin], points = 1 + 15 * coins;
+                a->notes[a->noteCount++] = {evacuation, i, m.pos, coins, m.hp, points};
+                a->stats.score += points;
                 a->stats.delivered += coins;
                 if (!a->stats.evacuated)
                     a->stats.firstExit = a->turn;
@@ -489,6 +502,9 @@ RULE void finish(Arena *a) {
         int penalty = (a->stats.score * a->expeditionLosses + 199) / 200;
         a->stats.score -= penalty;
         a->stats.penalties += penalty;
+        if (penalty)
+            a->notes[a->noteCount++] = {NoteKind::penalty, -1, -1,
+                                        a->expeditionLosses, 0, -penalty};
         if (!living(a))
             a->nextSpawn = a->turn + 6;
     }
@@ -645,6 +661,8 @@ int main() {
     a->sight = alloc<Sight>(a->n);
     a->ballSight = alloc<BallSight>(balls);
     a->events = alloc<Event>(squad * (balls + 2));
+    // Two traps, spawn damage and an evacuation per mouse, and a penalty.
+    a->notes = alloc<Note>(squad * (balls + 4) + 1);
 #ifdef __CUDACC__
     fprintf(stderr, "arena backend: CUDA\n");
     startKernel<<<1, 1>>>(a);
@@ -670,14 +688,15 @@ int main() {
 #endif
         }
         int frame[] = {t, a->stats.parties, a->sightCount, a->ballSightCount,
-                       a->eventCount};
-        output(frame, 5);
+                       a->eventCount, a->noteCount};
+        output(frame, 6);
         output(a->mice, squad);
         output(a->moves, squad);
         output(&a->stats, 1);
         output(a->sight, a->sightCount);
         output(a->ballSight, a->ballSightCount);
         output(a->events, a->eventCount);
+        output(a->notes, a->noteCount);
         fflush(stdout);
         if (t > limit)
             break;

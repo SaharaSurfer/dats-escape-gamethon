@@ -139,6 +139,12 @@ func NewCounter(logs []Log) *Counter {
 	return &Counter{logs: logs, seen: map[[2]int]bool{}}
 }
 
+// Log adds team log lines in time order, none earlier than the game
+// states already added: a simulated round's log, written as it plays.
+func (c *Counter) Log(logs ...Log) {
+	c.logs = append(c.logs, logs...)
+}
+
 // Add takes one recording line. Game states of a turn already taken (a
 // restarted bot records some twice) are skipped.
 func (c *Counter) Add(l contracts.Line) error {
@@ -375,7 +381,8 @@ func (g geometry) inSpawnBand(p []int) bool {
 }
 
 var (
-	uuid    = regexp.MustCompile(`^mouse ([0-9a-f-]{36}) `)
+	// A live mouse id is a UUID, a simulated one "<squad>-<slot>".
+	mouseRe = regexp.MustCompile(`^mouse (\S+) `)
 	amount  = regexp.MustCompile(`(?:damage|for|HP|took) (\d+)`)
 	evacRe  = regexp.MustCompile(`evacuated from centre with (\d+) coin`)
 	totalRe = regexp.MustCompile(`\(total (-?\d+)\)`)
@@ -384,7 +391,7 @@ var (
 )
 
 func mouseOf(msg string) string {
-	if m := uuid.FindStringSubmatch(msg); m != nil {
+	if m := mouseRe.FindStringSubmatch(msg); m != nil {
 		return m[1]
 	}
 	return ""

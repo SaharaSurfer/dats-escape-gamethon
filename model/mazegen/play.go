@@ -18,6 +18,7 @@ import (
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
+	"github.com/saharasurfer/dats-escape-gamethon/model/dense"
 )
 
 //go:embed native/round.cu
@@ -37,10 +38,10 @@ type counters struct {
 }
 
 type frame struct {
-	Turn, Party, Cells, Balls, Events int32
-	Mice                              [squadSize][10]int32
-	Moves                             [squadSize][8]int32
-	Stats                             counters
+	Turn, Party, Cells, Balls, Events, Notes int32
+	Mice                                     [squadSize][10]int32
+	Moves                                    [squadSize][8]int32
+	Stats                                    counters
 }
 
 var items = []string{"coin", "cheese", "boots", "belt", "armor", "cap"}
@@ -48,6 +49,46 @@ var reasons = []string{"", "invalid", "wall", "spawn", "collision",
 	"trap", "teleport", "dead", "recalled", "border"}
 var actions = []string{"wait", "move", "turn", "heal", "recall"}
 var traps = []string{"", "hatch", "teleport", "ball"}
+
+// A note is a line of the team log; its kinds match native/round.cu.
+type note struct{ Kind, Mouse, Pos, Amount, HP, Points int32 }
+
+const (
+	spawnDamage = iota
+	hatchDamage
+	ballDamage
+	evacuation
+	penalty
+)
+
+// message words a note as the server's team log does, so that model/dense
+// reads a simulated round's as it reads a live one's.
+func (n note) message(id string, p []int) string {
+	died := n.HP <= 0
+	switch {
+	case n.Kind == hatchDamage && died:
+		return fmt.Sprintf("mouse %s fell into a hatch at %v and died", id, p)
+	case n.Kind == hatchDamage:
+		return fmt.Sprintf(
+			"mouse %s fell into a hatch at %v and took damage %d (HP %d)",
+			id, p, n.Amount, n.HP)
+	case n.Kind == ballDamage && died:
+		return fmt.Sprintf("mouse %s was crushed by a rolling ball at %v (damage %d)",
+			id, p, n.Amount)
+	case n.Kind == ballDamage:
+		return fmt.Sprintf("mouse %s hit by rolling ball at %v, damage %d (HP %d)",
+			id, p, n.Amount, n.HP)
+	case n.Kind == spawnDamage && died:
+		return fmt.Sprintf("mouse %s died from overstaying in the spawn", id)
+	case n.Kind == spawnDamage:
+		return fmt.Sprintf("mouse %s took %d spawn damage for overstaying (HP %d)",
+			id, n.Amount, n.HP)
+	case n.Kind == evacuation:
+		return fmt.Sprintf("mouse %s evacuated from centre with %d coin(s) (+%d)",
+			id, n.Amount, n.Points)
+	}
+	return fmt.Sprintf("trip lost %d mice — points penalty %d", n.Amount, n.Points)
+}
 
 func encode(out *bufio.Writer, values ...any) error {
 	for _, v := range values {
@@ -91,8 +132,10 @@ func mouseID(party int32, slot int) string {
 	return fmt.Sprintf("%d-%d", party, slot)
 }
 
+// observation reads the game state of frame f and the team log of the
+// transition into it.
 func (f *frame) observation(in io.Reader, w int, round string,
-	prev int32) (game.State, error) {
+	prev int32) (game.State, []string, error) {
 	s := game.State{TurnNo: int(f.Turn), RoundId: round, Size: []int{w, w}}
 	pos := func(p int32) []int { return []int{int(p) % w, int(p) / w} }
 	for i, m := range f.Mice {
@@ -115,8 +158,9 @@ func (f *frame) observation(in io.Reader, w int, round string,
 	cells := make([][10]int32, f.Cells)
 	balls := make([][2]int32, f.Balls)
 	events := make([][3]int32, f.Events)
-	if err := decode(in, cells, balls, events); err != nil {
-		return s, err
+	notes := make([]note, f.Notes)
+	if err := decode(in, cells, balls, events, notes); err != nil {
+		return s, nil, err
 	}
 	// A parallel device emits observations in arbitrary scheduling order.
 	slices.SortFunc(cells, func(a, b [10]int32) int {
@@ -153,7 +197,11 @@ func (f *frame) observation(in io.Reader, w int, round string,
 		s.TrapEvents = append(s.TrapEvents, game.DtoTrapEvent{Type: traps[e[0]],
 			Position: pos(e[1]), MouseId: mouseID(prev, int(e[2]))})
 	}
-	return s, nil
+	var log []string
+	for _, n := range notes {
+		log = append(log, n.message(mouseID(prev, int(n.Mouse)), pos(n.Pos)))
+	}
+	return s, log, nil
 }
 
 func sendOrders(out *bufio.Writer, w int, f *frame, cmd game.Moves) error {
@@ -237,13 +285,16 @@ type result struct {
 	Preset                                      string
 	Turns, Alive, ClosestSteps, MissedDeadlines int
 	counters
+	// Dense is the dense numbers model/dense counts from the round's
+	// recording and team log, as for a live round.
+	Dense dense.Round
 }
 
 // play runs a round. Decisions run on a simulated clock: each one takes
 // exactly budget, so a turn is lost when budget reaches the turn's deadline,
 // however long the planner really took. The measured planning times go to
 // stderr. With record set, the round is written there as a recording of
-// server "sim", its arena's traps on the first turn.
+// server "sim", its arena's traps on the first turn, and its team log.
 func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	budget time.Duration, engine, timing, record string,
 	dist []int) (r result, err error) {
@@ -254,30 +305,45 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	start := time.Now()
 	// A rerun of the same map is another round, not the same one resumed.
 	id := fmt.Sprintf("%d-%d-%s-%d", seed, a.Stride, name, start.Unix())
-	var rec *json.Encoder
+	var rec, teamLog *json.Encoder
 	if record != "" {
 		if err = os.MkdirAll(record, 0o755); err != nil {
 			return r, err
 		}
-		var f *os.File
-		f, err = os.Create(filepath.Join(record,
-			contracts.RecordingName("sim", id, start)))
-		if err != nil {
-			return r, err
-		}
-		buf := bufio.NewWriter(f)
-		defer func() {
-			if ferr := cmp.Or(buf.Flush(), f.Close()); err == nil {
-				err = ferr
+		for _, file := range []struct {
+			enc  **json.Encoder
+			name string
+		}{
+			{&rec, contracts.RecordingName("sim", id, start)},
+			{&teamLog, contracts.LogName("sim", id)},
+		} {
+			var f *os.File
+			if f, err = os.Create(filepath.Join(record, file.name)); err != nil {
+				return r, err
 			}
-		}()
-		rec = json.NewEncoder(buf)
-		err = rec.Encode(contracts.Line{Header: &contracts.Header{
-			Revision: contracts.Revision(), Server: "sim", Round: id,
-			Started: start}})
-		if err != nil {
-			return r, err
+			buf := bufio.NewWriter(f)
+			defer func() {
+				if ferr := cmp.Or(buf.Flush(), f.Close()); err == nil {
+					err = ferr
+				}
+			}()
+			*file.enc = json.NewEncoder(buf)
 		}
+	}
+	// The dense numbers are counted from the lines the round would record,
+	// with or without record.
+	counter := dense.NewCounter(nil)
+	add := func(l contracts.Line) error {
+		if err := counter.Add(l); err != nil || rec == nil {
+			return err
+		}
+		return rec.Encode(l)
+	}
+	err = add(contracts.Line{Header: &contracts.Header{
+		Revision: contracts.Revision(), Server: "sim", Round: id,
+		Started: start}})
+	if err != nil {
+		return r, err
 	}
 	if engine == "" {
 		exe, err := os.Executable()
@@ -341,14 +407,25 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 		}
 		if int(f.Turn) != turn || f.Cells < 0 || int(f.Cells) > len(dist) ||
 			f.Balls < 0 || int(f.Balls) > len(a.balls) || f.Events < 0 ||
-			int(f.Events) > squadSize*(len(a.balls)+2) {
+			int(f.Events) > squadSize*(len(a.balls)+2) || f.Notes < 0 ||
+			int(f.Notes) > squadSize*(len(a.balls)+4)+1 {
 			return r, fmt.Errorf("invalid arena frame %d", turn)
 		}
-		s, err := f.observation(in, a.Stride, id, prev)
+		s, messages, err := f.observation(in, a.Stride, id, prev)
 		if err != nil {
 			return r, err
 		}
 		prev = f.Party
+		// The transition's team log arrives with the state it leads to.
+		for _, msg := range messages {
+			l := dense.Log{Message: msg, Time: clock}
+			counter.Log(l)
+			if teamLog != nil {
+				if err = teamLog.Encode(l); err != nil {
+					return r, err
+				}
+			}
+		}
 		for _, m := range s.Mice {
 			d := dist[m.Position[1]*a.Stride+m.Position[0]]
 			if d >= 0 {
@@ -356,7 +433,16 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 			}
 		}
 		if turn > limit {
+			// The final state takes no moves; it shows the last turn's deaths.
 			active = len(s.Mice)
+			raw, err := json.Marshal(s)
+			if err != nil {
+				return r, err
+			}
+			last := contracts.Turn{Received: clock, State: raw}
+			if err = add(contracts.Line{Turn: &last}); err != nil {
+				return r, err
+			}
 			break
 		}
 		cut, ok := cuts[turn]
@@ -379,21 +465,19 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 			moves = game.Moves{RoundId: id, TurnNo: turn}
 		}
 		world.RecordMoves(moves)
-		if rec != nil {
-			t := contracts.Turn{Received: clock, State: raw,
-				PlanMs: planMS[len(planMS)-1], Preset: name}
-			if turn == 1 {
-				t.Hidden = a.hidden()
-			}
-			if t.Moves, err = json.Marshal(moves); err != nil {
-				return r, err
-			}
-			if t.Debug, err = json.Marshal(debug); err != nil {
-				return r, err
-			}
-			if err = rec.Encode(contracts.Line{Turn: &t}); err != nil {
-				return r, err
-			}
+		t := contracts.Turn{Received: clock, State: raw,
+			PlanMs: planMS[len(planMS)-1], Preset: name}
+		if turn == 1 {
+			t.Hidden = a.hidden()
+		}
+		if t.Moves, err = json.Marshal(moves); err != nil {
+			return r, err
+		}
+		if t.Debug, err = json.Marshal(debug); err != nil {
+			return r, err
+		}
+		if err = add(contracts.Line{Turn: &t}); err != nil {
+			return r, err
 		}
 		clock = clock.Add(cut)
 		if err = sendOrders(out, a.Stride, &f, moves); err != nil {
@@ -411,5 +495,8 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 		PlanP50ms, PlanP95ms, PlanMaxms, Seconds float64
 	}{planMS[limit/2], planMS[(limit-1)*95/100], planMS[limit-1],
 		time.Since(start).Seconds()})
-	return result{seed, name, limit, active, closest, late, f.Stats}, err
+	numbers := counter.Round()
+	// The round id carries the wall clock; the result stays deterministic.
+	numbers.Round = ""
+	return result{seed, name, limit, active, closest, late, f.Stats, numbers}, err
 }

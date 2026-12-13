@@ -1,13 +1,16 @@
 package main
 
 import (
+	"maps"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
 
 	"github.com/saharasurfer/dats-escape-gamethon/bot/planner"
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
+	"github.com/saharasurfer/dats-escape-gamethon/model/dense"
 )
 
 // buildEngine compiles the CPU arena for a test.
@@ -57,8 +60,8 @@ func TestBudgetOverDeadlineLosesTheTurn(t *testing.T) {
 	}
 }
 
-// A recorded round is one recording of server "sim": a turn per decision,
-// the arena's traps on the first only.
+// A recorded round is one recording of server "sim": a turn per decision
+// and the final state, the arena's traps on the first only.
 func TestRecordWritesARecording(t *testing.T) {
 	engine := buildEngine(t)
 	dir := t.TempDir()
@@ -77,8 +80,8 @@ func TestRecordWritesARecording(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if h.Server != "sim" || len(ts) != turns {
-		t.Fatalf("server %q, %d turns; want sim, %d", h.Server, len(ts), turns)
+	if h.Server != "sim" || len(ts) != turns+1 {
+		t.Fatalf("server %q, %d turns; want sim, %d", h.Server, len(ts), turns+1)
 	}
 	want := a.hidden()
 	if len(want.Hatches) == 0 || len(want.Lanes) == 0 {
@@ -90,10 +93,67 @@ func TestRecordWritesARecording(t *testing.T) {
 		len(got.Lanes) != len(a.balls) {
 		t.Fatalf("first turn's hidden layer %+v, want %+v", got, want)
 	}
-	for i, turn := range ts[1:] {
+	for i, turn := range ts[1:turns] {
 		if turn.Hidden != nil || len(turn.Debug) == 0 || len(turn.Moves) == 0 {
 			t.Fatalf("turn %d: hidden %v, debug %s, moves %s",
 				i+2, turn.Hidden, turn.Debug, turn.Moves)
 		}
 	}
+}
+
+// The dense numbers of a played round count its deaths by cause, its
+// evacuations and its score as the arena does, and score its recording the
+// same.
+func TestDenseNumbersMatchTheArena(t *testing.T) {
+	engine := buildEngine(t)
+	p := frontier(t)
+	check := func(r result) {
+		t.Helper()
+		d := r.Dense
+		want := map[string]int{dense.Hatch: int(r.HatchDeaths),
+			dense.Ball: int(r.BallDeaths), dense.Spawn: int(r.SpawnDeaths)}
+		maps.DeleteFunc(want, func(_ string, n int) bool { return n == 0 })
+		if !maps.Equal(d.Deaths, want) || d.Evacuated != int(r.Evacuated) ||
+			d.CoinsOut != int(r.Delivered) || d.Score == nil ||
+			*d.Score != int(r.Score) {
+			t.Fatalf("dense deaths %v, %d evacuated, %d coins, score %v; "+
+				"arena deaths %v, %d evacuated, %d coins, score %d", d.Deaths,
+				d.Evacuated, d.CoinsOut, d.Score, want, r.Evacuated, r.Delivered,
+				r.Score)
+		}
+	}
+	// Seed 7 lost mice to balls and the spawn when this test was written.
+	m := generate(201, 7, true)
+	dist := m.distances()
+	dir := t.TempDir()
+	r, err := populate(m, 7, true).play(7, "frontier", p, 300, planBudget,
+		engine, "", dir, dist)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check(r)
+	rounds, err := dense.Rounds(dir)
+	if err != nil || len(rounds) != 1 {
+		t.Fatalf("rounds %v, %v; want one", rounds, err)
+	}
+	for key := range rounds {
+		scored, err := dense.ReadRound(dir, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		scored.Round = ""
+		if !reflect.DeepEqual(scored, r.Dense) {
+			t.Fatalf("recording scores %+v, round printed %+v", scored, r.Dense)
+		}
+	}
+	// A squad that only waits dies on its spawn, whatever the planner does.
+	r, err = populate(m, 7, true).play(7, "frontier", p, 40, 2*time.Second,
+		engine, "", "", dist)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.SpawnDeaths == 0 {
+		t.Fatalf("waiting squad lost %d at spawn", r.SpawnDeaths)
+	}
+	check(r)
 }

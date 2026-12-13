@@ -13,6 +13,7 @@ struct Board {
     Inventory bags[n]{};
     int ready[n]{}, start = 2 * w + 2;
     Event events[32]{};
+    Note notes[64]{};
     Ball balls[2]{};
     Sight sights[n]{};
     Board() {
@@ -27,6 +28,7 @@ struct Board {
         a.bags = bags;
         a.ready = ready;
         a.events = events;
+        a.notes = notes;
         a.balls = balls;
         a.starts = &start;
         a.nstarts = 1;
@@ -91,12 +93,16 @@ static void gearAndHealing() {
     b.tick();
     assert(m.bag.amount[cheese] == 2);
     // A cap absorbs one hit. Armor cannot absorb hatch or ball damage.
-    damage(&b.a, 0, 50, hatch);
+    damage(&b.a, 0, 50, hatch, m.pos);
     assert(m.hp == 100 && m.bag.amount[cap] == 0 && m.bag.amount[armor] == 1);
-    damage(&b.a, 0, 75, rolling);
+    damage(&b.a, 0, 75, rolling, m.pos);
     assert(m.hp == 25 && m.bag.amount[armor] == 1);
-    damage(&b.a, 0, 50, hatch);
+    damage(&b.a, 0, 50, hatch, m.pos);
     assert(m.hp <= 0 && b.a.stats.deaths == 1 && b.a.stats.hatchDeaths == 1);
+    // The team log notes the damage taken, not the hit the cap absorbed.
+    assert(b.a.noteCount == 2 && b.notes[0].kind == ballDamage &&
+           b.notes[0].amount == 75 && b.notes[0].hp == 25 &&
+           b.notes[1].kind == hatchDamage && b.notes[1].hp <= 0);
     for (int k = 0; k < kinds; k++)
         assert(!m.bag.amount[k]);
     assert(b.bags[p + 7].amount[coin] == 7 && b.bags[p + 7].amount[cheese] == 2);

@@ -14,6 +14,11 @@ func RecordingName(server, round string, at time.Time) string {
 		FileSafe(round) + ".jsonl"
 }
 
+// LogName is the file name of round's team log beside its recordings.
+func LogName(server, round string) string {
+	return server + "-" + FileSafe(round) + ".logs.jsonl"
+}
+
 // FileSafe is round as it appears in a file name.
 func FileSafe(round string) string {
 	return strings.Map(func(c rune) rune {

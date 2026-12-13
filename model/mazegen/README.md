@@ -24,22 +24,25 @@ MAZE_VERIFY_ARENA=/tmp/mouse-arena go test -count=1 ./model/mazegen
 
 `-timing recording.jsonl` takes the decision deadlines from that recording. The default allowance is 1.5 seconds per turn, with a planner budget of 350 milliseconds. Deadlines run on a simulated clock: every decision takes exactly the planner budget, however long the planner really took, and a decision whose budget reaches the turn's deadline becomes a wait. A slow planner shows in the measured planning times, not in the result.
 
-`-record recordings` writes the round into that directory as a recording in our format (`contracts/recording.go`), named `sim-<date>-<time>-<seed>-<size>-<preset>-<stamp>.jsonl`: per turn the state the squad received, the moves, the planner's debug output and the planning time, with arrival times on the simulated clock. Its first turn carries every hatch, teleport and ball lane of the arena as the hidden layer. A bot serving that directory lists it for the viewer, which plays it like a live round and shows the hidden traps with "Скрытые ловушки":
+`-record recordings` writes the round into that directory as a recording in our format (`contracts/recording.go`), named `sim-<date>-<time>-<seed>-<size>-<preset>-<stamp>.jsonl`: per turn the state the squad received, the moves, the planner's debug output and the planning time, with arrival times on the simulated clock, then the final state with no moves. Its first turn carries every hatch, teleport and ball lane of the arena as the hidden layer. Beside it, `sim-<seed>-<size>-<preset>-<stamp>.logs.jsonl` is the round's team log, worded as the server words a live one's: damage by hatch, ball and spawn, evacuations with their points, and trip penalties. Each line arrives with the state it leads to. `go run ./model/scoreboard <dir>` scores the recording with the same numbers as the result's `Dense`. A bot serving that directory lists it for the viewer, which plays it like a live round and shows the hidden traps with "Скрытые ловушки":
 
 ```sh
 go run ./model/mazegen -play frontier -size 401 -turns 300 -seed 1 -record recordings
 go run ./bot -play=false -addr :8083 -recordings recordings
 ```
 
-| Output                                       | Meaning                                                                             |
-| -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Evacuated, Delivered                         | Mice through the exit, coins deposited                                              |
-| Deaths, HatchDeaths, BallDeaths, SpawnDeaths | Deaths during the whole round by cause                                              |
-| HatchHits, BallHits, CapBlocks               | Trap contacts, including hits absorbed by a cap                                     |
-| FirstExit, LastExit                          | Decision number of the first and last evacuation, if any                            |
-| ClosestSteps                                 | Best distance to the exit on the generated terrain with walls known, ignoring traps |
-| Parties, Recalls, Score, Penalties           | Expeditions deployed, individual mice recalled, points and deductions               |
-| MissedDeadlines                              | Decisions whose planner budget reached the turn's deadline, played as waits         |
+| Output                                       | Meaning                                                                                                                                                                |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Evacuated, Delivered                         | Mice through the exit, coins deposited                                                                                                                                 |
+| Deaths, HatchDeaths, BallDeaths, SpawnDeaths | Deaths during the whole round by cause                                                                                                                                 |
+| HatchHits, BallHits, CapBlocks               | Trap contacts, including hits absorbed by a cap                                                                                                                        |
+| FirstExit, LastExit                          | Decision number of the first and last evacuation, if any                                                                                                               |
+| ClosestSteps                                 | Best distance to the exit on the generated terrain with walls known, ignoring traps                                                                                    |
+| Parties, Recalls, Score, Penalties           | Expeditions deployed, individual mice recalled, points and deductions                                                                                                  |
+| MissedDeadlines                              | Decisions whose planner budget reached the turn's deadline, played as waits                                                                                            |
+| Dense                                        | The dense numbers (`model/dense`) of the lines the round records, with or without `-record`, as a live round's; its `round` is empty, as the id carries the wall clock |
+
+`Dense.deaths` by cause equals HatchDeaths, BallDeaths and SpawnDeaths, and `Dense.score` equals Score. `Dense.spawnDeaths` is another number: deaths of any cause inside the spawn band. `Dense.turns` counts the final state as well.
 
 On stderr, PlanP50ms, PlanP95ms and PlanMaxms are the measured update plus planning time per decision, and Seconds the round's wall time.
 

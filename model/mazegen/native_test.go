@@ -59,7 +59,7 @@ func TestRoundEngineParity(t *testing.T) {
 			if err := decode(r, &f); err != nil {
 				t.Fatal(err)
 			}
-			s, err := f.observation(r, a.Stride, "parity", prev)
+			s, _, err := f.observation(r, a.Stride, "parity", prev)
 			if err != nil {
 				t.Fatal(err)
 			}

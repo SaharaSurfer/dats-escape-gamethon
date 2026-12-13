@@ -10,5 +10,5 @@
 
 **Source:** SIMULATOR 3
 
-- [ ] The simulator's output carries the dense numbers of ticket 06, computed by the same package
-- [ ] Deaths by cause in the dense numbers equal the simulator's own death counts
+- [x] The simulator's output carries the dense numbers of ticket 06, computed by the same package
+- [x] Deaths by cause in the dense numbers equal the simulator's own death counts
