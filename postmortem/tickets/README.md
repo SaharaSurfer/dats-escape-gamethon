@@ -33,3 +33,4 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [25](25-defensive-fighting.md)     | Defensive fighting                                       | none       | bot               | ready |
 | [26](26-sim-vs-recordings.md)      | Simulator checked against recordings                     | 07, 12     | simulator         | ready |
 | [27](27-sim-opponents.md)          | Simulator opponents                                      | 12         | simulator         | ready |
+| [28](28-exit-chain.md)             | Repeat a mate's teleport chain to the exit               | none       | ready             |
