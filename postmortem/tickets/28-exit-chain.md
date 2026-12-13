@@ -15,3 +15,7 @@
 - [ ] A restart at turn 335 of 18653 keeps the three throws learned before it
 - [ ] The stuck rule's clock is not restarted by a throw that lands farther from the exit (unit test)
 - [ ] On the bench, evacuations on maps with teleports do not fall, by the paired runner
+
+## To check first
+
+Reported by the human on 2026-12-14, not yet investigated: a mouse with a teleport in line of sight does not walk straight onto it. In the latest test recording at that time (round 18654 or 18655) an enemy killed a mouse that delayed this way. Find the turn in the recording and the rule that held the mouse back before changing the route search.
