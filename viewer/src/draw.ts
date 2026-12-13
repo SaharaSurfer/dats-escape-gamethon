@@ -180,6 +180,11 @@ function text(
   ctx.font = `${size}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  // A dark outline keeps the text readable over a tinted layer.
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(2, size * 0.25);
+  ctx.strokeStyle = "#0b0b10";
+  ctx.strokeText(s, x, y);
   ctx.fillText(s, x, y);
 }
 
@@ -296,7 +301,8 @@ export function draw(
   if (opts.safe?.size) {
     const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
     ctx.save();
-    ctx.globalAlpha = 0.5;
+    // Faint, so balls, loot and labels over it stay readable.
+    ctx.globalAlpha = 0.25;
     for (const [key, k] of opts.safe) {
       const seen = opts.memory?.cells.get(key);
       if (
@@ -422,13 +428,17 @@ export function draw(
     if (!t.position) continue;
     const [x, y] = t.position;
     ctx.beginPath();
-    ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
+    ctx.arc(cx(x), cy(y), cell * 0.34, 0, Math.PI * 2);
+    // White over a dark rim reads on plain floor and on a tinted layer.
+    ctx.strokeStyle = "#0b0b10";
+    ctx.lineWidth = Math.max(3, cell * 0.16);
+    ctx.stroke();
     if (t.active) {
-      ctx.fillStyle = "#bdbdbd";
+      ctx.fillStyle = "#fff";
       ctx.fill();
     } else {
-      ctx.strokeStyle = "#bdbdbd";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = Math.max(1.5, cell * 0.07);
       ctx.stroke();
     }
     const [fx, fy] = FACING[t.facing ?? ""] ?? [0, 0];
@@ -519,8 +529,11 @@ export function draw(
       ctx.lineWidth = Math.max(2, cell * 0.08);
       ctx.beginPath();
       if (site.type === "ball") {
-        ctx.arc(cx(x), cy(y), cell * 0.14, 0, Math.PI * 2);
+        ctx.arc(cx(x), cy(y), cell * 0.2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = "#0b0b10";
+        ctx.lineWidth = Math.max(1, cell * 0.05);
+        ctx.stroke();
       } else {
         ctx.arc(cx(x), cy(y), cell * 0.3, 0, Math.PI * 2);
         ctx.stroke();
