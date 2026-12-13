@@ -1,0 +1,16 @@
+# 05: Ball lines kept all round, with a lane layer
+
+**What to build:** The model keeps every ball line seen in the round until the round ends, with which ends were observed, the period when known, and the cells the ball covers next turn. Cells a ball rolled over are known floor. The viewer draws the lanes. The planner still uses what it uses today.
+
+**Blocked by:** None (can start immediately)
+
+**Status:** ready-for-agent
+
+**Area:** model, viewer
+
+**Source:** DECISIONS, Balls; README 2, Balls
+
+- [ ] A lane seen once is still in the model and on screen at the last turn
+- [ ] Observed and unobserved ends are drawn differently
+- [ ] For a lane with a known schedule the predicted cells match the next recorded frame on a recorded round
+- [ ] The planner's behaviour is unchanged by this ticket
