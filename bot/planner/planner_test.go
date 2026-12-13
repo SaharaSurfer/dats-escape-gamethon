@@ -126,22 +126,6 @@ func TestStopsOnEnteringExitZone(t *testing.T) {
 	}
 }
 
-func TestHealsAtHalfHP(t *testing.T) {
-	// A hatch takes half of max HP, so at 50 HP the next one kills.
-	w := model.NewWorld()
-	err := w.Update(json.RawMessage(`{"roundId":"r8","turnNo":1,
-		"mice":[{"id":"a","position":[10,10],"hp":50,"speed":5,
-			"pocket":{"cheese":1}}]}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	moves, _ := Plan(w, nil, 100*time.Millisecond)
-	if len(moves.Mice) != 1 || moves.Mice[0].Heal != 1 ||
-		moves.Mice[0].Path != nil {
-		t.Fatalf("moves %+v, want one heal of 1 cheese", moves.Mice)
-	}
-}
-
 func TestMouseWithoutCheeseFetchesIt(t *testing.T) {
 	// A mouse stocks one piece of cheese before the nearer coin.
 	got := plan(t, `{"roundId":"r9","turnNo":1,
@@ -999,12 +983,13 @@ func TestLoneMoverWalksRoundItsMates(t *testing.T) {
 func TestAWaypointOverridesPresetAndLootButNotHealing(t *testing.T) {
 	// A mouse with a coin one cell aside walks straight to the waypoint,
 	// whatever the preset; a wounded one with cheese eats first.
-	for _, p := range []Preset{nil, {"frontier": 20}} {
+	for _, p := range []Preset{eating,
+		{"frontier": 20, "eatAhead": 75, "eatAnywhere": 50}} {
 		w := model.NewWorld()
 		err := w.Update(json.RawMessage(`{"roundId":"r66","turnNo":1,
 			"mice":[{"id":"a","position":[300,300],"hp":100,"speed":5,
 				"pocket":{"cheese":1}},
-				{"id":"b","position":[302,300],"hp":80,"speed":5,
+				{"id":"b","position":[302,300],"hp":75,"speed":5,
 				"pocket":{"cheese":1}}],
 			"coins":[[299,301]]}`))
 		if err != nil {

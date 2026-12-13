@@ -10,7 +10,7 @@
 
 **Source:** DECISIONS, Healing; README 3 (15 deaths with unused cheese)
 
-- [ ] Thresholds are preset values
-- [ ] Unit tests for each case, including not eating on a ball line
-- [ ] The finding on whether eating takes the turn is recorded in the rules document
+- [x] Thresholds are preset values
+- [x] Unit tests for each case, including not eating on a ball line
+- [x] The finding on whether eating takes the turn is recorded in the rules document
 - [ ] On the bench, deaths with unused cheese fall

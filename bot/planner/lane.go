@@ -79,3 +79,27 @@ func lanes(w *model.World, pairs bool) map[cell]bool {
 	}
 	return out
 }
+
+// ballLines are the cells of every ball line we know: the floor we have
+// seen along each ball's axis from where we last saw it, up to a wall or
+// the unseen, for the whole round, and every cell a ball's sweep may cross
+// this turn. A ball takes 75 HP wherever on its line it meets a mouse.
+// OQ5: a ball can turn before visible floor ends, so a line may run past
+// its lane.
+func ballLines(w *model.World) map[cell]bool {
+	out := sweeps(w)
+	for _, b := range w.Balls {
+		d, ok := dirs[b.LastSeen.Facing]
+		if !ok {
+			continue
+		}
+		from := cell(b.LastSeen.Position)
+		out[from] = true
+		for _, k := range []int{1, -1} {
+			for c := add(from, d, k); w.Terrain[c] == model.Floor; c = add(c, d, k) {
+				out[c] = true
+			}
+		}
+	}
+	return out
+}

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
@@ -218,6 +219,19 @@ func Plan(
 	armed := func(c cell) bool {
 		t, ok := w.Traps[c]
 		return ok && t.Active(s.TurnNo+1)
+	}
+	// D16: a mouse eats before a step a trap there could kill it on.
+	lines := ballLines(w)
+	var safe map[cell]int
+	unproven := func(c cell) bool {
+		if safe == nil {
+			safe = w.SafeCells()
+		}
+		switch safe[c] {
+		case contracts.ClassWalked, contracts.ClassNearTrap, contracts.ClassNearLane:
+			return false
+		}
+		return true
 	}
 	for t, m := range march {
 		if m.thrown != nil && !sweep[dest[t]] {
@@ -465,20 +479,26 @@ func Plan(
 			manhattan(from, dest) > formationSpread
 		inFile := formation && !isLeader
 		behind := straggle[col]
-		// D16: a hatch takes half of max HP and a ball three quarters, so a
-		// mouse below full HP eats before it moves, under a waypoint order
-		// too (our human, 2026-12-12).
+		// D16: eating takes the mouse's turn. A hatch takes half of max HP
+		// and a ball three quarters, so a mouse eats at the preset's
+		// eatAnywhere HP or less, under a waypoint order too (our human,
+		// 2026-12-12), and at its eatAhead HP or less before a step onto
+		// unproven ground or a ball's line, or instead of standing (below).
 		// D14: a ball crushes a mouse that eats on its sweep (same round,
-		// turn 827, twice), so there it moves first; D28: on next turn's
-		// too. D13: and on a trap armed again next turn: in round
-		// 18538-1751b2 a mouse ate on the hatch [423,140] on turns 423 and
-		// 424, and it fired under the mouse again on turn 425.
-		if mo.Hp < maxHP && mo.Pocket.Cheese > 0 && !g.hazard[from] &&
-			!next[from] && !armed(from) {
+		// turn 827, twice), so a mouse on a ball's line moves first; D28:
+		// on next turn's sweep too. D13: and on a trap armed again next
+		// turn: in round 18538-1751b2 a mouse ate on the hatch [423,140] on
+		// turns 423 and 424, and it fired under the mouse again on turn 425.
+		canEat := mo.Pocket.Cheese > 0 && !lines[from] && !g.hazard[from] &&
+			!next[from] && !armed(from)
+		eat := func() {
 			ends[from] = true
 			fmt.Fprintf(&note, "%s: heal at %s\n", mo.Id, str(from))
 			moves.Mice = append(moves.Mice,
-				game.CommandMouse{Id: mo.Id, Heal: 1})
+				game.CommandMouse{Id: mo.Id, Heal: pieces(mo, p["eatAhead"])})
+		}
+		if canEat && float64(mo.Hp) <= p["eatAnywhere"] {
+			eat()
 			continue
 		}
 		carrier := mo.Pocket.Coins > 0
@@ -926,6 +946,14 @@ func Plan(
 			if len(path) > 0 {
 				end = path[len(path)-1]
 			}
+		}
+		// A mouse that would stand eats for free.
+		if canEat && float64(mo.Hp) <= p["eatAhead"] && (len(path) == 0 ||
+			slices.ContainsFunc(path, func(c cell) bool {
+				return lines[c] || unproven(c)
+			})) {
+			eat()
+			continue
 		}
 		if len(path) == 0 {
 			ends[from] = true // or a follower walks into this mouse

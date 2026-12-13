@@ -84,7 +84,7 @@ func planPortal(w *model.World, p Preset) (game.Moves, Debug) {
 			j := joins[i]
 			switch {
 			case needsHeal(m):
-				cmd.Heal = 1
+				cmd.Heal = pieces(m, p["eatAhead"])
 			default:
 				path := j.path
 				if j.index < 0 {
@@ -324,4 +324,17 @@ func portalEntry(g grid, m game.DtoMouse, enemies []game.DtoEnemyMouse,
 func exitGap(c cell) int {
 	r := game.ExitRadius
 	return max(0, abs(c[0]-exit[0])-r) + max(0, abs(c[1]-exit[1])-r)
+}
+
+// pieces is how many pieces of cheese a mouse that eats eats in one turn:
+// the fewest that lift it above ahead HP, out of reach of any one trap
+// (D16), and at least one. It eats no piece that would restore nothing.
+// OQ7: assumes the server honours more than one piece in one heal.
+func pieces(m game.DtoMouse, ahead float64) int {
+	n := 1
+	for n < m.Pocket.Cheese && m.Hp+n*cheeseHeal < maxHP &&
+		float64(m.Hp+n*cheeseHeal) <= ahead {
+		n++
+	}
+	return n
 }
