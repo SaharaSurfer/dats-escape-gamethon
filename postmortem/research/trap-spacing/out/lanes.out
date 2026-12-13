@@ -1,0 +1,70 @@
+## first entries by Chebyshev distance to the nearest lane cell (all tracked lanes)
+d	first_entries	hatches	rate%	upper95%	teleports	rate%
+0	8000	2	0.03	0.08	0	0.00
+1	20309	0	0.00	0.01	2	0.01
+2	7711	8	0.10	0.19	0	0.00
+3	15378	242	1.57	1.75	170	1.11
+4	19617	301	1.53	1.69	184	0.94
+5	12057	168	1.39	1.58	115	0.95
+6	7592	114	1.50	1.75	59	0.78
+>6	77023	1169	1.52	1.59	593	0.77
+
+## same, lanes with both reflection ends observed only
+d	first_entries	hatches	rate%	upper95%	teleports	rate%
+0	3322	0	0.00	0.09	0	0.00
+1	7835	0	0.00	0.04	0	0.00
+2	2843	0	0.00	0.11	0	0.00
+3	5431	85	1.57	1.87	53	0.98
+4	7509	116	1.54	1.80	53	0.71
+5	4755	69	1.45	1.77	43	0.90
+6	3204	51	1.59	2.01	26	0.81
+>6	132788	1683	1.27	1.32	948	0.71
+
+## lane-to-lane minimum Chebyshev distance (pairs of lanes in a round; both ends observed only: true)
+d	pairs
+0	0
+1	0
+2	0
+3	0
+4	0
+5	25
+6	8
+>6	3078
+
+## lane-to-lane minimum Chebyshev distance (pairs of lanes in a round; both ends observed only: false)
+d	pairs
+0	11
+1	1
+2	10
+3	13
+4	6
+5	117
+6	51
+>6	31516
+  close: 18517-ed7bbc 0 44 451..460 / 0 43 434..449 d=2
+  close: 18518-b23bb3 0 120 622..645 / 0 120 599..620 d=2
+  close: 18519-9cf716 1 659 427..436 / 0 432 626..660 d=0
+  close: 18520-fa89b5 1 572 726..756 / 0 727 555..584 d=0
+  close: 18520-fa89b5 1 187 547..556 / 0 547 162..217 d=0
+  close: 18529-a773f4 1 779 499..537 / 1 780 478..537 d=1
+  close: 18530-9d16a8 0 404 31..44 / 0 404 46..76 d=2
+  close: 18534-7191d5 0 420 155..189 / 1 156 407..424 d=0
+  close: 18536-35ca1a 0 464 727..752 / 1 752 466..500 d=2
+  close: 18538-1751b2 0 223 430..482 / 1 432 217..241 d=0
+  close: 18539-2d3c7e 1 320 750..790 / 0 767 287..332 d=0
+  close: 18541-ad903c 0 424 763..793 / 0 424 682..761 d=2
+
+## known traps within Chebyshev 2 of a lane cell
+round	kind	cell	turn	d	lane(axis fixed lo..hi)	exact	ends_observed	first_sighting
+18520-fa89b5	hatch	[163,545]	562	2	0 547 162..217	true	0	596
+18521-02c86e	hatch	[287,95]	339	2	1 288 71..93	true	0	348
+18521-02c86e	teleport	[441,773]	464	1	0 772 438..469	true	0	456
+18530-9d16a8	hatch	[732,391]	89	2	0 392 734..761	false	0	74
+18539-2d3c7e	hatch	[336,656]	611	2	0 655 338..349	true	0	616
+18544-2a75c8	hatch	[547,148]	136	0	1 547 110..168	true	0	63
+18544-2a75c8	hatch	[547,163]	139	0	1 547 110..168	true	0	63
+18553-cf4bde	hatch	[583,127]	685	2	1 583 114..125	false	0	666
+18557-a11840	hatch	[412,783]	571	2	0 784 414..452	true	0	572
+18558-993201	hatch	[165,181]	298	2	0 183 167..212	true	0	279
+18566-e6c0d3	teleport	[212,660]	243	1	1 211 655..681	true	0	241
+18567-0f6e1e	hatch	[416,378]	313	2	0 376 418..429	true	0	388
