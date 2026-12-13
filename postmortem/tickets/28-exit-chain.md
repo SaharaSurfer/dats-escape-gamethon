@@ -16,6 +16,14 @@
 - [ ] The stuck rule's clock is not restarted by a throw that lands farther from the exit (unit test)
 - [ ] On the bench, evacuations on maps with teleports do not fall, by the paired runner
 
-## To check first
+## Related, not part of this ticket: a carrier dawdles beside the exit
 
-Reported by the human on 2026-12-14, not yet investigated: a mouse with a teleport in line of sight does not walk straight onto it. In the latest test recording at that time (round 18654 or 18655) an enemy killed a mouse that delayed this way. Find the turn in the recording and the rule that held the mouse back before changing the route search.
+Reported by the human on 2026-12-14 as "mice do not go straight into the portal in sight; an enemy killed one". Checked in round 18655, turns 577–581, mouse `733e1111`: it was not killed, it evacuated through the centre exit with 7 coins on turn 581, at 20 HP. Nothing was decided about a fix.
+
+- Turn 577: 11 cells from the exit [411,411] with 7 coins and three enemies in sight, it went for a bag on [400,411] (a cap) and was hit in the back for 50.
+- Turn 578: it stood and ate one cheese.
+- Turn 579: it stepped one cell to [400,412] for one cheese.
+- Turn 580: it headed for the exit through [402,413], which was a wall; the move stopped after 2 of 3 steps on a hatch at [402,412] (the cap took it), and it was hit for 30.
+- Turn 581: it was hit in the back for 50 and reached the exit.
+
+Not determined: why the route on turn 580 went through a wall cell, and whether the bag and cheese detours follow from a rule or from prices.
