@@ -1412,13 +1412,18 @@ func empty(b game.DtoLootBag) bool {
 	return b.Coins+b.Cheese+b.Armor+b.Belt+b.Boots+b.Cap == 0
 }
 
-// wants is whether mo can use something of what the bag holds; a bag
-// that shows nothing may hold anything.
+// wants is whether mo can use something of what the bag holds. A bag
+// that shows nothing may hold anything, so only a mouse with full pockets
+// and every piece of gear passes it by.
 func wants(mo game.DtoMouse, b game.DtoLootBag) bool {
 	e := mo.Equipment
-	return empty(b) ||
-		b.Coins > 0 && mo.Pocket.Coins < coinCapacity+beltBonus*e.Belt ||
-		b.Cheese > 0 && mo.Pocket.Cheese < cheeseCapacity+beltBonus*e.Belt ||
+	coins := mo.Pocket.Coins < coinCapacity+beltBonus*e.Belt
+	cheese := mo.Pocket.Cheese < cheeseCapacity+beltBonus*e.Belt
+	if empty(b) {
+		return coins || cheese ||
+			e.Armor == 0 || e.Belt == 0 || e.Boots == 0 || e.Cap == 0
+	}
+	return b.Coins > 0 && coins || b.Cheese > 0 && cheese ||
 		b.Armor > e.Armor || b.Belt > e.Belt || b.Boots > e.Boots ||
 		b.Cap > e.Cap
 }
