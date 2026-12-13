@@ -185,7 +185,10 @@ func listRecordings(dir string) http.HandlerFunc {
 		}
 		names := []string{}
 		for _, e := range entries {
-			if strings.HasSuffix(e.Name(), ".jsonl") {
+			// Team logs sit beside the recordings but are not rounds.
+			n := e.Name()
+			if strings.HasSuffix(n, ".jsonl") &&
+				!strings.HasSuffix(n, ".logs.jsonl") {
 				names = append(names, e.Name())
 			}
 		}

@@ -20,8 +20,13 @@ import { lines as sampleLines } from "./sample";
 import { state } from "./store";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
+// A bot that only serves recordings, and plays no round, listens on 8083.
 const host = import.meta.env.VITE_BOT_HOST || location.hostname;
-const ports: Record<string, number> = { test: 8081, final: 8082 };
+const ports: Record<string, number> = {
+  test: 8081,
+  final: 8082,
+  recordings: 8083,
+};
 const me =
   localStorage.getItem("name") ||
   (prompt("Your name, shown when you switch presets") ?? "someone");
@@ -1381,6 +1386,6 @@ if (import.meta.hot?.data.ran) {
 } else {
   if (import.meta.hot) import.meta.hot.data.ran = true;
   resize();
-  if (saved.bot === "test" || saved.bot === "final") botSel.value = saved.bot;
+  if (saved.bot && saved.bot in ports) botSel.value = saved.bot;
   void loadBot();
 }

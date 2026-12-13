@@ -1,6 +1,11 @@
 // Bot is one live bot. Run one per game server:
 //
 //	bot -server test -base https://games-test.datsteam.dev -addr :8081
+//
+// With -play=false it joins no round and needs no token: it only serves
+// the recordings, the presets and an empty live stream to viewers.
+//
+//	bot -play=false -addr :8083
 package main
 
 import (
@@ -19,20 +24,26 @@ func main() {
 	server := flag.String("server", "test", `"test" or "final"`)
 	base := flag.String("base", "", "game server URL")
 	addr := flag.String("addr", ":8081", "address for viewers")
+	play := flag.Bool("play", true, "play rounds on the game server")
+	dir := flag.String("recordings", "recordings", "recordings directory")
 	flag.Parse()
 
-	token, err := os.ReadFile(".game-token")
-	if err != nil {
-		log.Fatal(err)
-	}
 	p, err := newPresets("bot/presets.json")
 	if err != nil {
 		log.Fatal(err)
 	}
 	h := newHub()
-	go func() {
-		log.Fatal(http.ListenAndServe(*addr, routes(h, p, "recordings")))
-	}()
+	serve := func() { log.Fatal(http.ListenAndServe(*addr, routes(h, p, *dir))) }
+	if !*play {
+		log.Printf("serving recordings from %s on %s, not playing", *dir, *addr)
+		serve()
+	}
+
+	token, err := os.ReadFile(".game-token")
+	if err != nil {
+		log.Fatal(err)
+	}
+	go serve()
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -41,7 +52,7 @@ func main() {
 		server:   *server,
 		revision: revision(),
 		client:   newClient(*base, strings.TrimSpace(string(token))),
-		rec:      &recorder{dir: "recordings"},
+		rec:      &recorder{dir: *dir},
 		hub:      h,
 		presets:  p,
 	}

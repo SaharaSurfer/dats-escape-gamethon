@@ -47,6 +47,12 @@ in {
         -base https://games.datsteam.dev -addr :8082
     '';
 
+    # Serves recordings and presets to the viewer, plays no round and needs
+    # no token: `devenv up bot-recordings viewer`, then pick "Только записи".
+    bot-recordings.exec = ''
+      exec go run ./bot -play=false -addr :8083
+    '';
+
     viewer.exec = ''
       cd viewer
       bun install

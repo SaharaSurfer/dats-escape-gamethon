@@ -29,6 +29,7 @@ Generated code (`game/`, TypeScript types in `viewer/`) comes from `go generate 
 - **Shared CPU.** Run builds, tests and `devenv test` under `nice`: live bots share this machine's cores.
 - **Restarts.** `bot-test` and `bot-final` restart when they crash. Each live bot saves its active preset and stage to a gitignored file per server on every switch, and restores them on start.
 - **One working copy.** Both live bots run from the repo root. Both read `bot/presets.json`, re-read on every `set_preset`, so a new or tuned preset needs no deploy. The final bot thus sees presets written for newer code: it refuses one that names a term or condition its build lacks, and keeps playing its current preset. Both write to `recordings/`, told apart by the server prefix of each file name. A restart mid-round starts a new recording for the rest of that round.
+- **Watching recordings without playing.** `devenv up bot-recordings viewer` (or `go run ./bot -play=false -addr :8083` from the repo root) starts a bot that serves `recordings/` and the presets on port 8083, joins no round and needs no `.game-token`; `-recordings <dir>` points it at another folder. In the viewer pick the bot "Только записи", then a round under "Просмотр".
 
 ### model
 
