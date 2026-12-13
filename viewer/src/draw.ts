@@ -583,8 +583,9 @@ export function draw(
     // Each firing, whatever its type: a hatch is a ring with a cross, a
     // teleport a ring joined to its landing, a ball a strike dot. Its own
     // result turn draws it bright; later turns dim it but keep it. A
-    // dashed marker is the model's before-move deduction (the journal did
-    // not name the trap).
+    // dashed marker is an inference: the model's before-move deduction
+    // (the journal did not name the trap) or a teleport that threw an
+    // enemy (world.ts thrownFrom).
     for (const f of opts.memory.firings) {
       if (f.turn > asOf) continue;
       const [x, y] = f.at;

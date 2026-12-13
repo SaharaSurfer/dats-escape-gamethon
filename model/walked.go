@@ -33,11 +33,15 @@ func (w *World) observeWalked(terrainPrivate bool) error {
 	for _, m := range w.State.Mice {
 		mark(m.Position) // validated by Update
 	}
-	for _, e := range w.State.Enemy {
-		if len(e.Position) != 2 {
-			return fmt.Errorf("enemy %s must have two coordinates", e.Id)
-		}
+	for _, e := range w.State.Enemy { // validated by observeTraps
 		mark(e.Position)
+		path := e.Walked
+		if _, thrown := thrownFrom(e); thrown {
+			path = path[:len(path)-1] // the teleport
+		}
+		for _, p := range path {
+			mark(p)
+		}
 	}
 	cmd := w.command
 	if cmd.RoundId != w.State.RoundId || cmd.TurnNo+1 != w.State.TurnNo {

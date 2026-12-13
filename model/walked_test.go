@@ -48,3 +48,30 @@ func TestWalkedFromRecording(t *testing.T) {
 		t.Fatal(w.Walked)
 	}
 }
+
+// An enemy's walked path is walked floor. One that ends 2 or more cells
+// from the enemy threw it from a teleport at its last cell.
+func TestEnemyWalked(t *testing.T) {
+	w := NewWorld()
+	err := w.Update(json.RawMessage(`{"roundId":"a","turnNo":9,"enemy":[
+		{"id":"walk","position":[3,5],"walked":[[1,5],[2,5],[3,5]]},
+		{"id":"thrown","position":[15,13],"walked":[[10,10],[11,10]]},
+		{"id":"next","position":[21,20],"walked":[[20,20]]}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []Cell{
+		{1, 5}, {2, 5}, {3, 5}, {10, 10}, {15, 13}, {20, 20}, {21, 20},
+	} {
+		if !w.Walked[p] || w.Terrain[p] != Floor {
+			t.Errorf("missing %v", p)
+		}
+	}
+	if w.Walked[Cell{11, 10}] || len(w.Walked) != 7 {
+		t.Errorf("walked %v", w.Walked)
+	}
+	want := StationaryTrap{Type: "teleport", FiredTurn: 8, enemy: true}
+	if w.Traps[Cell{11, 10}] != want || len(w.Traps) != 1 {
+		t.Errorf("traps %v", w.Traps)
+	}
+}

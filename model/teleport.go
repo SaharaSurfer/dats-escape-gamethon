@@ -1,5 +1,7 @@
 package model
 
+import "github.com/saharasurfer/dats-escape-gamethon/game"
+
 // Server logs through round 18556 include offsets (8,6), but none outside
 // dx²+dy² <= 100. The throw crosses walls and may land in unexplored fog.
 const throwRadius = 10
@@ -7,6 +9,18 @@ const throwRadius = 10
 func withinThrow(from, to Cell) bool {
 	dx, dy := to[0]-from[0], to[1]-from[1]
 	return (dx != 0 || dy != 0) && dx*dx+dy*dy <= throwRadius*throwRadius
+}
+
+// thrownFrom is the teleport that threw a visible enemy last turn: its
+// walked path ends 2 or more cells from its position, within a throw. A
+// path ending next to the enemy proves nothing (postmortem README 2).
+func thrownFrom(e game.DtoEnemyMouse) (Cell, bool) {
+	if len(e.Walked) == 0 {
+		return Cell{}, false
+	}
+	from, to := Cell(e.Walked[len(e.Walked)-1]), Cell(e.Position)
+	dx, dy := to[0]-from[0], to[1]-from[1]
+	return from, max(dx, -dx, dy, -dy) >= 2 && withinThrow(from, to)
 }
 
 // LandingCell is a possible destination given the terrain and mice known

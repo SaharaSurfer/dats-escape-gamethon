@@ -200,6 +200,18 @@ components:
           description: effective steps per turn, boots included
         teamId:
           type: string
+        walked:
+          type: array
+          description: >-
+            not in the organisers' spec, sent by the server: the enemy's
+            last cells, at most 4, oldest first; the last is where its
+            move ended, unless a teleport threw it from there
+          items:
+            maxItems: 2
+            minItems: 2
+            type: array
+            items:
+              type: integer
     dto.LootBag:
       type: object
       properties:

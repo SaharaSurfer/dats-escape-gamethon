@@ -76,6 +76,9 @@ type DtoEnemyMouse struct {
 	// Speed effective steps per turn, boots included
 	Speed  int    `json:"speed,omitempty"`
 	TeamId string `json:"teamId,omitempty"`
+
+	// Walked not in the organisers' spec, sent by the server: the enemy's last cells, at most 4, oldest first; the last is where its move ended, unless a teleport threw it from there
+	Walked [][]int `json:"walked,omitempty"`
 }
 
 // DtoLootBag defines model for dto.LootBag.

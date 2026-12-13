@@ -129,3 +129,36 @@ test("a hatch under a mouse at the start of a turn fires before it moves", () =>
     { type: "hatch", turn: 2, at: [1, 1], inferred: true },
   ]);
 });
+
+test("an enemy whose walked path ends 2 or more cells away was thrown from its last cell", () => {
+  const memory = new Memory();
+  memory.remember(
+    state(5, {
+      enemy: [
+        {
+          id: "walk",
+          position: [3, 5],
+          walked: [
+            [1, 5],
+            [2, 5],
+            [3, 5],
+          ],
+        },
+        { id: "next", position: [21, 20], walked: [[20, 20]] },
+        {
+          id: "thrown",
+          position: [15, 13],
+          walked: [
+            [10, 10],
+            [11, 10],
+          ],
+        },
+      ],
+    }),
+    5,
+  );
+  expect(memory.firings).toEqual([
+    { type: "teleport", turn: 5, at: [11, 10], to: [15, 13], inferred: true },
+  ]);
+  expect(memory.traps.get("11,10")?.lastFired).toBe(4);
+});

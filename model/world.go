@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"slices"
 
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
@@ -27,6 +28,8 @@ type StationaryTrap struct {
 	// crush: a fatal trap stop with no trap event, the only sign of this
 	// hatch. A ball crush looks the same; dropBallCrushes tells them apart.
 	crush bool
+	// enemy: a teleport known only from an enemy's walked path (thrownFrom).
+	enemy bool
 }
 
 func (t StationaryTrap) Active(turn int) bool {
@@ -176,6 +179,7 @@ func (w *World) observeTraps(prev *World) error {
 			if trap.Type == "hatch" ||
 				(trap.Type == "teleport" && w.waitingMouseThrown(mouse)) {
 				trap.FiredTurn = prev.State.TurnNo
+				trap.enemy = false // it fired under our mouse
 				found[p] = trap
 			}
 		}
@@ -214,6 +218,18 @@ func (w *World) observeTraps(prev *World) error {
 				found[Cell(pos)] = StationaryTrap{Type: kind,
 					FiredTurn: w.State.TurnNo - 1,
 					crush:     kind == "hatch" && !r.Alive}
+			}
+		}
+	}
+	for _, e := range w.State.Enemy {
+		if len(e.Position) != 2 || slices.ContainsFunc(e.Walked,
+			func(p []int) bool { return len(p) != 2 }) {
+			return fmt.Errorf("enemy %s cells must have two coordinates", e.Id)
+		}
+		if c, ok := thrownFrom(e); ok {
+			if _, explicit := found[c]; !explicit {
+				found[c] = StationaryTrap{Type: "teleport",
+					FiredTurn: w.State.TurnNo - 1, enemy: true}
 			}
 		}
 	}

@@ -10,7 +10,9 @@
 
 **Source:** README 2, Teleports; TEST-IDEAS 3
 
-- [ ] The field is in the generated types
-- [ ] On the recordings the rule finds about 65 teleports in 36 rounds, with a command that counts them
+- [x] The field is in the generated types
+- [x] On the recordings the rule finds about 65 teleports in 36 rounds, with a command that counts them
 - [ ] Inferred teleports show in the viewer, marked as inferred
-- [ ] Unit tests cover a walked path and a thrown path
+- [x] Unit tests cover a walked path and a thrown path
+
+Count: `RECORDINGS=<dir> go test -run TestEnemyTeleportsOnRecordings -v ./model/`. It finds the research's 65 teleports in its 36 rounds, and 68 in 39 with the rounds recorded since. The viewer draws them dashed (`viewer/src/world.ts` `thrownFrom`); a unit test covers the firing, but nobody has looked at it in a browser.

@@ -55,7 +55,8 @@ export interface TrapFiring {
   // A teleport's landing cell.
   to?: [number, number];
   // A before-move deduction from model/world.go observeTraps that the
-  // journal did not confirm: the view draws it as an inference.
+  // journal did not confirm, or a teleport that threw an enemy
+  // (thrownFrom): the view draws it as an inference.
   inferred?: boolean;
 }
 
@@ -99,6 +100,21 @@ export interface ItemSighting {
 export const STATIONARY = new Set(["hatch", "teleport"]);
 export const isStationary = (type: string | undefined): boolean =>
   STATIONARY.has(type ?? "");
+
+// The teleport that threw a visible enemy last turn, mirroring
+// model/teleport.go thrownFrom: the enemy's walked path ends 2 or more
+// cells from its position, within a throw's radius of ten.
+export function thrownFrom(e: {
+  position?: number[];
+  walked?: number[][];
+}): number[] | undefined {
+  const from = e.walked?.[e.walked.length - 1];
+  if (!from || !e.position) return undefined;
+  const dx = e.position[0] - from[0];
+  const dy = e.position[1] - from[1];
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 2) return undefined;
+  return dx * dx + dy * dy <= 100 ? from : undefined;
+}
 
 // Facing is up | down | left | right, in screen coordinates with y growing
 // downward. OQ3 resolved the server's axes: smaller Y is up, so positions
@@ -231,7 +247,7 @@ export class Memory {
       cells?: number[][];
       walls?: number[][];
       traps?: { position?: number[]; type?: string }[];
-      enemy?: { id?: string; position?: number[] }[];
+      enemy?: { id?: string; position?: number[]; walked?: number[][] }[];
       mice?: { id?: string; position?: number[] }[];
       coins?: number[][];
       cheese?: number[][];
@@ -281,6 +297,16 @@ export class Memory {
         ctx.dashes ?? new Map(),
         fired,
       );
+    // After our own results, which name the same teleport as a fact.
+    for (const e of s.enemy ?? []) {
+      const from = thrownFrom(e);
+      if (!from || !e.position) continue;
+      const key = `teleport:${from[0]},${from[1]}`;
+      if (fired.has(key)) continue;
+      const decision = (s.turnNo ?? turn) - 1;
+      this.fired("teleport", turn, from, decision, e.position, true);
+      fired.add(key);
+    }
   }
 
   // A firing is one event, so a cell that fires twice keeps both markers.
