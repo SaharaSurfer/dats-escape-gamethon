@@ -10,7 +10,7 @@
 
 **Source:** SIMULATOR 2
 
-- [ ] One command takes two revisions or two presets and a number of maps
-- [ ] Running a build against itself gives a difference of exactly 0 on every map
-- [ ] Rounds run in parallel up to a chosen number of workers
-- [ ] The run steps are documented for jj
+- [x] One command takes two revisions or two presets and a number of maps
+- [x] Running a build against itself gives a difference of exactly 0 on every map
+- [x] Rounds run in parallel up to a chosen number of workers
+- [x] The run steps are documented for jj

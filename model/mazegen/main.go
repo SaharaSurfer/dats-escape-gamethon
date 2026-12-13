@@ -12,6 +12,9 @@ import (
 	"math/bits"
 	"math/rand"
 	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/saharasurfer/dats-escape-gamethon/bot/planner"
@@ -357,6 +360,10 @@ func run() error {
 		"maze generator: fitted (research) or regions (old)")
 	survey := flag.Int("survey", 0,
 		"print statistics of this many maps from -seed on beside the measured ones")
+	revs := flag.String("pair", "",
+		"compare revisions A,B (or one for both) with presets -play A,B")
+	maps := flag.Int("maps", 16, "maps from -seed on that -pair plays")
+	workers := flag.Int("workers", 4, "rounds -pair plays at a time")
 	flag.Parse()
 	if *turns < 1 {
 		return fmt.Errorf("turns must be positive")
@@ -372,6 +379,23 @@ func run() error {
 	if *survey > 0 {
 		printSurvey(*size, *seed, *survey, fitted)
 		return nil
+	}
+	if *revs != "" {
+		if *maps < 1 || *workers < 1 || *play == "" {
+			return fmt.Errorf("-pair needs -play, and -maps and -workers ≥ 1")
+		}
+		args := []string{"-size", strconv.Itoa(*size), "-turns",
+			strconv.Itoa(*turns), "-maze", *generator,
+			"-traps=" + strconv.FormatBool(*traps)}
+		if *timing != "" {
+			abs, err := filepath.Abs(*timing)
+			if err != nil {
+				return err
+			}
+			args = append(args, "-timing", abs)
+		}
+		return pair(strings.Split(*revs, ","), strings.Split(*play, ","), args,
+			*seed, *maps, *workers)
 	}
 	m := generate(*size, *seed, fitted)
 	dist := m.distances()

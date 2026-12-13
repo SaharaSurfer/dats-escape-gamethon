@@ -29,7 +29,7 @@ go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 ## Candidate improvements, in order
 
 1. **Count the deadline in simulated time.** Built: every decision takes exactly the planner budget on a simulated clock, so rounds in parallel give the same result as one. A slow planner no longer loses turns in the simulator; it shows only in the measured planning times.
-2. **A paired runner.** One command plays two builds on the same seeds and prints the per-map difference with an interval. The map is the unit of comparison. Without git worktrees (blocked here), it needs a way to build two revisions side by side.
+2. **A paired runner.** Built (ticket 08): `go run ./model/mazegen -pair A,B -play frontier -maps 16` plays two jj revisions (or, with `-pair A -play P,Q`, two presets) on the same seeds, `-workers` rounds at a time, and prints per number the mean per-map difference with a 95% Student t interval and the maps where B is higher, lower and equal. The map is the unit of comparison. Without git worktrees, it exports each revision read-only (`jj file show`) into a temporary directory and replaces its `model/mazegen` with the working copy's, so both sides play the same simulator; revisions before ticket 07 do not build with it. A build against itself gives exactly 0 on every map. Run steps: [model/mazegen/README.md](../model/mazegen/README.md), "Paired runs".
 3. **The dense numbers in the output** (README section 1, Measuring progress): turns to pass each ring, HP lost per new cell by cause, coins carried past ring 2, deaths by cause and turn, turns from a respawn back to the previous depth. Built (ticket 07): the result's `Dense` is what `model/dense` counts from the lines the round records, the same code that scores a live round. The arena writes the team log a live round gets from the server (damage by cause, evacuations with points, penalties), since a live round's score and causes of death come from there, and the recording ends with the final state, which shows the last turn's deaths. Deaths by cause and the score equal the arena's own counts, and `model/scoreboard` scores a `-record` recording with the same numbers.
 4. **Realism,** to bring the evacuation rate down towards the server's. Built (ticket 12):
    - the fitted maze generator from [research/mapmodel/](research/mapmodel/) (`cmd/sim`), the default; the old one, fitted to two rounds, stays as `-maze regions` until ticket 26 compares them;
@@ -44,4 +44,3 @@ go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 ## Open points
 
 - `model/mazegen/` is copied into the working copy from `model/trap-sim` and not yet committed.
-- The run steps in `model/mazegen/README.md` use `git worktree`; they need rewriting for `jj`.

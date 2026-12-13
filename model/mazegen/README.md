@@ -1,18 +1,12 @@
 # Headless solo rounds
 
-Run the selected revision's Go planner and preset through a full round with traps. From the repository root, create a fresh checkout for each build. Set `BOT_REV` to a commit or branch.
+Run the working copy's Go planner and preset through a full round with traps, from the repository root:
 
 ```sh
-git fetch origin model/trap-sim
-sim=$(git rev-parse FETCH_HEAD)
-run_dir=$(mktemp -d)
-git worktree add --detach "$run_dir/bot" "$BOT_REV"
-git -C "$run_dir/bot" restore --source="$sim" --worktree -- model/mazegen
-cd "$run_dir/bot"
 go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 ```
 
-The command needs Go and a C++17 compiler. The final stdout line is the result as JSON; it does not depend on the machine's speed or load, so rounds may run in parallel. The measured planning times go to stderr as a JSON line. Compare builds on the same seeds, at the same size, with the same preset and turn limit. A seed fixes the generated map, placement, and initial spawn. Later random draws may differ after the bots make different choices. Record the seed, revision, preset and deadline configuration with each result. A repeated seed checks run-to-run variation.
+The command needs Go and a C++17 compiler. The final stdout line is the result as JSON; it does not depend on the machine's speed or load, so rounds may run in parallel. The measured planning times go to stderr as a JSON line. Compare builds on the same seeds, at the same size, with the same preset and turn limit; `-pair` (below) does so. A seed fixes the generated map, placement, and initial spawn. Later random draws may differ after the bots make different choices. Record the seed, revision, preset and deadline configuration with each result. A repeated seed checks run-to-run variation.
 
 The CPU implementation and optional CUDA implementation share the arena rule source. To run the original Go planner with the arena on CUDA, compile the arena once, then add `-engine /tmp/mouse-arena` to the Go command.
 
@@ -67,3 +61,31 @@ go run ./model/mazegen -survey 4 -maze regions
 ```
 
 The arena includes directional vision, hatches, rolling balls, teleports, loot and equipment, healing, movement collisions within the team, recall, respawn, and exit settlement. There are no opponents, so loot in the outer ring is never stripped as it is live by turn 30. Supply replenishment, unobserved terrain, early ball turnarounds (4% of lane ends live) and ring access are approximations. Replay can establish whether a patch changes an order at a recorded state. The live outcome after an alternative order requires a fresh game.
+
+## Paired runs
+
+`-pair` plays two builds on the same maps and prints, per number, the mean difference B − A per map with its 95% interval and the maps where B is higher, lower and equal. Run it from the repository root (it needs `jj`, Go and a C++17 compiler):
+
+```sh
+# two revisions, one preset
+go run ./model/mazegen -pair kstuqzqq,@ -play frontier -maps 16
+# one revision, two presets
+go run ./model/mazegen -pair @ -play frontier,expand -maps 16
+```
+
+`-pair` takes one or two jj revisions (A,B) and `-play` one or two presets; one serves both sides. Each side plays seeds `-seed` to `-seed` + `-maps` − 1 with the round flags `-size`, `-turns`, `-maze`, `-traps` and `-timing`, `-workers` rounds at a time (default 4). The table goes to stdout; each finished round's score goes to stderr.
+
+For each revision the runner, without git worktrees and with read-only jj commands only:
+
+1. resolves the revision once with `jj log -r REV` (which snapshots the working copy, so `@` means the files on disk) and fails unless it is one commit;
+2. writes each file of that commit into a temporary directory outside the repository with `jj file list --ignore-working-copy -r COMMIT` and `jj file show --ignore-working-copy -r COMMIT root-file:"PATH"`, under 10 s for the whole tree;
+3. replaces the tree's `model/mazegen` with the working copy's, so that both sides play the same simulator and a pair compares bots, not simulators;
+4. builds `model/mazegen` and its arena there, and removes the directory at the end.
+
+The same revision on both sides is exported and built once. The working copy's simulator needs the `contracts` and `model/dense` of `lnxkzmru` (ticket 07) or later, so a revision older than that fails to build: compare bots of that age on their own simulators by hand.
+
+Every number of the result line is compared, the dense numbers as `Dense.*`, except the map's identity, fixed settings and copies (`Seed`, `Turns`, `Dense.turns`, `Dense.score`, `Dense.deaths`). A number absent from a result, such as damage from a cause that dealt none, counts as 0. `FirstExit` and `LastExit` are 0 on a map without an evacuation.
+
+The interval is Student's t over the n per-map differences d: mean(d) ± t(0.975, n − 1) · s / √n, with s the sample standard deviation (n − 1 in the denominator); t comes from a table up to 30 degrees of freedom and from the Cornish–Fisher expansion beyond. It treats maps as independent draws and needs at least 2 maps. A build against itself gives exactly 0 on every map, as the result does not depend on the machine's load (`TestSelfPairIsZero`).
+
+A worker plays one round at a time. At size 823 and 900 turns a round takes about 85 s of one core and its Go process peaks at 170 MB; 4 workers peaked at 850 MB in total with their arenas, and 4 maps (8 rounds, two revisions exported) took 4 minutes.
