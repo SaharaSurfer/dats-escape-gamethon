@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
@@ -23,9 +22,8 @@ func (r *recorder) start(server, round string, at time.Time) error {
 	if err := os.MkdirAll(r.dir, 0o755); err != nil {
 		return err
 	}
-	name := server + "-" + at.UTC().Format("20060102-150405") + "-" +
-		fileSafe(round) + ".jsonl"
-	f, err := os.Create(filepath.Join(r.dir, name))
+	f, err := os.Create(filepath.Join(r.dir,
+		contracts.RecordingName(server, round, at)))
 	r.f = f
 	return err
 }
@@ -42,22 +40,12 @@ func (r *recorder) close() {
 	}
 }
 
-// fileSafe is round as it appears in a recording's file name.
-func fileSafe(round string) string {
-	return strings.Map(func(c rune) rune {
-		if strings.ContainsRune("/\\: ", c) {
-			return '_'
-		}
-		return c
-	}, round)
-}
-
 // restore replays the round's earlier recordings into w, oldest first, so
 // a restart mid-round keeps the terrain, traps and balls already seen. A
 // line cut short by a crash ends its file.
 func (r *recorder) restore(server, round string, w *model.World) error {
 	names, err := filepath.Glob(filepath.Join(r.dir,
-		server+"-*-"+fileSafe(round)+".jsonl"))
+		server+"-*-"+contracts.FileSafe(round)+".jsonl"))
 	if err != nil {
 		return err
 	}

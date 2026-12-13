@@ -47,7 +47,7 @@ export interface Header {
    */
   revision: string;
   /**
-   * Server is "test" or "final".
+   * Server is "test" or "final", or "sim" for a simulated round.
    */
   server: string;
   round: string;
@@ -92,6 +92,11 @@ export interface Turn {
   fetchMs: number /* float64 */;
   planMs: number /* float64 */;
   sendMs: number /* float64 */;
+  /**
+   * Hidden is the traps a simulated round hides from the mice, on its
+   * first turn only: they never move. A live round carries none.
+   */
+  hidden?: HiddenTraps;
 }
 /**
  * SafeCells is the safe-cell layer as one turn changes it: the cells
@@ -105,6 +110,16 @@ export interface Turn {
 export interface SafeCells {
   full?: boolean;
   cells: number /* int */[][];
+}
+/**
+ * HiddenTraps is every trap of a simulated round, seen or not: hatches
+ * and teleports as [x, y], ball lanes as [x1, y1, x2, y2], the end cells
+ * a ball rolls between.
+ */
+export interface HiddenTraps {
+  hatches: number /* int */[][];
+  teleports: number /* int */[][];
+  lanes: number /* int */[][];
 }
 /**
  * A cell takes the first class that applies, in this order. The first

@@ -15,10 +15,10 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"runtime/debug"
 	"strings"
 	"syscall"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/model/belief"
 )
 
@@ -53,7 +53,7 @@ func main() {
 	defer stop()
 	b := &bot{
 		server:   *server,
-		revision: revision(),
+		revision: contracts.Revision(),
 		client:   newClient(*base, strings.TrimSpace(string(token))),
 		rec:      &recorder{dir: *dir},
 		hub:      h,
@@ -62,19 +62,4 @@ func main() {
 	log.Printf("%s bot %s playing %s, viewers on %s",
 		b.server, b.revision, *base, *addr)
 	b.run(ctx)
-}
-
-// revision is the commit this binary was built from.
-func revision() string {
-	info, _ := debug.ReadBuildInfo()
-	rev, dirty := "unknown", ""
-	for _, s := range info.Settings {
-		switch {
-		case s.Key == "vcs.revision":
-			rev = s.Value[:min(12, len(s.Value))]
-		case s.Key == "vcs.modified" && s.Value == "true":
-			dirty = "+dirty"
-		}
-	}
-	return rev + dirty
 }

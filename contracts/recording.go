@@ -24,7 +24,7 @@ type Header struct {
 	// Revision is the commit the bot was built from, "+dirty" when the
 	// working copy had changes.
 	Revision string `json:"revision"`
-	// Server is "test" or "final".
+	// Server is "test" or "final", or "sim" for a simulated round.
 	Server  string    `json:"server"`
 	Round   string    `json:"round"`
 	Started time.Time `json:"started"`
@@ -56,6 +56,9 @@ type Turn struct {
 	FetchMs float64 `json:"fetchMs"`
 	PlanMs  float64 `json:"planMs"`
 	SendMs  float64 `json:"sendMs"`
+	// Hidden is the traps a simulated round hides from the mice, on its
+	// first turn only: they never move. A live round carries none.
+	Hidden *HiddenTraps `json:"hidden,omitempty"`
 }
 
 // SafeCells is the safe-cell layer as one turn changes it: the cells
@@ -68,6 +71,15 @@ type Turn struct {
 type SafeCells struct {
 	Full  bool     `json:"full,omitempty"`
 	Cells [][3]int `json:"cells"`
+}
+
+// HiddenTraps is every trap of a simulated round, seen or not: hatches
+// and teleports as [x, y], ball lanes as [x1, y1, x2, y2], the end cells
+// a ball rolls between.
+type HiddenTraps struct {
+	Hatches   [][2]int `json:"hatches"`
+	Teleports [][2]int `json:"teleports"`
+	Lanes     [][4]int `json:"lanes"`
 }
 
 // A cell takes the first class that applies, in this order. The first

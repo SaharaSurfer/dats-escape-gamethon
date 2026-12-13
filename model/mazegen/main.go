@@ -270,7 +270,7 @@ func run() error {
 	traps := flag.Bool("traps", true, "place hatches, teleports and balls")
 	engine := flag.String("engine", "", "optional round engine executable")
 	timing := flag.String("timing", "", "recorded submission deadlines")
-	trace := flag.String("trace", "", "mouse positions and outcomes in JSONL")
+	record := flag.String("record", "", "directory to record the round in")
 	flag.Parse()
 	if *turns < 1 {
 		return fmt.Errorf("turns must be positive")
@@ -324,7 +324,7 @@ func run() error {
 			return fmt.Errorf("unknown preset %q", *play)
 		}
 		r, err := a.play(*seed, *play, p, *turns, planBudget, *engine, *timing,
-			*trace, dist)
+			*record, dist)
 		if err != nil {
 			return err
 		}

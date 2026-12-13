@@ -88,6 +88,7 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   following?: boolean;
   trailLifetime?: number;
   safeLayer?: boolean;
+  hiddenLayer?: boolean;
   zoom?: number;
   center?: [number, number];
   belief?: boolean;
@@ -129,6 +130,16 @@ safeLayer.onchange = () => {
   saved.safeLayer = safeLayer.checked;
   persist();
   showSafeLegend();
+  show();
+};
+
+// A simulated round's hidden traps (contracts.HiddenTraps) show with their
+// legend while ticked; unticked, the map is what the bot knew.
+const hiddenLayer = $<HTMLInputElement>("hidden-layer");
+hiddenLayer.checked = saved.hiddenLayer ?? false;
+hiddenLayer.onchange = () => {
+  saved.hiddenLayer = hiddenLayer.checked;
+  persist();
   show();
 };
 
@@ -406,7 +417,9 @@ function showPanel(t: Turn, arena: State, index: number, deaths: Death[]) {
       ? "Финальный"
       : state.header?.server === "test"
         ? "Тестовый"
-        : "Не указан";
+        : state.header?.server === "sim"
+          ? "Симулятор"
+          : "Не указан";
   $("operator").textContent = t.presetBy || "Не указан";
   const history = state.turns.slice(0, index + 1);
   const summary = stats.roundStats(history);
@@ -701,6 +714,10 @@ function show(): void {
       label: labels.join(" / "),
     });
   }
+  // Only a simulated round carries the hidden traps, on its first turn.
+  const hidden = state.turns.find((x) => x.hidden)?.hidden;
+  $("hidden-control").hidden = !hidden;
+  $("hidden-legend").hidden = !hidden || !hiddenLayer.checked;
   try {
     draw(canvas, t.state, {
       deaths,
@@ -710,6 +727,7 @@ function show(): void {
       trailLifetime,
       marks,
       safe: safeLayer.checked ? safeAt(state.turns, index) : undefined,
+      hidden: hiddenLayer.checked ? hidden : undefined,
       shut: shutOf(t.debug),
       belief: beliefOn.checked ? state.belief : undefined,
       memory: state.memory,
@@ -1077,9 +1095,11 @@ async function loadBot(): Promise<void> {
     // The name carries the stamp and the round id; the bot's revision
     // would need a Range request, which the file server's CORS does not
     // admit yet, so the label stays name-derived for now.
-    const m = f.match(/^(test|final)-(\d{8})-(\d{6})-(\d+)-(.+)\.jsonl$/);
+    // A simulated round's id starts with its seed (model/mazegen).
+    const m = f.match(/^(test|final|sim)-(\d{8})-(\d{6})-(\d+)-(.+)\.jsonl$/);
     if (m) {
-      opt.label = `Раунд ${m[4]} · ${m[2].slice(6, 8)}.${m[2].slice(4, 6)} ${m[3].slice(0, 2)}:${m[3].slice(2, 4)}:${m[3].slice(4)}`;
+      const what = m[1] === "sim" ? `Симуляция, сид ${m[4]}` : `Раунд ${m[4]}`;
+      opt.label = `${what} · ${m[2].slice(6, 8)}.${m[2].slice(4, 6)} ${m[3].slice(0, 2)}:${m[3].slice(2, 4)}:${m[3].slice(4)}`;
       opt.title = f;
     }
     roundSel.add(opt);

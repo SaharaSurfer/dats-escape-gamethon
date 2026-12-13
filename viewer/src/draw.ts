@@ -8,7 +8,7 @@ import { mapCentre, ringRadii } from "./map-geometry";
 import { exitCells } from "./exit";
 import type { Death } from "./deaths";
 import type { components } from "./game.gen";
-import type { Turn } from "./contracts.gen";
+import type { HiddenTraps, Turn } from "./contracts.gen";
 import { drawGoals, type MouseGoal } from "./goals";
 import { drawMovement } from "./movement";
 import { SAFE_CLASSES } from "./safe";
@@ -34,6 +34,8 @@ export interface DrawOpts {
   trailLifetime?: number;
   // The safe-cell layer, "x,y" to class (safe.ts), when shown.
   safe?: Map<string, number>;
+  // A simulated round's hidden traps, when shown.
+  hidden?: HiddenTraps;
   // The viewport: zoom over the fit scale, centred on a cell (the bounds'
   // middle when unset). The canvas keeps its size; the scale inside it
   // changes.
@@ -306,6 +308,32 @@ export function draw(
       ctx.fillStyle = SAFE_CLASSES[k]?.color ?? "#ff1744";
       ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
     }
+    ctx.restore();
+  }
+
+  // A simulated round's hidden traps, seen or not, in their event colours
+  // and dashed apart from what the squad knows: a square per hatch or
+  // teleport, a line along each ball lane.
+  if (opts.hidden) {
+    ctx.save();
+    ctx.lineWidth = Math.max(1, cell * 0.08);
+    ctx.setLineDash([Math.max(2, cell * 0.2), Math.max(2, cell * 0.15)]);
+    const r = cell * 0.4;
+    for (const [type, cells] of [
+      ["hatch", opts.hidden.hatches],
+      ["teleport", opts.hidden.teleports],
+    ] as const) {
+      ctx.strokeStyle = EVENT_COLORS[type];
+      for (const [x, y] of cells)
+        ctx.strokeRect(cx(x) - r, cy(y) - r, 2 * r, 2 * r);
+    }
+    ctx.strokeStyle = EVENT_COLORS.ball;
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of opts.hidden.lanes) {
+      ctx.moveTo(cx(x1), cy(y1));
+      ctx.lineTo(cx(x2), cy(y2));
+    }
+    ctx.stroke();
     ctx.restore();
   }
 

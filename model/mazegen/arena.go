@@ -1,9 +1,12 @@
 package main
 
 import (
+	"cmp"
 	"image"
 	"math/rand"
+	"slices"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
@@ -170,6 +173,43 @@ func (a *arena) picture() *image.Paletted {
 
 func abs(n int) int { return max(n, -n) }
 
+// lane is the end cells a ball rolls between, behind it first: it turns
+// back at a wall.
+func (m maze) lane(b ball) [2]cell {
+	ends := [2]cell{b.pos, b.pos}
+	back := cell{-b.dir[0], -b.dir[1]}
+	for m.tile(add(ends[0], back)) != wall {
+		ends[0] = add(ends[0], back)
+	}
+	for m.tile(add(ends[1], b.dir)) != wall {
+		ends[1] = add(ends[1], b.dir)
+	}
+	return ends
+}
+
+// hidden is every trap of the arena, for a recording's hidden layer.
+func (a *arena) hidden() *contracts.HiddenTraps {
+	h := &contracts.HiddenTraps{
+		Hatches: [][2]int{}, Teleports: [][2]int{}, Lanes: [][4]int{}}
+	for p, kind := range a.sites {
+		if kind == "hatch" {
+			h.Hatches = append(h.Hatches, [2]int(p))
+		} else {
+			h.Teleports = append(h.Teleports, [2]int(p))
+		}
+	}
+	for _, b := range a.balls {
+		e := a.lane(b)
+		h.Lanes = append(h.Lanes, [4]int{e[0][0], e[0][1], e[1][0], e[1][1]})
+	}
+	byCell := func(p, q [2]int) int {
+		return cmp.Or(cmp.Compare(p[0], q[0]), cmp.Compare(p[1], q[1]))
+	}
+	slices.SortFunc(h.Hatches, byCell)
+	slices.SortFunc(h.Teleports, byCell)
+	return h
+}
+
 // A route outside every ball lane and every stationary trap is sufficient
 // for a safe crossing. Failure to find one leaves timed crossings possible.
 func (a *arena) safeDistance() int {
@@ -180,11 +220,9 @@ func (a *arena) safeDistance() int {
 		masked.SetColorIndex(p[0], p[1], wall)
 	}
 	for _, b := range a.balls {
-		for _, sign := range []int{-1, 1} {
-			d := cell{sign * b.dir[0], sign * b.dir[1]}
-			for p := b.pos; m.tile(p) != wall; p = add(p, d) {
-				masked.SetColorIndex(p[0], p[1], wall)
-			}
+		ends := m.lane(b)
+		for p := ends[0]; p != add(ends[1], b.dir); p = add(p, b.dir) {
+			masked.SetColorIndex(p[0], p[1], wall)
 		}
 	}
 	m.Paletted = masked

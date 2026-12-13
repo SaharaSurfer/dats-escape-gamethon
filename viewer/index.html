@@ -630,6 +630,13 @@
         border-radius: 50%;
         background: #bdbdbd;
       }
+      .sw.hidden-trap {
+        border: 2px dashed;
+      }
+      .legend-items[hidden],
+      .trail-control[hidden] {
+        display: none;
+      }
       .ring-key {
         display: inline-block;
         vertical-align: middle;
@@ -902,6 +909,13 @@
         <label class="trail-control" for="safe-layer"
           ><input id="safe-layer" type="checkbox" />Безопасные клетки</label
         >
+        <label
+          class="trail-control"
+          for="hidden-layer"
+          id="hidden-control"
+          hidden
+          ><input id="hidden-layer" type="checkbox" />Скрытые ловушки</label
+        >
         <span
           id="zoom"
           title="Колесо меняет масштаб, перетаскивание двигает карту, двойной щелчок сбрасывает вид"
@@ -948,6 +962,20 @@
         <small>* Положение колец приблизительное</small>
         <small>Пунктир — вывод модели, журнал не подтвердил</small>
         <div id="safe-legend" class="legend-items" hidden></div>
+        <div id="hidden-legend" class="legend-items" hidden>
+          <span
+            ><i class="sw hidden-trap" style="border-color: #ff5252"></i>Люк:
+            скрыт от мышей</span
+          >
+          <span
+            ><i class="sw hidden-trap" style="border-color: #b388ff"></i
+            >Телепорт: скрыт от мышей</span
+          >
+          <span
+            ><i class="sw hidden-trap" style="border-color: #ff8a80"></i>Линия
+            шара</span
+          >
+        </div>
       </details>
       <aside id="overlay" aria-labelledby="squad-title">
         <h2 id="squad-title">Отряд</h2>

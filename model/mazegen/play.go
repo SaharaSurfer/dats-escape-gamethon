@@ -242,22 +242,42 @@ type result struct {
 // play runs a round. Decisions run on a simulated clock: each one takes
 // exactly budget, so a turn is lost when budget reaches the turn's deadline,
 // however long the planner really took. The measured planning times go to
-// stderr.
+// stderr. With record set, the round is written there as a recording of
+// server "sim", its arena's traps on the first turn.
 func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
-	budget time.Duration, engine, timing, trace string,
+	budget time.Duration, engine, timing, record string,
 	dist []int) (r result, err error) {
 	cuts, median, err := deadlines(timing)
 	if err != nil {
 		return r, err
 	}
-	var positions *json.Encoder
-	if trace != "" {
-		f, err := os.Create(trace)
+	start := time.Now()
+	// A rerun of the same map is another round, not the same one resumed.
+	id := fmt.Sprintf("%d-%d-%s-%d", seed, a.Stride, name, start.Unix())
+	var rec *json.Encoder
+	if record != "" {
+		if err = os.MkdirAll(record, 0o755); err != nil {
+			return r, err
+		}
+		var f *os.File
+		f, err = os.Create(filepath.Join(record,
+			contracts.RecordingName("sim", id, start)))
 		if err != nil {
 			return r, err
 		}
-		defer func() { _ = f.Close() }()
-		positions = json.NewEncoder(f)
+		buf := bufio.NewWriter(f)
+		defer func() {
+			if ferr := cmp.Or(buf.Flush(), f.Close()); err == nil {
+				err = ferr
+			}
+		}()
+		rec = json.NewEncoder(buf)
+		err = rec.Encode(contracts.Line{Header: &contracts.Header{
+			Revision: contracts.Revision(), Server: "sim", Round: id,
+			Started: start}})
+		if err != nil {
+			return r, err
+		}
 	}
 	if engine == "" {
 		exe, err := os.Executable()
@@ -308,9 +328,9 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	if err = a.initialize(out, seed, limit); err != nil {
 		return r, err
 	}
-	start := time.Now()
-	id := fmt.Sprintf("sim-%d-%d-%s", a.Stride, seed, name)
 	world := model.NewWorld()
+	// The recording's arrival times follow the simulated clock.
+	clock := start
 	prev := int32(1)
 	var planMS []float64
 	late, active, closest := 0, 0, len(dist)
@@ -329,19 +349,6 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 			return r, err
 		}
 		prev = f.Party
-		if positions != nil {
-			err := positions.Encode(struct {
-				Turn      int                  `json:"turn"`
-				Party     int32                `json:"party"`
-				Mice      []game.DtoMouse      `json:"mice"`
-				Moves     []game.DtoMoveResult `json:"moves"`
-				Traps     []game.DtoTrapEvent  `json:"trapEvents,omitempty"`
-				Delivered int32                `json:"delivered"`
-			}{turn, f.Party, s.Mice, s.Moves, s.TrapEvents, f.Stats.Delivered})
-			if err != nil {
-				return r, err
-			}
-		}
 		for _, m := range s.Mice {
 			d := dist[m.Position[1]*a.Stride+m.Position[0]]
 			if d >= 0 {
@@ -365,13 +372,30 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 		if err = world.Update(raw); err != nil {
 			return r, err
 		}
-		moves, _ := planner.Plan(world, p, budget)
+		moves, debug := planner.Plan(world, p, budget)
 		planMS = append(planMS, float64(time.Since(tick))/float64(time.Millisecond))
 		if budget >= cut {
 			late++
 			moves = game.Moves{RoundId: id, TurnNo: turn}
 		}
 		world.RecordMoves(moves)
+		if rec != nil {
+			t := contracts.Turn{Received: clock, State: raw,
+				PlanMs: planMS[len(planMS)-1], Preset: name}
+			if turn == 1 {
+				t.Hidden = a.hidden()
+			}
+			if t.Moves, err = json.Marshal(moves); err != nil {
+				return r, err
+			}
+			if t.Debug, err = json.Marshal(debug); err != nil {
+				return r, err
+			}
+			if err = rec.Encode(contracts.Line{Turn: &t}); err != nil {
+				return r, err
+			}
+		}
+		clock = clock.Add(cut)
 		if err = sendOrders(out, a.Stride, &f, moves); err != nil {
 			return r, err
 		}

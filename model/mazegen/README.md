@@ -22,7 +22,14 @@ nvcc -O2 -std=c++17 -gencode arch=compute_80,code=compute_80 \
 MAZE_VERIFY_ARENA=/tmp/mouse-arena go test -count=1 ./model/mazegen
 ```
 
-`-timing recording.jsonl` takes the decision deadlines from that recording. The default allowance is 1.5 seconds per turn, with a planner budget of 350 milliseconds. Deadlines run on a simulated clock: every decision takes exactly the planner budget, however long the planner really took, and a decision whose budget reaches the turn's deadline becomes a wait. A slow planner shows in the measured planning times, not in the result. `-trace trace.jsonl` records per-turn mouse positions, move results, visible trap events and delivered coin totals.
+`-timing recording.jsonl` takes the decision deadlines from that recording. The default allowance is 1.5 seconds per turn, with a planner budget of 350 milliseconds. Deadlines run on a simulated clock: every decision takes exactly the planner budget, however long the planner really took, and a decision whose budget reaches the turn's deadline becomes a wait. A slow planner shows in the measured planning times, not in the result.
+
+`-record recordings` writes the round into that directory as a recording in our format (`contracts/recording.go`), named `sim-<date>-<time>-<seed>-<size>-<preset>-<stamp>.jsonl`: per turn the state the squad received, the moves, the planner's debug output and the planning time, with arrival times on the simulated clock. Its first turn carries every hatch, teleport and ball lane of the arena as the hidden layer. A bot serving that directory lists it for the viewer, which plays it like a live round and shows the hidden traps with "Скрытые ловушки":
+
+```sh
+go run ./model/mazegen -play frontier -size 401 -turns 300 -seed 1 -record recordings
+go run ./bot -play=false -addr :8083 -recordings recordings
+```
 
 | Output                                       | Meaning                                                                             |
 | -------------------------------------------- | ----------------------------------------------------------------------------------- |
