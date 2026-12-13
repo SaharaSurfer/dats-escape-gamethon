@@ -10,6 +10,6 @@
 
 **Source:** SIMULATOR 1
 
-- [ ] The same seed and preset give the same output JSON when run alone and when 16 rounds run at once
-- [ ] A planner that exceeds its budget still loses the turn, and a test shows it
-- [ ] The measured planning time is still reported
+- [x] The same seed and preset give the same output JSON when run alone and when 16 rounds run at once
+- [x] A planner that exceeds its budget still loses the turn, and a test shows it
+- [x] The measured planning time is still reported

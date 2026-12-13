@@ -12,8 +12,8 @@ One command plays a full solo round of the real Go planner and a preset on a gen
 go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 ```
 
-- **Simulated:** directional vision and unseen terrain; hatches, balls and teleports at the observed densities (1.21%, 0.34% and 0.55% of eligible floor, none near a spawn); loot and gear; healing; collisions between mates; recall, respawn and exit scoring with penalties; the server's decision deadlines (a late decision becomes a wait).
-- **Reported:** evacuations, coins delivered, deaths by cause (hatch, ball, spawn), trap hits, closest approach to the exit, expeditions, score and penalties, planning time.
+- **Simulated:** directional vision and unseen terrain; hatches, balls and teleports at the observed densities (1.21%, 0.34% and 0.55% of eligible floor, none near a spawn); loot and gear; healing; collisions between mates; recall, respawn and exit scoring with penalties; the server's decision deadlines on a simulated clock (each decision takes exactly the planner's 350 ms budget; one whose budget reaches the deadline becomes a wait).
+- **Reported:** evacuations, coins delivered, deaths by cause (hatch, ball, spawn), trap hits, closest approach to the exit, expeditions, score and penalties, planning time (measured, on stderr, outside the result).
 - **Not simulated:** opponents.
 - **Approximate, by its own readme:** trap placement, teleport landings, ring access, supply.
 - It builds against the current planner unchanged and its tests pass. It needs Go and a C++17 compiler; CUDA is optional and absent on our machine.
@@ -22,13 +22,13 @@ go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 
 - **Speed, one round alone:** 900 turns in 138 seconds on one core, about 0.15 seconds per turn. The server took about 1.8 seconds per turn in the finals (27.5 minutes per round), so one core plays about 10 times faster than the server.
 - **Where the time goes:** mostly our planner (median 72 ms per turn, 95th percentile 170 ms).
-- **In parallel:** each round uses one core. 16 rounds at once on 20 cores finished in 7.9 minutes, about 30 seconds per map. Each round slowed to 426 seconds and 43 decisions missed the real-time deadline, so the results are distorted. About 6–8 rounds at once is the safe limit today.
-- **It is far easier than the server.** `frontier` on seeds 2–17 evacuated in 15 of 16 rounds (118 mice, 274 coins, 97 deaths: 18 hatch, 52 ball, 27 at spawn). Live we evacuated in 7 of 62 rounds. Only differences between builds mean anything, not absolute numbers. These figures include the 43 late decisions and are not a clean baseline.
+- **In parallel:** each round uses one core. 16 rounds at once on 20 cores finished in 7.9 minutes, about 30 seconds per map. Each round slowed to 426 seconds and 43 decisions missed the real-time deadline, so the results were distorted. Since the deadline counts in simulated time (candidate 1, built), load no longer changes the result: seeds 1–16 at size 401 and 300 turns gave byte-identical result lines alone and 16 at once, and so did seed 1 at size 823 and 900 turns (163 s alone; 436–575 s per round beside 15 others, with decisions measured up to 2.4 s and none late). A full-size round peaks at 84 MB.
+- **It is far easier than the server.** `frontier` on seeds 2–17 evacuated in 15 of 16 rounds (118 mice, 274 coins, 97 deaths: 18 hatch, 52 ball, 27 at spawn). Live we evacuated in 7 of 62 rounds. Only differences between builds mean anything, not absolute numbers. These figures include the 43 late decisions and are not a clean baseline; a rerun under the simulated clock would be.
 - **It is noisy.** Our teammate's estimate: about 85 paired maps to resolve a mean difference of 2 coins.
 
 ## Candidate improvements, in order
 
-1. **Count the deadline in simulated time.** Today the deadline is wall-clock, so load from parallel runs turns decisions into waits. With a simulated clock, 20 rounds in parallel give the same result as one. First, because every later comparison depends on it.
+1. **Count the deadline in simulated time.** Built: every decision takes exactly the planner budget on a simulated clock, so rounds in parallel give the same result as one. A slow planner no longer loses turns in the simulator; it shows only in the measured planning times.
 2. **A paired runner.** One command plays two builds on the same seeds and prints the per-map difference with an interval. The map is the unit of comparison. Without git worktrees (blocked here), it needs a way to build two revisions side by side.
 3. **The dense numbers in the output** (README section 1, Measuring progress): turns to pass each ring, HP lost per new cell by cause, coins carried past ring 2, deaths by cause and turn, turns from a respawn back to the previous depth.
 4. **Realism,** to bring the evacuation rate down towards the server's:

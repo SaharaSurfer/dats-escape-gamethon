@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"image"
@@ -322,7 +323,12 @@ func run() error {
 		if !ok {
 			return fmt.Errorf("unknown preset %q", *play)
 		}
-		return a.play(*seed, *play, p, *turns, *engine, *timing, *trace, dist)
+		r, err := a.play(*seed, *play, p, *turns, planBudget, *engine, *timing,
+			*trace, dist)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(r)
 	}
 	return nil
 }

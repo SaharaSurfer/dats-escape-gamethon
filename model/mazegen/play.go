@@ -25,6 +25,9 @@ var engineSource []byte
 
 const squadSize = 7
 
+// planBudget is the planner's time per decision.
+const planBudget = 350 * time.Millisecond
+
 // The binary records match native/round.cu, with no platform-sized fields.
 type counters struct {
 	Parties, Evacuated, Deaths, Recalls, Delivered, Score, Penalties       int32
@@ -226,17 +229,32 @@ func deadlines(file string) (map[int]time.Duration, time.Duration, error) {
 	slices.Sort(samples)
 	return cut, samples[len(samples)/2], nil
 }
+
+// result is the outcome of a round. It depends only on the build, preset,
+// map, turn limit and deadlines, never on the machine's speed or load.
+type result struct {
+	Seed                                        int64
+	Preset                                      string
+	Turns, Alive, ClosestSteps, MissedDeadlines int
+	counters
+}
+
+// play runs a round. Decisions run on a simulated clock: each one takes
+// exactly budget, so a turn is lost when budget reaches the turn's deadline,
+// however long the planner really took. The measured planning times go to
+// stderr.
 func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
-	engine, timing, trace string, dist []int) error {
+	budget time.Duration, engine, timing, trace string,
+	dist []int) (r result, err error) {
 	cuts, median, err := deadlines(timing)
 	if err != nil {
-		return err
+		return r, err
 	}
 	var positions *json.Encoder
 	if trace != "" {
 		f, err := os.Create(trace)
 		if err != nil {
-			return err
+			return r, err
 		}
 		defer func() { _ = f.Close() }()
 		positions = json.NewEncoder(f)
@@ -244,24 +262,24 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	if engine == "" {
 		exe, err := os.Executable()
 		if err != nil {
-			return err
+			return r, err
 		}
 		engine = exe + ".arena"
 		if _, err = os.Stat(engine); os.IsNotExist(err) {
 			tmp, err := os.MkdirTemp("", "maze-cpu-")
 			if err != nil {
-				return err
+				return r, err
 			}
 			defer func() { _ = os.RemoveAll(tmp) }()
 			src := filepath.Join(tmp, "round.cc")
 			if err = os.WriteFile(src, engineSource, 0600); err != nil {
-				return err
+				return r, err
 			}
 			engine = filepath.Join(tmp, "round")
 			cc := exec.Command("c++", "-std=c++17", "-O2", src, "-o", engine)
 			cc.Stderr = os.Stderr
 			if err = cc.Run(); err != nil {
-				return err
+				return r, err
 			}
 		}
 	}
@@ -269,14 +287,14 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	proc.Stderr = os.Stderr
 	pipe, err := proc.StdinPipe()
 	if err != nil {
-		return err
+		return r, err
 	}
 	stdout, err := proc.StdoutPipe()
 	if err != nil {
-		return err
+		return r, err
 	}
 	if err = proc.Start(); err != nil {
-		return err
+		return r, err
 	}
 	defer func() {
 		_ = pipe.Close()
@@ -288,7 +306,7 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	out := bufio.NewWriter(pipe)
 	in := bufio.NewReader(stdout)
 	if err = a.initialize(out, seed, limit); err != nil {
-		return err
+		return r, err
 	}
 	start := time.Now()
 	id := fmt.Sprintf("sim-%d-%d-%s", a.Stride, seed, name)
@@ -299,16 +317,16 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 	var f frame
 	for turn := 1; turn <= limit+1; turn++ {
 		if err = decode(in, &f); err != nil {
-			return err
+			return r, err
 		}
 		if int(f.Turn) != turn || f.Cells < 0 || int(f.Cells) > len(dist) ||
 			f.Balls < 0 || int(f.Balls) > len(a.balls) || f.Events < 0 ||
 			int(f.Events) > squadSize*(len(a.balls)+2) {
-			return fmt.Errorf("invalid arena frame %d", turn)
+			return r, fmt.Errorf("invalid arena frame %d", turn)
 		}
 		s, err := f.observation(in, a.Stride, id, prev)
 		if err != nil {
-			return err
+			return r, err
 		}
 		prev = f.Party
 		if positions != nil {
@@ -321,7 +339,7 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 				Delivered int32                `json:"delivered"`
 			}{turn, f.Party, s.Mice, s.Moves, s.TrapEvents, f.Stats.Delivered})
 			if err != nil {
-				return err
+				return r, err
 			}
 		}
 		for _, m := range s.Mice {
@@ -342,37 +360,32 @@ func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
 		tick := time.Now()
 		raw, err := json.Marshal(s)
 		if err != nil {
-			return err
+			return r, err
 		}
 		if err = world.Update(raw); err != nil {
-			return err
+			return r, err
 		}
-		moves, _ := planner.Plan(world, p, 350*time.Millisecond)
-		spent := time.Since(tick)
-		planMS = append(planMS, float64(spent)/float64(time.Millisecond))
-		if spent >= cut {
+		moves, _ := planner.Plan(world, p, budget)
+		planMS = append(planMS, float64(time.Since(tick))/float64(time.Millisecond))
+		if budget >= cut {
 			late++
 			moves = game.Moves{RoundId: id, TurnNo: turn}
 		}
 		world.RecordMoves(moves)
 		if err = sendOrders(out, a.Stride, &f, moves); err != nil {
-			return err
+			return r, err
 		}
 	}
 	if err = proc.Wait(); err != nil {
-		return err
+		return r, err
 	}
 	slices.Sort(planMS)
 	if f.Stats.Evacuated > 0 {
 		closest = 0
 	}
-	return json.NewEncoder(os.Stdout).Encode(struct {
-		Seed                                        int64
-		Preset                                      string
-		Turns, Alive, ClosestSteps, MissedDeadlines int
-		PlanP50ms, PlanP95ms, PlanMaxms, Seconds    float64
-		counters
-	}{seed, name, limit, active, closest, late, planMS[limit/2],
-		planMS[(limit-1)*95/100], planMS[limit-1],
-		time.Since(start).Seconds(), f.Stats})
+	err = json.NewEncoder(os.Stderr).Encode(struct {
+		PlanP50ms, PlanP95ms, PlanMaxms, Seconds float64
+	}{planMS[limit/2], planMS[(limit-1)*95/100], planMS[limit-1],
+		time.Since(start).Seconds()})
+	return result{seed, name, limit, active, closest, late, f.Stats}, err
 }
