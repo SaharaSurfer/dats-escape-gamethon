@@ -144,7 +144,8 @@ func readControls(
 	}
 }
 
-// routes serves the live stream, the presets and the recordings.
+// routes serves the live stream, the presets, the recordings and their
+// dense numbers.
 func routes(h *hub, p *presets, dir string) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /ws", h.serveWS(p))
@@ -152,6 +153,7 @@ func routes(h *hub, p *presets, dir string) http.Handler {
 	mux.HandleFunc("GET /recordings", listRecordings(dir))
 	mux.Handle("GET /recordings/",
 		http.StripPrefix("/recordings/", http.FileServer(http.Dir(dir))))
+	mux.HandleFunc("GET /dense/{key}", serveDense(dir))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		// The viewer reads recording headers with Range, which needs a
