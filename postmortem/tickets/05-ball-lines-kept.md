@@ -14,3 +14,4 @@
 - [ ] Observed and unobserved ends are drawn differently
 - [ ] For a lane with a known schedule the predicted cells match the next recorded frame on a recorded round
 - [ ] The planner's behaviour is unchanged by this ticket
+- [ ] A ball crush is not recorded as a hatch when the state carries no ball event. Found by ticket 04: on the recordings the model holds 314 hatches the team logs do not confirm, and the safe-cell layer draws trap squares around them
