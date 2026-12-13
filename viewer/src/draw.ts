@@ -275,11 +275,20 @@ export function draw(
   for (const [x, y] of s.walls ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
 
-  // The safe-cell layer tints cells over the terrain, under everything else.
+  // The safe-cell layer tints known floor, under everything else. The
+  // model also classes cells not seen yet; in fog they would read as
+  // painted walls, so they wait until the squad sees floor there.
   if (opts.safe?.size) {
+    const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
     ctx.save();
     ctx.globalAlpha = 0.5;
     for (const [key, k] of opts.safe) {
+      const seen = opts.memory?.cells.get(key);
+      if (
+        opts.memory &&
+        (!seen || seen.kind === "wall" || seen.firstSeen > asOf)
+      )
+        continue;
       const [x, y] = key.split(",").map(Number);
       ctx.fillStyle = SAFE_CLASSES[k]?.color ?? "#ff1744";
       ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
