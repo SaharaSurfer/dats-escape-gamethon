@@ -161,6 +161,7 @@ func Plan(
 	g := grid{terrain: w.Terrain, hazard: hazards(w), shut: shut(w.Terrain),
 		pinched: pinched(w.Terrain), pillars: pillars(w.Terrain),
 		lined: lined(w.Terrain), foes: nearFoes(s)}
+	g.board = newBoard(g)
 	debug.Shut = besideFloor(g.shut, w.Terrain)
 	// D13: every mouse but the leader pays extra for a cell no mouse has
 	// walked, since only such a cell can hide a hatch that never fired. In
@@ -1127,37 +1128,10 @@ type grid struct {
 	// apart is the unseen cell the other team's leader heads for (D33): a
 	// frontier within splitApart of it is left to that team.
 	apart *cell
-}
-
-// cost is the price of standing on c on the way to a goal.
-func (g grid) cost(c cell) int {
-	price := 1
-	if g.trail[c] {
-		price += retread
-	}
-	if g.shut[c] || g.terrain[c] == model.Unknown && g.pillars.wall(c) {
-		price += unlikely
-	}
-	if g.lined[c] {
-		price += doubtful
-	}
-	if g.pinched[c] {
-		price += never
-	}
-	if g.foes[c] {
-		price += wary
-	}
-	if g.noRest[c] {
-		// D28: of two ways as short, the one off a ball's lane. In round
-		// 18549-111de0, turns 551-618, the leader's way from [83,603] ran
-		// down the lane on x 84 beside the free x 83, and every turn was
-		// cut at this sweep or the next.
-		price++
-	}
-	if g.untested == 0 || g.walked[c] {
-		return price
-	}
-	return price + g.untested
+	// board holds terrain and the sets above that stay put, dense, for
+	// cost and newField; with none, cost reads the sets and newField
+	// builds one.
+	board *board
 }
 
 // A mouse that takes unseen cells as open sees a wall at the end of a
@@ -1824,142 +1798,6 @@ func nearest(
 		}
 	}
 	return nil
-}
-
-// field is the price of the way to one goal from each cell of the square
-// [0, 2R] that holds the map around its centre (R, R), taking unseen cells
-// as open.
-type field struct {
-	size int
-	dist []int32 // -1 where the goal is out of reach
-}
-
-func (f field) at(c cell) int {
-	if c[0] < 0 || c[1] < 0 || c[0] >= f.size || c[1] >= f.size {
-		return -1
-	}
-	return c[1]*f.size + c[0]
-}
-
-// newField prices the way to every cell within reach of goal, searching
-// out from that zone over the square that holds the map.
-//
-// It reads each cell's price from a table, not from g.cost: a cell on a
-// room line and in none of the grid's sets costs the plain price, so
-// g.cost is asked once for each cell of a set and each cell between four
-// rooms, not at every step of the search. With g.cost asked at every step
-// the planner took 527 ms at the median over round 18550-af2473 and
-// 1.2 s on turns 116-118, the server dropped those three commands as
-// late, and two mice stood on a ball's lane until it killed them.
-func newField(g grid, goal cell, reach int) field {
-	f := field{size: 2*exit[0] + 1}
-	f.dist = make([]int32, f.size*f.size)
-	blocked := make([]bool, len(f.dist))
-	for c, t := range g.terrain {
-		if i := f.at(c); i >= 0 && t == model.Wall {
-			blocked[i] = true
-		}
-	}
-	for c := range g.hazard {
-		if i := f.at(c); i >= 0 {
-			blocked[i] = true
-		}
-	}
-	price := make([]int32, len(f.dist)) // 0 where g.cost is yet to be asked
-	plain := int32(1 + g.untested)
-	for y := range f.size {
-		for x := range f.size {
-			i := y*f.size + x
-			f.dist[i] = -1
-			if roomLine(x) || roomLine(y) {
-				price[i] = plain
-			}
-		}
-	}
-	for _, set := range []map[cell]bool{
-		g.trail, g.shut, g.lined, g.pinched, g.noRest, g.walked,
-	} {
-		for c := range set {
-			if i := f.at(c); i >= 0 {
-				price[i] = 0
-			}
-		}
-	}
-	var buckets [][]cell // cells by price to the goal
-	for dx := -reach; dx <= reach; dx++ {
-		for dy := -reach; dy <= reach; dy++ {
-			c := cell{goal[0] + dx, goal[1] + dy}
-			if i := f.at(c); i >= 0 && !blocked[i] {
-				f.dist[i] = 0
-				if len(buckets) == 0 {
-					buckets = append(buckets, nil)
-				}
-				buckets[0] = append(buckets[0], c)
-			}
-		}
-	}
-	for d := 0; d < len(buckets); d++ {
-		for _, c := range buckets[d] {
-			if int(f.dist[f.at(c)]) != d {
-				continue // reached more cheaply since
-			}
-			for _, n := range neighbours(c) {
-				j := f.at(n)
-				if j < 0 || blocked[j] {
-					continue
-				}
-				if price[j] == 0 {
-					price[j] = int32(g.cost(n))
-				}
-				nd := d + int(price[j])
-				if f.dist[j] >= 0 && int(f.dist[j]) <= nd {
-					continue
-				}
-				f.dist[j] = int32(nd)
-				for len(buckets) <= nd {
-					buckets = append(buckets, nil)
-				}
-				buckets[nd] = append(buckets[nd], n)
-			}
-		}
-	}
-	return f
-}
-
-// descend is the path downhill from `from` toward the goal, up to steps
-// long, or nil when the goal is out of reach. Of equally short steps it
-// takes seen floor: an unseen side cell is often a wall, and a mouse
-// stopped by it stops the mice behind it too. It never steps on a hazard
-// of g, even one the field ignores.
-func (f field) descend(g grid, from cell, steps int) []cell {
-	i := f.at(from)
-	if i < 0 {
-		return nil
-	}
-	d := f.dist[i]
-	if d < 0 {
-		d = math.MaxInt32 // on a hazard: any reachable neighbour is downhill
-	}
-	var path []cell
-	for c := from; len(path) < steps && d > 0; {
-		next, nd := c, d
-		for _, n := range neighbours(c) {
-			j := f.at(n)
-			if j < 0 || f.dist[j] < 0 || f.dist[j] >= d || g.hazard[n] {
-				continue // D14: a sweep the field ignores still bans the step
-			}
-			if f.dist[j] < nd || next != c && f.dist[j] == nd &&
-				g.terrain[n] == model.Floor && g.terrain[next] != model.Floor {
-				next, nd = n, f.dist[j]
-			}
-		}
-		if next == c {
-			break
-		}
-		path = append(path, next)
-		c, d = next, nd
-	}
-	return path
 }
 
 // unwind is the path from `from` (excluded) to `to` (included).
