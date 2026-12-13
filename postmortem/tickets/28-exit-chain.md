@@ -26,4 +26,6 @@ Reported by the human on 2026-12-14 as "mice do not go straight into the portal 
 - Turn 580: it headed for the exit through [402,413], which was a wall; the move stopped after 2 of 3 steps on a hatch at [402,412] (the cap took it), and it was hit for 30.
 - Turn 581: it was hit in the back for 50 and reached the exit.
 
-Not determined: why the route on turn 580 went through a wall cell, and whether the bag and cheese detours follow from a rule or from prices.
+The wall cell [402,413] on the turn-580 route was unseen until turn 581: the route search stepped on a cell the predicted map called open. The human also reports that the viewer shows predicted floor behind seen walls and suspects mice walk at walls because of it. This build prices unseen cells by belief (ticket 14).
+
+Not determined: how often a route through an unseen cell ends on a wall and what it costs, whether the prediction ignores a seen wall between the mouse and the cell, and whether the bag and cheese detours follow from a rule or from prices.
