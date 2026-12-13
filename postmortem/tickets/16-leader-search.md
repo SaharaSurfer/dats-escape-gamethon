@@ -2,7 +2,7 @@
 
 **What to build:** The leader plans in space and time over a window of about 8–12 turns, with up to its speed in steps per turn, a terminal cost from the distance field, and a table of reserved end cells that includes mice standing still. It keeps its frontier unless a new one is about 8 cells better; when vision reveals the target before arrival, the commitment passes to the best frontier near it. Cells of a back-and-forth loop are banned for a while. Its command is cut at the first unknown cell that is probably a wall. The committed frontier and the reason for each change show as marks in the viewer. Members still follow as today.
 
-**Blocked by:** 14 (Cell prices from the predicted map and hatch zones); 15 (Ball schedule in time)
+**Blocked by:** 14 (Cell prices from the predicted map and hatch zones)
 
 **Status:** ready-for-agent
 

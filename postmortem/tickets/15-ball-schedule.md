@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 (Ball lines kept all round, with a lane layer); 13 (Dense distance field (prefactor))
 
-**Status:** ready-for-agent
+**Status:** dropped (2026-12-14)
 
 **Area:** bot
 
@@ -14,3 +14,13 @@
 - [ ] A unit test covers the hit rule for a moving and a standing mouse
 - [ ] On the bench, ball deaths fall against the previous build, and the turns spent looking are reported
 - [ ] The retired rules and their code are deleted, and the doctrine entries are updated
+
+## Dropped
+
+Built once and abandoned by the human's decision on 2026-12-14; the code was not kept (commit f607a6af, recoverable from the jj operation log for a while).
+
+- On the paired runner (8 maps) it lost: Score −352 (−491 to −213), Evacuated −9.9, Walked −6,549. The simulator counts a hit on the cell a moving mouse starts from (`roll` in `model/mazegen/native/round.cu`), the opposite of this ticket's hit rule.
+- With the simulator patched to the ticket's rule: ball hits −4 (−8.3 to +0.3), Score −97 (−275 to +80), Walked −3,035 (−3,801 to −2,268). The stop-and-look rule before a corridor fired about 350 times a round against about 9 expected.
+- The hit rule itself is unsettled: 0 hits in 839 step-offs in the event recordings, against 5 start-cell hits cited by D28 for rounds 18522–18533.
+
+Ticket 16 named this ticket as a blocker; it now depends on 14 only.
