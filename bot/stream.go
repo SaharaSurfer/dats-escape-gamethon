@@ -152,7 +152,7 @@ func routes(h *hub, p *presets, dir string) http.Handler {
 	mux.HandleFunc("GET /presets", listPresets(p))
 	mux.HandleFunc("GET /recordings", listRecordings(dir))
 	mux.Handle("GET /recordings/",
-		http.StripPrefix("/recordings/", http.FileServer(http.Dir(dir))))
+		http.StripPrefix("/recordings/", serveRecordings(dir)))
 	mux.HandleFunc("GET /dense/{key}", serveDense(dir))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
