@@ -121,3 +121,65 @@ func TestMateLooksRoundWhileOneTakesTheTeleport(t *testing.T) {
 		t.Fatalf("c: path %v, want a way to the unseen", c)
 	}
 }
+
+func TestMouseWaitingOnATeleportLooksRound(t *testing.T) {
+	// DECISIONS, Squad shape: a mouse waiting on a teleport for its throw
+	// is not idle. The teleport on [303,300] threw b on turn 1 and is
+	// armed again on turn 6; a, left behind, stands on it meanwhile.
+	// It turns to look round, dashes at an enemy it can kill, and on
+	// turn 6 gets no command: the throw comes before it acts.
+	const round = "r65"
+	w := model.NewWorld()
+	step := func(state string) (map[string]game.CommandMouse, string) {
+		t.Helper()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		moves, d := Plan(w, nil, 100*time.Millisecond)
+		got := map[string]game.CommandMouse{}
+		for _, m := range moves.Mice {
+			got[m.Id] = m
+		}
+		return got, d.Note
+	}
+	const mice = `"mice":[
+		{"id":"a","position":%s,"hp":100,"speed":5,"facing":"down",
+			"pocket":{"cheese":2},"equipment":{"cap":1}},
+		{"id":"b","position":%s,"hp":100,"speed":5,
+			"pocket":{"cheese":2},"equipment":{"cap":1}}]`
+	step(fmt.Sprintf(`{"roundId":%q,"turnNo":1,`+mice+`,
+		"cells":[[301,300]]}`, round, "[300,300]", "[302,300]"))
+	w.RecordMoves(game.Moves{RoundId: round, TurnNo: 1,
+		Mice: []game.CommandMouse{{Id: "b", Path: [][]int{{303, 300}}}}})
+	step(fmt.Sprintf(`{"roundId":%q,"turnNo":2,`+mice+`,
+		"moves":[{"mouseId":"b","action":"move","requested":1,"steps":1,
+			"reason":"teleport","alive":true,"position":[306,300]}]}`,
+		round, "[300,300]", "[306,300]"))
+	var floor []string
+	for y := 300; y <= 310; y++ {
+		floor = append(floor, fmt.Sprintf("[306,%d]", y))
+	}
+	on := func(turn int, enemy string) (game.CommandMouse, string) {
+		t.Helper()
+		got, note := step(fmt.Sprintf(`{"roundId":%q,"turnNo":%d,`+mice+`,
+			"cells":[%s],"enemy":[%s]}`, round, turn, "[303,300]",
+			"[306,310]", strings.Join(floor, ","), enemy))
+		return got["a"], note
+	}
+	a, note := on(3, "")
+	if !strings.Contains(note, "a: teleport [303,300], waiting on it") ||
+		a.Facing != "left" || len(a.Path) > 0 {
+		t.Fatalf("turn 3: command %+v, want a turn to the left on the "+
+			"teleport; note %q", a, note)
+	}
+	// Facing down, it strikes the enemy below on its back: a kill.
+	a, note = on(4, `{"id":"x","position":[303,304],"hp":50,
+		"facing":"down","dashCooldown":2,"seenBy":["a"]}`)
+	if a.Target != "x" {
+		t.Fatalf("turn 4: command %+v, want a dash at x; note %q", a, note)
+	}
+	if a, note = on(6, ""); a.Id != "" ||
+		!strings.Contains(note, "a: thrown by the teleport on [303,300]") {
+		t.Fatalf("turn 6: command %+v, want none; note %q", a, note)
+	}
+}

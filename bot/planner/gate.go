@@ -67,6 +67,7 @@ func gates(
 				gating.jumps[c] = append(gating.jumps[c], to)
 			}
 		}
+		delete(gating.waited, r.MouseId) // counted once
 	}
 	// In round 18547-8cac0d the teleport on [427,403] threw our mice 18
 	// times, 14 of them a mouse waiting on it, with no move to report

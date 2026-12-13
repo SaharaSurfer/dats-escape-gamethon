@@ -415,10 +415,11 @@ func Plan(
 			ends[c], g.hazard[c], still[c] = true, true, true
 		}
 	}
-	// freed reports that a mouse of that team has its command this turn.
+	// freed reports that a mouse of that team has its command this turn;
+	// one that only turns to look round stays put.
 	freed := func(t int) bool {
 		return slices.ContainsFunc(moves.Mice, func(c game.CommandMouse) bool {
-			return team[c.Id] == t
+			return team[c.Id] == t && c.Facing == ""
 		})
 	}
 	for i, mo := range live {
@@ -426,6 +427,19 @@ func Plan(
 		col := column[i]
 		previous := trail[col]
 		trail[col] = columnStep{from: from}
+		// A teleport throws the mouse standing on it the turn it is
+		// armed again, before the mouse acts: the server drops its
+		// command (836 of 839 such mice; postmortem/README.md, section
+		// 2, Teleports). So it gets none, and with no command the
+		// server reports no move: gates learns the landing from where
+		// the mouse waited. Its cell is free before a mate moves.
+		if t := w.Traps[from]; t.Type == "teleport" && t.Active(s.TurnNo) {
+			gating.sent[mo.Id] = leftBehind[mo.Id]
+			gating.waited[mo.Id] = from
+			fmt.Fprintf(&note, "%s: thrown by the teleport on %s\n",
+				mo.Id, str(from))
+			continue
+		}
 		alone := jam[team[mo.Id]]
 		if alone && freed(team[mo.Id]) {
 			fmt.Fprintf(&note, "%s: hold at %s after a jam\n", mo.Id, str(from))
@@ -568,12 +582,14 @@ func Plan(
 			jg, walk = through(mg, jump, sweep), stuckWalk
 		}
 		if jump[from] {
-			// It fires under the mouse once it is armed again.
+			// It fires under the mouse once it is armed again; till then
+			// the mouse looks round. It has had its chance to dash.
 			ends[from] = true
 			gating.sent[mo.Id] = leftBehind[mo.Id]
 			gating.waited[mo.Id] = from
 			fmt.Fprintf(&note, "%s: teleport %s, waiting on it\n",
 				mo.Id, str(from))
+			moves.Mice = append(moves.Mice, lookRound(mo))
 			continue
 		}
 		if jump != nil {
@@ -918,6 +934,9 @@ func Plan(
 				state = "blocked"
 			}
 			fmt.Fprintf(&note, "%s: %s at %s\n", mo.Id, state, str(from))
+			if goal == "teleport" { // its turn at the teleport is to come
+				moves.Mice = append(moves.Mice, lookRound(mo))
+			}
 			continue
 		}
 		ends[path[len(path)-1]] = true

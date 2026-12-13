@@ -10,5 +10,5 @@
 
 **Source:** README 2, Teleports; DECISIONS, Squad shape
 
-- [ ] On a replayed round with teleport use, no command is sent to a mouse that is thrown that turn
-- [ ] A waiting mouse turns to look and reacts to a visible enemy (unit test)
+- [x] On a replayed round with teleport use, no command is sent to a mouse that is thrown that turn
+- [x] A waiting mouse turns to look and reacts to a visible enemy (unit test)

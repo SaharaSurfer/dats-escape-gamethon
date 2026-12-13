@@ -24,6 +24,22 @@ var dirs = map[string]cell{
 
 func add(c, d cell, k int) cell { return cell{c[0] + k*d[0], c[1] + k*d[1]} }
 
+// clockwise is the facing a mouse looking round takes after each.
+var clockwise = map[string]string{
+	"up": "right", "right": "down", "down": "left", "left": "up",
+}
+
+// lookRound turns a standing mouse a quarter clockwise, so in four turns
+// it has seen all round, behind it too (DECISIONS, Navigation: looking
+// around). Sight is the forward half only.
+func lookRound(mo game.DtoMouse) game.CommandMouse {
+	to, ok := clockwise[mo.Facing]
+	if !ok {
+		to = "up"
+	}
+	return game.CommandMouse{Id: mo.Id, Facing: to}
+}
+
 // hit is the damage a strike along attack deals to a mouse facing target.
 // D8: a strike in the target's own facing lands on its back.
 func hit(attack, target string) int {
