@@ -171,7 +171,9 @@ RULE bool fire(Arena *a, int i) {
         damage(a, i, 50, hatch);
         a->moves[i].reason = fell;
     } else {
-        // Reservoir sampling gives each legal landing equal probability.
+        // A fresh random free cell within Euclidean radius 10, never a hatch
+        // or a teleport (postmortem/README.md:125). Reservoir sampling gives
+        // each legal landing equal probability.
         int candidate = p, count = 0;
         for (int dy = -10; dy <= 10; dy++)
             for (int dx = -10; dx <= 10; dx++) {
@@ -180,7 +182,8 @@ RULE bool fire(Arena *a, int i) {
                     dx * dx + dy * dy > 100)
                     continue;
                 int dest = y * a->w + x;
-                if (!a->tiles[dest] || a->tiles[dest] == spawn || occupied(a, dest))
+                if (!a->tiles[dest] || a->tiles[dest] == spawn || a->traps[dest] ||
+                    occupied(a, dest))
                     continue;
                 // Another mouse may already be committed to ending its move here.
                 bool reserved = false;

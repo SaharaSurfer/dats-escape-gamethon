@@ -9,36 +9,38 @@ import (
 )
 
 func TestBothRingsAreWalkableCircuits(t *testing.T) {
-	m := generate(823, 1)
-	for _, r := range []int{393, 198} {
-		c := m.Stride / 2
-		// Check a connected walk through each quadrant in the ring corridor.
-		start := cell{c + r, c}
-		queue := []cell{start}
-		seen := map[cell]bool{start: true}
-		for i := 0; i < len(queue); i++ {
-			for _, d := range axes {
-				q := add(queue[i], d)
-				dx, dy := q[0]-c, q[1]-c
-				dist := dx*dx + dy*dy
-				if dist < (r-2)*(r-2) || dist > (r+2)*(r+2) ||
-					m.tile(q) == wall || seen[q] {
-					continue
+	for _, fitted := range []bool{true, false} {
+		m := generate(823, 1, fitted)
+		for _, r := range []int{393, 198} {
+			c := m.Stride / 2
+			// Check a connected walk through each quadrant in the ring corridor.
+			start := cell{c + r, c}
+			queue := []cell{start}
+			seen := map[cell]bool{start: true}
+			for i := 0; i < len(queue); i++ {
+				for _, d := range axes {
+					q := add(queue[i], d)
+					dx, dy := q[0]-c, q[1]-c
+					dist := dx*dx + dy*dy
+					if dist < (r-2)*(r-2) || dist > (r+2)*(r+2) ||
+						m.tile(q) == wall || seen[q] {
+						continue
+					}
+					queue = append(queue, q)
+					seen[q] = true
 				}
-				queue = append(queue, q)
-				seen[q] = true
 			}
-		}
-		for _, q := range []cell{{c - r, c}, {c, c + r}, {c, c - r}} {
-			if !seen[q] {
-				t.Fatalf("ring %d is disconnected at %v", r, q)
+			for _, q := range []cell{{c - r, c}, {c, c + r}, {c, c - r}} {
+				if !seen[q] {
+					t.Fatalf("ring %d is disconnected at %v", r, q)
+				}
 			}
 		}
 	}
 }
 
 func TestTrapPlacement(t *testing.T) {
-	m := generate(161, 9)
+	m := generate(161, 9, true)
 	a := populate(m, 9, true)
 	b := populate(m, 9, false)
 	if len(a.sites) == 0 || len(a.balls) == 0 || len(b.sites)+len(b.balls) != 0 {
@@ -48,22 +50,21 @@ func TestTrapPlacement(t *testing.T) {
 		t.Fatal("same seed produced different trap positions")
 	}
 	safe := m.spawnProtection()
+	valid := func(p cell) bool {
+		z := m.zone(p)
+		return !safe[p] && m.tile(p) != wall && m.tile(p) != exit &&
+			z != zoneExit && z != zoneOuter
+	}
 	for p := range a.sites {
-		if safe[p] || m.tile(p) == wall || m.tile(p) == exit {
+		if !valid(p) {
 			t.Fatal("invalid stationary site", p)
-		}
-		for dx := -2; dx <= 2; dx++ {
-			for dy := -2; dy <= 2; dy++ {
-				d := abs(dx) + abs(dy)
-				if _, ok := a.sites[add(p, cell{dx, dy})]; ok && d > 0 && d < 3 {
-					t.Fatal("stationary traps too close", p, dx, dy)
-				}
-			}
 		}
 	}
 	for _, b := range a.balls {
-		if safe[b.pos] || !m.longLane(b.pos, b.dir) {
-			t.Fatal("invalid ball site", b)
+		for _, p := range m.segment(b).cells() {
+			if !valid(p) {
+				t.Fatal("invalid ball lane", b, p)
+			}
 		}
 	}
 }

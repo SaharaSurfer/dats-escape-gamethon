@@ -42,11 +42,21 @@ var palette = color.Palette{
 
 type gate struct{ a, b int }
 
-func generate(size int, seed int64) maze {
+// rings gives the radii of the outer and inner ring corridors: 393 and 198.5
+// on an 823 map, as measured (research/recordings-analysis/q3-maze.md:19).
+func rings(size int) (outer int, inner float64) {
+	outer = size/2 - 18
+	return outer, float64(outer+4) / 2
+}
+
+// generate builds a map: the maze between the rings from the fitted
+// generator or the old regions generator, then the fixed frame (rings, exit,
+// spawns).
+func generate(size int, seed int64, fitted bool) maze {
 	rng := rand.New(rand.NewSource(seed))
 	m := maze{Paletted: image.NewPaletted(image.Rect(0, 0, size, size), palette)}
 	c := size / 2
-	ring := c - 18
+	ring, innerRing := rings(size)
 	ids := map[image.Point]int{}
 	var rooms []image.Point
 	var edges []gate
@@ -67,77 +77,11 @@ func generate(size int, seed int64) maze {
 			m.square(p, -1, 0, floor)
 		}
 	}
-	parent := make([]int, len(rooms))
-	area := make([]int, len(rooms))
-	for i := range parent {
-		parent[i] = i
-		area[i] = 1
+	if fitted {
+		m.kruskal(rooms, edges, rng)
+	} else {
+		m.regions(rooms, edges, rng)
 	}
-	root := func(i int) int {
-		for i != parent[i] {
-			parent[i] = parent[parent[i]]
-			i = parent[i]
-		}
-		return i
-	}
-	rng.Shuffle(len(edges), func(i, j int) {
-		edges[i], edges[j] = edges[j], edges[i]
-	})
-	// Most loops stay inside a region. Sparse extra doors preserve deep
-	// branches while allowing occasional shortcuts between regions.
-	for _, e := range edges {
-		a, b := root(e.a), root(e.b)
-		if a != b && area[a]+area[b] <= 12 {
-			parent[a] = b
-			area[b] += area[a]
-		}
-	}
-	region := make([]int, len(rooms))
-	for i := range region {
-		region[i] = root(i)
-	}
-	for i := range parent {
-		parent[i] = i
-	}
-	// Connect interiors before selecting doors between them.
-	// Keep the shuffled order within each pass.
-	passages := make([]gate, 0, len(edges))
-	for _, internal := range []bool{true, false} {
-		for _, e := range edges {
-			if (region[e.a] == region[e.b]) == internal {
-				passages = append(passages, e)
-			}
-		}
-	}
-	for _, e := range passages {
-		a, b := root(e.a), root(e.b)
-		p, q := rooms[e.a], rooms[e.b]
-		step := q.Sub(p).Div(4)
-		side := image.Pt(step.Y, step.X)
-		first, last := 1, 2
-		extraDoorPct := 70
-		if region[e.a] != region[e.b] {
-			extraDoorPct = 8
-		}
-		if a == b && rng.Intn(100) >= extraDoorPct {
-			// A partly open gate is a two-wide dead end one cell deep.
-			if rng.Intn(2) == 0 {
-				continue
-			}
-			first = 1 + rng.Intn(2)
-			last = first
-		}
-		parent[a] = b
-		for d := first; d <= last; d++ {
-			v := p.Add(step.Mul(d))
-			m.SetColorIndex(v.X, v.Y, floor)
-			m.SetColorIndex(v.X-side.X, v.Y-side.Y, floor)
-		}
-	}
-	for _, p := range rooms {
-		m.carvePillar(p, rng)
-	}
-	innerRing := float64(ring+4) / 2
 	for y := 0; y < size; y++ {
 		for x := 0; x < size; x++ {
 			r := math.Hypot(float64(x-c), float64(y-c))
@@ -168,6 +112,144 @@ func generate(size int, seed int64) maze {
 		m.starts = append(m.starts, p)
 	}
 	return m
+}
+
+// Fitted generator (postmortem/research/mapmodel/cmd/sim/main.go:86–163):
+// a Kruskal spanning tree of rooms, braided by opening each other passage
+// with probability braid, every passage two cells wide and fully open or
+// closed. Kruskal with q=0.2 gives mean room degree 2.39 against 2.43
+// observed (research/mapmodel/out/gen.txt:3,11); README section 2 says
+// 20–25% of the remaining walls are opened (postmortem/README.md:113).
+const braid = 0.2
+
+// A pillar cell is floor only when both of its passage neighbours are, and
+// then 33.8% of the time (research/recordings-analysis/q3-maze.md:112–113).
+const pillarFloor = 0.338
+
+func (m maze) kruskal(rooms []image.Point, edges []gate, rng *rand.Rand) {
+	f := newForest(len(rooms))
+	shuffle(edges, rng)
+	for _, e := range edges {
+		a, b := f.root(e.a), f.root(e.b)
+		if a == b && rng.Float64() >= braid {
+			continue
+		}
+		f[a] = b
+		m.carve(rooms[e.a], rooms[e.b], 1, 2)
+	}
+	// Pillar cells sit at residues 1 and 2 on both axes. Their passage
+	// neighbours lie towards the nearer room column and row.
+	size := m.Rect.Dx()
+	for y := 1; y < size-1; y++ {
+		for x := 1; x < size-1; x++ {
+			if x%4 != 1 && x%4 != 2 || y%4 != 1 && y%4 != 2 {
+				continue
+			}
+			hx, vy := 1, 1
+			if x%4 == 1 {
+				hx = -1
+			}
+			if y%4 == 1 {
+				vy = -1
+			}
+			if m.ColorIndexAt(x+hx, y) == floor &&
+				m.ColorIndexAt(x, y+vy) == floor && rng.Float64() < pillarFloor {
+				m.SetColorIndex(x, y, floor)
+			}
+		}
+	}
+}
+
+// regions is the old generator, fitted to rounds 18523–24: rooms grouped
+// into regions of up to 12, loops mostly inside a region, partly open gates.
+func (m maze) regions(rooms []image.Point, edges []gate, rng *rand.Rand) {
+	f := newForest(len(rooms))
+	area := make([]int, len(rooms))
+	for i := range area {
+		area[i] = 1
+	}
+	shuffle(edges, rng)
+	// Most loops stay inside a region. Sparse extra doors preserve deep
+	// branches while allowing occasional shortcuts between regions.
+	for _, e := range edges {
+		a, b := f.root(e.a), f.root(e.b)
+		if a != b && area[a]+area[b] <= 12 {
+			f[a] = b
+			area[b] += area[a]
+		}
+	}
+	region := make([]int, len(rooms))
+	for i := range region {
+		region[i] = f.root(i)
+	}
+	f = newForest(len(rooms))
+	// Connect interiors before selecting doors between them.
+	// Keep the shuffled order within each pass.
+	passages := make([]gate, 0, len(edges))
+	for _, internal := range []bool{true, false} {
+		for _, e := range edges {
+			if (region[e.a] == region[e.b]) == internal {
+				passages = append(passages, e)
+			}
+		}
+	}
+	for _, e := range passages {
+		a, b := f.root(e.a), f.root(e.b)
+		first, last := 1, 2
+		extraDoorPct := 70
+		if region[e.a] != region[e.b] {
+			extraDoorPct = 8
+		}
+		if a == b && rng.Intn(100) >= extraDoorPct {
+			// A partly open gate is a two-wide dead end one cell deep.
+			if rng.Intn(2) == 0 {
+				continue
+			}
+			first = 1 + rng.Intn(2)
+			last = first
+		}
+		f[a] = b
+		m.carve(rooms[e.a], rooms[e.b], first, last)
+	}
+	for _, p := range rooms {
+		m.carvePillar(p, rng)
+	}
+}
+
+// forest is a union-find over rooms.
+type forest []int
+
+func newForest(n int) forest {
+	f := make(forest, n)
+	for i := range f {
+		f[i] = i
+	}
+	return f
+}
+
+func (f forest) root(i int) int {
+	for i != f[i] {
+		f[i] = f[f[i]]
+		i = f[i]
+	}
+	return i
+}
+
+func shuffle(edges []gate, rng *rand.Rand) {
+	rng.Shuffle(len(edges), func(i, j int) {
+		edges[i], edges[j] = edges[j], edges[i]
+	})
+}
+
+// carve opens steps first..last of the two-wide passage from room p to q.
+func (m maze) carve(p, q image.Point, first, last int) {
+	step := q.Sub(p).Div(4)
+	side := image.Pt(step.Y, step.X)
+	for d := first; d <= last; d++ {
+		v := p.Add(step.Mul(d))
+		m.SetColorIndex(v.X, v.Y, floor)
+		m.SetColorIndex(v.X-side.X, v.Y-side.Y, floor)
+	}
 }
 
 // Pillar shape weights fitted to rounds 18523–24 (see maze-headless.md).
@@ -271,6 +353,10 @@ func run() error {
 	engine := flag.String("engine", "", "optional round engine executable")
 	timing := flag.String("timing", "", "recorded submission deadlines")
 	record := flag.String("record", "", "directory to record the round in")
+	generator := flag.String("maze", "fitted",
+		"maze generator: fitted (research) or regions (old)")
+	survey := flag.Int("survey", 0,
+		"print statistics of this many maps from -seed on beside the measured ones")
 	flag.Parse()
 	if *turns < 1 {
 		return fmt.Errorf("turns must be positive")
@@ -279,7 +365,15 @@ func run() error {
 	if *size < 97 || *size > 2047 || *size%2 == 0 {
 		return fmt.Errorf("size must be odd and between 97 and 2047")
 	}
-	m := generate(*size, *seed)
+	if *generator != "fitted" && *generator != "regions" {
+		return fmt.Errorf("unknown maze generator %q", *generator)
+	}
+	fitted := *generator == "fitted"
+	if *survey > 0 {
+		printSurvey(*size, *seed, *survey, fitted)
+		return nil
+	}
+	m := generate(*size, *seed, fitted)
 	dist := m.distances()
 	minimum, maximum := len(dist), 0
 	for _, p := range m.starts {

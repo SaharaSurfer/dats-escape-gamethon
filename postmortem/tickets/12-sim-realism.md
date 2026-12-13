@@ -10,6 +10,6 @@
 
 **Source:** SIMULATOR 4; research/trap-spacing/REPORT.md; README 2
 
-- [ ] Each rule has a test over generated maps
-- [ ] A survey command prints the generated maps' statistics beside the measured ones
-- [ ] The old generator stays selectable until ticket 26 has compared them
+- [x] Each rule has a test over generated maps
+- [x] A survey command prints the generated maps' statistics beside the measured ones
+- [x] The old generator stays selectable until ticket 26 has compared them

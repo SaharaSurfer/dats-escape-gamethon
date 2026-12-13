@@ -12,10 +12,10 @@ One command plays a full solo round of the real Go planner and a preset on a gen
 go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 ```
 
-- **Simulated:** directional vision and unseen terrain; hatches, balls and teleports at the observed densities (1.21%, 0.34% and 0.55% of eligible floor, none near a spawn); loot and gear; healing; collisions between mates; recall, respawn and exit scoring with penalties; the server's decision deadlines on a simulated clock (each decision takes exactly the planner's 350 ms budget; one whose budget reaches the deadline becomes a wait).
+- **Simulated:** the fitted maze generator (`-maze regions` selects the old one); directional vision and unseen terrain; hatches, balls and teleports at 1.21%, 0.34% and 0.55% of eligible floor (none near a spawn, in the outer ring or the spawn band), spaced and placed as measured (candidate 4); teleport landings as measured; loot by zone and gear; healing; collisions between mates; recall, respawn and exit scoring with penalties; the server's decision deadlines on a simulated clock (each decision takes exactly the planner's 350 ms budget; one whose budget reaches the deadline becomes a wait).
 - **Reported:** evacuations, coins delivered, deaths by cause (hatch, ball, spawn), trap hits, closest approach to the exit, expeditions, score and penalties, planning time (measured, on stderr, outside the result).
 - **Not simulated:** opponents.
-- **Approximate, by its own readme:** trap placement, teleport landings, ring access, supply.
+- **Approximate, by its own readme:** ring access, supply, early ball turnarounds. `-survey N` prints the generated maps' statistics beside the measured ones.
 - It builds against the current planner unchanged and its tests pass. It needs Go and a C++17 compiler; CUDA is optional and absent on our machine.
 
 ## Measured on 2026-12-14
@@ -31,12 +31,13 @@ go run ./model/mazegen -play frontier -size 823 -turns 900 -seed 1
 1. **Count the deadline in simulated time.** Built: every decision takes exactly the planner budget on a simulated clock, so rounds in parallel give the same result as one. A slow planner no longer loses turns in the simulator; it shows only in the measured planning times.
 2. **A paired runner.** One command plays two builds on the same seeds and prints the per-map difference with an interval. The map is the unit of comparison. Without git worktrees (blocked here), it needs a way to build two revisions side by side.
 3. **The dense numbers in the output** (README section 1, Measuring progress): turns to pass each ring, HP lost per new cell by cause, coins carried past ring 2, deaths by cause and turn, turns from a respawn back to the previous depth.
-4. **Realism,** to bring the evacuation rate down towards the server's:
-   - the fitted maze generator from [research/mapmodel/](research/mapmodel/) (`cmd/sim`); the current one was fitted to two rounds;
-   - the measured trap spacing ([research/trap-spacing/REPORT.md](research/trap-spacing/REPORT.md)): a trap-free 5×5 square around every trap, and no trap on or within 2 cells of a ball lane. Today it clears a diamond of radius 2 and places balls without regard to traps;
+4. **Realism,** to bring the evacuation rate down towards the server's. Built (ticket 12):
+   - the fitted maze generator from [research/mapmodel/](research/mapmodel/) (`cmd/sim`), the default; the old one, fitted to two rounds, stays as `-maze regions` until ticket 26 compares them;
+   - the measured trap spacing ([research/trap-spacing/REPORT.md](research/trap-spacing/REPORT.md)): a trap-free 5×5 square around every trap, no trap on or within 2 cells of a ball lane, lanes at least 5 apart. Balls are placed first;
    - teleport landings as measured ([README.md](README.md), section 2): a fresh random free cell within Euclidean radius 10, never on a hatch or teleport;
-   - ball lanes as measured: length 7–72 with a median of 13, none on the rings' excluded bands;
+   - ball lanes as measured: L = hi − lo drawn from the 603 fully seen lanes (7–72, median 13), none in the outer ring, spawn band or exit zone;
    - loot placement by zone, with no hatches under coins or cheese.
+   - Still off: the fitted maze's passages are 60% floor against 66.8% measured and its pillars 11.6% against 14.2%; 91% of lanes have L ≡ 1 mod 4 against 73%; the ball count has no measurement behind it.
 5. **A check of the simulator against recordings.** Replay the planner on recorded rounds and compare the dense numbers per trip (hatch hits per new cell, turns to ring 2) with the simulator's, so we know which numbers it can be trusted on.
 6. **Opponents.** Last and largest. Enemies caused 24.5% of our HP loss, mostly in the spawn band. Until this exists, fight and spawn-band rules are judged on live rounds. A cheap first form: scripted groups of about 3 mice patrolling ring 1 that dash when they can.
 

@@ -37,7 +37,7 @@ func TestBudgetOverDeadlineLosesTheTurn(t *testing.T) {
 	engine := buildEngine(t)
 	p := frontier(t)
 	const turns = 20
-	m := generate(97, 3)
+	m := generate(97, 3, true)
 	dist := m.distances()
 	play := func(budget time.Duration) result {
 		t.Helper()
@@ -63,7 +63,7 @@ func TestRecordWritesARecording(t *testing.T) {
 	engine := buildEngine(t)
 	dir := t.TempDir()
 	const turns = 5
-	m := generate(97, 3)
+	m := generate(97, 3, true)
 	a := populate(m, 3, true)
 	if _, err := a.play(3, "frontier", frontier(t), turns, planBudget, engine,
 		"", dir, m.distances()); err != nil {

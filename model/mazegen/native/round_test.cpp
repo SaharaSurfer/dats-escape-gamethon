@@ -146,6 +146,32 @@ static void hatchAndTeleport() {
     assert(d.events[0].pos == entrance && d.a.moves[0].steps == 1);
 }
 
+// Throws land on a fresh random free cell within Euclidean radius 10, never
+// on a hatch or a teleport, however dense the traps around the teleport.
+static void teleportLandings() {
+    Board b;
+    int entrance = b.cell(8, 8), home = entrance - 1;
+    for (int p = 0; p < b.n; p++)
+        if (b.tiles[p] == floorTile && p != home && (p % b.w + p / b.w) % 2 == 0)
+            b.traps[p] = (p % b.w) % 4 == 0 ? hatch : teleport;
+    b.traps[entrance] = teleport;
+    bool landed[Board::n] = {};
+    int distinct = 0;
+    for (int k = 0; k < 200; k++) {
+        auto &m = b.mouse(0, home);
+        b.ready[entrance] = 0;
+        b.path(0, {entrance});
+        movement(&b.a);
+        int dx = m.pos % b.w - 8, dy = m.pos / b.w - 8;
+        assert(b.a.moves[0].reason == jumped && dx * dx + dy * dy <= 100);
+        assert(!b.traps[m.pos] && b.tiles[m.pos] != wall && b.tiles[m.pos] != spawn);
+        distinct += !landed[m.pos];
+        landed[m.pos] = true;
+    }
+    // About 90 legal cells: each throw draws afresh.
+    assert(distinct > 50);
+}
+
 static void spawnImmunity() {
     Board b;
     auto &m = b.mouse(squad - 1, b.cell(3, 3));
@@ -276,6 +302,7 @@ int main() {
     lethalBallDropsAtContact();
     gearAndHealing();
     hatchAndTeleport();
+    teleportLandings();
     spawnImmunity();
     recallAndScore();
     visibilityAndBall();

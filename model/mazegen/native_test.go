@@ -25,7 +25,7 @@ func TestRoundEngineParity(t *testing.T) {
 		t.Fatalf("%v: %s", err, output)
 	}
 	const limit = 30
-	a := populate(generate(97, 17), 17, true)
+	a := populate(generate(97, 17, true), 17, true)
 	var input bytes.Buffer
 	w := bufio.NewWriter(&input)
 	if err := a.initialize(w, 17, limit); err != nil {

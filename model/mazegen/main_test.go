@@ -6,18 +6,20 @@ import (
 )
 
 func TestSpawnRoutes(t *testing.T) {
-	for _, size := range []int{97, 823, 911} {
-		m := generate(size, 1)
-		if !bytes.Equal(m.Pix, generate(size, 1).Pix) {
-			t.Fatal("same seed produced different terrain", size)
-		}
-		if bytes.Equal(m.Pix, generate(size, 2).Pix) {
-			t.Fatal("two seeds produced identical terrain", size)
-		}
-		dist := m.distances()
-		for _, p := range m.starts {
-			if m.ColorIndexAt(p.X, p.Y) != spawn || dist[p.Y*m.Stride+p.X] <= 0 {
-				t.Fatal("invalid spawn or no path to exit", size, p)
+	for _, fitted := range []bool{true, false} {
+		for _, size := range []int{97, 823, 911} {
+			m := generate(size, 1, fitted)
+			if !bytes.Equal(m.Pix, generate(size, 1, fitted).Pix) {
+				t.Fatal("same seed produced different terrain", size)
+			}
+			if bytes.Equal(m.Pix, generate(size, 2, fitted).Pix) {
+				t.Fatal("two seeds produced identical terrain", size)
+			}
+			dist := m.distances()
+			for _, p := range m.starts {
+				if m.ColorIndexAt(p.X, p.Y) != spawn || dist[p.Y*m.Stride+p.X] <= 0 {
+					t.Fatal("invalid spawn or no path to exit", size, p)
+				}
 			}
 		}
 	}
@@ -35,7 +37,7 @@ func TestSurveyRequiresCompleteWindow(t *testing.T) {
 }
 
 func TestLargeBranchHasOnlyOneEntrance(t *testing.T) {
-	m := generate(823, 1)
+	m := generate(823, 1, false)
 	before := m.distances()
 	for i, tile := range m.Pix {
 		if tile != wall && before[i] < 0 {
@@ -79,22 +81,31 @@ func TestUnknownGapPreventsPocketProof(t *testing.T) {
 }
 
 func TestInteriorRoomsAndPassages(t *testing.T) {
-	m := generate(823, 1)
-	var chambers coverage
-	for y := 480; y <= 544; y += 4 {
-		for x := 480; x <= 544; x += 4 {
-			i := (y-1)*m.Stride + x - 1
-			chambers.sample(m.Pix, i, m.Stride, 6, 6)
-			// Partial gates have a solid end across both passage lanes.
-			for j := 1; j <= 2; j++ {
-				if m.tile(cell{x + j, y}) != m.tile(cell{x + j, y - 1}) ||
-					m.tile(cell{x, y + j}) != m.tile(cell{x - 1, y + j}) {
-					t.Fatal("one-wide passage", x, y)
+	for _, fitted := range []bool{true, false} {
+		m := generate(823, 1, fitted)
+		var chambers coverage
+		for y := 480; y <= 544; y += 4 {
+			for x := 480; x <= 544; x += 4 {
+				i := (y-1)*m.Stride + x - 1
+				chambers.sample(m.Pix, i, m.Stride, 6, 6)
+				// Partial gates have a solid end across both passage lanes.
+				for j := 1; j <= 2; j++ {
+					if m.tile(cell{x + j, y}) != m.tile(cell{x + j, y - 1}) ||
+						m.tile(cell{x, y + j}) != m.tile(cell{x - 1, y + j}) {
+						t.Fatal("one-wide passage", x, y)
+					}
+				}
+				// The fitted generator has no partial gates.
+				if fitted && (m.tile(cell{x + 1, y}) != m.tile(cell{x + 2, y}) ||
+					m.tile(cell{x, y + 1}) != m.tile(cell{x, y + 2})) {
+					t.Fatal("partly open passage", x, y)
 				}
 			}
 		}
-	}
-	if chambers.open == 0 || chambers.open == chambers.known {
-		t.Fatal("expected a mixture of chambers and divided rooms", chambers)
+		// Fitted pillar cells are independent, so a 6×6 chamber (four floor
+		// corners) is rare there.
+		if !fitted && (chambers.open == 0 || chambers.open == chambers.known) {
+			t.Fatal("expected a mixture of chambers and divided rooms", chambers)
+		}
 	}
 }
