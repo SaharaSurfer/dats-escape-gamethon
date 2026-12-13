@@ -1,0 +1,378 @@
+package main
+
+import (
+	"bufio"
+	"cmp"
+	_ "embed"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"time"
+
+	"github.com/saharasurfer/dats-escape-gamethon/bot/planner"
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
+	"github.com/saharasurfer/dats-escape-gamethon/game"
+	"github.com/saharasurfer/dats-escape-gamethon/model"
+)
+
+//go:embed native/round.cu
+var engineSource []byte
+
+const squadSize = 7
+
+// The binary records match native/round.cu, with no platform-sized fields.
+type counters struct {
+	Parties, Evacuated, Deaths, Recalls, Delivered, Score, Penalties       int32
+	FirstExit, LastExit, LostCoins, Walked, HatchHits, BallHits, Teleports int32
+	CapBlocks, GearPicked, SpawnDeaths, HatchDeaths, BallDeaths            int32
+	SuccessfulParties, FirstPartyExits                                     int32
+}
+
+type frame struct {
+	Turn, Party, Cells, Balls, Events int32
+	Mice                              [squadSize][10]int32
+	Moves                             [squadSize][8]int32
+	Stats                             counters
+}
+
+var items = []string{"coin", "cheese", "boots", "belt", "armor", "cap"}
+var reasons = []string{"", "invalid", "wall", "spawn", "collision",
+	"trap", "teleport", "dead", "recalled", "border"}
+var actions = []string{"wait", "move", "turn", "heal", "recall"}
+var traps = []string{"", "hatch", "teleport", "ball"}
+
+func encode(out *bufio.Writer, values ...any) error {
+	for _, v := range values {
+		if err := binary.Write(out, binary.LittleEndian, v); err != nil {
+			return err
+		}
+	}
+	return out.Flush()
+}
+func decode(in io.Reader, values ...any) error {
+	for _, v := range values {
+		if err := binary.Read(in, binary.LittleEndian, v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (a *arena) initialize(out *bufio.Writer, seed int64, limit int) error {
+	h := [7]int32{0x4d5a5232, int32(a.Stride), int32(limit), int32(seed),
+		int32(len(a.starts)), int32(len(a.balls))}
+	sites, loot := make([]byte, len(a.Pix)), make([]byte, len(a.Pix))
+	for p, t := range a.sites {
+		sites[p[1]*a.Stride+p[0]] = byte(slices.Index(traps, t))
+	}
+	for p, k := range a.food {
+		loot[p[1]*a.Stride+p[0]] = byte(1 + slices.Index(items, k))
+	}
+	var starts []int32
+	for _, p := range a.starts {
+		starts = append(starts, int32(p.Y*a.Stride+p.X))
+	}
+	var balls [][2]int32
+	for _, b := range a.balls {
+		balls = append(balls, [2]int32{int32(b.pos[1]*a.Stride + b.pos[0]),
+			int32(slices.Index(axes[:], b.dir))})
+	}
+	return encode(out, h, a.Pix, sites, loot, starts, balls)
+}
+
+func mouseID(party int32, slot int) string {
+	return fmt.Sprintf("%d-%d", party, slot)
+}
+
+func (f *frame) observation(in io.Reader, w int, round string,
+	prev int32) (game.State, error) {
+	s := game.State{TurnNo: int(f.Turn), RoundId: round, Size: []int{w, w}}
+	pos := func(p int32) []int { return []int{int(p) % w, int(p) / w} }
+	for i, m := range f.Mice {
+		if m[1] > 0 {
+			s.Mice = append(s.Mice, game.DtoMouse{Id: mouseID(f.Party, i),
+				Position: pos(m[0]), Hp: int(m[1]), Facing: faces[m[2]],
+				ImmunityTurns: int(m[3]), Speed: 5 + 2*int(m[6]),
+				Pocket: game.DtoMousePocket{Coins: int(m[4]), Cheese: int(m[5])},
+				Equipment: game.DtoMouseEquipment{Boots: int(m[6]), Belt: int(m[7]),
+					Armor: int(m[8]), Cap: int(m[9])}})
+		}
+		r := f.Moves[i]
+		if r[7] != 0 {
+			s.Moves = append(s.Moves, game.DtoMoveResult{MouseId: mouseID(prev, i),
+				Action: actions[r[0]], Reason: reasons[r[1]], Requested: int(r[2]),
+				Steps: int(r[3]), Position: pos(r[4]), Facing: faces[r[5]],
+				Alive: r[6] != 0, Completed: r[1] == 0})
+		}
+	}
+	cells := make([][10]int32, f.Cells)
+	balls := make([][2]int32, f.Balls)
+	events := make([][3]int32, f.Events)
+	if err := decode(in, cells, balls, events); err != nil {
+		return s, err
+	}
+	// A parallel device emits observations in arbitrary scheduling order.
+	slices.SortFunc(cells, func(a, b [10]int32) int {
+		return cmp.Compare(a[0], b[0])
+	})
+	slices.SortFunc(balls, func(a, b [2]int32) int {
+		return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[1], b[1]))
+	})
+	for _, c := range cells {
+		p := pos(c[0])
+		if c[1] == wall {
+			s.Walls = append(s.Walls, p)
+			continue
+		}
+		s.Cells = append(s.Cells, p)
+		switch c[2] {
+		case 1:
+			s.Coins = append(s.Coins, p)
+		case 2:
+			s.Cheese = append(s.Cheese, p)
+		}
+		if c[9] != 0 {
+			s.Bags = append(s.Bags, game.DtoLootBag{Position: p, Coins: int(c[3]),
+				Cheese: int(c[4]), Boots: int(c[5]), Belt: int(c[6]),
+				Armor: int(c[7]), Cap: int(c[8])})
+		}
+	}
+	for _, b := range balls {
+		s.Traps = append(s.Traps, game.DtoVisibleTrap{
+			Type: "ball", Position: pos(b[0]),
+			Facing: faces[b[1]], Active: true})
+	}
+	for _, e := range events {
+		s.TrapEvents = append(s.TrapEvents, game.DtoTrapEvent{Type: traps[e[0]],
+			Position: pos(e[1]), MouseId: mouseID(prev, int(e[2]))})
+	}
+	return s, nil
+}
+
+func sendOrders(out *bufio.Writer, w int, f *frame, cmd game.Moves) error {
+	var orders [squadSize][13]int32
+	for i := range orders {
+		o := &orders[i]
+		o[2] = -1
+		for _, c := range cmd.Mice {
+			if c.Id != mouseID(f.Party, i) {
+				continue
+			}
+			o[0] = 1
+			o[1] = int32(c.Heal)
+			o[2] = int32(slices.Index(faces[:], c.Facing))
+			if c.Target != "" || c.Boost || (c.Facing != "" && o[2] < 0) {
+				o[3] = 1
+			}
+			for _, k := range c.Equip {
+				if j := slices.Index(items, k); j >= 2 {
+					o[4] |= 1 << j
+				}
+			}
+			o[5] = int32(len(c.Path))
+			previous := cell{int(f.Mice[i][0]) % w, int(f.Mice[i][0]) / w}
+			for j, p := range c.Path {
+				if j >= 7 || len(p) != 2 ||
+					abs(p[0]-previous[0])+abs(p[1]-previous[1]) != 1 {
+					o[3] = 1
+					break
+				}
+				previous = cell(p)
+				o[6+j] = -1
+				if p[0] >= 0 && p[0] < w && p[1] >= 0 && p[1] < w {
+					o[6+j] = int32(p[1]*w + p[0])
+				}
+			}
+		}
+	}
+	var recall int32
+	if cmd.Recall {
+		recall = 1
+	}
+	return encode(out, recall, orders)
+}
+
+// A recorded nextTurnIn is measured at receipt. Reserve the recorded send time.
+func deadlines(file string) (map[int]time.Duration, time.Duration, error) {
+	cut := map[int]time.Duration{}
+	if file == "" {
+		return cut, 1500 * time.Millisecond, nil
+	}
+	_, turns, err := contracts.ReadRecording(file)
+	if err != nil {
+		return nil, 0, err
+	}
+	var samples []time.Duration
+	for _, t := range turns {
+		var s game.State
+		if err = json.Unmarshal(t.State, &s); err != nil {
+			return nil, 0, err
+		}
+		if s.NextTurnIn <= 0 {
+			continue
+		}
+		d := time.Duration(float64(s.NextTurnIn)*float64(time.Second) -
+			t.SendMs*float64(time.Millisecond))
+		cut[s.TurnNo] = d
+		samples = append(samples, d)
+	}
+	if len(samples) == 0 {
+		return nil, 0, fmt.Errorf("no deadlines in %s", file)
+	}
+	slices.Sort(samples)
+	return cut, samples[len(samples)/2], nil
+}
+func (a *arena) play(seed int64, name string, p planner.Preset, limit int,
+	engine, timing, trace string, dist []int) error {
+	cuts, median, err := deadlines(timing)
+	if err != nil {
+		return err
+	}
+	var positions *json.Encoder
+	if trace != "" {
+		f, err := os.Create(trace)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = f.Close() }()
+		positions = json.NewEncoder(f)
+	}
+	if engine == "" {
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		engine = exe + ".arena"
+		if _, err = os.Stat(engine); os.IsNotExist(err) {
+			tmp, err := os.MkdirTemp("", "maze-cpu-")
+			if err != nil {
+				return err
+			}
+			defer func() { _ = os.RemoveAll(tmp) }()
+			src := filepath.Join(tmp, "round.cc")
+			if err = os.WriteFile(src, engineSource, 0600); err != nil {
+				return err
+			}
+			engine = filepath.Join(tmp, "round")
+			cc := exec.Command("c++", "-std=c++17", "-O2", src, "-o", engine)
+			cc.Stderr = os.Stderr
+			if err = cc.Run(); err != nil {
+				return err
+			}
+		}
+	}
+	proc := exec.Command(engine)
+	proc.Stderr = os.Stderr
+	pipe, err := proc.StdinPipe()
+	if err != nil {
+		return err
+	}
+	stdout, err := proc.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	if err = proc.Start(); err != nil {
+		return err
+	}
+	defer func() {
+		_ = pipe.Close()
+		if proc.ProcessState == nil {
+			_ = proc.Process.Kill()
+			_ = proc.Wait()
+		}
+	}()
+	out := bufio.NewWriter(pipe)
+	in := bufio.NewReader(stdout)
+	if err = a.initialize(out, seed, limit); err != nil {
+		return err
+	}
+	start := time.Now()
+	id := fmt.Sprintf("sim-%d-%d-%s", a.Stride, seed, name)
+	world := model.NewWorld()
+	prev := int32(1)
+	var planMS []float64
+	late, active, closest := 0, 0, len(dist)
+	var f frame
+	for turn := 1; turn <= limit+1; turn++ {
+		if err = decode(in, &f); err != nil {
+			return err
+		}
+		if int(f.Turn) != turn || f.Cells < 0 || int(f.Cells) > len(dist) ||
+			f.Balls < 0 || int(f.Balls) > len(a.balls) || f.Events < 0 ||
+			int(f.Events) > squadSize*(len(a.balls)+2) {
+			return fmt.Errorf("invalid arena frame %d", turn)
+		}
+		s, err := f.observation(in, a.Stride, id, prev)
+		if err != nil {
+			return err
+		}
+		prev = f.Party
+		if positions != nil {
+			err := positions.Encode(struct {
+				Turn      int                  `json:"turn"`
+				Party     int32                `json:"party"`
+				Mice      []game.DtoMouse      `json:"mice"`
+				Moves     []game.DtoMoveResult `json:"moves"`
+				Traps     []game.DtoTrapEvent  `json:"trapEvents,omitempty"`
+				Delivered int32                `json:"delivered"`
+			}{turn, f.Party, s.Mice, s.Moves, s.TrapEvents, f.Stats.Delivered})
+			if err != nil {
+				return err
+			}
+		}
+		for _, m := range s.Mice {
+			d := dist[m.Position[1]*a.Stride+m.Position[0]]
+			if d >= 0 {
+				closest = min(closest, d)
+			}
+		}
+		if turn > limit {
+			active = len(s.Mice)
+			break
+		}
+		cut, ok := cuts[turn]
+		if !ok {
+			cut = median
+		}
+		s.NextTurnIn = float32(max(0, cut.Seconds()))
+		tick := time.Now()
+		raw, err := json.Marshal(s)
+		if err != nil {
+			return err
+		}
+		if err = world.Update(raw); err != nil {
+			return err
+		}
+		moves, _ := planner.Plan(world, p, 350*time.Millisecond)
+		spent := time.Since(tick)
+		planMS = append(planMS, float64(spent)/float64(time.Millisecond))
+		if spent >= cut {
+			late++
+			moves = game.Moves{RoundId: id, TurnNo: turn}
+		}
+		world.RecordMoves(moves)
+		if err = sendOrders(out, a.Stride, &f, moves); err != nil {
+			return err
+		}
+	}
+	if err = proc.Wait(); err != nil {
+		return err
+	}
+	slices.Sort(planMS)
+	if f.Stats.Evacuated > 0 {
+		closest = 0
+	}
+	return json.NewEncoder(os.Stdout).Encode(struct {
+		Seed                                        int64
+		Preset                                      string
+		Turns, Alive, ClosestSteps, MissedDeadlines int
+		PlanP50ms, PlanP95ms, PlanMaxms, Seconds    float64
+		counters
+	}{seed, name, limit, active, closest, late, planMS[limit/2],
+		planMS[(limit-1)*95/100], planMS[limit-1],
+		time.Since(start).Seconds(), f.Stats})
+}

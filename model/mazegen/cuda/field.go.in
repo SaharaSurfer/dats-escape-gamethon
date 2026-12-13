@@ -1,0 +1,124 @@
+package planner
+
+import (
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"sync"
+	"unsafe"
+
+	"github.com/saharasurfer/dats-escape-gamethon/model"
+)
+
+var gpuField struct {
+	sync.Mutex
+	cmd    *exec.Cmd
+	input  io.WriteCloser
+	output io.ReadCloser
+}
+
+func int32Bytes(words []int32) []byte {
+	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(words))), len(words)*4)
+}
+
+func newField(g grid, goal cell, reach int) field {
+	gpuField.Lock()
+	defer gpuField.Unlock()
+	if gpuField.cmd == nil {
+		helper := os.Getenv("MAZE_GPU_FIELD")
+		if helper == "" {
+			exe, err := os.Executable()
+			if err != nil {
+				panic(err)
+			}
+			helper = exe + ".field"
+		}
+		cmd := exec.Command(helper)
+		cmd.Stderr = os.Stderr
+		var err error
+		gpuField.input, err = cmd.StdinPipe()
+		if err != nil {
+			panic(err)
+		}
+		gpuField.output, err = cmd.StdoutPipe()
+		if err != nil {
+			panic(err)
+		}
+		if err = cmd.Start(); err != nil {
+			panic(err)
+		}
+		gpuField.cmd = cmd
+	}
+	f := field{size: 2*exit[0] + 1}
+	f.dist = make([]int32, f.size*f.size)
+	// Outside the observed sparse layers the planner charges one uniform price.
+	plain := int32((grid{untested: g.untested}).cost(cell{}))
+	for i := range f.dist {
+		f.dist[i] = plain
+	}
+	paint := func(c cell) {
+		if i := f.at(c); i >= 0 {
+			f.dist[i] = int32(g.cost(c))
+		}
+	}
+	for t, solid := range g.pillars.solid {
+		if !solid {
+			continue
+		}
+		for y := t[1] * pillarTile; y < (t[1]+1)*pillarTile; y++ {
+			if roomLine(y) {
+				continue
+			}
+			for x := t[0] * pillarTile; x < (t[0]+1)*pillarTile; x++ {
+				if !roomLine(x) {
+					paint(cell{x, y})
+				}
+			}
+		}
+	}
+	for c := range g.trail {
+		paint(c)
+	}
+	for c := range g.shut {
+		paint(c)
+	}
+	for c := range g.lined {
+		paint(c)
+	}
+	for c := range g.walked {
+		paint(c)
+	}
+	for c, t := range g.terrain {
+		if i := f.at(c); i >= 0 && t == model.Wall {
+			f.dist[i] = 0
+		}
+	}
+	for c := range g.hazard {
+		if i := f.at(c); i >= 0 {
+			f.dist[i] = 0
+		}
+	}
+	h := [4]int32{int32(f.size), int32(goal[0]), int32(goal[1]), int32(reach)}
+	if err := binary.Write(gpuField.input, binary.LittleEndian, h); err != nil {
+		panic(err)
+	}
+	b := int32Bytes(f.dist)
+	if _, err := gpuField.input.Write(b); err != nil {
+		panic(err)
+	}
+	if _, err := io.ReadFull(gpuField.output, b); err != nil {
+		panic(err)
+	}
+	if os.Getenv("MAZE_GPU_VERIFY") != "" {
+		cpu := cpuField(g, goal, reach)
+		for i, d := range f.dist {
+			if d != cpu.dist[i] {
+				panic(fmt.Sprintf("GPU field mismatch (%d,%d) GPU=%d CPU=%d",
+					i%f.size, i/f.size, d, cpu.dist[i]))
+			}
+		}
+	}
+	return f
+}
