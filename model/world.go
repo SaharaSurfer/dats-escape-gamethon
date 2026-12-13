@@ -8,6 +8,7 @@ import (
 
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
+	"github.com/saharasurfer/dats-escape-gamethon/model/belief"
 )
 
 type Cell [2]int
@@ -37,6 +38,8 @@ type World struct {
 	Walked  map[Cell]bool
 	Traps   map[Cell]StationaryTrap
 	Balls   []BallTrack
+	// Belief is the predicted map, nil while the state gives no size.
+	Belief *belief.Belief
 	// Items holds the coin, cheese or bag last seen on each cell.
 	Items   map[Cell]string
 	command game.Moves
@@ -97,6 +100,7 @@ func (w *World) Update(raw json.RawMessage) error {
 		next.Walked = w.Walked
 		next.Traps = w.Traps
 		next.Balls = w.Balls
+		next.Belief = w.Belief
 		next.Items = w.Items
 		next.command = w.command
 	}
@@ -107,6 +111,12 @@ func (w *World) Update(raw json.RawMessage) error {
 		return err
 	}
 	next.updateBalls(w)
+	if next.Belief == nil && len(state.Size) == 2 {
+		next.Belief = belief.New(state.Size[0], belief.Embedded())
+	}
+	if next.Belief != nil {
+		next.Belief.Observe(state.Cells, state.Walls)
+	}
 	next.observeItems()
 	*w = next
 	return nil

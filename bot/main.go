@@ -18,6 +18,8 @@ import (
 	"runtime/debug"
 	"strings"
 	"syscall"
+
+	"github.com/saharasurfer/dats-escape-gamethon/model/belief"
 )
 
 func main() {
@@ -44,6 +46,7 @@ func main() {
 		log.Fatal(err)
 	}
 	go serve()
+	belief.Embedded() // decode the predicted map's tables before the first turn
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGTERM)

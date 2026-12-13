@@ -653,6 +653,23 @@
       .sw.wall {
         background: #5a5a68;
       }
+      .sw.belief {
+        width: 22px;
+        background: linear-gradient(90deg, #5a5a68, #2e2e3a);
+        opacity: 0.6;
+      }
+      .sw.belief-wall {
+        background: repeating-linear-gradient(
+          135deg,
+          #5a5a68 0 3px,
+          #8a8a9a 3px 4px
+        );
+        opacity: 0.6;
+      }
+      .sw.belief-even {
+        background: radial-gradient(#9a9aaa 0 2px, #444452 2px);
+        opacity: 0.6;
+      }
       #map {
         cursor: grab;
       }
@@ -876,6 +893,12 @@
             required
           />
         </label>
+        <label
+          class="trail-control"
+          for="belief-on"
+          title="Вероятность прохода в неувиденных клетках, по оценке бота"
+          ><input id="belief-on" type="checkbox" checked />Прогноз карты</label
+        >
         <label class="trail-control" for="safe-layer"
           ><input id="safe-layer" type="checkbox" />Безопасные клетки</label
         >
@@ -897,6 +920,11 @@
         <div class="legend-items">
           <span><i class="sw wall"></i>Стена</span>
           <span><i class="sw predicted-wall"></i>Вероятная стена</span>
+          <span
+            ><i class="sw belief"></i>Прогноз: стена → проход (наведи — p)</span
+          >
+          <span><i class="sw belief-wall"></i>Прогноз: p &lt; 0,2</span>
+          <span><i class="sw belief-even"></i>Прогноз: p 0,35–0,65</span>
           <span><i class="ring-key"></i>Внешнее кольцо*</span>
           <span><i class="ring-key inner"></i>Внутреннее кольцо*</span>
           <span><i class="sw mouse"></i>Наша мышь</span>

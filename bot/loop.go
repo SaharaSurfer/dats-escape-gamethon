@@ -95,7 +95,7 @@ func (b *bot) run(ctx context.Context) {
 			State:    a.raw,
 			Moves:    mustJSON(moves),
 			Reply:    reply,
-			Debug:    mustJSON(debug),
+			Debug:    mustJSON(withBelief(debug, w)),
 			Safe:     layer.next(w),
 			Preset:   name,
 			PresetBy: by,

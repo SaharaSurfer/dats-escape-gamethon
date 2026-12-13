@@ -5,6 +5,7 @@
 // instead.
 import type { Header, Turn } from "./contracts.gen";
 import type { View } from "./draw";
+import { BeliefHistory } from "./belief";
 import { Memory } from "./world";
 
 export interface Store {
@@ -12,6 +13,7 @@ export interface Store {
   header?: Header;
   turns: Turn[];
   memory: Memory;
+  belief: BeliefHistory;
   view: View;
   following: boolean;
   // A page reload restores the saved view once; hot code updates must not
@@ -26,13 +28,14 @@ export interface Store {
 // hot updates keep the old object alive, and an old Memory instance lacks
 // the new code, which once froze the whole map. A version mismatch
 // rebuilds the state; the recording files refill it within a second.
-export const STORE_VERSION = 4;
+export const STORE_VERSION = 5;
 
 const hot = import.meta.hot;
 const fresh = (): Store => ({
   v: STORE_VERSION,
   turns: [],
   memory: new Memory(),
+  belief: new BeliefHistory(),
   view: { zoom: 1 },
   following: true,
   bootRestore: true,

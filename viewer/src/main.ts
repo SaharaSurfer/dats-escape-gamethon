@@ -1,4 +1,5 @@
 import { attacksAt, dashStatus } from "./attacks";
+import { BeliefHistory } from "./belief";
 import { evacuated } from "./exit";
 import { causeText, fatalEvents, roundDeaths, type Death } from "./deaths";
 import { denseSummary, denseTable, roundKey } from "./dense";
@@ -89,6 +90,7 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   safeLayer?: boolean;
   zoom?: number;
   center?: [number, number];
+  belief?: boolean;
 };
 const persist = () => localStorage.setItem("watch", JSON.stringify(saved));
 
@@ -127,6 +129,15 @@ safeLayer.onchange = () => {
   saved.safeLayer = safeLayer.checked;
   persist();
   showSafeLegend();
+  show();
+};
+
+// The predicted map layer, on unless the human turned it off.
+const beliefOn = $<HTMLInputElement>("belief-on");
+beliefOn.checked = saved.belief ?? true;
+beliefOn.onchange = () => {
+  saved.belief = beliefOn.checked;
+  persist();
   show();
 };
 
@@ -169,6 +180,7 @@ function resetView(): void {
   state.turns = [];
   resetTurnLists();
   state.memory = new Memory();
+  state.belief = new BeliefHistory();
   state.view.center = undefined;
   lastCommands = new Map();
 }
@@ -699,6 +711,7 @@ function show(): void {
       marks,
       safe: safeLayer.checked ? safeAt(state.turns, index) : undefined,
       shut: shutOf(t.debug),
+      belief: beliefOn.checked ? state.belief : undefined,
       memory: state.memory,
       turn: Number(slider.value),
       view: state.view,
@@ -969,6 +982,7 @@ function take(line: Line): void {
       dashes: lastDashes,
     });
     indexTurnEvents(line.turn, state.turns.length);
+    state.belief.take(line.turn.debug, state.turns.length);
     state.turns.push(line.turn);
     // This line's command is what the next line's results answer.
     lastCommands = new Map();
@@ -1351,8 +1365,24 @@ canvas.onpointerdown = (e) => {
   };
   canvas.classList.add("dragging");
 };
+// Hovering an unseen cell shows the predicted map's p for the drawn frame.
+function beliefHover(e: PointerEvent): void {
+  const b = state.memory.bounds();
+  const frame = Number(slider.value);
+  let text = "";
+  if (b && beliefOn.checked) {
+    const { gx, gy } = mapPoint(e, b);
+    const [x, y] = [Math.floor(gx), Math.floor(gy)];
+    const seen = state.memory.cells.get(`${x},${y}`);
+    const p = state.belief.at(x, y, frame);
+    if (p !== undefined && !(seen && seen.firstSeen <= frame))
+      text = `Прогноз: проход с вероятностью ${p.toFixed(2)}`;
+  }
+  canvas.title = text;
+}
+
 canvas.onpointermove = (e) => {
-  if (!drag) return;
+  if (!drag) return beliefHover(e);
   const b = state.memory.bounds();
   if (!b) return;
   if (

@@ -3,6 +3,7 @@
 // and is never a wall. Marks and the HUD come from the planner's debug output
 // and draw over the map without knowing the game (docs/ZONES.md, Planner).
 import { drawAttacks, type Attack } from "./attacks";
+import { drawBelief, type BeliefHistory } from "./belief";
 import { mapCentre, ringRadii } from "./map-geometry";
 import { exitCells } from "./exit";
 import type { Death } from "./deaths";
@@ -20,6 +21,8 @@ export const MOUSE_COLOR = "#4fc3f7";
 export interface DrawOpts {
   goals?: MouseGoal[];
   shut?: [number, number][];
+  // The predicted map, drawn as of opts.turn; unset when toggled off.
+  belief?: BeliefHistory;
   deaths?: Death[];
   turns?: Turn[];
   marks?: Mark[];
@@ -225,6 +228,16 @@ export function draw(
   const { cell, ox, oy } = transform(canvas, b, opts.view ?? { zoom: 1 });
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
+
+  if (opts.belief)
+    drawBelief(
+      ctx,
+      opts.belief,
+      opts.turn ?? Number.POSITIVE_INFINITY,
+      cell,
+      ox,
+      oy,
+    );
 
   // Predictions belong to this frame only. Paint them beneath observed
   // terrain so even a stale prediction cannot cover known floor or walls.
