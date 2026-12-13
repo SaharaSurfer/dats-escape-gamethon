@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (Simulator deadline in simulated time)
 
-**Status:** ready-for-agent
+**Status:** done (qwyrzyrv)
 
 **Area:** simulator
 
