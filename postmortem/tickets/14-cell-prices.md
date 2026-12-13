@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 (Safe-cell layer); 11 (Predicted map with a belief layer); 13 (Dense distance field (prefactor))
 
-**Status:** ready-for-agent
+**Status:** merged (llnnloxt), not deployed; bench by the paired runner pending
 
 **Area:** bot
 
