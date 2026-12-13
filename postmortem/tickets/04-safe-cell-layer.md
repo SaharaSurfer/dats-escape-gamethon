@@ -10,7 +10,7 @@
 
 **Source:** DECISIONS, Hatches and safe cells; TEST-IDEAS 3; research/trap-spacing/REPORT.md
 
-- [ ] Each class is computed in the model from what was known that turn, with unit tests for the 5×5 square and the lane rule
-- [ ] The viewer shows the classes with a toggle and a legend, and they survive scrubbing
-- [ ] On a recorded round, no hatch fires on a first entry into a cell the layer marked safe by the square or lane rule
-- [ ] The planner's behaviour is unchanged by this ticket
+- [x] Each class is computed in the model from what was known that turn, with unit tests for the 5×5 square and the lane rule
+- [x] The viewer shows the classes with a toggle and a legend, and they survive scrubbing
+- [x] On a recorded round, no hatch fires on a first entry into a cell the layer marked safe by the square or lane rule
+- [x] The planner's behaviour is unchanged by this ticket

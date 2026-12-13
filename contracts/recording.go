@@ -46,15 +46,48 @@ type Turn struct {
 	Moves json.RawMessage `json:"moves"`
 	Reply json.RawMessage `json:"reply"`
 	// Debug is the planner's debug output.
-	Debug    json.RawMessage `json:"debug"`
-	Preset   string          `json:"preset"`
-	PresetBy string          `json:"presetBy"`
+	Debug json.RawMessage `json:"debug"`
+	// Safe is the safe-cell layer's change this turn, from the model.
+	Safe     *SafeCells `json:"safe,omitempty"`
+	Preset   string     `json:"preset"`
+	PresetBy string     `json:"presetBy"`
 	// FetchMs is the round trip that fetched State, PlanMs the planning
 	// time and SendMs the round trip that sent Moves.
 	FetchMs float64 `json:"fetchMs"`
 	PlanMs  float64 `json:"planMs"`
 	SendMs  float64 `json:"sendMs"`
 }
+
+// SafeCells is the safe-cell layer as one turn changes it: the cells
+// classed by hatch risk (postmortem/DECISIONS.md, Hatches and safe cells).
+// Each cell is [x, y, class]. With Full set, Cells is the whole layer: the
+// bot sends it on its first turn after it starts or a round begins, and
+// now and then for a viewer that skipped a turn. Otherwise Cells holds
+// the cells whose class changed, ClassNone for a cell that left the layer,
+// and a turn that changed nothing carries no Safe.
+type SafeCells struct {
+	Full  bool     `json:"full,omitempty"`
+	Cells [][3]int `json:"cells"`
+}
+
+// A cell takes the first class that applies, in this order. The first
+// three mark it safe from hatches, the last one the riskiest.
+const (
+	ClassNone = 0
+	// ClassWalked: one of our mice or an enemy stood or walked there.
+	ClassWalked = 1
+	// ClassNearTrap: within 2 of a fired hatch or teleport (rule S1).
+	ClassNearTrap = 2
+	// ClassNearLane: on or within 2 of a ball lane with an end we saw,
+	// a turnaround or a wall (rule S2).
+	ClassNearLane = 3
+	// ClassSuspectBag: a bag off every ball line we know.
+	ClassSuspectBag = 4
+	// ClassLoot: a coin or cheese lies there (rule S3).
+	ClassLoot = 5
+	// ClassTrapRing: exactly 3 from a known trap or lane.
+	ClassTrapRing = 6
+)
 
 // Control is a message from a viewer to a live bot. Exactly one field is set.
 type Control struct {

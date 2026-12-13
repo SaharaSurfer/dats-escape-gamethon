@@ -54,6 +54,10 @@ export interface Turn {
    * Debug is the planner's debug output.
    */
   debug: unknown;
+  /**
+   * Safe is the safe-cell layer's change this turn, from the model.
+   */
+  safe?: SafeCells;
   preset: string;
   presetBy: string;
   /**
@@ -64,6 +68,49 @@ export interface Turn {
   planMs: number /* float64 */;
   sendMs: number /* float64 */;
 }
+/**
+ * SafeCells is the safe-cell layer as one turn changes it: the cells
+ * classed by hatch risk (postmortem/DECISIONS.md, Hatches and safe cells).
+ * Each cell is [x, y, class]. With Full set, Cells is the whole layer: the
+ * bot sends it on its first turn after it starts or a round begins, and
+ * now and then for a viewer that skipped a turn. Otherwise Cells holds
+ * the cells whose class changed, ClassNone for a cell that left the layer,
+ * and a turn that changed nothing carries no Safe.
+ */
+export interface SafeCells {
+  full?: boolean;
+  cells: number /* int */[][];
+}
+/**
+ * A cell takes the first class that applies, in this order. The first
+ * three mark it safe from hatches, the last one the riskiest.
+ */
+export const ClassNone = 0;
+/**
+ * ClassWalked: one of our mice or an enemy stood or walked there.
+ */
+export const ClassWalked = 1;
+/**
+ * ClassNearTrap: within 2 of a fired hatch or teleport (rule S1).
+ */
+export const ClassNearTrap = 2;
+/**
+ * ClassNearLane: on or within 2 of a ball lane with an end we saw,
+ * a turnaround or a wall (rule S2).
+ */
+export const ClassNearLane = 3;
+/**
+ * ClassSuspectBag: a bag off every ball line we know.
+ */
+export const ClassSuspectBag = 4;
+/**
+ * ClassLoot: a coin or cheese lies there (rule S3).
+ */
+export const ClassLoot = 5;
+/**
+ * ClassTrapRing: exactly 3 from a known trap or lane.
+ */
+export const ClassTrapRing = 6;
 /**
  * Control is a message from a viewer to a live bot. Exactly one field is set.
  */

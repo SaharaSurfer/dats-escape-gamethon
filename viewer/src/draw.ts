@@ -10,6 +10,7 @@ import type { components } from "./game.gen";
 import type { Turn } from "./contracts.gen";
 import { drawGoals, type MouseGoal } from "./goals";
 import { drawMovement } from "./movement";
+import { SAFE_CLASSES } from "./safe";
 import type { HudLine, Mark } from "./debug";
 import { FACING, STATIONARY, type Memory } from "./world";
 
@@ -28,6 +29,8 @@ export interface DrawOpts {
   // known by then. Live view omits it: everything remembered counts.
   turn?: number;
   trailLifetime?: number;
+  // The safe-cell layer, "x,y" to class (safe.ts), when shown.
+  safe?: Map<string, number>;
   // The viewport: zoom over the fit scale, centred on a cell (the bounds'
   // middle when unset). The canvas keeps its size; the scale inside it
   // changes.
@@ -271,6 +274,18 @@ export function draw(
   ctx.fillStyle = "#5a5a68";
   for (const [x, y] of s.walls ?? [])
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+
+  // The safe-cell layer tints cells over the terrain, under everything else.
+  if (opts.safe?.size) {
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    for (const [key, k] of opts.safe) {
+      const [x, y] = key.split(",").map(Number);
+      ctx.fillStyle = SAFE_CLASSES[k]?.color ?? "#ff1744";
+      ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+    }
+    ctx.restore();
+  }
 
   // These are geometric guides, including on parts of the map still in fog.
   if (rings) {

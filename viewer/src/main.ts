@@ -20,6 +20,7 @@ import * as stats from "./stats";
 import { Memory } from "./world";
 import { lines as sampleLines } from "./sample";
 import { state } from "./store";
+import { SAFE_CLASSES, safeAt } from "./safe";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
 // A bot that only serves recordings, and plays no round, listens on 8083.
@@ -85,6 +86,7 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   turn?: number;
   following?: boolean;
   trailLifetime?: number;
+  safeLayer?: boolean;
   zoom?: number;
   center?: [number, number];
 };
@@ -102,6 +104,30 @@ trailLife.oninput = () => {
 };
 trailLife.onblur = () => {
   trailLife.value = String(trailLifetime);
+};
+
+// The safe-cell layer (safe.ts) shows with its legend while ticked.
+const safeLayer = $<HTMLInputElement>("safe-layer");
+safeLayer.checked = saved.safeLayer ?? false;
+$("safe-legend").replaceChildren(
+  ...Object.values(SAFE_CLASSES).map(({ color, label }) => {
+    const row = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = "sw";
+    swatch.style.background = color;
+    row.append(swatch, label);
+    return row;
+  }),
+);
+const showSafeLegend = () => {
+  $("safe-legend").hidden = !safeLayer.checked;
+};
+showSafeLegend();
+safeLayer.onchange = () => {
+  saved.safeLayer = safeLayer.checked;
+  persist();
+  showSafeLegend();
+  show();
 };
 
 function restoreView(): void {
@@ -671,6 +697,7 @@ function show(): void {
       turns: state.turns,
       trailLifetime,
       marks,
+      safe: safeLayer.checked ? safeAt(state.turns, index) : undefined,
       shut: shutOf(t.debug),
       memory: state.memory,
       turn: Number(slider.value),

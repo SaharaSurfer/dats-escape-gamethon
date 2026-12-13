@@ -37,6 +37,8 @@ type World struct {
 	Walked  map[Cell]bool
 	Traps   map[Cell]StationaryTrap
 	Balls   []BallTrack
+	// Items holds the coin, cheese or bag last seen on each cell.
+	Items   map[Cell]string
 	command game.Moves
 	// FirstSeen stores the first observed position in each current mouse life.
 	FirstSeen map[string]Cell
@@ -95,6 +97,7 @@ func (w *World) Update(raw json.RawMessage) error {
 		next.Walked = w.Walked
 		next.Traps = w.Traps
 		next.Balls = w.Balls
+		next.Items = w.Items
 		next.command = w.command
 	}
 	if err := next.observeTraps(w); err != nil {
@@ -104,6 +107,7 @@ func (w *World) Update(raw json.RawMessage) error {
 		return err
 	}
 	next.updateBalls(w)
+	next.observeItems()
 	*w = next
 	return nil
 }
