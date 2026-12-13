@@ -24,7 +24,7 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [16](16-leader-search.md)          | Space-time leader search with reservations               | 14, 15     | bot               | ready |
 | [17](17-trail-slots.md)            | Members on trail slots                                   | 16         | bot               | ready |
 | [18](18-enemy-walked.md)           | Enemy walked cells and inferred teleports                | none       | bot, model        | ready |
-| [19](19-teleport-recharge.md)      | No command on a recharging teleport                      | none       | bot               | ready |
+| [19](19-teleport-recharge.md)      | No command on a recharging teleport                      | none       | bot               | done  |
 | [20](20-teleport-policy.md)        | Teleport policy                                          | 17, 18, 19 | bot               | ready |
 | [21](21-round-logic.md)            | Round logic                                              | 10         | bot               | ready |
 | [22](22-spawn-rim.md)              | Spawn and rim rules                                      | none       | bot               | ready |
