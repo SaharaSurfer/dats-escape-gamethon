@@ -168,8 +168,8 @@ func TestMouseWaitingOnATeleportLooksRound(t *testing.T) {
 	}
 	a, note := on(3, "")
 	if !strings.Contains(note, "a: teleport [303,300], waiting on it") ||
-		a.Facing != "left" || len(a.Path) > 0 {
-		t.Fatalf("turn 3: command %+v, want a turn to the left on the "+
+		a.Facing != "up" || len(a.Path) > 0 {
+		t.Fatalf("turn 3: command %+v, want a turn about on the "+
 			"teleport; note %q", a, note)
 	}
 	// Facing down, it strikes the enemy below on its back: a kill.

@@ -24,16 +24,16 @@ var dirs = map[string]cell{
 
 func add(c, d cell, k int) cell { return cell{c[0] + k*d[0], c[1] + k*d[1]} }
 
-// clockwise is the facing a mouse looking round takes after each.
-var clockwise = map[string]string{
-	"up": "right", "right": "down", "down": "left", "left": "up",
+// about is the facing a mouse looking round takes after each.
+var about = map[string]string{
+	"up": "down", "down": "up", "left": "right", "right": "left",
 }
 
-// lookRound turns a standing mouse a quarter clockwise, so in four turns
-// it has seen all round, behind it too (DECISIONS, Navigation: looking
-// around). Sight is the forward half only.
+// lookRound turns a standing mouse about. Sight is the forward half,
+// both sides included (RULES, Movement), so in two turns it has seen all
+// round (DECISIONS, Navigation: looking around; our human, 2026-12-14).
 func lookRound(mo game.DtoMouse) game.CommandMouse {
-	to, ok := clockwise[mo.Facing]
+	to, ok := about[mo.Facing]
 	if !ok {
 		to = "up"
 	}
