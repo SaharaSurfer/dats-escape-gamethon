@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (vumlqqxr, qprrstmt)
 
 **Area:** model, viewer
 
 **Source:** README 1, Measuring progress; BACKLOG A4
 
-- [ ] The command prints one JSON line per round
-- [ ] On final 18569 it reports 3 evacuated mice and the logged score of 193
-- [ ] The viewer panel shows the numbers for the selected round
-- [ ] The code that computes the numbers is one package that other tools can call
+- [x] The command prints one JSON line per round
+- [x] On final 18569 it reports 3 evacuated mice and the logged score of 193
+- [x] The viewer panel shows the numbers for the selected round
+- [x] The code that computes the numbers is one package that other tools can call
