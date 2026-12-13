@@ -114,6 +114,7 @@ type BallLanes struct {
 	Full  bool       `json:"full,omitempty"`
 	Lanes []BallLane `json:"lanes,omitempty"`
 	Next  [][4]int   `json:"next,omitempty"`
+	At    [][2]int   `json:"at,omitempty"`
 }
 
 // BallLane is one ball line, from its end cell Lo to its end cell Hi

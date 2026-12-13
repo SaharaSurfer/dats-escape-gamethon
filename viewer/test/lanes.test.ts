@@ -9,13 +9,17 @@ test("a frame shows the last full lane list and its own next cells", () => {
   const turns = [
     turn(),
     turn({ full: true, lanes: [lane], next: [[1, 5, 3, 5]] }),
-    turn({ next: [[2, 5, 4, 5]] }),
+    turn({ next: [[2, 5, 4, 5]], at: [[2, 5]] }),
     turn(),
     turn({ full: true }),
   ];
-  expect(lanesAt(turns, 0)).toEqual({ lanes: [], next: [] });
-  expect(lanesAt(turns, 2)).toEqual({ lanes: [lane], next: [[2, 5, 4, 5]] });
-  expect(lanesAt(turns, 3)).toEqual({ lanes: [lane], next: [] });
+  expect(lanesAt(turns, 0)).toEqual({ lanes: [], next: [], at: [] });
+  expect(lanesAt(turns, 2)).toEqual({
+    lanes: [lane],
+    next: [[2, 5, 4, 5]],
+    at: [[2, 5]],
+  });
+  expect(lanesAt(turns, 3)).toEqual({ lanes: [lane], next: [], at: [] });
   expect(lanesAt(turns, 4).lanes).toEqual([]);
 });
 

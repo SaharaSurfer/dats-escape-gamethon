@@ -21,6 +21,7 @@ func (l *laneLayer) next(w *model.World) *contracts.BallLanes {
 	out := &contracts.BallLanes{
 		Full: !l.any || l.turns%fullEvery == 0 || !slices.Equal(now, l.sent),
 		Next: w.NextSweeps(),
+		At:   w.PredictedBalls(),
 	}
 	if out.Full {
 		out.Lanes = now

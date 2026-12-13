@@ -168,6 +168,7 @@ export interface BallLanes {
   full?: boolean;
   lanes?: BallLane[];
   next?: number /* int */[][];
+  at?: number /* int */[][];
 }
 /**
  * BallLane is one ball line, from its end cell Lo to its end cell Hi

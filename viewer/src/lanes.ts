@@ -8,6 +8,8 @@ import type { Memory } from "./world";
 export interface Lanes {
   lanes: BallLane[];
   next: number[][];
+  // Where each ball with a known schedule is this turn, seen or not.
+  at: number[][];
 }
 
 // Colours and legend labels.
@@ -18,6 +20,7 @@ export const LANE_LEGEND = [
   { color: LANE_COLOR, label: "┤ конец виден: разворот или стена" },
   { color: LANE_COLOR, label: "○ конец не виден" },
   { color: NEXT_COLOR, label: "Шар пройдёт на следующем ходу" },
+  { color: "#ffffff", label: "◌ шар по расчёту (виден или нет)" },
 ];
 
 // The layer at frame `index`: the last full list up to it, and the
@@ -29,6 +32,7 @@ export function lanesAt(turns: Turn[], index: number): Lanes {
   return {
     lanes: start < 0 ? [] : (turns[start].lanes?.lanes ?? []),
     next: turns[index]?.lanes?.next ?? [],
+    at: turns[index]?.lanes?.at ?? [],
   };
 }
 
@@ -118,6 +122,22 @@ export function drawLanes(
         cy((ly + hy) / 2) + along[0] * cell * 0.6,
       );
       ctx.fillStyle = LANE_COLOR;
+    }
+  }
+  // A dashed ring where the schedule puts each ball; a ball in sight is
+  // drawn over it (draw.ts).
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([Math.max(2, cell * 0.18), Math.max(2, cell * 0.12)]);
+  for (const [x, y] of layer.at) {
+    for (const [color, width] of [
+      ["#0b0b10", 0.2],
+      ["#ffffff", 0.1],
+    ] as const) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.5, cell * width);
+      ctx.beginPath();
+      ctx.arc(cx(x), cy(y), cell * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
     }
   }
   ctx.restore();

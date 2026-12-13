@@ -39,6 +39,10 @@ func TestLaneKeptAfterItsTrackForgetsIt(t *testing.T) {
 	if got := w.NextSweeps(); !slices.Equal(got, [][4]int{{341, 47, 344, 47}}) {
 		t.Fatal(got)
 	}
+	// It is in sight on 341 now; the schedule says the same.
+	if got := w.PredictedBalls(); !slices.Equal(got, [][2]int{{341, 47}}) {
+		t.Fatal(got)
+	}
 	frame(122, "")
 	if l := w.Balls[0].lane; l.hi-l.lo > 1 {
 		t.Fatalf("the track should fall back to its sighting: %+v", l)
@@ -46,7 +50,7 @@ func TestLaneKeptAfterItsTrackForgetsIt(t *testing.T) {
 	if got := w.Lanes(); !slices.Equal(got, known) {
 		t.Fatalf("lane forgotten: %+v, had %+v", got, known)
 	}
-	if len(w.NextSweeps()) != 0 {
+	if len(w.NextSweeps()) != 0 || len(w.PredictedBalls()) != 0 {
 		t.Fatal("a contradicted schedule still predicts")
 	}
 	for range 50 {

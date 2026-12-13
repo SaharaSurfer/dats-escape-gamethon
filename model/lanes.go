@@ -149,6 +149,18 @@ func (w *World) NextSweeps() [][4]int {
 	return out
 }
 
+// PredictedBalls returns the cell each ball with a known schedule is on
+// this turn, in sight or not, in the order of NextSweeps.
+func (w *World) PredictedBalls() [][2]int {
+	var out [][2]int
+	for _, t := range w.Balls {
+		if len(t.cycle.options) == 1 {
+			out = append(out, t.cycleDanger(w.State.TurnNo)[0])
+		}
+	}
+	return out
+}
+
 // dropBallCrushes forgets each hatch known only from a fatal stop once it
 // lies on a ball line: no hatch lies on one (postmortem/research/
 // trap-spacing), so the stop was a ball crush.
