@@ -1,6 +1,6 @@
-# 29: Carry the map from round to round
+# 29: Map memory as a test preset
 
-**What to build:** When a round starts on a map we have played before, the bot begins with everything earlier rounds learned about it: walls and floor, fired hatches, teleport entrances, ball lanes and the walked cells that proved safe. Mice then route to the exit over remembered floor and around remembered hatches from the first turn. The bot recognises the map by comparing the terrain it sees with the remembered terrain and drops the memory on the first contradiction. The viewer shows remembered cells apart from cells seen this round.
+**What to build:** An experiment behind its own preset, off in every other preset: the human judged that playing from a remembered map is close to cheating, so the default bot keeps starting each round from nothing. Under that preset, when a round starts on a map we have played before, the bot begins with everything earlier rounds learned about it: walls and floor, fired hatches, teleport entrances, ball lanes and the walked cells that proved safe. Mice then route to the exit over remembered floor and around remembered hatches from the first turn. The bot recognises the map by comparing the terrain it sees with the remembered terrain and drops the memory on the first contradiction. The viewer shows remembered cells apart from cells seen this round.
 
 **Blocked by:** None (can start immediately)
 
@@ -17,6 +17,7 @@
 
 Not checked: whether teleport entrances, ball lanes and their schedules, loot and the exit's position repeat; whether the map changes between days.
 
+- [ ] With any other preset the bot reads and uses no memory of earlier rounds (test)
 - [ ] Before coding, the recordings show which of teleports, ball lanes, loot and the exit repeat between rounds 18649–18656, and the ticket text is corrected to match
 - [ ] A round replayed after another on the same map starts with the earlier round's terrain and hatches (test on two recordings)
 - [ ] A remembered map that contradicts a seen cell is dropped that turn (unit test)
