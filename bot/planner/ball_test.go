@@ -310,3 +310,45 @@ func TestLeavesLootOnALaneNoTurnCanEndOn(t *testing.T) {
 		}
 	}
 }
+
+func TestStaleBallKeepsItsLikeliestSweep(t *testing.T) {
+	// D14: a ball seen once on row 50 at turn 1, its lane closed by seen
+	// walls but [66..70,50] never seen, so after staleBall turns its zone
+	// covers the whole lane. Rolling on to the walls, on turn 12 it sweeps
+	// [56..62,50], across column 59, the mouse's way south. In rounds
+	// 18657-18687, 28 ball hits fell on that one sweep of a ball the
+	// planner had dropped; a mouse entered such a sweep on 68 of 126,395
+	// mouse-turns, so it costs the squad little.
+	var c []string
+	for x := 40; x <= 65; x++ {
+		c = append(c, fmt.Sprintf("[%d,50]", x))
+	}
+	for y := 40; y <= 60; y++ {
+		if y != 50 {
+			c = append(c, fmt.Sprintf("[59,%d]", y))
+		}
+	}
+	w := model.NewWorld()
+	for _, state := range []string{
+		fmt.Sprintf(`{"roundId":"r103","turnNo":1,
+			"mice":[{"id":"a","position":[59,45],"hp":100,"speed":5}],
+			"cells":[%s],"walls":[[39,50],[71,50]],
+			"traps":[{"type":"ball","position":[50,50],"facing":"right"}]}`,
+			strings.Join(c, ",")),
+		`{"roundId":"r103","turnNo":12,
+			"mice":[{"id":"a","position":[59,45],"hp":100,"speed":5}]}`,
+	} {
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	moves, d := Plan(w, nil, 100*time.Millisecond)
+	for _, m := range moves.Mice {
+		for _, s := range m.Path {
+			if s[1] == 50 && s[0] >= 56 && s[0] <= 62 {
+				t.Fatalf("path %v enters the sweep [56..62,50]; note %q",
+					m.Path, d.Note)
+			}
+		}
+	}
+}

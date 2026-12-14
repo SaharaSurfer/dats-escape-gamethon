@@ -1505,10 +1505,11 @@ func hazards(w *model.World) map[cell]bool {
 }
 
 // staleBall is how many turns after its last sighting a ball still bans
-// cells, unless its prediction is exact. The danger zone of an unseen
-// ball grows 6 cells a turn each way through unseen cells, so an old one
-// bans its whole lane: in round 18516-6b9e20 a leader stood from turn 294
-// past turn 387 between two lanes last seen 23 and 47 turns before.
+// its whole danger zone, unless its prediction is exact. The danger zone
+// of an unseen ball grows 6 cells a turn each way through unseen cells,
+// so an old one bans its whole lane: in round 18516-6b9e20 a leader stood
+// from turn 294 past turn 387 between two lanes last seen 23 and 47 turns
+// before.
 const staleBall = 6
 
 // exactSweep is the most cells the prediction of a ball covers while it
@@ -1518,14 +1519,20 @@ const staleBall = 6
 // before, which staleBall had dropped.
 const exactSweep = 13
 
-// dangers are the cells each ball we still trust may sweep this turn: one
-// seen within staleBall turns, or one whose prediction is exact.
+// dangers are the cells each ball may sweep this turn: all of its danger
+// zone while it was seen within staleBall turns or its prediction is
+// exact, and after that its likeliest sweep, from its last sighting on to
+// seen walls, through unseen cells. D14: in rounds 18657-18687, 28 ball
+// hits fell on that sweep of a ball staleBall had dropped, and a mouse
+// entered such a sweep on 68 of 126,395 mouse-turns.
 func dangers(w *model.World) [][]cell {
 	var out [][]cell
 	for _, b := range w.Balls {
 		d := w.BallDanger(b)
-		if len(d) > 0 && (w.State.TurnNo-b.SeenTurn <= staleBall ||
-			len(d) <= exactSweep) {
+		if len(d) > exactSweep && w.State.TurnNo-b.SeenTurn > staleBall {
+			d = w.BallPath(b.Current)
+		}
+		if len(d) > 0 {
 			out = append(out, d)
 		}
 	}
