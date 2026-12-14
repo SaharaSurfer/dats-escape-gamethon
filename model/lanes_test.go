@@ -41,7 +41,7 @@ func TestLaneKeptAfterItsTrackForgetsIt(t *testing.T) {
 		t.Fatal(got)
 	}
 	frame(122, "")
-	if l := w.Balls[0].lane; l.hi-l.lo > 1 {
+	if l := w.Balls[0].lane; *l != w.sightLane(w.Balls[0].LastSeen) {
 		t.Fatalf("the track should fall back to its sighting: %+v", l)
 	}
 	if got := w.Lanes(); !slices.Equal(got, known) {
@@ -156,5 +156,33 @@ func TestBallLineLaterClearsACrushHatch(t *testing.T) {
 	want := []contracts.BallLane{{Lo: [2]int{2, 1}, Hi: [2]int{9, 1}}}
 	if !slices.Equal(got, want) {
 		t.Fatalf("%+v, want %+v", got, want)
+	}
+}
+
+func TestALaneIsAtLeastTheShortestLaneLong(t *testing.T) {
+	// Round 18692-8213d7, turn 417: a ball seen once on [559,426] rolling
+	// down, the wall on [559,429] in view, [559,424] never seen.
+	w := NewWorld()
+	raw := `{"roundId":"r","turnNo":417,"size":[823,823],
+		"cells":[[559,419],[559,420],[559,421],[559,422],[559,423],
+			[559,425],[559,426],[559,427],[559,428]],
+		"walls":[[559,418],[559,429]],
+		"traps":[{"type":"ball","active":true,"facing":"down","position":[559,426]}]}`
+	if err := w.Update([]byte(raw)); err != nil {
+		t.Fatal(err)
+	}
+	if l := w.Balls[0].lane; l.lo != 421 || l.hi != 426 {
+		t.Fatalf("lane %+v, want 421..426: 8 cells up from the wall", l)
+	}
+	if err := w.Update([]byte(`{"roundId":"r","turnNo":418,"size":[823,823]}`)); err != nil {
+		t.Fatal(err)
+	}
+	// It bounced off the wall and stands on 424, to sweep up to 419 and
+	// back to 420: the two cells by the wall are free this turn.
+	got := w.BallDanger(w.Balls[0])
+	want := []Cell{{559, 424}, {559, 423}, {559, 422}, {559, 421}, {559, 420},
+		{559, 419}, {559, 420}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("sweep %v, want %v", got, want)
 	}
 }

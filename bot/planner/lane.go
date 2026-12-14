@@ -127,11 +127,6 @@ func along(w *model.World, from, d cell,
 // had no logged cause).
 const ballDamage = 75
 
-// shortestLane is the fewest cells a ball's lane has: 8 of the lanes with
-// both ends seen in every recorded round, against 6 cells a ball rolls
-// in a turn.
-const shortestLane = 8
-
 // laneReach is how far a hit lane runs through unseen cells past the cells
 // the ball may have met the mouse on: of the lanes of the ball hits in
 // rounds 18657-18687 that a ball was seen on, 675 of 715 were 30 cells or
@@ -258,7 +253,7 @@ func learnHits(w *model.World) {
 		hits.n++
 		for _, l := range lines {
 			n, closed := along(w, l.cells[0], axes[l.axis], map[cell]bool{})
-			if !closed || n >= shortestLane {
+			if !closed || n >= model.ShortestLane {
 				l.hit = hits.n
 				hits.lanes = append(hits.lanes, l)
 			}

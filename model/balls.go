@@ -121,10 +121,48 @@ func (w *World) sightLane(b game.DtoVisibleTrap) ballLane {
 	if w.State.TurnNo > 0 {
 		c[axis] -= forward(b.Facing)
 	}
-	if w.ballTerrain(c, axis) == Wall {
-		return ballLane{lo: v, hi: v}
+	l := ballLane{lo: v, hi: v}
+	if w.ballTerrain(c, axis) != Wall {
+		l = ballLane{lo: min(c[axis], v), hi: max(c[axis], v)}
 	}
-	return ballLane{lo: min(c[axis], v), hi: max(c[axis], v)}
+	return w.fullLength(l, Cell(b.Position), axis)
+}
+
+// ShortestLane is the fewest cells a ball's lane has: 8 of the lanes with
+// both ends seen in every recorded round, against 6 cells a ball rolls
+// in a turn.
+const ShortestLane = 8
+
+// fullLength widens l, a lane through c, over the cells it must hold to be
+// ShortestLane long: a seen wall fewer cells than that past one end puts
+// the rest past the other, unseen or not. In round 18692-8213d7 a ball was
+// seen once on [559,426], rolling down to the wall on [559,429], with
+// [559,424] unseen: its sweep stayed all it could reach, [559,419..428],
+// and a mouse stood beside it from turn 420 to the round's end.
+func (w *World) fullLength(l ballLane, c Cell, axis int) ballLane {
+	lo, hi := l.lo, l.hi
+	for _, sign := range []int{1, -1} {
+		end := hi
+		if sign < 0 {
+			end = lo
+		}
+		free := 0
+		for ; free < ShortestLane; free++ {
+			c[axis] = end + sign*(free+1)
+			if w.ballTerrain(c, axis) == Wall {
+				break
+			}
+		}
+		if free == ShortestLane {
+			continue
+		}
+		if far := end + sign*(free+1-ShortestLane); sign > 0 {
+			l.lo = min(l.lo, far)
+		} else {
+			l.hi = max(l.hi, far)
+		}
+	}
+	return l
 }
 
 // Learn a turnaround only if one reflection explains the observations and
