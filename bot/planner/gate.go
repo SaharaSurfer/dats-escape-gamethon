@@ -1,6 +1,9 @@
 package planner
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
@@ -35,6 +38,8 @@ var gating struct {
 	// waited are the mice that stood on a teleport last turn for its
 	// throw: the server reports no move for such a throw.
 	waited map[string]cell
+	// sender is the mouse that went for a gate last turn (D25).
+	sender string
 }
 
 // gates are the teleports worth a try and the mice left behind that
@@ -50,7 +55,7 @@ func gates(
 	if gating.round != s.RoundId {
 		gating.round, gating.tries = s.RoundId, map[string]int{}
 		gating.jumps, gating.sent = map[cell][]cell{}, nil
-		gating.waited = nil
+		gating.waited, gating.sender = nil, ""
 	}
 	for _, r := range s.Moves {
 		if r.Reason != "teleport" || len(r.Position) != 2 {
@@ -85,6 +90,9 @@ func gates(
 	gating.sent, gating.waited = map[string]bool{}, map[string]cell{}
 	if len(gating.jumps) == 0 {
 		return nil, nil
+	}
+	if worth, left := chain(known, live); worth != nil {
+		return worth, left
 	}
 	f := toExit()
 	best, bestD := -1, 0
@@ -122,6 +130,62 @@ func gates(
 				worth[c] = true
 			}
 		}
+	}
+	return worth, left
+}
+
+// chain is the teleports that lead, by one throw or more, onto seen floor
+// joined to the exit, and the mice with no such floor under them, once
+// any teleport does: a mate that got out through a throw shows the way,
+// and it no longer counts as the mouse nearest the exit once it is gone.
+// In round 18674-62b6ef the teleport on [408,440] threw df14b0 to
+// [416,440] on turn 425, east of the wall that sealed the squad's
+// corridor; it walked out on turn 434. Its three mates, 18 to 24 cells
+// off with 7 coins each, then stood on one seen ground with no mouse
+// ahead of them, gates sent none of them, and they ended the round alive
+// with 21 coins. A mouse thrown the wrong side walks back and tries again,
+// gateTries times.
+func chain(known grid, live []game.DtoMouse) (map[cell]bool, map[string]bool) {
+	home := map[cell]bool{}
+	for x := -game.ExitRadius; x <= game.ExitRadius; x++ {
+		for y := -game.ExitRadius; y <= game.ExitRadius; y++ {
+			if c := (cell{exit[0] + x, exit[1] + y}); !home[c] &&
+				open(known, c) {
+				maps.Copy(home, flood(known, c))
+			}
+		}
+	}
+	if len(home) == 0 {
+		return nil, nil
+	}
+	// The ground a teleport of the chain is walked to from leads on too. A
+	// teleport on such ground already is no gate: its mouse walks on.
+	worth := map[cell]bool{}
+	reach := maps.Clone(home)
+	for {
+		var next []cell
+		for c, landings := range gating.jumps {
+			if !reach[c] && slices.ContainsFunc(landings,
+				func(to cell) bool { return reach[to] }) {
+				next = append(next, c)
+			}
+		}
+		if len(next) == 0 {
+			break
+		}
+		for _, c := range next {
+			worth[c] = true
+			maps.Copy(reach, flood(known, c))
+		}
+	}
+	left := map[string]bool{}
+	for _, mo := range live {
+		if !home[cell(mo.Position)] && gating.tries[mo.Id] < gateTries {
+			left[mo.Id] = true
+		}
+	}
+	if len(worth) == 0 || len(left) == 0 {
+		return nil, nil
 	}
 	return worth, left
 }

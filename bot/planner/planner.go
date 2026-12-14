@@ -248,9 +248,18 @@ func Plan(
 			toGate.walked[c] = true
 		}
 	}
-	// D25: one mouse at a time takes a gate, the one on it or nearest it;
-	// its mates look round their own ground meanwhile.
-	sender, senderAt := "", 0
+	// D25: one mouse at a time takes a gate: the one on it, else the one
+	// that went for it last turn, else the one carrying most coins, else
+	// the one nearest it; its mates look round their own ground meanwhile.
+	// Replayed on round 18674-62b6ef, turns 429-480, two carriers 7 coins
+	// each took the turn from each other as they walked.
+	sender, senderAt, senderCoins := "", 0, 0
+	last := func(id string) int {
+		if id == gating.sender {
+			return 0
+		}
+		return 1
+	}
 	for _, mo := range live {
 		if !leftBehind[mo.Id] {
 			continue
@@ -259,10 +268,14 @@ func Plan(
 		for c := range gate {
 			d = min(d, manhattan(cell(mo.Position), c))
 		}
-		if sender == "" || d < senderAt || d == senderAt && mo.Id < sender {
-			sender, senderAt = mo.Id, d
+		if c := cmp.Or(cmp.Compare(min(d, 1), min(senderAt, 1)),
+			cmp.Compare(last(mo.Id), last(sender)),
+			cmp.Compare(senderCoins, mo.Pocket.Coins), cmp.Compare(d, senderAt),
+			strings.Compare(mo.Id, sender)); sender == "" || c < 0 {
+			sender, senderAt, senderCoins = mo.Id, d, mo.Pocket.Coins
 		}
 	}
+	gating.sender = ""
 	// D25: a mouse left behind leads no one.
 	relieved := maps.Clone(leftBehind)
 	if relieved == nil {
@@ -583,6 +596,9 @@ func Plan(
 			// It fires under the mouse once it is armed again; till then
 			// the mouse looks round. It has had its chance to dash.
 			ends[from] = true
+			if mo.Id == sender {
+				gating.sender = sender
+			}
 			gating.sent[mo.Id] = leftBehind[mo.Id]
 			gating.waited[mo.Id] = from
 			fmt.Fprintf(&note, "%s: teleport %s, waiting on it\n",
@@ -592,11 +608,24 @@ func Plan(
 		}
 		if jump != nil {
 			path = nearest(jg, from, jump, lootSearchNodes)
+			if leftBehind[mo.Id] && (path == nil || len(path) > walk) {
+				// No seen floor, or none short, may join the gate's ground
+				// to the mouse's: it walks there through unseen cells, as
+				// D27 does. In round 18674-62b6ef, turns 429-480, the way
+				// from the squad to [408,440] was 43 to 123 steps, every
+				// one through the unseen.
+				path = nearest(through(mg, jump, sweep), from, jump,
+					regroupSearchNodes)
+				walk = stuckWalk
+			}
 			if len(path) > walk {
 				path = nil
 			}
 			if path != nil {
 				goal, gating.sent[mo.Id] = "teleport", leftBehind[mo.Id]
+				if mo.Id == sender {
+					gating.sender = sender
+				}
 			}
 		}
 		// D4: the exit comes first; loot only on the way there. D17: the

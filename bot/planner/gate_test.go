@@ -183,3 +183,85 @@ func TestMouseWaitingOnATeleportLooksRound(t *testing.T) {
 		t.Fatalf("turn 6: command %+v, want none; note %q", a, note)
 	}
 }
+
+func TestMatesRetakeTheTeleportAnEvacueeTook(t *testing.T) {
+	// Ticket 28, after round 18674-62b6ef, turns 425-446: the teleport on
+	// [408,440] threw df14b0 east of the wall that sealed the squad's
+	// corridor, and it walked out; its mates, with no seen way to the
+	// exit, never took the teleport again. Here the exit is [20,20], the
+	// squad's corridor x 10-12, open only to the unseen south, is walled
+	// off by x 13, and the teleport on [12,30] threw d to [16,30], from
+	// where it walked out up x 16. The carrier a goes for the teleport
+	// before b, nearer it with no coin, and goes again after a throw that
+	// lands it back in the corridor.
+	const round = "r66"
+	w := model.NewWorld()
+	var floor, walls []string
+	for x := 10; x <= 12; x++ {
+		for y := 25; y <= 35; y++ {
+			floor = append(floor, fmt.Sprintf("[%d,%d]", x, y))
+		}
+	}
+	for y := 24; y <= 36; y++ {
+		walls = append(walls, fmt.Sprintf("[9,%d]", y),
+			fmt.Sprintf("[13,%d]", y))
+	}
+	for x := 10; x <= 12; x++ {
+		walls = append(walls, fmt.Sprintf("[%d,24]", x))
+	}
+	for y := 20; y <= 30; y++ {
+		floor = append(floor, fmt.Sprintf("[16,%d]", y))
+	}
+	for x := 17; x <= 22; x++ {
+		for y := 18; y <= 22; y++ {
+			floor = append(floor, fmt.Sprintf("[%d,%d]", x, y))
+		}
+	}
+	terrain := fmt.Sprintf(`"cells":[%s],"walls":[%s]`,
+		strings.Join(floor, ","), strings.Join(walls, ","))
+	const mouse = `{"id":%q,"position":%s,"hp":100,"speed":5,` +
+		`"pocket":{"cheese":2,"coins":%d},"equipment":{"cap":1}}`
+	step := func(turn int, d, a, moves string) (map[string][][]int, string) {
+		t.Helper()
+		mice := []string{fmt.Sprintf(mouse, "a", a, 7),
+			fmt.Sprintf(mouse, "b", "[11,31]", 0)}
+		if d != "" {
+			mice = append(mice, fmt.Sprintf(mouse, "d", d, 7))
+		}
+		err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+			"turnNo":%d,"size":[41,41],"mice":[%s],%s,"moves":[%s]}`,
+			round, turn, strings.Join(mice, ","), terrain, moves)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		moves2, d2 := Plan(w, Preset{"frontier": 20}, 100*time.Millisecond)
+		w.RecordMoves(moves2)
+		got := map[string][][]int{}
+		for _, m := range moves2.Mice {
+			got[m.Id] = m.Path
+		}
+		return got, d2.Note
+	}
+	step(1, "[11,30]", "[10,33]", "")
+	w.RecordMoves(game.Moves{RoundId: round, TurnNo: 1,
+		Mice: []game.CommandMouse{{Id: "d", Path: [][]int{{12, 30}}}}})
+	step(2, "[16,30]", "[10,33]", `{"mouseId":"d","action":"move",
+		"requested":1,"steps":1,"reason":"teleport","alive":true,
+		"position":[16,30]}`)
+	step(3, "[16,25]", "[10,33]", "")
+	got, note := step(4, "", "[10,33]", "")
+	if a := got["a"]; !strings.Contains(note, "a: teleport [12,30]") ||
+		len(a) == 0 || a[len(a)-1][0] != 12 || a[len(a)-1][1] != 30 {
+		t.Fatalf("a: path %v, want onto the teleport; note %q", a, note)
+	}
+	if strings.Contains(note, "b: teleport") {
+		t.Fatalf("note %q, want b to leave the throw to the carrier", note)
+	}
+	// The throw lands a back in the corridor: it takes the teleport again.
+	step(5, "", "[12,30]", "")
+	got, note = step(10, "", "[11,26]", "")
+	if a := got["a"]; !strings.Contains(note, "a: teleport [12,30]") {
+		t.Fatalf("a: path %v after a bad landing, want the teleport "+
+			"again; note %q", a, note)
+	}
+}
