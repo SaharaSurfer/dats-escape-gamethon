@@ -174,7 +174,8 @@ func TestALaneIsAtLeastTheShortestLaneLong(t *testing.T) {
 	if l := w.Balls[0].lane; l.lo != 421 || l.hi != 426 {
 		t.Fatalf("lane %+v, want 421..426: 8 cells up from the wall", l)
 	}
-	if err := w.Update([]byte(`{"roundId":"r","turnNo":418,"size":[823,823]}`)); err != nil {
+	raw = `{"roundId":"r","turnNo":418,"size":[823,823]}`
+	if err := w.Update([]byte(raw)); err != nil {
 		t.Fatal(err)
 	}
 	// It bounced off the wall and stands on 424, to sweep up to 419 and
