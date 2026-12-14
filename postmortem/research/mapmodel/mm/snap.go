@@ -23,8 +23,8 @@ type Snap struct {
 	// D18 sets (planner port), indexed by cell
 	Shut, Pinch, Pill, Lined []bool
 	// Why: bit0 across-wall, bit1 one-wide step, bit2 between two walls, bit3 behind wall
-	Why []uint8
-	Known                    []int // indices of known cells
+	Why   []uint8
+	Known []int // indices of known cells
 }
 
 func (s *Snap) At(x, y int) uint8 {

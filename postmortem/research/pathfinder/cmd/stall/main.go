@@ -86,7 +86,13 @@ func main() {
 	}
 	fg := proto.NewGrid(fsize, final, planner.Shut(final), nil)
 	ff := fg.Field(cell(game.MapCenter(w.State.Size)), game.ExitRadius)
-	fat := func(c cell) int32 { i := fg.Idx(c); if i < 0 { return -1 }; return ff[i] }
+	fat := func(c cell) int32 {
+		i := fg.Idx(c)
+		if i < 0 {
+			return -1
+		}
+		return ff[i]
+	}
 	evalAt := map[int]bool{}
 	every := 0
 	if strings.HasPrefix(*turnsF, "every:") {

@@ -132,10 +132,10 @@ type Round struct {
 	ID       string
 	Server   string
 	Revision string
-	Size   int // side length; 911 for old rounds w/o size
-	Files  []string
-	Frames []*Frame // sorted by TurnNo, one per turn
-	Logs   []LogLine
+	Size     int // side length; 911 for old rounds w/o size
+	Files    []string
+	Frames   []*Frame // sorted by TurnNo, one per turn
+	Logs     []LogLine
 	// log lines that could not be attached to a frame (recording gaps)
 	Orphans []LogLine
 }

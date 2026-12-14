@@ -16,19 +16,19 @@ import (
 )
 
 type life struct {
-	round, mouse       string
-	trip               int
-	tripStart          int
-	first, last        int // frame turns
-	lastIdx            int
-	endCause           string // hatch ball hit stay evac recall roundend gone
-	coinsDeliv         int
-	minDist            float64
-	minDistTurn        int
-	firstIring         int
-	reachExit          bool
-	roundLast          int
-	dists              map[int]float64 // turn -> dist (for future-min)
+	round, mouse string
+	trip         int
+	tripStart    int
+	first, last  int // frame turns
+	lastIdx      int
+	endCause     string // hatch ball hit stay evac recall roundend gone
+	coinsDeliv   int
+	minDist      float64
+	minDistTurn  int
+	firstIring   int
+	reachExit    bool
+	roundLast    int
+	dists        map[int]float64 // turn -> dist (for future-min)
 }
 
 var pickRe = regexp.MustCompile(`picked up (\d+ )?(cheese|coin|cap|armor|boots|belt|from a bag: .*?) \(cheese`)
@@ -178,7 +178,7 @@ func main() {
 			// events this frame per mouse
 			type evs struct {
 				hatch, ball, hit, tp, pkCheese, pkCoin, pkGear, pkBag, ate, capSave, armorSave, left int
-				details                                                                            []string
+				details                                                                              []string
 			}
 			E := map[string]*evs{}
 			get := func(id string) *evs {

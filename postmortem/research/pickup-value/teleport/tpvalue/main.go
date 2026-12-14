@@ -154,7 +154,10 @@ func main() {
 	}
 	type raw struct{ c []string }
 	lives := map[string]*life{}
-	type tr struct{ turn int; r row }
+	type tr struct {
+		turn int
+		r    row
+	}
 	byLife := map[string][]tr{}
 	for sc.Scan() {
 		c := strings.Split(sc.Text(), "\t")
@@ -470,10 +473,10 @@ func main() {
 		return fmt.Sprintf("%7.2f [%6.2f,%6.2f]  T=%6.2f C=%6.2f  nT=%5d nC=%6d cov=%.2f", est, lo, hi, mT, mC, nT, nC, cov)
 	}
 	type factor struct {
-		name  string
-		lv    []string
-		get   func(*obs) int
-		key   func(*obs) string
+		name string
+		lv   []string
+		get  func(*obs) int
+		key  func(*obs) string
 	}
 	factors := []factor{
 		{"all", []string{"all"}, func(*obs) int { return 0 }, keyM2},

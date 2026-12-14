@@ -22,7 +22,7 @@ type row struct {
 	T           int16
 	cls         byte
 	front, intr bool
-	ring        bool // within 8 of inner ring or 6 of outer ring line
+	ring        bool  // within 8 of inner ring or 6 of outer ring line
 	d18         uint8 // bit0 shut, bit1 pill, bit2 pinch, bit3 lined
 	tmpl        int8  // -1 none, 0 W, 1 F, 2 mixed
 	conn, leaf  int8

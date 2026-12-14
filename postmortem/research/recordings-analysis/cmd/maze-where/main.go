@@ -21,7 +21,7 @@ func main() {
 		top, _ = strconv.Atoi(os.Args[4])
 	}
 	type w struct {
-		id     string
+		id      string
 		x, y, n int
 	}
 	var ws []w

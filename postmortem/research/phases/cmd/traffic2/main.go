@@ -1,11 +1,11 @@
 // traffic: enemy density and our exposure by zone and turn bucket.
 //
-//  A. enemies visible per 1,000 visible floor cells (per frame, summed)
-//  B. our mouse-turns per zone: share with an enemy within 11 (dash reach),
-//     enemy hits / trap hits / ball hits per 100 mouse-turns, split moving vs
-//     stationary (same cell as previous frame, no move).
-//  C. stationary stretches: runs of >= 20 turns a mouse stayed on one cell,
-//     with what hit it during the run.
+//	A. enemies visible per 1,000 visible floor cells (per frame, summed)
+//	B. our mouse-turns per zone: share with an enemy within 11 (dash reach),
+//	   enemy hits / trap hits / ball hits per 100 mouse-turns, split moving vs
+//	   stationary (same cell as previous frame, no move).
+//	C. stationary stretches: runs of >= 20 turns a mouse stayed on one cell,
+//	   with what hit it during the run.
 //
 // go run ./cmd/traffic <recordings dir>
 package main
@@ -119,10 +119,10 @@ func main() {
 		for _, fr := range r.Frames {
 			b := bucket(fr.TurnNo)
 			for _, c := range fr.State.Cells {
-				get(zone(r, c) + " " + b).cells++
+				get(zone(r, c)+" "+b).cells++
 			}
 			for _, e := range fr.State.Enemy {
-				get(zone(r, e.Position) + " " + b).enemies++
+				get(zone(r, e.Position)+" "+b).enemies++
 			}
 			// per-mouse outcomes of the turn starting at this frame are in frame+1 logs
 			next := by[fr.TurnNo+1]

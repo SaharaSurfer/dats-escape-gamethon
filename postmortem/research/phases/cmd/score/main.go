@@ -17,18 +17,18 @@ import (
 )
 
 type trip struct {
-	idx            int
-	appear, end    int
-	start          time.Time
-	members        map[string]bool
-	kills, evac    int
-	coins, pen, L  int
-	deathsHit      int
-	deathsOther    int
-	recalled       int
-	scoreAtStart   int
-	scoreAtEnd     int
-	ended          bool
+	idx           int
+	appear, end   int
+	start         time.Time
+	members       map[string]bool
+	kills, evac   int
+	coins, pen, L int
+	deathsHit     int
+	deathsOther   int
+	recalled      int
+	scoreAtStart  int
+	scoreAtEnd    int
+	ended         bool
 }
 
 func main() {

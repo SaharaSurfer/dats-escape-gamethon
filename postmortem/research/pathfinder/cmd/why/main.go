@@ -19,7 +19,7 @@ import (
 
 type dbg struct {
 	Orders []struct {
-		Position [2]int  `json:"position"`
+		Position [2]int   `json:"position"`
 		Mice     []string `json:"mice"`
 	} `json:"orders"`
 	Note string `json:"note"`
@@ -35,9 +35,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	cnt := map[string]int{}     // all mice: mouse-turns by class
-	steps := map[string]int{}   // all mice: unused steps by class
-	lcnt := map[string]int{}    // leaders
+	cnt := map[string]int{}   // all mice: mouse-turns by class
+	steps := map[string]int{} // all mice: unused steps by class
+	lcnt := map[string]int{}  // leaders
 	lsteps := map[string]int{}
 	same, turns := 0, 0
 	var planMs []float64

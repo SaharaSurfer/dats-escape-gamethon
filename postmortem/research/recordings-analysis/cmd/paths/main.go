@@ -2,13 +2,14 @@
 // spawn band to the inner ring and the exit?
 //
 // Two kinds of evidence per round:
-//  (1) Terrain: BFS over the union of floor cells the squad ever saw, from
-//      the outer ring corridor, to the inner ring corridor and to the exit.
-//      Shortest observed path lengths and the number of distinct gates
-//      (angle clusters) where observed floor crosses the wall just inside
-//      the outer ring and just inside the inner ring.
-//  (2) Mice: for each mouse life, did it reach the inner ring / exit, and had
-//      it been teleported before that?
+//
+//	(1) Terrain: BFS over the union of floor cells the squad ever saw, from
+//	    the outer ring corridor, to the inner ring corridor and to the exit.
+//	    Shortest observed path lengths and the number of distinct gates
+//	    (angle clusters) where observed floor crosses the wall just inside
+//	    the outer ring and just inside the inner ring.
+//	(2) Mice: for each mouse life, did it reach the inner ring / exit, and had
+//	    it been teleported before that?
 //
 // go run ./cmd/paths <recordings dir>
 package main
@@ -156,19 +157,19 @@ func main() {
 
 		// mouse lives
 		type life struct {
-			tp              bool
-			reachedIring    bool
-			iringTurn       int
-			iringTP         bool
-			reachedExit     bool
-			exitTP          bool
-			firstTurn       int
-			evac            bool
-			evacTP          bool
-			lastTP          int
-			lastTPDist      float64
-			minDist         float64
-			evacTurn        int
+			tp           bool
+			reachedIring bool
+			iringTurn    int
+			iringTP      bool
+			reachedExit  bool
+			exitTP       bool
+			firstTurn    int
+			evac         bool
+			evacTP       bool
+			lastTP       int
+			lastTPDist   float64
+			minDist      float64
+			evacTurn     int
 		}
 		lives := map[string]*life{}
 		tpByTurn := map[int]map[string]bool{}

@@ -24,11 +24,11 @@ func main() {
 	minLen := 60
 	totEp, totTurns, totMT := 0, 0, 0
 	type ep struct {
-		round      string
-		from, to   int
-		mt         int
-		best       float64
-		goals      map[string]int
+		round              string
+		from, to           int
+		mt                 int
+		best               float64
+		goals              map[string]int
 		steps, fresh, seen int
 	}
 	var eps []ep

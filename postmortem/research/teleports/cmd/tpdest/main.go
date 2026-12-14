@@ -45,7 +45,12 @@ func main() {
 		panic(err)
 	}
 	var hDist, hGain, hFace, hEntry, hTang hist
-	type agg struct{ n int; act, exp float64; toward int; candToward float64 }
+	type agg struct {
+		n          int
+		act, exp   float64
+		toward     int
+		candToward float64
+	}
 	ring := map[string]*agg{}
 	repeatsN, pairs, expRepeat := 0, 0, 0.0
 	landHatch, landTP, landTPever := 0, 0, 0
@@ -125,8 +130,12 @@ func main() {
 					if c == t.Landing {
 						found = true
 					}
-					if hatchCells[c] { candH++ }
-					if entr[c] { candE++ }
+					if hatchCells[c] {
+						candH++
+					}
+					if entr[c] {
+						candE++
+					}
 					cd = append(cd, math.Hypot(float64(dx), float64(dy)))
 					cg = append(cg, rE-r.Dist(c))
 					ct = append(ct, -float64(dx)*uy+float64(dy)*ux)

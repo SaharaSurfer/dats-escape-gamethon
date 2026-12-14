@@ -22,12 +22,12 @@ Turn convention: frame N is the state at the start of turn N. A ball-hit log lin
 
 I matched balls between consecutive frames within the same wall segment: the same row or column, bounded by walls known in the whole round. (`out/balls/tracks.txt`, `out/balls/tracks/transitions.tsv`)
 
-| Transition N to N+1 | count |
-|---|---|
-| straight, same facing, displacement = 6 | 4,078 (911 maps: 205; 823 maps: 3,873) |
-| straight, any other displacement | **0** |
-| reflected once (facing flipped, even displacement from -6 to +4) | 3,823 (odd parity: 0) |
-| ball not visible in N+1 | 9,040 |
+| Transition N to N+1                                              | count                                  |
+| ---------------------------------------------------------------- | -------------------------------------- |
+| straight, same facing, displacement = 6                          | 4,078 (911 maps: 205; 823 maps: 3,873) |
+| straight, any other displacement                                 | **0**                                  |
+| reflected once (facing flipped, even displacement from -6 to +4) | 3,823 (odd parity: 0)                  |
+| ball not visible in N+1                                          | 9,040                                  |
 
 - **Speed is exactly 6** on both map sizes. A ball at an end cell facing outward rolls 6 cells back on the next turn.
 - **Reflection** is a mirror with no lost cell. The ball steps k cells to the end, then 6-k back, and its facing becomes the direction of its last step. For example, in 18545-dea1d8 the ball was at [639,105] facing up in frame 13 and at [639,109] facing down in frame 14: one cell to y=104, then five cells back.
@@ -58,13 +58,13 @@ I matched balls between consecutive frames within the same wall segment: the sam
 
 A lane is in view only while one of our mice faces along it. For the 773 hits, turns between the lane's last sighting and the decision frame N-1 (`hits.txt`):
 
-| Last seen | hits |
-|---|---|
-| visible at N-1 | 175 |
-| 1–3 turns before | 15 |
-| 4–10 | 68 |
-| 11–50 | 77 |
-| more than 50 | 32 |
+| Last seen                | hits                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| visible at N-1           | 175                                                                                 |
+| 1–3 turns before         | 15                                                                                  |
+| 4–10                     | 68                                                                                  |
+| 11–50                    | 77                                                                                  |
+| more than 50             | 32                                                                                  |
 | **never before the hit** | **406** (301 on a lane identified later, 105 on a line where no ball was ever seen) |
 
 For 197 of the 294 hits on lanes identified later (category U1 below), the first sighting is the result frame of the hit itself.
@@ -72,39 +72,39 @@ For 197 of the 294 hits on lanes identified later (category U1 below), the first
 When a mouse steps onto an exactly known lane from off it (`exposure.txt`, 5,789 entries):
 
 | Ball status at decision time | entries | hit | hit rate |
-|---|---|---|---|
-| listed in frame N-1 | 3,694 | 58 | 1.6% |
-| seen earlier, not in N-1 | 1,861 | 75 | 4.0% |
-| never seen on the lane | 234 | 78 | **33%** |
+| ---------------------------- | ------- | --- | -------- |
+| listed in frame N-1          | 3,694   | 58  | 1.6%     |
+| seen earlier, not in N-1     | 1,861   | 75  | 4.0%     |
+| never seen on the lane       | 234     | 78  | **33%**  |
 
 How often the ball is listed while one of our mice stands on its lane or on the parallel row beside it (mouse-frames, `exposure.txt`):
 
-| Position and facing | listed |
-|---|---|
-| on the lane, facing across it | 1,137 of 1,154 (99%) |
-| on the lane, facing toward the ball | 785 of 805 (98%) |
-| on the lane, facing away | 299 of 747 (40%) |
-| one cell beside the lane, facing across it | 3,875 of 5,141 (75%) |
+| Position and facing                              | listed               |
+| ------------------------------------------------ | -------------------- |
+| on the lane, facing across it                    | 1,137 of 1,154 (99%) |
+| on the lane, facing toward the ball              | 785 of 805 (98%)     |
+| on the lane, facing away                         | 299 of 747 (40%)     |
+| one cell beside the lane, facing across it       | 3,875 of 5,141 (75%) |
 | one cell beside the lane, facing toward the ball | 4,102 of 4,368 (94%) |
 
 ## 4. Damage accounting (`cmd/ball-damage`, `out/balls/damage.txt`, 62 rounds with logs)
 
-| Cause | damage events | absorbed or blocked | HP lost | share of HP | deaths | share of deaths |
-|---|---|---|---|---|---|---|
-| ball | 775 | 60 (cap) | 45,410 | 24.4% | 275 | 25.8% |
-| hatch | 2,082 | 210 | 90,995 | 48.9% | 372 | 34.9% |
-| enemy hit | 1,262 | 62 | 45,520 | 24.5% | 380 | 35.6% |
-| spawn overstay | 402 | 0 | 4,020 | 2.2% | 40 | 3.7% |
-| total | | | 185,945 | | 1,067 (equals the 1,067 "died at" lines) | |
+| Cause          | damage events | absorbed or blocked | HP lost | share of HP | deaths                                   | share of deaths |
+| -------------- | ------------- | ------------------- | ------- | ----------- | ---------------------------------------- | --------------- |
+| ball           | 775           | 60 (cap)            | 45,410  | 24.4%       | 275                                      | 25.8%           |
+| hatch          | 2,082         | 210                 | 90,995  | 48.9%       | 372                                      | 34.9%           |
+| enemy hit      | 1,262         | 62                  | 45,520  | 24.5%       | 380                                      | 35.6%           |
+| spawn overstay | 402           | 0                   | 4,020   | 2.2%        | 40                                       | 3.7%            |
+| total          |               |                     | 185,945 |             | 1,067 (equals the 1,067 "died at" lines) |                 |
 
 HP lost is the logged damage. For a fatal ball crush it is the HP the mouse had in the previous frame. For a fatal enemy hit it is the logged nominal damage, so it may overstate. Ball damage is always 75; all 428 hit lines with a cell say "damage 75".
 
-| Era | ball events | ball deaths / all deaths | ball HP / all HP |
-|---|---|---|---|
-| 18512–18521 | 208 | 106 / 258 (41%) | 32% |
-| 18522–18552 | 318 | 81 / 409 (20%) | 24% |
-| 18553–18567 | 183 | 60 / 310 (19%) | 20% |
-| finals 18569–18571 | 66 | 28 / 90 (31%) | 28% |
+| Era                | ball events | ball deaths / all deaths | ball HP / all HP |
+| ------------------ | ----------- | ------------------------ | ---------------- |
+| 18512–18521        | 208         | 106 / 258 (41%)          | 32%              |
+| 18522–18552        | 318         | 81 / 409 (20%)           | 24%              |
+| 18553–18567        | 183         | 60 / 310 (19%)           | 20%              |
+| finals 18569–18571 | 66          | 28 / 90 (31%)            | 28%              |
 
 Per-round figures are at the bottom of `damage.txt`.
 
@@ -112,31 +112,31 @@ Per-round figures are at the bottom of `damage.txt`.
 
 For each hit I took the mouse's start cell from frame N-1, the command it sent on turn N-1, and the steps it executed from frame N's moves. Teleport landings come from the log. The lane was identified when the oracle sweep covered the hit cell, which happened for 610 hits. The oracle uses reflection-observed ends, falling back to the wall-bounded segment ends, and every sighting has to agree with it. For those 610 hits the entered-cells rule matched every one.
 
-| Tag | count |
-|---|---|
-| (a) hit cell seen as floor by N-1 / unseen at N-1 | 674 / 99 |
-| (a) first time any of our mice stood on the hit cell | 649 |
-| (b) lane seen before N-1 / never seen (lane identified later) / no ball ever seen on either line through the cell | 367 / 301 / 105 |
-| (c) ball visible in frame N-1 | 175 |
-| (d) stationary | 70: 44 no path sent, 12 path sent but 0 steps, 14 path sent with no move result (dropped or late) |
-| (e) started the turn on the lane / start cell on this turn's sweep | 114 / 98 |
-| (f) multi-mouse hits | 208 hits in 88 groups (63 of two mice, 18 of three, 7 of four); 120 "extra" mice |
-| teleported this turn | 38 |
+| Tag                                                                                                               | count                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| (a) hit cell seen as floor by N-1 / unseen at N-1                                                                 | 674 / 99                                                                                          |
+| (a) first time any of our mice stood on the hit cell                                                              | 649                                                                                               |
+| (b) lane seen before N-1 / never seen (lane identified later) / no ball ever seen on either line through the cell | 367 / 301 / 105                                                                                   |
+| (c) ball visible in frame N-1                                                                                     | 175                                                                                               |
+| (d) stationary                                                                                                    | 70: 44 no path sent, 12 path sent but 0 steps, 14 path sent with no move result (dropped or late) |
+| (e) started the turn on the lane / start cell on this turn's sweep                                                | 114 / 98                                                                                          |
+| (f) multi-mouse hits                                                                                              | 208 hits in 88 groups (63 of two mice, 18 of three, 7 of four); 120 "extra" mice                  |
+| teleported this turn                                                                                              | 38                                                                                                |
 
 Mutually exclusive categories:
 
-| Category | hits | of which deaths | 18512–21 | 18522–52 | 18553–67 | finals |
-|---|---|---|---|---|---|---|
-| V1 ball visible at N-1, mouse stationary | 40 | 22 | 19 | 16 | 4 | 1 |
-| V2 visible, mouse moved along or off the lane into the sweep | 44 | 27 | 43 | 0 | 0 | 1 |
-| V3 visible, mouse stepped onto the lane into the sweep | 87 | 34 | 68 | 10 | 4 | 5 |
-| S1 seen earlier, exactly predictable at N-1 | 95 | 29 | 16 | 75 | 3 | 1 |
-| S2 seen earlier, an end unknown, at least 2 sightings | 28 | 6 | 1 | 22 | 5 | 0 |
-| S3 seen earlier, an end unknown, 1 sighting or no oracle | 46 | 19 | 5 | 25 | 7 | 9 |
-| T teleport landed the mouse on the sweep | 38 | 12 | 3 | 11 | 19 | 5 |
-| U1 never seen before the hit, lane identified later | 294 | 60 | 39 | 124 | 104 | 27 |
-| U2 no ball ever seen on either line through the hit cell | 101 | 64 | 14 | 34 | 36 | 17 |
-| **total** | **773** | **273** | 208 | 317 | 182 | 66 |
+| Category                                                     | hits    | of which deaths | 18512–21 | 18522–52 | 18553–67 | finals |
+| ------------------------------------------------------------ | ------- | --------------- | -------- | -------- | -------- | ------ |
+| V1 ball visible at N-1, mouse stationary                     | 40      | 22              | 19       | 16       | 4        | 1      |
+| V2 visible, mouse moved along or off the lane into the sweep | 44      | 27              | 43       | 0        | 0        | 1      |
+| V3 visible, mouse stepped onto the lane into the sweep       | 87      | 34              | 68       | 10       | 4        | 5      |
+| S1 seen earlier, exactly predictable at N-1                  | 95      | 29              | 16       | 75       | 3        | 1      |
+| S2 seen earlier, an end unknown, at least 2 sightings        | 28      | 6               | 1        | 22       | 5        | 0      |
+| S3 seen earlier, an end unknown, 1 sighting or no oracle     | 46      | 19              | 5        | 25       | 7        | 9      |
+| T teleport landed the mouse on the sweep                     | 38      | 12              | 3        | 11       | 19       | 5      |
+| U1 never seen before the hit, lane identified later          | 294     | 60              | 39       | 124      | 104      | 27     |
+| U2 no ball ever seen on either line through the hit cell     | 101     | 64              | 14       | 34       | 36       | 17     |
+| **total**                                                    | **773** | **273**         | 208      | 317      | 182      | 66     |
 
 "Exactly predictable at N-1" means a sighting at or before N-1, with each end either seen reflecting by N-1 or a wall known by N-1 that matches the true end.
 
@@ -170,7 +170,7 @@ Each line reads "would have avoided X of Y hits". These are upper bounds, assumi
   - Blind entries are hit 33% of the time (78 of 234); entries with the ball listed are hit 1.6%. From one cell beside the lane, facing across it, the ball was listed 75% of the time.
   - Applied to the 257 U1 hits that entered the lane from off it, that gives about **190 of 294 U1 hits** avoided (0.75 × 257 = 193), or 75 of 104 in 18553–67.
   - The same logic applies to some of the 101 U2 hits, which cannot be verified.
-  - Stopping *on* the first lane cell instead would see the ball 99% of the time, but it saves only 29 of 294: in 228 U1 hits the entry cell itself was swept that turn.
+  - Stopping _on_ the first lane cell instead would see the ball 99% of the time, but it saves only 29 of 294: in 228 U1 hits the entry cell itself was swept that turn.
   - Cost: at least one stop per first entry into a lane. That is 559 first entries of exactly known lanes over 62 rounds, about 9 per round, and more in practice, because the bot cannot tell which corridors hold balls.
 - **(iii) Infer the cycle from sightings.** Motion is exactly deterministic, and 95.6% of ends are the wall-bounded segment end, so one sighting plus known walls predicts most balls. The candidates are S2 + S3: **at most 74 of 773** (S2 alone, with at least 2 sightings: 28). In 18553–18571 the figure is 21 of 248.
 - **(iv) Stagger the column so a ball hits at most one mouse per turn:** **at most 120 of 773** (120 extra mice in 88 multi-hit groups; 31 in 18553–18571). This overlaps with (i) and (ii).

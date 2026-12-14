@@ -35,10 +35,10 @@ type Line struct {
 func LineOf(c Cell, axis int) Line { return Line{axis, c[1-axis]} }
 
 type Sight struct {
-	Turn int
-	Pos  Cell
-	Sign int
-	Axis int
+	Turn   int
+	Pos    Cell
+	Sign   int
+	Axis   int
 	Active int // -1 field absent, 0 false, 1 true
 }
 

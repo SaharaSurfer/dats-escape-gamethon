@@ -29,11 +29,11 @@ type item struct {
 }
 type pq []item
 
-func (p pq) Len() int            { return len(p) }
-func (p pq) Less(a, b int) bool  { return p[a].d < p[b].d }
-func (p pq) Swap(a, b int)       { p[a], p[b] = p[b], p[a] }
-func (p *pq) Push(x any)         { *p = append(*p, x.(item)) }
-func (p *pq) Pop() any           { o := *p; x := o[len(o)-1]; *p = o[:len(o)-1]; return x }
+func (p pq) Len() int           { return len(p) }
+func (p pq) Less(a, b int) bool { return p[a].d < p[b].d }
+func (p pq) Swap(a, b int)      { p[a], p[b] = p[b], p[a] }
+func (p *pq) Push(x any)        { *p = append(*p, x.(item)) }
+func (p *pq) Pop() any          { o := *p; x := o[len(o)-1]; *p = o[:len(o)-1]; return x }
 
 // dijkstra over cost (inf = blocked) from src to first goal cell; returns path.
 func dijkstra(S int, cost []float64, src int, goal func(int) bool) []int {

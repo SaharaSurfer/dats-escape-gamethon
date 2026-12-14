@@ -11,58 +11,58 @@ Analyst: lead post-mortem agent, 2026-12-13. All scripts and outputs live in
 
 **Geometry.** Centre (411,411) on 823 maps, (455,455) on 911. Outer ring corridor ≈ radius 393 (437 on 911), inner ring ≈ 199 (220). Zones used below: `spawn` (> outer+3), `oring` (outer ±3), `mid`, `iring` (inner ±3), `inner`, `exit` (≤ 3).
 
-**What is observed vs hidden.** Terrain, loot, bags and balls are only recorded where a mouse of ours was looking (180° forward, unlimited range, occluded). Over 64 rounds the squad saw 667k distinct floor cells, ~3–4% of the mid zone per round. Hatches and teleports are *never* visible: a hatch is known only when a mouse of ours (or a visible enemy, inferred from HP) steps on it, so every hatch statistic is conditional on *our routes*; a teleport is known only when it threw one of our mice. Loot statistics are biased toward cells near our routes and toward the first ~150 turns near spawn.
+**What is observed vs hidden.** Terrain, loot, bags and balls are only recorded where a mouse of ours was looking (180° forward, unlimited range, occluded). Over 64 rounds the squad saw 667k distinct floor cells, ~3–4% of the mid zone per round. Hatches and teleports are _never_ visible: a hatch is known only when a mouse of ours (or a visible enemy, inferred from HP) steps on it, so every hatch statistic is conditional on _our routes_; a teleport is known only when it threw one of our mice. Loot statistics are biased toward cells near our routes and toward the first ~150 turns near spawn.
 
 Scripts (all `go run ./cmd/<name> ../../../recordings`, outputs saved as `<name>.out`/`.tsv`):
 
-| script | purpose | output |
-|---|---|---|
-| `cmd/summary` | inventory, log↔frame alignment check | `summary.tsv` |
-| `cmd/hatches` | Q1 hatch vs loot, radial profile | `hatches.out` |
-| `cmd/paths` | Q2 observed-floor connectivity, on-foot arrivals, evacuee teleport history | `paths.out`, `paths.err` |
-| `cmd/placement` | Q4 placement by zone/lattice/wall-neighbours, teleport throws, cheese & coin fate and depletion | `placement.out` |
-| `cmd/outcomes` | Q6 deaths/damage/evacuations per round | `outcomes.out` |
-| `cmd/trips` | Q7 one row per squad; group medians | `trips.tsv` |
-| `cmd/ballcheck` | lead's independent check of the ball hit rule (visible straight-rolling balls only) | stdout |
-| `cmd/ballcheck` | independent check of the ball hit rule (visible straight-rolling balls only) | stdout |
-| `cmd/raster` | ASCII map of a window (`<round> <cx> <cy> <half> [maxTurn]`) | `raster-centre.txt` |
-| `cmd/maze-*` | Q3 (helper agent) | `q3-maze.md` |
-| `cmd/ball-*` | Q5 (helper agent) | `q5-balls.md` |
-| `timing.jsonl` + jq | planning/fetch timing | see §6 |
-| `scores.txt` | running score `(total N)` and kills per round from logs | — |
+| script              | purpose                                                                                         | output                   |
+| ------------------- | ----------------------------------------------------------------------------------------------- | ------------------------ |
+| `cmd/summary`       | inventory, log↔frame alignment check                                                            | `summary.tsv`            |
+| `cmd/hatches`       | Q1 hatch vs loot, radial profile                                                                | `hatches.out`            |
+| `cmd/paths`         | Q2 observed-floor connectivity, on-foot arrivals, evacuee teleport history                      | `paths.out`, `paths.err` |
+| `cmd/placement`     | Q4 placement by zone/lattice/wall-neighbours, teleport throws, cheese & coin fate and depletion | `placement.out`          |
+| `cmd/outcomes`      | Q6 deaths/damage/evacuations per round                                                          | `outcomes.out`           |
+| `cmd/trips`         | Q7 one row per squad; group medians                                                             | `trips.tsv`              |
+| `cmd/ballcheck`     | lead's independent check of the ball hit rule (visible straight-rolling balls only)             | stdout                   |
+| `cmd/ballcheck`     | independent check of the ball hit rule (visible straight-rolling balls only)                    | stdout                   |
+| `cmd/raster`        | ASCII map of a window (`<round> <cx> <cy> <half> [maxTurn]`)                                    | `raster-centre.txt`      |
+| `cmd/maze-*`        | Q3 (helper agent)                                                                               | `q3-maze.md`             |
+| `cmd/ball-*`        | Q5 (helper agent)                                                                               | `q5-balls.md`            |
+| `timing.jsonl` + jq | planning/fetch timing                                                                           | see §6                   |
+| `scores.txt`        | running score `(total N)` and kills per round from logs                                         | —                        |
 
 ---
 
 ## 1. Hatches under loot
 
-**Method.** Denominator = *first traversals*: the first time one of our mice enters a cell in a round (path[0:steps] of the executed command, 190,250 cell-entries). The loot category is what the squad had last seen on that cell at the start of that turn. Numerator = a hatch fired under that mouse on that cell that turn. (A hatch fired by someone else within the previous 5 turns is silent, so all rates are slight under-estimates, equally for all categories.) `hatches.out` §A–C, §I.
+**Method.** Denominator = _first traversals_: the first time one of our mice enters a cell in a round (path[0:steps] of the executed command, 190,250 cell-entries). The loot category is what the squad had last seen on that cell at the start of that turn. Numerator = a hatch fired under that mouse on that cell that turn. (A hatch fired by someone else within the previous 5 turns is silent, so all rates are slight under-estimates, equally for all categories.) `hatches.out` §A–C, §I.
 
-| category last seen on cell | first traversals | hatch fired | rate |
-|---|---|---|---|
-| **coin** | 850 | **1** | **0.12 %** |
-| **cheese** | 1,778 | **4** | **0.22 %** |
-| empty seen floor | 171,293 | 1,678 | 0.98 % |
-| never seen before entering | 14,845 | 199 | 1.34 % |
-| bag | 1,484 | 214 | 14.4 % |
+| category last seen on cell | first traversals | hatch fired | rate       |
+| -------------------------- | ---------------- | ----------- | ---------- |
+| **coin**                   | 850              | **1**       | **0.12 %** |
+| **cheese**                 | 1,778            | **4**       | **0.22 %** |
+| empty seen floor           | 171,293          | 1,678       | 0.98 %     |
+| never seen before entering | 14,845           | 199         | 1.34 %     |
+| bag                        | 1,484            | 214         | 14.4 %     |
 
-*Confidence.* At the empty-floor rate the coin cells would be expected to hold 8.3 hatches (observed 1, Poisson P(≤1) ≈ 0.002) and the cheese cells 17.4 (observed 4, P(≤4) ≈ 1e-4). **Hatches are (almost) never placed under coins or cheese.** The five exceptions are listed in `hatches.out` §F and were each checked in the raw frames: 18523 t670 [707,331] (cheese visible at 670, hatch + pickup at 671), 18524 t633 [633,629] (cheese seen on arrival, cap absorbed), 18546 t793 [500,408], 18553 t685 [583,127] (coin), 18560 t469 [431,313]. Three further apparent exceptions were ball crushes tagged `reason:"trap"` by the server and are excluded.
+_Confidence._ At the empty-floor rate the coin cells would be expected to hold 8.3 hatches (observed 1, Poisson P(≤1) ≈ 0.002) and the cheese cells 17.4 (observed 4, P(≤4) ≈ 1e-4). **Hatches are (almost) never placed under coins or cheese.** The five exceptions are listed in `hatches.out` §F and were each checked in the raw frames: 18523 t670 [707,331] (cheese visible at 670, hatch + pickup at 671), 18524 t633 [633,629] (cheese seen on arrival, cap absorbed), 18546 t793 [500,408], 18553 t685 [583,127] (coin), 18560 t469 [431,313]. Three further apparent exceptions were ball crushes tagged `reason:"trap"` by the server and are excluded.
 
-*Bags are the opposite* (14.4 %), but this is causal, not placement: a bag is what a mouse drops when it dies, and 372 of our 1,067 deaths were hatch deaths (enemy mice die the same way). A bag marks a hatch (DOCTRINE D21 already uses this); it does not mean loot attracts hatches.
+_Bags are the opposite_ (14.4 %), but this is causal, not placement: a bag is what a mouse drops when it dies, and 372 of our 1,067 deaths were hatch deaths (enemy mice die the same way). A bag marks a hatch (DOCTRINE D21 already uses this); it does not mean loot attracts hatches.
 
-*Independent cross-check with enemies* (`hatches.out` §E): visible enemies that moved and whose HP fell by exactly 50 with no attacker or ball nearby: 45 of 8,565 end cells on empty floor (0.53 %), **0 of 73 on coin/cheese cells**. Same direction, small sample.
+_Independent cross-check with enemies_ (`hatches.out` §E): visible enemies that moved and whose HP fell by exactly 50 with no attacker or ball nearby: 45 of 8,565 end cells on empty floor (0.53 %), **0 of 73 on coin/cheese cells**. Same direction, small sample.
 
 **Distance dependence** (`hatches.out` §B, §I; 823 maps, seen cells, all categories):
 
-| radius band | first traversals | hatches | rate |
-|---|---|---|---|
-| 0–189 (inside inner ring) | 21,960 | 281 | 1.28 % |
-| 190–199 (inner ring corridor ±3) | 3,296 | 27 | 0.82 % |
-| 200–379 (between rings) | ~125,000 | ~1,540 | 1.2 % (every 10-cell band between 1.04 and 1.54 %) |
-| 380–389 | 10,277 | 47 | 0.46 % |
-| **390–399 (outer ring corridor)** | **12,548** | **0** | **0 %** |
-| ≥ 400 (spawn band) | 779 | 0 | 0 % |
+| radius band                       | first traversals | hatches | rate                                               |
+| --------------------------------- | ---------------- | ------- | -------------------------------------------------- |
+| 0–189 (inside inner ring)         | 21,960           | 281     | 1.28 %                                             |
+| 190–199 (inner ring corridor ±3)  | 3,296            | 27      | 0.82 %                                             |
+| 200–379 (between rings)           | ~125,000         | ~1,540  | 1.2 % (every 10-cell band between 1.04 and 1.54 %) |
+| 380–389                           | 10,277           | 47      | 0.46 %                                             |
+| **390–399 (outer ring corridor)** | **12,548**       | **0**   | **0 %**                                            |
+| ≥ 400 (spawn band)                | 779              | 0       | 0 %                                                |
 
-Hatch density is flat (~1.2 % of cells entered) from the exit out to radius ~380, drops in the 10 cells just inside the outer ring and is **zero in the outer ring corridor and spawn band** (0 of 14,555 entries). Per 1,000 *observed floor cells* the distinct-hatch density is 4.3 (mid) and 4.7 (inner) vs 1.0 in the inner ring corridor and 0 in the outer ring. There is no trend with ring index beyond the two corridors being (nearly) hatch-free. Combined with the main result: **a visible coin or cheese is a safe stepping stone; the outer ring is a hatch-free highway.**
+Hatch density is flat (~1.2 % of cells entered) from the exit out to radius ~380, drops in the 10 cells just inside the outer ring and is **zero in the outer ring corridor and spawn band** (0 of 14,555 entries). Per 1,000 _observed floor cells_ the distinct-hatch density is 4.3 (mid) and 4.7 (inner) vs 1.0 in the inner ring corridor and 0 in the outer ring. There is no trend with ring index beyond the two corridors being (nearly) hatch-free. Combined with the main result: **a visible coin or cheese is a safe stepping stone; the outer ring is a hatch-free highway.**
 
 ---
 
@@ -70,20 +70,20 @@ Hatch density is flat (~1.2 % of cells entered) from the exit out to radius ~380
 
 `paths.out`, `paths.err`. Floor union per round, 4-neighbour BFS from the outer ring corridor; "on foot" = the mouse had never been teleported in that life (teleport = log line or `reason:"teleport"`).
 
-| measure | result |
-|---|---|
-| rounds where observed floor connects outer ring → inner ring corridor | **9 of 64** (18516, 18517, 18518, 18520-fa89b5, 18532, 18534, 18541, 18550, 18559) |
-| length of that observed path | 284–416 cells (median 338) for a radial gap of 194 |
-| rounds where observed floor connects outer ring → exit, or inner ring → exit | **0 of 64** (exit cells were seen in 7 rounds) |
-| mouse-lives that reached the inner ring (r ≤ 202) **on foot** | **10 lives in 7 rounds**, 108–496 turns after appearing (median 161) |
-| mouse-lives that reached it after ≥ 1 teleport | 99 |
-| evacuations | 14, all first-squad mice; **0 reached the exit without a teleport** |
+| measure                                                                         | result                                                                                                         |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| rounds where observed floor connects outer ring → inner ring corridor           | **9 of 64** (18516, 18517, 18518, 18520-fa89b5, 18532, 18534, 18541, 18550, 18559)                             |
+| length of that observed path                                                    | 284–416 cells (median 338) for a radial gap of 194                                                             |
+| rounds where observed floor connects outer ring → exit, or inner ring → exit    | **0 of 64** (exit cells were seen in 7 rounds)                                                                 |
+| mouse-lives that reached the inner ring (r ≤ 202) **on foot**                   | **10 lives in 7 rounds**, 108–496 turns after appearing (median 161)                                           |
+| mouse-lives that reached it after ≥ 1 teleport                                  | 99                                                                                                             |
+| evacuations                                                                     | 14, all first-squad mice; **0 reached the exit without a teleport**                                            |
 | of the 14, last teleport landed at radius 9–59 and ≤ 21 turns before evacuating | 13 (e.g. 18559: four mice, last throws on turns 486/548/552/557 landing at r 15–21, evacuated 501/550/554/566) |
-| the 14th | 18569 `edcefce5`: last throw on turn 207 landed *on* the inner ring (r 199); walked 71 turns to the exit |
+| the 14th                                                                        | 18569 `edcefce5`: last throw on turn 207 landed _on_ the inner ring (r 199); walked 71 turns to the exit       |
 
 Spot checks: 18532 `2a1ca4c3` walked from r 367 (turn 25) to r 205 (turn 150) and its first teleport is logged at 00:19:08 (≈ turn 165): on foot confirmed. 18518 `7c9ff8d0` appeared turn 164, reached the ring at 272, first teleport 19:08:02 (≈ turn 320).
 
-Openings ("gates", clusters of floor at ≥ 2.5° spacing where observed floor crosses a ring wall): 377 openings from the outer ring inward were seen over 64 rounds (≈ 6 per round *seen*), 88 entries from the mid zone into the inner ring (36 rounds), 114 openings from the inner ring toward the centre; only 30 of those 114 were connected over seen floor to the outer ring. §3 gives the angular analysis.
+Openings ("gates", clusters of floor at ≥ 2.5° spacing where observed floor crosses a ring wall): 377 openings from the outer ring inward were seen over 64 rounds (≈ 6 per round _seen_), 88 entries from the mid zone into the inner ring (36 rounds), 114 openings from the inner ring toward the centre; only 30 of those 114 were connected over seen floor to the outer ring. §3 gives the angular analysis.
 
 **Reading.** Direct spawn→centre walks exist (we reached the second ring on foot 10 times and saw complete floor connections in 9 maps), but we never saw a complete teleport-free route to the exit, and all 14 evacuations ended with a teleport throw into the central region. With our 3–4 % sampling of the mid zone we cannot count paths per map; the organisers' "~3 per map" is consistent with finding a complete outer→inner connection in only 9 of 64 rounds while seeing ~6 outer-ring exits per round. The practical conclusion is stronger than the claim: **the way in is teleports, not corridors** (§4 for throw statistics, §7).
 
@@ -103,18 +103,17 @@ Full write-up with tables, rasters and commands: `q3-maze.md` (helper agent; pro
 
 **How much a prior would have helped** (predict cells first seen after turn T, held out by map):
 
-| subset | n (T=100 / 300) | constant | lattice only | + D18 cell rules | + passage context | + frame template |
-|---|---|---|---|---|---|---|
-| all later-seen cells | 805k / 563k | 0.68 | 0.823 | 0.824 / 0.826 | no gain | 0.831 / 0.834 |
-| interior frontier (beside known floor) | 3,132 / 6,412 | 0.45 / 0.48 | 0.725 / 0.733 | **0.836 / 0.836** | −33 / −21 cells | no gain |
-| all frontier | 6,332 / 10,027 | 0.57 / 0.55 | 0.804 / 0.781 | 0.855 / 0.848 | – | 0.883 / 0.866 |
+| subset                                 | n (T=100 / 300) | constant    | lattice only  | + D18 cell rules  | + passage context | + frame template |
+| -------------------------------------- | --------------- | ----------- | ------------- | ----------------- | ----------------- | ---------------- |
+| all later-seen cells                   | 805k / 563k     | 0.68        | 0.823         | 0.824 / 0.826     | no gain           | 0.831 / 0.834    |
+| interior frontier (beside known floor) | 3,132 / 6,412   | 0.45 / 0.48 | 0.725 / 0.733 | **0.836 / 0.836** | −33 / −21 cells   | no gain          |
+| all frontier                           | 6,332 / 10,027  | 0.57 / 0.55 | 0.804 / 0.781 | 0.855 / 0.848     | –                 | 0.883 / 0.866    |
 
-Dead-end avoidance and straight-corridor features add nothing on true hold-outs. They *look* strong (0.54 → 0.78) when a known passage is held out of the final map, but that is a visibility artifact: 3,523 of 3,523 rooms with three known-closed sides had the fourth open, because that is the only way we could have looked in.
+Dead-end avoidance and straight-corridor features add nothing on true hold-outs. They _look_ strong (0.54 → 0.78) when a known passage is held out of the final map, but that is a visibility artifact: 3,523 of 3,523 rooms with three known-closed sides had the fourth open, because that is the only way we could have looked in.
 
 **Ring crossings.** The ring walls are porous: ≈ 34 openings per 360° on the inner ring's outer side, ≈ 53 on its inner side, ≈ 95 on the outer ring's inner side (upward-biased: squads look where they cross). Opening angles are not regular (mild clustering near the axes, k=4, R=0.31), but the same exact angles recur across maps (e.g. 349.4° in 18517, 18541, 18559, 18565), suggesting a fixed set of candidate gap sites. If "~3 direct paths per map" is true, the bottleneck is the maze between the rings, not the ring walls.
 
 **Bottom line.** A probabilistic map prior buys three things only: the D18 cell rules the bot already had (+11 points on the interior frontier), a stored frame template for the rings and rim (+2–3 points), and map memory for the two reused maps. The interior is otherwise at base rate; exploring it is unavoidable, which is why teleports and speed matter more (§2, §7).
-
 
 ---
 
@@ -122,14 +121,14 @@ Dead-end avoidance and straight-corridor features add nothing on true hold-outs.
 
 `placement.out`. Distinct objects seen per round, per zone, per 1,000 observed floor cells (bias: the oring is seen in long sightlines and is depleted by other teams within 30 turns, see below; the inner zone is seen only late and only by us).
 
-| per 1,000 floor seen | oring | mid | iring | inner |
-|---|---|---|---|---|
-| cheese | 1.42 | 4.31 | 6.52 | **9.34** |
-| coins | 0.82 | 2.13 | 2.88 | **4.94** |
-| bags | 1.00 | 4.18 | 3.86 | 5.39 |
-| hatches (found by us) | **0** | 4.32 | 1.02 | 4.71 |
-| teleports (that threw us) | **0** | 2.31 | 0.36 | 2.65 |
-| floor cells seen (sum) | 146,964 | 407,985 | 27,472 | 72,201 |
+| per 1,000 floor seen      | oring   | mid     | iring  | inner    |
+| ------------------------- | ------- | ------- | ------ | -------- |
+| cheese                    | 1.42    | 4.31    | 6.52   | **9.34** |
+| coins                     | 0.82    | 2.13    | 2.88   | **4.94** |
+| bags                      | 1.00    | 4.18    | 3.86   | 5.39     |
+| hatches (found by us)     | **0**   | 4.32    | 1.02   | 4.71     |
+| teleports (that threw us) | **0**   | 2.31    | 0.36   | 2.65     |
+| floor cells seen (sum)    | 146,964 | 407,985 | 27,472 | 72,201   |
 
 Undepleted densities (first 30 turns, newly seen floor, `placement.out` §F2 `fine 000`): oring 6.15 cheese / 3.74 coins per 1,000; mid 7.2 / 4.9; inner (turns 150+, never depleted) 8.9–9.7 / 4.0–6.1. **Loot gets ~50 % denser toward the centre, and the inner area keeps it all round.** Both ring corridors are trap-poor (hatches 0 and 1.0; teleports 0 and 0.36 per 1,000).
 
@@ -139,27 +138,27 @@ Undepleted densities (first 30 turns, newly seen floor, `placement.out` §F2 `fi
 
 **Cheese: who took it, how fast** (§E, 2,875 distinct cheese cells seen):
 
-| fate of the cheese cell | n | share |
-|---|---|---|
-| picked up by us | 1,642 | 57 % |
-| enemy seen on the cell when it vanished | 93 | 3 % |
-| vanished while out of sight (gap 2–5 / 6–20 / 21–100 / >100 turns) | 24 / 26 / 35 / 54 | 5 % |
-| still there at our last sighting | 945 | 33 % |
-| vanished in sight with no mouse on it | 1 | — |
-| **reappeared after being seen gone** | **1** (of 1,875 gone) | no replenishment |
+| fate of the cheese cell                                            | n                     | share            |
+| ------------------------------------------------------------------ | --------------------- | ---------------- |
+| picked up by us                                                    | 1,642                 | 57 %             |
+| enemy seen on the cell when it vanished                            | 93                    | 3 %              |
+| vanished while out of sight (gap 2–5 / 6–20 / 21–100 / >100 turns) | 24 / 26 / 35 / 54     | 5 %              |
+| still there at our last sighting                                   | 945                   | 33 %             |
+| vanished in sight with no mouse on it                              | 1                     | —                |
+| **reappeared after being seen gone**                               | **1** (of 1,875 gone) | no replenishment |
 
 Coins behave the same (1,426 seen: 752 ours, 53 enemy, 69 out of sight, 552 still there, 0 reappeared).
 
-Depletion by zone (density on *newly seen* floor by turn, §F2):
+Depletion by zone (density on _newly seen_ floor by turn, §F2):
 
-| turns | oring cheese /1000 | mid cheese /1000 | inner cheese /1000 |
-|---|---|---|---|
-| 0–29 | 6.15 (n=31,242 cells) | 7.2 | — |
-| 30–59 | 0.17 | 7.6 | — |
-| 60–149 | 0.0–1.2 | 7.8 → 5.1 | — |
-| 150–299 | 0.00 (n=20,092) | 4.4 (3.1–6.3) | 8.9 |
-| 300–449 | 0.12 | 3.5 | 9.6 |
-| 450–899 | ≤ 0.12 | 2.3–2.8 | 7.5–9.7 |
+| turns   | oring cheese /1000    | mid cheese /1000 | inner cheese /1000 |
+| ------- | --------------------- | ---------------- | ------------------ |
+| 0–29    | 6.15 (n=31,242 cells) | 7.2              | —                  |
+| 30–59   | 0.17                  | 7.6              | —                  |
+| 60–149  | 0.0–1.2               | 7.8 → 5.1        | —                  |
+| 150–299 | 0.00 (n=20,092)       | 4.4 (3.1–6.3)    | 8.9                |
+| 300–449 | 0.12                  | 3.5              | 9.6                |
+| 450–899 | ≤ 0.12                | 2.3–2.8          | 7.5–9.7            |
 
 **Verdict on "early runners took all the cheese".** True for the outer ring: stripped to zero by turn ~30–60 (other teams' runners). Partly true between the rings: density falls by ~65 % over the round. **False inside the inner ring**: cheese density is constant at ~9/1,000 to the last turn, and we ourselves collected 57 % of all cheese we ever saw (1,642 pieces) and left 945 lying. Cheese scarcity was never our bottleneck; HP management on arrival was (§7).
 
@@ -173,32 +172,31 @@ Full write-up: `q5-balls.md` (helper agent; programs `cmd/ball-*`, helpers `bl/`
 
 **Where.** 2,180 lanes seen (median 34 per round): 1,727 in the mid band, 307 inner, 146 on the inner ring, **none** on the outer ring, in the spawn band or the exit zone. An interior lane cell is swept on 49 % of turns (597 exact lanes).
 
-**The real hit rule (contradicts D28's premise).** A mouse is hit iff a cell it *enters* this turn (or its own cell, if it does not move) is one of the 7 cells the ball occupies this turn (start cell + 6 entered). From 18520-fa89b5 on: 211 of 211 predicted hits were hits, 0 of 453 predicted misses were. **A mouse that starts on the sweep and steps off is not hit**: 564 of 564 such mouse-turns were safe (helper), and the lead's independent check on visible straight-rolling balls only gives 275 step-offs with 0 hits vs 4 of 4 stationary mice hit (`cmd/ballcheck`). D28's "hit whatever it does then" is wrong unless the mouse fails to move (dropped/late command, collision).
+**The real hit rule (contradicts D28's premise).** A mouse is hit iff a cell it _enters_ this turn (or its own cell, if it does not move) is one of the 7 cells the ball occupies this turn (start cell + 6 entered). From 18520-fa89b5 on: 211 of 211 predicted hits were hits, 0 of 453 predicted misses were. **A mouse that starts on the sweep and steps off is not hit**: 564 of 564 such mouse-turns were safe (helper), and the lead's independent check on visible straight-rolling balls only gives 275 step-offs with 0 hits vs 4 of 4 stationary mice hit (`cmd/ballcheck`). D28's "hit whatever it does then" is wrong unless the mouse fails to move (dropped/late command, collision).
 
 **Damage.** Balls caused 24.4 % of all HP lost and 275 of 1,067 deaths (25.8 %); hatches 48.9 % / 34.9 %; enemy hits 24.5 % / 35.6 %; spawn overstay 2.2 % / 3.7 %. Ball share of deaths by era: 41 % (18512–21), 20 % (18522–52), 19 % (18553–67), 31 % (finals).
 
 **Classification of the 773 logged hits:**
 
-| category | hits |
-|---|---|
-| ball visible at N−1, mouse stationary | 40 |
-| ball visible at N−1, mouse moved into the sweep | 131 |
-| seen earlier, exactly predictable | 95 |
-| seen earlier, lane end unknown | 74 |
-| teleport landed the mouse on the sweep | 38 |
+| category                                              | hits    |
+| ----------------------------------------------------- | ------- |
+| ball visible at N−1, mouse stationary                 | 40      |
+| ball visible at N−1, mouse moved into the sweep       | 131     |
+| seen earlier, exactly predictable                     | 95      |
+| seen earlier, lane end unknown                        | 74      |
+| teleport landed the mouse on the sweep                | 38      |
 | ball never seen before the hit, lane identified later | **294** |
-| no ball ever seen on either line through the hit cell | 101 |
+| no ball ever seen on either line through the hit cell | 101     |
 
 88 hits took several mice at once (+120 victims); 70 hits were on stationary mice, 14 of them with a dropped or late command. The bot's fixes worked: visible-or-predictable hits fell from 146 of 208 (early rounds) to 19 of 248 in 18553–18571, and 7 of those 19 were on lanes with an early turnaround. **What remains is blind crossing:** 184 of 248 hits (74 %) in 18553–18571 came from a ball never seen on that lane. On lanes with no earlier sighting 78 of 234 entries were hit (33 %); with the ball listed the frame before, 58 of 3,694 (1.6 %).
 
 **Counter-measures with upper-bound savings over the recorded rounds:**
 
 1. Avoid a predictable ball's sweep and step off when standing on one: 266 of 773 overall, but only 19 of 248 in the last era; requires treating unobserved lane ends as possibly short.
-2. **Stop one cell short of an unseen corridor, facing along it, for one turn:** ≈ 190 of the 294 never-seen hits. From the cell beside a lane the ball is listed 75 % of the time. Cost ≈ one stop per first lane entry (~9 per round). Stopping *on* the first lane cell saves only 29, because the entry cell itself was swept in 228 of those hits.
+2. **Stop one cell short of an unseen corridor, facing along it, for one turn:** ≈ 190 of the 294 never-seen hits. From the cell beside a lane the ball is listed 75 % of the time. Cost ≈ one stop per first lane entry (~9 per round). Stopping _on_ the first lane cell saves only 29, because the entry cell itself was swept in 228 of those hits.
 3. Infer the cycle from two sightings plus known walls: at most 74 more.
 4. Stagger the column so a sweep takes one mouse: at most 120 (overlaps with the above).
 5. Unavoidable from our data: teleport landings (38) and the 101 hits where no ball was ever seen.
-
 
 ---
 
@@ -212,7 +210,7 @@ Full write-up: `q5-balls.md` (helper agent; programs `cmd/ball-*`, helpers `bl/`
 
 **Wasted turns.** 10,405 moves truncated by a wall (walking into unknown cells) and 8,619 truncated because a mate held the target cell (column formation), i.e. ~19,000 of ~250,000 mouse-turns. 528 commands were dropped because a teleport moved the mouse before it acted. 2,887 of 53,738 frames (5.4 %) had mice but no command sent at all. Planning time p50 242 ms, p95 733 ms, max 2,462 ms; 896 frames took > 1 s and 89 > 1.5 s (turn length ≈ 1.4 s), which D28 already links to 5 ball deaths.
 
-**Observed loot is the safe path.** §1: a coin or cheese cell is 5–8× less likely to be a hatch than empty floor; the outer ring has no hatches at all. A route planner should *prefer* stepping on visible loot cells and the ring corridor, rather than treating loot as a detour.
+**Observed loot is the safe path.** §1: a coin or cheese cell is 5–8× less likely to be a hatch than empty floor; the outer ring has no hatches at all. A route planner should _prefer_ stepping on visible loot cells and the ring corridor, rather than treating loot as a detour.
 
 **The exit region is ordinary maze.** `raster-centre.txt`: in 18559 and 18569 the 5×5 exit sits in a 2-wide E–W corridor (rows 411–412) with openings also from the south; walls `#EEEEE#` flank it N and S. In 18532 a 7-coin leader got to (427,407), 11 cells from the exit, at 50 HP and was crushed by a ball at [419,400] (turn 642); its three mates each carried 7 coins (21 coins = 315 points) and wandered at radius 100–200 with 25–75 HP and no cheese until the round ended. In 18562 the squad explored a sealed 25×25 pocket NW of the exit (x 387–409) for the last 200 turns.
 
@@ -222,20 +220,20 @@ Full write-up: `q5-balls.md` (helper agent; programs `cmd/ball-*`, helpers `bl/`
 
 `trips.tsv` (one row per squad; group medians at the bottom). 7 evacuating squads (18538, 18542, 18547, 18559, 18560, 18565, 18569) vs 55 other first squads vs 111 respawn squads.
 
-| median per squad | evacuating (n=7) | first squads, no evac (n=55) | respawn squads (n=111) |
-|---|---|---|---|
-| reached inner ring (r ≤ 202) | 100 % | 47 % | 12 % |
-| turns to inner ring | **245** | 415 | 174* |
-| mice present on arrival | 3 | 2 | 1 |
-| mean HP on arrival | **100** | 83 | 50 |
-| cheese per mouse on arrival | **2.3** | 0.2 | 0.0 |
-| gear pieces per mouse on arrival | 2.0 | 1.6 | 1.0 |
-| teleport throws before the ring / total | 18 / **76** | 14 / 17 | 2 / 2 |
-| hatch hits / ball hits / enemy hits taken | 44 / 9 / 9 | 24 / 7 / 16 | 2 / 1 / 2 |
-| frames with an enemy within 25 cells before the ring | **59** | 121 | 53 |
-| deepest radius reached | 4 | 203 | 280 |
-| deaths in the squad | 9 | 11 | 2 |
-| min radius at squad turn 100 / 200 / 300 | 274 / 257 / **165** | 347 / 312 / 278 | 335 / 351 / 338 |
+| median per squad                                     | evacuating (n=7)    | first squads, no evac (n=55) | respawn squads (n=111) |
+| ---------------------------------------------------- | ------------------- | ---------------------------- | ---------------------- |
+| reached inner ring (r ≤ 202)                         | 100 %               | 47 %                         | 12 %                   |
+| turns to inner ring                                  | **245**             | 415                          | 174*                   |
+| mice present on arrival                              | 3                   | 2                            | 1                      |
+| mean HP on arrival                                   | **100**             | 83                           | 50                     |
+| cheese per mouse on arrival                          | **2.3**             | 0.2                          | 0.0                    |
+| gear pieces per mouse on arrival                     | 2.0                 | 1.6                          | 1.0                    |
+| teleport throws before the ring / total              | 18 / **76**         | 14 / 17                      | 2 / 2                  |
+| hatch hits / ball hits / enemy hits taken            | 44 / 9 / 9          | 24 / 7 / 16                  | 2 / 1 / 2              |
+| frames with an enemy within 25 cells before the ring | **59**              | 121                          | 53                     |
+| deepest radius reached                               | 4                   | 203                          | 280                    |
+| deaths in the squad                                  | 9                   | 11                           | 2                      |
+| min radius at squad turn 100 / 200 / 300             | 274 / 257 / **165** | 347 / 312 / 278              | 335 / 351 / 338        |
 
 (*only 13 of 111 respawn squads reached the ring at all.)
 

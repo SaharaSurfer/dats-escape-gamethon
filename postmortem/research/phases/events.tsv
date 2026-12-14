@@ -1,5 +1,5 @@
 round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	tgtHP	tgtArmor	tgtCoins	tgtImmune	tgtStill	trip	postEvac	team
-18512-a857d0	6	taken	back	50	2ring1	5	100	0	6	2	0	0	0	0	0	false	1	false	
+18512-a857d0	6	taken	back	50	2ring1	5	100	0	6	2	0	0	0	0	0	false	1	false
 18512-a857d0	6	taken	side	30	2ring1	5	100	0	5	2	0	0	0	0	0	false	1	false	1d2d0f9b
 18512-a857d0	7	dealt	back	50	3belowRing1	5	84	0	1	1	0	100	0	0	0	false	1	false	1d2d0f9b
 18512-a857d0	8	taken	back	50	2ring1	5	84	0	0	0	0	0	0	0	0	false	1	false	c0ecd4fa
@@ -10,49 +10,49 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18512-a857d0	9	kill		0	2ring1	5	74	0	6	2	0	50	0	0	0	false	1	false	1d2d0f9b
 18512-a857d0	10	taken	back	50	2ring1	5	80	0	4	2	0	0	0	0	0	false	1	false	c0ecd4fa
 18512-a857d0	10	death		0	2ring1	5	80	0	4	2	0	0	0	0	0	false	1	false	c0ecd4fa
-18512-a857d0	12	taken	back	50	3belowRing1	4	88	0	1	1	0	0	0	0	0	false	1	false	
-18512-a857d0	12	taken	back	50	2ring1	4	88	0	1	1	0	0	0	0	0	false	1	false	
-18512-a857d0	12	death		0	3belowRing1	4	88	0	1	1	0	0	0	0	0	false	1	false	
-18512-a857d0	14	taken	back	50	2ring1	3	100	0	4	3	0	0	0	0	0	false	1	false	
+18512-a857d0	12	taken	back	50	3belowRing1	4	88	0	1	1	0	0	0	0	0	false	1	false
+18512-a857d0	12	taken	back	50	2ring1	4	88	0	1	1	0	0	0	0	0	false	1	false
+18512-a857d0	12	death		0	3belowRing1	4	88	0	1	1	0	0	0	0	0	false	1	false
+18512-a857d0	14	taken	back	50	2ring1	3	100	0	4	3	0	0	0	0	0	false	1	false
 18512-a857d0	14	dealt	back	50	2ring1	3	100	0	4	3	0	100	0	0	0	false	1	false	c0ecd4fa
 18512-a857d0	14	taken	back	50	2ring1	3	100	0	4	3	0	0	0	0	0	false	1	false	c0ecd4fa
 18512-a857d0	15	taken	back	50	2ring1	3	67	0	3	1	0	0	0	0	0	false	1	false	c0ecd4fa
 18512-a857d0	15	taken	side	30	2ring1	3	67	0	3	1	0	0	0	0	0	false	1	false	c0ecd4fa
 18512-a857d0	16	taken	front	20	2ring1	3	57	0	3	1	0	0	0	0	0	false	1	false	c0ecd4fa
 18512-a857d0	16	death		0	2ring1	3	57	0	3	1	0	0	0	0	0	false	1	false	c0ecd4fa
-18512-a857d0	19	taken	back	50	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false	
+18512-a857d0	19	taken	back	50	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false
 18512-a857d0	19	taken	side	30	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false	c0ecd4fa
-18512-a857d0	19	taken	front	20	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false	
-18512-a857d0	19	death		0	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false	
+18512-a857d0	19	taken	front	20	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false
+18512-a857d0	19	death		0	2ring1	2	75	0	4	1	0	0	0	0	0	false	1	false
 18512-a857d0	46	dealt	back	50	3belowRing1	5	100	0	1	1	0	100	0	0	0	false	2	false	dc0614e3
 18512-a857d0	49	dealt	back	50	3belowRing1	5	100	0	1	1	0	50	0	0	0	false	2	false	dc0614e3
 18512-a857d0	49	kill		0	3belowRing1	5	100	0	1	1	0	50	0	0	0	false	2	false	dc0614e3
-18512-a857d0	73	taken	side	30	2ring1	5	85	0	0	0	0	0	0	0	0	false	2	false	
+18512-a857d0	73	taken	side	30	2ring1	5	85	0	0	0	0	0	0	0	0	false	2	false
 18512-a857d0	75	dealt	back	50	2ring1	5	79	0	2	1	0	80	0	2	0	false	2	false	33ef04e9
 18512-a857d0	77	taken	side	30	2ring1	5	79	0	1	1	0	0	0	0	0	false	2	false	33ef04e9
 18512-a857d0	78	taken	side	30	2ring1	4	72	0	1	1	0	0	0	0	0	false	2	false	33ef04e9
 18512-a857d0	81	taken	back	50	2ring1	4	65	0	2	2	0	0	0	0	0	false	2	false	68f2b984
 18512-a857d0	83	dealt	back	50	2ring1	4	52	0	1	1	0	30	0	2	0	false	2	false	33ef04e9
 18512-a857d0	83	kill		0	2ring1	4	52	0	1	1	0	30	0	2	0	false	2	false	33ef04e9
-18512-a857d0	85	taken	back	50	2ring1	3	53	0	0	0	0	0	0	0	0	false	2	false	
-18512-a857d0	85	death		0	2ring1	3	53	0	0	0	0	0	0	0	0	false	2	false	
-18512-a857d0	89	taken	side	30	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false	
+18512-a857d0	85	taken	back	50	2ring1	3	53	0	0	0	0	0	0	0	0	false	2	false
+18512-a857d0	85	death		0	2ring1	3	53	0	0	0	0	0	0	0	0	false	2	false
+18512-a857d0	89	taken	side	30	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false
 18512-a857d0	89	taken	side	30	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false	33ef04e9
-18512-a857d0	89	taken	back	50	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false	
-18512-a857d0	89	death		0	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false	
+18512-a857d0	89	taken	back	50	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false
+18512-a857d0	89	death		0	2ring1	2	70	0	3	2	0	0	0	0	0	false	2	false
 18512-a857d0	97	dealt	back	50	2ring1	5	100	0	1	1	0	100	0	1	0	false	3	false	48ff6bbd
 18512-a857d0	99	dealt	back	50	2ring1	5	100	0	1	1	0	50	0	1	0	false	3	false	48ff6bbd
 18512-a857d0	99	kill		0	2ring1	5	100	0	1	1	0	50	0	1	0	false	3	false	48ff6bbd
 18512-a857d0	111	dealt	back	50	2ring1	5	100	0	1	1	0	75	0	0	0	false	3	false	9ecc9544
 18512-a857d0	128	dealt	back	50	3belowRing1	5	100	0	1	1	0	25	0	2	0	false	3	false	cda80274
 18512-a857d0	128	kill		0	3belowRing1	5	100	0	1	1	0	25	0	2	0	false	3	false	cda80274
-18512-a857d0	131	taken	side	30	2ring1	5	100	0	4	1	0	0	0	0	0	false	3	false	
-18512-a857d0	132	taken	side	30	2ring1	5	94	0	0	0	0	0	0	0	0	false	3	false	
+18512-a857d0	131	taken	side	30	2ring1	5	100	0	4	1	0	0	0	0	0	false	3	false
+18512-a857d0	132	taken	side	30	2ring1	5	94	0	0	0	0	0	0	0	0	false	3	false
 18512-a857d0	133	taken	back	50	2ring1	5	88	0	2	1	0	0	0	0	0	false	3	false	33ef04e9
-18512-a857d0	133	taken	back	50	2ring1	5	88	0	3	2	0	0	0	0	0	false	3	false	
+18512-a857d0	133	taken	back	50	2ring1	5	88	0	3	2	0	0	0	0	0	false	3	false
 18512-a857d0	133	death		0	2ring1	5	88	0	2	1	0	0	0	0	0	false	3	false	33ef04e9
-18512-a857d0	137	taken	back	50	2ring1	4	88	0	0	0	0	0	0	0	0	false	3	false	
-18512-a857d0	137	death		0	2ring1	4	88	0	0	0	0	0	0	0	0	false	3	false	
+18512-a857d0	137	taken	back	50	2ring1	4	88	0	0	0	0	0	0	0	0	false	3	false
+18512-a857d0	137	death		0	2ring1	4	88	0	0	0	0	0	0	0	0	false	3	false
 18512-a857d0	175	dealt	back	50	3belowRing1	3	100	0	1	1	0	70	0	0	0	true	3	false	48ff6bbd
 18512-a857d0	584	dealt	back	50	2ring1	5	100	0	5	4	0	50	0	0	0	false	6	false	e92d9330
 18512-a857d0	584	kill		0	2ring1	5	100	0	5	4	0	50	0	0	0	false	6	false	e92d9330
@@ -64,13 +64,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18512-a857d0	611	dealt	back	50	4mid	4	75	0	2	1	0	100	0	0	0	true	6	false	2cbd7711
 18512-a857d0	612	taken	back	50	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false	2cbd7711
 18512-a857d0	612	taken	side	30	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false	2cbd7711
-18512-a857d0	612	taken	back	50	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false	
+18512-a857d0	612	taken	back	50	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false
 18512-a857d0	612	death		0	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false	2cbd7711
-18512-a857d0	613	taken	back	50	4mid	3	67	0	2	1	0	0	0	0	0	false	6	false	
-18512-a857d0	613	death		0	4mid	3	67	0	2	1	0	0	0	0	0	false	6	false	
-18512-a857d0	653	taken	back	50	4mid	2	75	0	0	0	0	0	0	0	0	false	6	false	
-18512-a857d0	659	taken	back	50	4mid	2	50	0	0	0	0	0	0	0	0	false	6	false	
-18512-a857d0	659	death		0	4mid	2	50	0	0	0	0	0	0	0	0	false	6	false	
+18512-a857d0	613	taken	back	50	4mid	3	67	0	2	1	0	0	0	0	0	false	6	false
+18512-a857d0	613	death		0	4mid	3	67	0	2	1	0	0	0	0	0	false	6	false
+18512-a857d0	653	taken	back	50	4mid	2	75	0	0	0	0	0	0	0	0	false	6	false
+18512-a857d0	659	taken	back	50	4mid	2	50	0	0	0	0	0	0	0	0	false	6	false
+18512-a857d0	659	death		0	4mid	2	50	0	0	0	0	0	0	0	0	false	6	false
 18512-a857d0	669	dealt	back	50	2ring1	5	100	0	5	2	0	100	0	0	0	false	7	false	2cbd7711
 18512-a857d0	678	dealt	back	50	2ring1	5	100	0	5	3	0	50	0	0	0	true	7	false	2cbd7711
 18512-a857d0	678	kill		0	2ring1	5	100	0	5	3	0	50	0	0	0	true	7	false	2cbd7711
@@ -97,15 +97,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18512-a857d0	801	dealt	back	50	3belowRing1	2	48	0	2	1	0	70	0	0	0	true	7	false	ca8f5db3
 18512-a857d0	804	taken	back	50	3belowRing1	2	48	0	1	1	0	0	0	0	0	false	7	false	bbd707d0
 18512-a857d0	822	taken	side	30	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	8	false	149b236d
-18514-3dbb93	29	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	1	false	
-18514-4d0d4b	763	taken	side	30	3belowRing1	4	88	2	1	1	0	0	0	0	0	false	1	false	
+18514-3dbb93	29	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	1	false
+18514-4d0d4b	763	taken	side	30	3belowRing1	4	88	2	1	1	0	0	0	0	0	false	1	false
 18514-4d0d4b	765	taken	front	20	3belowRing1	4	80	2	1	1	0	0	0	0	0	false	1	false	264a9aee
-18514-4d0d4b	765	death		0	3belowRing1	4	80	2	1	1	0	0	0	0	0	false	1	false	
-18514-4d0d4b	818	taken	side	30	3belowRing1	3	75	2	2	2	0	0	0	0	0	false	1	false	
-18514-4d0d4b	819	takenBlocked	side	0	2ring1	3	65	2	4	2	0	0	0	0	0	false	1	false	
-18514-4d0d4b	819	takenBlocked	side	0	2ring1	3	65	2	4	2	0	0	0	0	0	false	1	false	
-18514-4d0d4b	822	taken	back	50	2ring1	3	65	0	0	0	0	0	0	0	0	false	1	false	
-18514-4d0d4b	822	death		0	2ring1	3	65	0	0	0	0	0	0	0	0	false	1	false	
+18514-4d0d4b	765	death		0	3belowRing1	4	80	2	1	1	0	0	0	0	0	false	1	false
+18514-4d0d4b	818	taken	side	30	3belowRing1	3	75	2	2	2	0	0	0	0	0	false	1	false
+18514-4d0d4b	819	takenBlocked	side	0	2ring1	3	65	2	4	2	0	0	0	0	0	false	1	false
+18514-4d0d4b	819	takenBlocked	side	0	2ring1	3	65	2	4	2	0	0	0	0	0	false	1	false
+18514-4d0d4b	822	taken	back	50	2ring1	3	65	0	0	0	0	0	0	0	0	false	1	false
+18514-4d0d4b	822	death		0	2ring1	3	65	0	0	0	0	0	0	0	0	false	1	false
 18515-c97240	767	dealt	side	30	4mid	4	50	1	2	1	0	100	0	0	0	false	2	false	aaf95675
 18515-c97240	768	taken	back	50	4mid	3	50	1	2	1	0	0	0	0	0	false	2	false	aaf95675
 18515-c97240	768	death		0	4mid	3	50	1	2	1	0	0	0	0	0	false	2	false	aaf95675
@@ -177,7 +177,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18516-6b9e20	39	dealt	side	30	3belowRing1	3	100	0	4	2	0	70	0	0	0	false	1	false	15217910
 18516-6b9e20	41	taken	back	50	2ring1	3	100	0	3	2	0	0	0	0	0	false	1	false	7ee6f720
 18516-6b9e20	42	dealtBlocked	side	0	2ring1	3	83	0	4	2	0	40	0	0	0	true	1	false	7ee6f720
-18516-6b9e20	45	taken	back	50	2ring1	3	83	0	0	0	0	0	0	0	0	false	1	false	
+18516-6b9e20	45	taken	back	50	2ring1	3	83	0	0	0	0	0	0	0	0	false	1	false
 18516-6b9e20	50	taken	back	50	2ring1	3	67	0	4	3	0	0	0	0	0	false	1	false	41adf50f
 18516-6b9e20	50	death		0	2ring1	3	67	0	4	3	0	0	0	0	0	false	1	false	41adf50f
 18516-6b9e20	67	dealt	side	30	2ring1	5	100	0	3	3	0	50	0	0	0	false	2	false	511afad7
@@ -185,25 +185,25 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18516-6b9e20	159	taken	front	20	2ring1	4	75	2	6	2	0	0	0	0	0	false	2	false	111e77d1
 18516-6b9e20	160	taken	side	30	2ring1	4	70	2	4	2	0	0	0	0	0	false	2	false	111e77d1
 18516-6b9e20	160	death		0	2ring1	4	70	2	4	2	0	0	0	0	0	false	2	false	111e77d1
-18516-6b9e20	162	taken	side	30	2ring1	3	83	2	0	0	0	0	0	0	0	false	2	false	
-18516-6b9e20	166	taken	side	30	2ring1	3	73	2	0	0	0	0	0	0	0	false	2	false	
-18516-6b9e20	170	taken	back	50	2ring1	3	63	2	0	0	0	0	0	0	0	false	2	false	
-18516-6b9e20	170	death		0	2ring1	3	63	2	0	0	0	0	0	0	0	false	2	false	
-18516-6b9e20	178	takenBlocked	side	0	2ring1	2	75	2	1	1	0	0	0	0	0	false	2	false	
+18516-6b9e20	162	taken	side	30	2ring1	3	83	2	0	0	0	0	0	0	0	false	2	false
+18516-6b9e20	166	taken	side	30	2ring1	3	73	2	0	0	0	0	0	0	0	false	2	false
+18516-6b9e20	170	taken	back	50	2ring1	3	63	2	0	0	0	0	0	0	0	false	2	false
+18516-6b9e20	170	death		0	2ring1	3	63	2	0	0	0	0	0	0	0	false	2	false
+18516-6b9e20	178	takenBlocked	side	0	2ring1	2	75	2	1	1	0	0	0	0	0	false	2	false
 18516-6b9e20	179	dealt	back	50	2ring1	2	75	1	3	2	0	100	0	0	0	false	2	false	ae4ec136
-18516-6b9e20	182	takenBlocked	back	0	2ring1	2	75	1	2	2	0	0	0	0	0	false	2	false	
+18516-6b9e20	182	takenBlocked	back	0	2ring1	2	75	1	2	2	0	0	0	0	0	false	2	false
 18516-6b9e20	183	dealt	back	50	2ring1	2	75	0	3	2	0	40	0	0	0	false	2	false	ae4ec136
 18516-6b9e20	183	kill		0	2ring1	2	75	0	3	2	0	40	0	0	0	false	2	false	ae4ec136
-18516-6b9e20	465	taken	back	50	4mid	2	62	0	1	1	0	0	0	0	0	false	3	false	
-18516-6b9e20	465	death		0	4mid	2	62	0	1	1	0	0	0	0	0	false	3	false	
+18516-6b9e20	465	taken	back	50	4mid	2	62	0	1	1	0	0	0	0	0	false	3	false
+18516-6b9e20	465	death		0	4mid	2	62	0	1	1	0	0	0	0	0	false	3	false
 18516-6b9e20	474	dealt	side	30	1spawn	5	100	0	4	1	0	100	0	0	0	false	4	false	47411f6d
 18516-6b9e20	475	dealt	side	30	2ring1	5	100	0	5	2	0	100	0	0	0	true	4	false	47411f6d
 18516-6b9e20	815	taken	front	20	3belowRing1	5	70	0	2	1	0	0	0	0	0	false	5	false	d3b59c2e
-18516-6b9e20	816	taken	back	50	3belowRing1	5	66	0	0	0	0	0	0	0	0	false	5	false	
-18516-6b9e20	816	death		0	3belowRing1	5	66	0	0	0	0	0	0	0	0	false	5	false	
+18516-6b9e20	816	taken	back	50	3belowRing1	5	66	0	0	0	0	0	0	0	0	false	5	false
+18516-6b9e20	816	death		0	3belowRing1	5	66	0	0	0	0	0	0	0	0	false	5	false
 18516-6b9e20	843	dealt	side	30	4mid	4	75	0	1	1	0	50	0	0	0	false	5	false	d3b59c2e
-18516-6b9e20	845	taken	side	30	4mid	4	75	0	0	0	0	0	0	0	0	false	5	false	
-18517-ed7bbc	9	taken	back	50	3belowRing1	5	100	0	2	1	0	0	0	0	0	false	1	false	
+18516-6b9e20	845	taken	side	30	4mid	4	75	0	0	0	0	0	0	0	0	false	5	false
+18517-ed7bbc	9	taken	back	50	3belowRing1	5	100	0	2	1	0	0	0	0	0	false	1	false
 18517-ed7bbc	11	taken	side	30	3belowRing1	5	90	0	4	2	0	0	0	0	0	false	1	false	2b95b1cb
 18517-ed7bbc	13	taken	back	50	3belowRing1	5	84	0	4	2	0	0	0	0	0	false	1	false	7447821e
 18517-ed7bbc	13	taken	side	30	3belowRing1	5	84	0	4	2	0	0	0	0	0	false	1	false	7447821e
@@ -212,8 +212,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18517-ed7bbc	16	death		0	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	1	false	cb1bff7e
 18517-ed7bbc	17	taken	back	50	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	1	false	7447821e
 18517-ed7bbc	17	death		0	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	1	false	7447821e
-18517-ed7bbc	794	taken	side	30	4mid	4	50	0	2	1	0	0	0	0	0	false	4	false	
-18517-ed7bbc	798	taken	back	50	4mid	4	42	0	1	1	0	0	0	0	0	false	4	false	
+18517-ed7bbc	794	taken	side	30	4mid	4	50	0	2	1	0	0	0	0	0	false	4	false
+18517-ed7bbc	798	taken	back	50	4mid	4	42	0	1	1	0	0	0	0	0	false	4	false
 18517-ed7bbc	798	death		0	4mid	4	42	0	1	1	0	0	0	0	0	false	4	false	ccc9ad74
 18517-ed7bbc	806	dealt	side	30	4mid	3	57	0	1	1	0	50	0	0	0	true	4	false	ccc9ad74
 18517-ed7bbc	809	taken	back	50	4mid	3	57	0	2	1	0	0	0	0	0	false	4	false	ccc9ad74
@@ -230,19 +230,19 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18517-ed7bbc	860	taken	front	20	2ring1	4	68	0	9	2	0	0	0	0	0	false	5	false	23176f3a
 18517-ed7bbc	861	dealt	back	50	2ring1	4	62	0	6	2	0	50	0	0	0	false	5	false	23176f3a
 18517-ed7bbc	861	kill		0	2ring1	4	62	0	6	2	0	50	0	0	0	false	5	false	23176f3a
-18517-ed7bbc	864	taken	back	50	2ring1	4	62	0	0	0	0	0	0	0	0	false	5	false	
-18517-ed7bbc	864	death		0	2ring1	4	62	0	0	0	0	0	0	0	0	false	5	false	
-18517-ed7bbc	866	taken	side	30	3belowRing1	3	77	0	2	2	0	0	0	0	0	false	5	false	
-18518-b23bb3	7	taken	front	20	2ring1	5	100	0	5	2	0	0	0	0	0	false	1	false	
+18517-ed7bbc	864	taken	back	50	2ring1	4	62	0	0	0	0	0	0	0	0	false	5	false
+18517-ed7bbc	864	death		0	2ring1	4	62	0	0	0	0	0	0	0	0	false	5	false
+18517-ed7bbc	866	taken	side	30	3belowRing1	3	77	0	2	2	0	0	0	0	0	false	5	false
+18518-b23bb3	7	taken	front	20	2ring1	5	100	0	5	2	0	0	0	0	0	false	1	false
 18518-b23bb3	27	dealt	back	50	2ring1	5	96	0	2	2	0	50	0	0	0	false	1	false	322e4fc9
 18518-b23bb3	27	kill		0	2ring1	5	96	0	2	2	0	50	0	0	0	false	1	false	322e4fc9
-18518-b23bb3	41	taken	back	50	2ring1	5	96	0	0	0	0	0	0	0	0	false	1	false	
+18518-b23bb3	41	taken	back	50	2ring1	5	96	0	0	0	0	0	0	0	0	false	1	false
 18518-b23bb3	44	dealt	front	20	3belowRing1	5	86	0	1	1	0	75	0	1	0	false	1	false	cdde6202
 18518-b23bb3	49	taken	side	30	3belowRing1	5	76	0	1	1	0	0	0	0	0	false	1	false	cdde6202
 18518-b23bb3	50	dealt	front	20	3belowRing1	5	70	0	1	1	0	100	0	1	0	false	1	false	cdde6202
 18518-b23bb3	93	taken	back	50	4mid	5	50	0	1	1	0	0	0	0	0	false	1	false	cdde6202
 18518-b23bb3	93	death		0	4mid	5	50	0	1	1	0	0	0	0	0	false	1	false	cdde6202
-18518-b23bb3	136	taken	front	20	4mid	4	38	0	1	1	0	0	0	0	0	false	1	false	
+18518-b23bb3	136	taken	front	20	4mid	4	38	0	1	1	0	0	0	0	0	false	1	false
 18518-b23bb3	157	taken	side	30	4mid	2	30	0	0	0	0	0	0	0	0	false	1	false	cdde6202
 18518-b23bb3	157	death		0	4mid	2	30	0	0	0	0	0	0	0	0	false	1	false	cdde6202
 18518-b23bb3	399	dealt	side	30	2ring1	5	100	0	3	2	0	50	0	0	0	false	3	false	66056931
@@ -251,14 +251,14 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18518-b23bb3	428	taken	side	30	4mid	4	82	0	0	0	0	0	0	0	0	false	3	false	38ca992a
 18518-b23bb3	429	dealt	front	20	3belowRing1	4	80	0	1	1	0	100	0	0	0	false	3	false	3b213112
 18518-b23bb3	432	taken	back	50	3belowRing1	4	92	0	2	1	0	0	0	0	0	false	3	false	3b213112
-18518-b23bb3	460	taken	front	20	4mid	3	67	0	3	2	1	0	0	0	0	false	3	false	
+18518-b23bb3	460	taken	front	20	4mid	3	67	0	3	2	1	0	0	0	0	false	3	false
 18518-b23bb3	549	dealt	side	30	2ring1	5	60	0	2	2	0	50	0	0	0	false	4	false	859fa783
 18518-b23bb3	553	dealt	front	20	2ring1	5	60	0	2	1	0	50	0	0	0	false	4	false	bf4f9dbc
-18518-b23bb3	556	taken	back	50	2ring1	5	60	0	0	0	0	0	0	0	0	false	4	false	
-18518-b23bb3	557	taken	back	50	2ring1	5	50	0	0	0	0	0	0	0	0	false	4	false	
-18518-b23bb3	557	death		0	2ring1	5	50	0	0	0	0	0	0	0	0	false	4	false	
-18518-b23bb3	602	taken	back	50	4mid	3	33	0	0	0	0	0	0	0	0	false	4	false	
-18518-b23bb3	602	death		0	4mid	3	33	0	0	0	0	0	0	0	0	false	4	false	
+18518-b23bb3	556	taken	back	50	2ring1	5	60	0	0	0	0	0	0	0	0	false	4	false
+18518-b23bb3	557	taken	back	50	2ring1	5	50	0	0	0	0	0	0	0	0	false	4	false
+18518-b23bb3	557	death		0	2ring1	5	50	0	0	0	0	0	0	0	0	false	4	false
+18518-b23bb3	602	taken	back	50	4mid	3	33	0	0	0	0	0	0	0	0	false	4	false
+18518-b23bb3	602	death		0	4mid	3	33	0	0	0	0	0	0	0	0	false	4	false
 18518-b23bb3	610	taken	side	30	4mid	2	62	0	1	1	0	0	0	0	0	false	4	false	5a1a06a2
 18518-b23bb3	616	taken	back	50	4mid	2	22	0	1	1	0	0	0	0	0	false	4	false	5a1a06a2
 18518-b23bb3	616	death		0	4mid	2	22	0	1	1	0	0	0	0	0	false	4	false	5a1a06a2
@@ -268,17 +268,17 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18518-b23bb3	647	taken	side	30	3belowRing1	5	82	0	3	2	0	0	0	0	0	false	5	false	f5b81fc3
 18518-b23bb3	648	taken	side	30	3belowRing1	5	76	0	3	2	0	0	0	0	0	false	5	false	f5b81fc3
 18518-b23bb3	671	taken	side	30	2ring1	5	50	0	1	1	0	0	0	0	0	false	5	false	cf8e38d7
-18518-b23bb3	744	taken	back	50	4mid	5	65	0	0	0	0	0	0	0	0	false	6	false	
-18518-b23bb3	744	death		0	4mid	5	65	0	0	0	0	0	0	0	0	false	6	false	
-18518-b23bb3	794	takenBlocked	side	0	1spawn	5	100	0	2	1	0	0	0	0	0	false	7	false	
+18518-b23bb3	744	taken	back	50	4mid	5	65	0	0	0	0	0	0	0	0	false	6	false
+18518-b23bb3	744	death		0	4mid	5	65	0	0	0	0	0	0	0	0	false	6	false
+18518-b23bb3	794	takenBlocked	side	0	1spawn	5	100	0	2	1	0	0	0	0	0	false	7	false
 18518-b23bb3	795	dealt	side	30	1spawn	5	100	0	5	1	0	100	0	0	0	false	7	false	3b213112
 18518-b23bb3	799	dealt	side	30	2ring1	5	100	0	5	1	0	70	0	0	0	false	7	false	3b213112
 18518-b23bb3	801	taken	back	50	2ring1	5	100	0	2	1	0	0	0	0	0	false	7	false	3b213112
-18518-b23bb3	803	taken	side	30	2ring1	5	90	0	1	1	0	0	0	0	0	false	7	false	
+18518-b23bb3	803	taken	side	30	2ring1	5	90	0	1	1	0	0	0	0	0	false	7	false
 18518-b23bb3	815	dealt	back	50	3belowRing1	5	74	0	2	2	0	50	0	0	0	true	7	false	103f7702
 18518-b23bb3	815	kill		0	3belowRing1	5	74	0	2	2	0	50	0	0	0	true	7	false	103f7702
 18518-b23bb3	881	taken	side	30	2ring1	5	100	0	4	2	0	0	0	0	0	false	8	false	2790644b
-18518-b23bb3	885	taken	side	30	2ring1	5	94	0	0	0	0	0	0	0	0	false	8	false	
+18518-b23bb3	885	taken	side	30	2ring1	5	94	0	0	0	0	0	0	0	0	false	8	false
 18519-9cf716	27	dealt	side	30	1spawn	5	100	0	5	3	0	100	0	0	0	false	2	false	ed2d448d
 18519-9cf716	28	dealt	back	50	2ring1	5	100	0	3	2	0	50	0	0	0	true	2	false	1b0ecb2f
 18519-9cf716	28	kill		0	2ring1	5	100	0	3	2	0	50	0	0	0	true	2	false	1b0ecb2f
@@ -286,7 +286,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18519-9cf716	31	taken	side	30	2ring1	5	94	0	1	1	0	0	0	0	0	false	2	false	6b5a3721
 18519-9cf716	31	dealt	side	30	2ring1	5	94	0	1	1	0	100	0	0	0	false	2	false	6b5a3721
 18519-9cf716	34	dealt	back	50	2ring1	5	88	0	3	2	0	70	0	0	0	false	2	false	ed2d448d
-18519-9cf716	36	taken	front	20	2ring1	5	88	0	2	2	0	0	0	0	0	false	2	false	
+18519-9cf716	36	taken	front	20	2ring1	5	88	0	2	2	0	0	0	0	0	false	2	false
 18519-9cf716	38	taken	side	30	3belowRing1	5	84	0	1	1	0	0	0	0	0	false	2	false	5881fe89
 18519-9cf716	42	taken	back	50	3belowRing1	5	78	0	1	1	0	0	0	0	0	false	2	false	ed2d448d
 18519-9cf716	42	death		0	3belowRing1	5	78	0	1	1	0	0	0	0	0	false	2	false	ed2d448d
@@ -294,21 +294,21 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18519-9cf716	79	death		0	4mid	4	72	0	1	1	0	0	0	0	0	false	2	false	12a14469
 18519-9cf716	131	taken	side	30	4mid	3	97	0	0	0	0	0	0	0	0	false	2	false	1901c9d3
 18519-9cf716	201	dealt	back	50	2ring1	5	100	0	2	2	1	80	0	0	0	false	3	false	ed2d448d
-18519-9cf716	202	taken	side	30	2ring1	5	100	0	1	1	1	0	0	0	0	false	3	false	
+18519-9cf716	202	taken	side	30	2ring1	5	100	0	1	1	1	0	0	0	0	false	3	false
 18519-9cf716	203	dealt	back	50	2ring1	5	94	0	2	1	0	30	0	0	0	false	3	false	ed2d448d
 18519-9cf716	203	kill		0	2ring1	5	94	0	2	1	0	30	0	0	0	false	3	false	ed2d448d
 18519-9cf716	204	taken	back	50	2ring1	5	94	0	4	2	0	0	0	0	0	false	3	false	8c2876ea
 18519-9cf716	205	taken	back	50	2ring1	5	84	0	4	3	1	0	0	0	0	false	3	false	8c2876ea
 18519-9cf716	205	taken	side	30	2ring1	5	84	0	4	3	1	0	0	0	0	false	3	false	8c2876ea
 18519-9cf716	205	death		0	2ring1	5	84	0	4	3	1	0	0	0	0	false	3	false	8c2876ea
-18519-9cf716	211	taken	side	30	2ring1	4	88	0	0	0	0	0	0	0	0	false	3	false	
-18519-9cf716	221	taken	side	30	3belowRing1	4	80	0	2	1	0	0	0	0	0	false	3	false	
-18519-9cf716	221	death		0	3belowRing1	4	80	0	2	1	0	0	0	0	0	false	3	false	
+18519-9cf716	211	taken	side	30	2ring1	4	88	0	0	0	0	0	0	0	0	false	3	false
+18519-9cf716	221	taken	side	30	3belowRing1	4	80	0	2	1	0	0	0	0	0	false	3	false
+18519-9cf716	221	death		0	3belowRing1	4	80	0	2	1	0	0	0	0	0	false	3	false
 18519-9cf716	240	dealt	back	50	3belowRing1	3	75	0	1	1	0	45	0	7	0	true	3	false	05419627
 18519-9cf716	240	kill		0	3belowRing1	3	75	0	1	1	0	45	0	7	0	true	3	false	05419627
 18519-9cf716	251	taken	front	20	3belowRing1	3	33	0	2	1	0	0	0	0	0	false	3	false	3896d145
 18519-9cf716	256	taken	back	50	3belowRing1	3	27	0	2	2	0	0	0	0	0	false	3	false	3896d145
-18519-9cf716	256	death		0	3belowRing1	3	27	0	2	2	0	0	0	0	0	false	3	false	
+18519-9cf716	256	death		0	3belowRing1	3	27	0	2	2	0	0	0	0	0	false	3	false
 18519-9cf716	291	taken	side	30	2ring1	5	100	0	3	2	0	0	0	0	0	false	4	false	ed2d448d
 18519-9cf716	297	dealt	side	30	2ring1	5	94	0	2	2	0	100	0	0	0	false	4	false	13ada54f
 18519-9cf716	298	dealt	side	30	2ring1	5	94	0	1	1	0	70	0	0	0	false	4	false	13ada54f
@@ -324,13 +324,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18519-9cf716	609	dealt	side	30	4mid	5	84	0	2	1	0	100	0	0	0	false	6	false	6db52722
 18519-9cf716	611	taken	front	20	4mid	5	74	0	1	1	0	0	0	0	0	false	6	false	6db52722
 18519-9cf716	612	dealt	back	50	4mid	5	70	0	2	1	0	70	0	0	0	false	6	false	6db52722
-18519-9cf716	613	taken	back	50	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false	
+18519-9cf716	613	taken	back	50	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false
 18519-9cf716	613	dealt	side	30	4mid	4	75	0	2	1	0	20	0	0	0	false	6	false	6db52722
-18519-9cf716	613	death		0	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false	
+18519-9cf716	613	death		0	4mid	4	75	0	2	1	0	0	0	0	0	false	6	false
 18519-9cf716	613	kill		0	4mid	4	75	0	2	1	0	20	0	0	0	false	6	false	6db52722
-18519-9cf716	615	taken	back	50	4mid	3	83	0	0	0	0	0	0	0	0	false	6	false	
-18519-9cf716	615	death		0	4mid	3	83	0	0	0	0	0	0	0	0	false	6	false	
-18519-9cf716	622	taken	back	50	4mid	2	62	0	0	0	0	0	0	0	0	false	6	false	
+18519-9cf716	615	taken	back	50	4mid	3	83	0	0	0	0	0	0	0	0	false	6	false
+18519-9cf716	615	death		0	4mid	3	83	0	0	0	0	0	0	0	0	false	6	false
+18519-9cf716	622	taken	back	50	4mid	2	62	0	0	0	0	0	0	0	0	false	6	false
 18519-9cf716	770	taken	back	50	4mid	2	38	0	1	1	0	0	0	0	0	false	7	false	e7b74354
 18519-9cf716	770	death		0	4mid	2	38	0	1	1	0	0	0	0	0	false	7	false	e7b74354
 18519-9cf716	779	dealt	side	30	2ring1	5	100	0	5	4	0	70	0	0	0	false	8	false	b772f2da
@@ -346,10 +346,10 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18519-9cf716	795	taken	back	50	2ring1	5	78	0	3	3	0	0	0	0	0	false	8	false	8fb07e81
 18519-9cf716	796	taken	back	50	2ring1	5	68	0	1	1	0	0	0	0	0	false	8	false	8fb07e81
 18519-9cf716	796	death		0	2ring1	5	68	0	1	1	0	0	0	0	0	false	8	false	8fb07e81
-18519-9cf716	798	taken	back	50	2ring1	4	80	0	0	0	0	0	0	0	0	false	8	false	
+18519-9cf716	798	taken	back	50	2ring1	4	80	0	0	0	0	0	0	0	0	false	8	false
 18519-9cf716	802	taken	back	50	2ring1	4	68	0	5	1	0	0	0	0	0	false	8	false	5f8e6a05
 18519-9cf716	802	death		0	2ring1	4	68	0	5	1	0	0	0	0	0	false	8	false	5f8e6a05
-18520-f50846	6	takenBlocked	side	0	2ring1	5	100	1	5	2	0	0	0	0	0	false	1	false	
+18520-f50846	6	takenBlocked	side	0	2ring1	5	100	1	5	2	0	0	0	0	0	false	1	false
 18520-f50846	7	taken	back	50	2ring1	5	100	0	2	1	0	0	0	0	0	false	1	false	d0e7823d
 18520-f50846	8	dealt	back	50	2ring1	5	90	0	2	1	0	100	0	0	0	false	1	false	d0e7823d
 18520-f50846	9	dealt	front	20	2ring1	5	90	0	4	1	0	50	0	0	0	false	1	false	d0e7823d
@@ -364,13 +364,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18520-fa89b5	107	dealt	back	50	3belowRing1	5	84	0	2	1	0	100	0	0	0	false	2	false	605e7d81
 18520-fa89b5	107	dealt	side	30	3belowRing1	5	84	0	2	1	0	100	0	0	0	false	2	false	605e7d81
 18520-fa89b5	108	taken	side	30	3belowRing1	5	84	0	2	1	0	0	0	0	0	false	2	false	605e7d81
-18520-fa89b5	112	taken	back	50	3belowRing1	5	68	0	0	0	0	0	0	0	0	false	2	false	
-18520-fa89b5	112	death		0	3belowRing1	5	68	0	0	0	0	0	0	0	0	false	2	false	
+18520-fa89b5	112	taken	back	50	3belowRing1	5	68	0	0	0	0	0	0	0	0	false	2	false
+18520-fa89b5	112	death		0	3belowRing1	5	68	0	0	0	0	0	0	0	0	false	2	false
 18520-fa89b5	115	taken	front	20	4mid	4	80	0	2	1	0	0	0	0	0	false	2	false	605e7d81
-18520-fa89b5	119	taken	back	50	4mid	4	75	0	0	0	0	0	0	0	0	false	2	false	
+18520-fa89b5	119	taken	back	50	4mid	4	75	0	0	0	0	0	0	0	0	false	2	false
 18520-fa89b5	127	dealt	side	30	4mid	4	75	0	2	2	0	50	0	0	0	false	2	false	605e7d81
-18520-fa89b5	139	taken	front	20	4mid	3	73	0	1	1	0	0	0	0	0	false	2	false	
-18520-fa89b5	140	taken	side	30	4mid	2	75	0	1	1	0	0	0	0	0	false	2	false	
+18520-fa89b5	139	taken	front	20	4mid	3	73	0	1	1	0	0	0	0	0	false	2	false
+18520-fa89b5	140	taken	side	30	4mid	2	75	0	1	1	0	0	0	0	0	false	2	false
 18520-fa89b5	161	taken	back	50	2ring1	5	100	0	3	2	0	0	0	0	0	false	3	false	3b7dabfe
 18520-fa89b5	162	dealt	side	30	2ring1	5	90	0	1	1	0	100	0	0	0	true	3	false	3b7dabfe
 18520-fa89b5	166	taken	back	50	3belowRing1	5	90	0	1	1	0	0	0	0	0	false	3	false	3b7dabfe
@@ -380,10 +380,10 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18520-fa89b5	170	kill		0	3belowRing1	4	100	0	1	1	0	20	0	0	0	false	3	false	3b7dabfe
 18520-fa89b5	172	taken	front	20	3belowRing1	4	100	0	1	1	0	0	0	0	0	false	3	false	ee3ab2c0
 18520-fa89b5	176	dealt	front	20	3belowRing1	4	82	0	1	1	0	50	0	2	0	false	3	false	ee3ab2c0
-18520-fa89b5	180	taken	back	50	4mid	4	95	0	0	0	0	0	0	0	0	false	3	false	
+18520-fa89b5	180	taken	back	50	4mid	4	95	0	0	0	0	0	0	0	0	false	3	false
 18520-fa89b5	183	taken	back	50	4mid	4	82	0	1	1	0	0	0	0	0	false	3	false	4b506ee1
 18520-fa89b5	183	death		0	4mid	4	82	0	1	1	0	0	0	0	0	false	3	false	4b506ee1
-18520-fa89b5	188	taken	back	50	4mid	3	77	0	3	1	1	0	0	0	0	false	3	false	
+18520-fa89b5	188	taken	back	50	4mid	3	77	0	3	1	1	0	0	0	0	false	3	false
 18520-fa89b5	266	dealt	side	30	3belowRing1	3	92	1	3	3	0	100	0	0	0	false	4	false	f9e73aa1
 18520-fa89b5	267	dealt	back	50	3belowRing1	3	92	1	2	2	0	70	0	0	0	false	4	false	f9e73aa1
 18520-fa89b5	268	dealt	side	30	3belowRing1	3	92	1	3	2	0	20	0	0	0	false	4	false	f9e73aa1
@@ -396,7 +396,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18520-fa89b5	324	death		0	4mid	5	90	0	1	1	0	0	0	0	0	false	5	false	307ee0ba
 18520-fa89b5	325	dealt	back	50	4mid	4	88	0	1	1	0	100	0	0	0	false	5	false	307ee0ba
 18520-fa89b5	327	dealt	side	30	4mid	3	83	0	1	1	0	50	0	0	0	false	5	false	307ee0ba
-18520-fa89b5	707	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	8	false	
+18520-fa89b5	707	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	8	false
 18521-02c86e	7	taken	back	50	2ring1	5	100	1	4	2	0	0	0	0	0	false	1	false	89a5c8b0
 18521-02c86e	7	taken	side	30	2ring1	5	100	1	4	2	0	0	0	0	0	false	1	false	b4591c25
 18521-02c86e	9	dealt	back	50	2ring1	5	84	1	5	3	0	100	0	0	0	false	1	false	b4591c25
@@ -410,20 +410,20 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18521-02c86e	19	dealt	back	50	2ring1	4	92	1	4	3	0	50	0	0	0	false	1	false	89a5c8b0
 18521-02c86e	19	kill		0	2ring1	4	92	1	4	3	0	50	0	0	0	false	1	false	89a5c8b0
 18521-02c86e	60	taken	front	20	4mid	1	25	0	1	1	0	0	0	0	0	false	1	false	ca73e3b5
-18521-02c86e	179	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	4	false	
-18521-02c86e	183	taken	side	30	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	4	false	
-18521-02c86e	187	taken	back	50	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	4	false	
-18521-02c86e	187	death		0	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	4	false	
-18521-02c86e	271	taken	back	50	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false	
-18521-02c86e	272	taken	back	50	2ring1	5	90	0	3	2	0	0	0	0	0	false	5	false	
-18521-02c86e	272	death		0	2ring1	5	90	0	3	2	0	0	0	0	0	false	5	false	
+18521-02c86e	179	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	4	false
+18521-02c86e	183	taken	side	30	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	4	false
+18521-02c86e	187	taken	back	50	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	4	false
+18521-02c86e	187	death		0	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	4	false
+18521-02c86e	271	taken	back	50	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false
+18521-02c86e	272	taken	back	50	2ring1	5	90	0	3	2	0	0	0	0	0	false	5	false
+18521-02c86e	272	death		0	2ring1	5	90	0	3	2	0	0	0	0	0	false	5	false
 18521-02c86e	313	dealt	side	30	2ring1	5	100	0	3	1	0	100	0	0	0	false	6	false	b4591c25
 18521-02c86e	314	dealt	side	30	2ring1	5	100	0	2	2	0	70	0	0	0	false	6	false	b4591c25
 18521-02c86e	491	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	9	false	6fb366e0
 18521-02c86e	492	taken	side	30	2ring1	5	94	0	3	2	0	0	0	0	0	false	9	false	6fb366e0
 18521-02c86e	492	taken	side	30	2ring1	5	94	0	3	2	0	0	0	0	0	false	9	false	6fb366e0
 18521-02c86e	492	taken	side	30	2ring1	5	94	0	3	2	0	0	0	0	0	false	9	false	6fb366e0
-18521-02c86e	495	taken	back	50	2ring1	5	76	0	1	1	0	0	0	0	0	false	9	false	
+18521-02c86e	495	taken	back	50	2ring1	5	76	0	1	1	0	0	0	0	0	false	9	false
 18521-02c86e	516	dealt	front	20	3belowRing1	3	80	0	1	1	0	100	0	0	0	false	9	false	6fb366e0
 18521-02c86e	521	dealt	side	30	3belowRing1	3	80	0	3	2	0	100	0	0	0	false	9	false	6fb366e0
 18521-02c86e	523	taken	back	50	3belowRing1	3	80	0	1	1	0	0	0	0	0	false	9	false	6fb366e0
@@ -442,10 +442,10 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18521-02c86e	641	taken	side	30	2ring1	5	86	0	5	3	0	0	0	0	0	false	11	false	727950c3
 18521-02c86e	641	death		0	2ring1	5	86	0	5	3	0	0	0	0	0	false	11	false	727950c3
 18521-02c86e	642	taken	side	30	2ring1	4	100	0	5	2	0	0	0	0	0	false	11	false	88b2e937
-18521-02c86e	646	taken	back	50	2ring1	4	92	0	0	0	0	0	0	0	0	false	11	false	
-18521-02c86e	649	taken	side	30	3belowRing1	4	80	0	0	0	0	0	0	0	0	false	11	false	
+18521-02c86e	646	taken	back	50	2ring1	4	92	0	0	0	0	0	0	0	0	false	11	false
+18521-02c86e	649	taken	side	30	3belowRing1	4	80	0	0	0	0	0	0	0	0	false	11	false
 18522-7a4240	8	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	1	false	a20deca9
-18522-7a4240	28	taken	front	20	4mid	5	100	0	1	1	0	0	0	0	0	false	1	false	
+18522-7a4240	28	taken	front	20	4mid	5	100	0	1	1	0	0	0	0	0	false	1	false
 18522-7a4240	32	taken	back	50	3belowRing1	5	96	0	2	1	1	0	0	0	0	false	1	false	e4095bec
 18522-7a4240	43	taken	front	20	3belowRing1	5	86	0	1	1	0	0	0	0	0	false	1	false	032aadaa
 18522-7a4240	46	taken	side	30	3belowRing1	5	82	0	1	1	0	0	0	0	0	false	1	false	032aadaa
@@ -457,40 +457,40 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18522-7a4240	86	dealt	back	50	3belowRing1	3	68	0	1	1	0	20	0	1	0	false	1	false	032aadaa
 18522-7a4240	86	kill		0	3belowRing1	3	68	0	1	1	0	20	0	1	0	false	1	false	032aadaa
 18522-7a4240	140	taken	back	50	3belowRing1	5	100	0	2	2	0	0	0	0	0	false	2	false	63a764de
-18522-7a4240	145	taken	side	30	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	147	taken	back	50	3belowRing1	5	74	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	147	death		0	3belowRing1	5	74	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	154	taken	back	50	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	154	death		0	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	155	taken	side	30	3belowRing1	3	83	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	159	taken	back	50	3belowRing1	3	73	0	0	0	0	0	0	0	0	false	2	false	
-18522-7a4240	159	death		0	3belowRing1	3	73	0	0	0	0	0	0	0	0	false	2	false	
+18522-7a4240	145	taken	side	30	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	147	taken	back	50	3belowRing1	5	74	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	147	death		0	3belowRing1	5	74	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	154	taken	back	50	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	154	death		0	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	155	taken	side	30	3belowRing1	3	83	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	159	taken	back	50	3belowRing1	3	73	0	0	0	0	0	0	0	0	false	2	false
+18522-7a4240	159	death		0	3belowRing1	3	73	0	0	0	0	0	0	0	0	false	2	false
 18522-7a4240	256	dealt	front	20	2ring1	5	100	0	1	1	0	20	0	0	0	false	3	false	28955af8
 18522-7a4240	256	kill		0	2ring1	5	100	0	1	1	0	20	0	0	0	false	3	false	28955af8
-18522-7a4240	258	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	3	false	
-18522-7a4240	259	taken	side	30	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	3	false	
-18522-7a4240	269	taken	back	50	3belowRing1	5	78	0	0	0	0	0	0	0	0	false	3	false	
-18522-7a4240	269	death		0	3belowRing1	5	78	0	0	0	0	0	0	0	0	false	3	false	
+18522-7a4240	258	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	3	false
+18522-7a4240	259	taken	side	30	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	3	false
+18522-7a4240	269	taken	back	50	3belowRing1	5	78	0	0	0	0	0	0	0	0	false	3	false
+18522-7a4240	269	death		0	3belowRing1	5	78	0	0	0	0	0	0	0	0	false	3	false
 18522-7a4240	280	dealt	side	30	4mid	4	85	0	1	1	0	100	0	0	0	false	3	false	e49652a6
-18522-7a4240	653	taken	side	30	4mid	4	79	0	0	0	0	0	0	0	0	false	3	false	
-18522-7a4240	667	taken	front	20	4mid	3	63	0	2	1	0	0	0	0	0	false	3	false	
+18522-7a4240	653	taken	side	30	4mid	4	79	0	0	0	0	0	0	0	0	false	3	false
+18522-7a4240	667	taken	front	20	4mid	3	63	0	2	1	0	0	0	0	0	false	3	false
 18522-7a4240	697	taken	front	20	3belowRing1	2	48	0	1	1	0	0	0	0	0	false	3	false	75cf4fa4
 18522-7a4240	697	death		0	3belowRing1	2	48	0	1	1	0	0	0	0	0	false	3	false	75cf4fa4
 18522-7a4240	752	dealt	side	30	3belowRing1	5	100	0	1	1	0	50	0	0	0	false	4	false	c9496a06
 18522-7a4240	753	dealt	side	30	3belowRing1	5	100	0	1	1	0	20	0	0	0	false	4	false	c9496a06
 18522-7a4240	753	kill		0	3belowRing1	5	100	0	1	1	0	20	0	0	0	false	4	false	c9496a06
-18522-7a4240	770	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	4	false	
-18522-7a4240	778	taken	back	50	3belowRing1	5	70	0	0	0	0	0	0	0	0	false	4	false	
-18522-7a4240	778	death		0	3belowRing1	5	70	0	0	0	0	0	0	0	0	false	4	false	
+18522-7a4240	770	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	4	false
+18522-7a4240	778	taken	back	50	3belowRing1	5	70	0	0	0	0	0	0	0	0	false	4	false
+18522-7a4240	778	death		0	3belowRing1	5	70	0	0	0	0	0	0	0	0	false	4	false
 18522-7a4240	782	dealt	back	50	2ring1	4	75	0	6	3	0	100	0	0	0	false	4	false	b2b868b7
-18522-7a4240	782	taken	back	50	2ring1	4	75	0	6	3	0	0	0	0	0	false	4	false	
-18522-7a4240	782	death		0	2ring1	4	75	0	6	3	0	0	0	0	0	false	4	false	
+18522-7a4240	782	taken	back	50	2ring1	4	75	0	6	3	0	0	0	0	0	false	4	false
+18522-7a4240	782	death		0	2ring1	4	75	0	6	3	0	0	0	0	0	false	4	false
 18522-7a4240	784	dealt	back	50	2ring1	3	83	0	3	3	0	100	0	0	0	false	4	false	d4ce1294
 18522-7a4240	787	taken	side	30	3belowRing1	3	83	0	2	1	0	0	0	0	0	false	4	false	d4ce1294
 18522-7a4240	808	taken	front	20	3belowRing1	2	22	0	2	1	0	0	0	0	0	false	4	false	c9496a06
 18522-7a4240	808	death		0	3belowRing1	2	22	0	2	1	0	0	0	0	0	false	4	false	c9496a06
-18522-7a4240	816	taken	back	50	2ring1	1	25	0	1	1	0	0	0	0	0	false	4	false	
-18522-7a4240	816	death		0	2ring1	1	25	0	1	1	0	0	0	0	0	false	4	false	
+18522-7a4240	816	taken	back	50	2ring1	1	25	0	1	1	0	0	0	0	0	false	4	false
+18522-7a4240	816	death		0	2ring1	1	25	0	1	1	0	0	0	0	0	false	4	false
 18522-7a4240	845	dealt	front	20	4mid	5	100	0	2	1	0	70	0	0	0	true	5	false	6cad2909
 18522-7a4240	847	dealt	front	20	4mid	5	100	0	2	1	0	50	0	0	0	true	5	false	6cad2909
 18522-7a4240	849	dealt	side	30	4mid	5	100	0	1	1	0	30	0	0	0	true	5	false	6cad2909
@@ -517,9 +517,9 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18523-410818	24	death		0	3belowRing1	3	67	0	1	1	0	0	0	0	0	false	1	false	67612084
 18523-410818	25	dealt	front	20	3belowRing1	2	85	0	3	2	0	10	0	0	0	false	1	false	67612084
 18523-410818	25	kill		0	3belowRing1	2	85	0	3	2	0	10	0	0	0	false	1	false	67612084
-18523-410818	87	taken	back	50	4mid	2	85	1	0	0	0	0	0	0	0	false	1	false	
-18523-410818	88	taken	back	50	4mid	2	60	1	0	0	0	0	0	0	0	false	1	false	
-18523-410818	88	death		0	4mid	2	60	1	0	0	0	0	0	0	0	false	1	false	
+18523-410818	87	taken	back	50	4mid	2	85	1	0	0	0	0	0	0	0	false	1	false
+18523-410818	88	taken	back	50	4mid	2	60	1	0	0	0	0	0	0	0	false	1	false
+18523-410818	88	death		0	4mid	2	60	1	0	0	0	0	0	0	0	false	1	false
 18523-410818	474	dealt	front	20	2ring1	5	100	0	2	1	0	100	0	0	0	false	3	false	7b466654
 18523-410818	477	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	3	false	7b466654
 18523-410818	478	taken	side	30	2ring1	5	90	0	2	1	0	0	0	0	0	false	3	false	7b466654
@@ -527,21 +527,21 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18523-410818	479	taken	side	30	2ring1	5	74	0	2	1	0	0	0	0	0	false	3	false	7b466654
 18523-410818	481	taken	back	50	2ring1	5	60	0	3	1	0	0	0	0	0	false	3	false	7b466654
 18523-410818	481	death		0	2ring1	5	60	0	3	1	0	0	0	0	0	false	3	false	7b466654
-18523-410818	482	taken	back	50	2ring1	4	60	0	1	1	0	0	0	0	0	false	3	false	
-18523-410818	482	taken	front	20	2ring1	4	60	0	1	1	0	0	0	0	0	false	3	false	
-18523-410818	482	death		0	2ring1	4	60	0	1	1	0	0	0	0	0	false	3	false	
+18523-410818	482	taken	back	50	2ring1	4	60	0	1	1	0	0	0	0	0	false	3	false
+18523-410818	482	taken	front	20	2ring1	4	60	0	1	1	0	0	0	0	0	false	3	false
+18523-410818	482	death		0	2ring1	4	60	0	1	1	0	0	0	0	0	false	3	false
 18523-410818	484	taken	side	30	2ring1	3	43	0	3	2	0	0	0	0	0	false	3	false	7b466654
-18523-410818	485	taken	back	50	3belowRing1	3	27	0	0	0	0	0	0	0	0	false	3	false	
-18523-410818	485	death		0	3belowRing1	3	27	0	0	0	0	0	0	0	0	false	3	false	
+18523-410818	485	taken	back	50	3belowRing1	3	27	0	0	0	0	0	0	0	0	false	3	false
+18523-410818	485	death		0	3belowRing1	3	27	0	0	0	0	0	0	0	0	false	3	false
 18523-410818	848	taken	back	50	3belowRing1	4	88	1	0	0	0	0	0	0	0	false	6	false	0ff674a5
 18523-410818	849	dealt	side	30	3belowRing1	4	75	1	1	1	0	100	0	0	0	false	6	false	0ff674a5
-18523-410818	850	takenBlocked	back	0	3belowRing1	4	75	1	2	1	0	0	0	0	0	false	6	false	
+18523-410818	850	takenBlocked	back	0	3belowRing1	4	75	1	2	1	0	0	0	0	0	false	6	false
 18523-410818	852	taken	front	20	3belowRing1	4	75	0	1	1	0	0	0	0	0	false	6	false	0ff674a5
 18523-410818	871	taken	front	20	4mid	4	58	0	2	1	1	0	0	0	0	false	6	false	0ff674a5
 18523-410818	871	taken	back	50	4mid	4	58	0	2	1	1	0	0	0	0	false	6	false	0ff674a5
 18523-410818	871	death		0	4mid	4	58	0	2	1	1	0	0	0	0	false	6	false	0ff674a5
-18523-410818	876	taken	back	50	4mid	2	65	0	2	2	1	0	0	0	0	false	6	false	
-18523-410818	876	death		0	4mid	2	65	0	2	2	1	0	0	0	0	false	6	false	
+18523-410818	876	taken	back	50	4mid	2	65	0	2	2	1	0	0	0	0	false	6	false
+18523-410818	876	death		0	4mid	2	65	0	2	2	1	0	0	0	0	false	6	false
 18524-5ae1a4	6	taken	side	30	2ring1	5	100	0	4	2	0	0	0	0	0	false	1	false	f4263c0f
 18525-68941e	8	dealt	side	30	2ring1	5	100	1	11	5	0	100	0	0	0	false	1	false	c55ea9b6
 18525-68941e	9	dealt	back	50	2ring1	5	100	1	7	4	0	100	0	0	0	false	1	false	90960bd7
@@ -553,7 +553,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18525-68941e	17	taken	side	30	2ring1	5	66	1	1	1	0	0	0	0	0	false	1	false	90960bd7
 18525-68941e	18	taken	side	30	2ring1	5	56	1	5	3	0	0	0	0	0	false	1	false	90960bd7
 18525-68941e	18	death		0	2ring1	5	56	1	5	3	0	0	0	0	0	false	1	false	90960bd7
-18525-68941e	19	taken	side	30	2ring1	4	60	1	6	4	0	0	0	0	0	false	1	false	
+18525-68941e	19	taken	side	30	2ring1	4	60	1	6	4	0	0	0	0	0	false	1	false
 18525-68941e	21	dealt	back	50	3belowRing1	2	85	1	2	2	0	70	0	0	0	false	1	false	c55ea9b6
 18525-68941e	32	dealt	back	50	1spawn	5	100	0	3	3	0	100	0	0	0	false	2	false	9de2a2f2
 18525-68941e	35	dealt	side	30	1spawn	5	100	0	4	3	0	100	0	0	0	false	2	false	0dcbef82
@@ -567,15 +567,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18525-68941e	45	dealt	side	30	3belowRing1	5	100	0	2	2	0	10	0	0	0	true	2	false	6234242b
 18525-68941e	45	kill		0	3belowRing1	5	100	0	2	2	0	10	0	0	0	true	2	false	6234242b
 18525-68941e	76	dealt	front	20	3belowRing1	4	100	0	2	2	0	30	0	0	0	true	2	false	18e176bf
-18525-68941e	400	taken	side	30	2ring1	3	100	0	3	2	0	0	0	0	0	false	2	false	
+18525-68941e	400	taken	side	30	2ring1	3	100	0	3	2	0	0	0	0	0	false	2	false
 18525-68941e	401	taken	back	50	2ring1	3	90	0	3	3	0	0	0	0	0	false	2	false	77e0b533
 18525-68941e	403	taken	front	20	2ring1	3	83	0	3	2	0	0	0	0	0	false	2	false	77e0b533
-18525-68941e	407	taken	back	50	2ring1	3	77	0	1	1	0	0	0	0	0	false	2	false	
-18525-68941e	407	death		0	2ring1	3	77	0	1	1	0	0	0	0	0	false	2	false	
-18525-68941e	768	takenBlocked	back	0	2ring1	1	100	1	2	2	0	0	0	0	0	false	2	false	
-18525-68941e	769	taken	back	50	2ring1	1	100	0	0	0	0	0	0	0	0	false	2	false	
+18525-68941e	407	taken	back	50	2ring1	3	77	0	1	1	0	0	0	0	0	false	2	false
+18525-68941e	407	death		0	2ring1	3	77	0	1	1	0	0	0	0	0	false	2	false
+18525-68941e	768	takenBlocked	back	0	2ring1	1	100	1	2	2	0	0	0	0	0	false	2	false
+18525-68941e	769	taken	back	50	2ring1	1	100	0	0	0	0	0	0	0	0	false	2	false
 18526-9fab89	10	dealt	front	20	2ring1	5	100	0	1	1	0	100	0	0	0	false	1	false	12daf2c6
-18526-9fab89	23	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	1	false	
+18526-9fab89	23	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	1	false
 18526-9fab89	27	dealt	back	50	3belowRing1	5	80	0	2	1	0	50	0	0	0	false	1	false	fd340bfa
 18526-9fab89	27	kill		0	3belowRing1	5	80	0	2	1	0	50	0	0	0	false	1	false	fd340bfa
 18526-9fab89	28	dealt	side	30	3belowRing1	5	80	0	2	1	0	100	0	0	0	false	1	false	fd340bfa
@@ -587,15 +587,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18526-9fab89	53	death		0	3belowRing1	4	36	0	2	2	0	0	0	0	0	false	1	false	4813c41c
 18526-9fab89	54	taken	back	50	3belowRing1	3	42	0	3	2	0	0	0	0	0	false	1	false	449719cf
 18526-9fab89	54	death		0	3belowRing1	3	42	0	3	2	0	0	0	0	0	false	1	false	449719cf
-18526-9fab89	56	taken	back	50	3belowRing1	2	38	0	0	0	0	0	0	0	0	false	1	false	
-18526-9fab89	56	death		0	3belowRing1	2	38	0	0	0	0	0	0	0	0	false	1	false	
+18526-9fab89	56	taken	back	50	3belowRing1	2	38	0	0	0	0	0	0	0	0	false	1	false
+18526-9fab89	56	death		0	3belowRing1	2	38	0	0	0	0	0	0	0	0	false	1	false
 18526-9fab89	78	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	2	false	0ee06530
 18526-9fab89	79	dealt	side	30	3belowRing1	5	90	0	1	1	0	100	0	0	0	false	2	false	0ee06530
 18526-9fab89	80	dealt	back	50	3belowRing1	5	90	0	1	1	0	70	0	0	0	false	2	false	0ee06530
 18526-9fab89	157	taken	side	30	4mid	5	85	0	3	2	0	0	0	0	0	false	2	false	476d5383
 18526-9fab89	161	taken	side	30	4mid	5	85	0	1	1	0	0	0	0	0	false	2	false	476d5383
 18526-9fab89	163	dealt	side	30	4mid	5	79	0	2	1	0	100	0	0	0	false	2	false	476d5383
-18526-9fab89	163	taken	back	50	4mid	5	79	0	2	1	0	0	0	0	0	false	2	false	
+18526-9fab89	163	taken	back	50	4mid	5	79	0	2	1	0	0	0	0	0	false	2	false
 18526-9fab89	165	taken	back	50	4mid	5	69	0	1	1	0	0	0	0	0	false	2	false	476d5383
 18526-9fab89	168	taken	side	30	4mid	5	59	0	3	2	0	0	0	0	0	false	2	false	476d5383
 18526-9fab89	169	taken	side	30	4mid	5	53	0	4	2	0	0	0	0	0	false	2	false	476d5383
@@ -617,22 +617,22 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18526-9fab89	337	death		0	2ring1	4	15	0	4	1	0	0	0	0	0	false	3	false	21851899
 18526-9fab89	338	taken	back	50	2ring1	3	17	0	2	1	0	0	0	0	0	false	3	false	21851899
 18526-9fab89	338	death		0	2ring1	3	17	0	2	1	0	0	0	0	0	false	3	false	21851899
-18526-9fab89	341	taken	back	50	3belowRing1	2	15	0	2	1	0	0	0	0	0	false	3	false	
-18526-9fab89	341	death		0	3belowRing1	2	15	0	2	1	0	0	0	0	0	false	3	false	
+18526-9fab89	341	taken	back	50	3belowRing1	2	15	0	2	1	0	0	0	0	0	false	3	false
+18526-9fab89	341	death		0	3belowRing1	2	15	0	2	1	0	0	0	0	0	false	3	false
 18526-9fab89	367	taken	back	50	3belowRing1	5	98	0	4	2	0	0	0	0	0	false	4	false	0c32d72e
 18526-9fab89	381	dealt	back	50	3belowRing1	4	98	0	1	1	0	100	0	0	0	false	4	false	1017f761
-18526-9fab89	383	taken	back	50	3belowRing1	4	98	0	2	2	0	0	0	0	0	false	4	false	
+18526-9fab89	383	taken	back	50	3belowRing1	4	98	0	2	2	0	0	0	0	0	false	4	false
 18526-9fab89	406	dealt	back	50	3belowRing1	3	100	0	1	1	0	50	0	0	0	false	4	false	1017f761
 18526-9fab89	406	kill		0	3belowRing1	3	100	0	1	1	0	50	0	0	0	false	4	false	1017f761
 18526-9fab89	408	dealt	back	50	3belowRing1	3	100	0	1	1	0	50	0	0	0	false	4	false	739b1726
 18526-9fab89	408	kill		0	3belowRing1	3	100	0	1	1	0	50	0	0	0	false	4	false	739b1726
-18526-9fab89	519	taken	back	50	4mid	2	75	0	1	1	0	0	0	0	0	false	4	false	
-18526-9fab89	519	death		0	4mid	2	75	0	1	1	0	0	0	0	0	false	4	false	
-18526-9fab89	550	takenBlocked	front	0	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false	
-18526-9fab89	550	takenBlocked	side	0	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false	
-18526-9fab89	554	takenBlocked	side	0	2ring1	5	100	0	3	1	0	0	0	0	0	false	5	false	
-18526-9fab89	558	takenBlocked	side	0	2ring1	5	100	0	4	1	0	0	0	0	0	false	5	false	
-18526-9fab89	559	takenBlocked	front	0	2ring1	5	100	0	5	1	0	0	0	0	0	false	5	false	
+18526-9fab89	519	taken	back	50	4mid	2	75	0	1	1	0	0	0	0	0	false	4	false
+18526-9fab89	519	death		0	4mid	2	75	0	1	1	0	0	0	0	0	false	4	false
+18526-9fab89	550	takenBlocked	front	0	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false
+18526-9fab89	550	takenBlocked	side	0	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false
+18526-9fab89	554	takenBlocked	side	0	2ring1	5	100	0	3	1	0	0	0	0	0	false	5	false
+18526-9fab89	558	takenBlocked	side	0	2ring1	5	100	0	4	1	0	0	0	0	0	false	5	false
+18526-9fab89	559	takenBlocked	front	0	2ring1	5	100	0	5	1	0	0	0	0	0	false	5	false
 18526-9fab89	563	taken	back	50	2ring1	5	90	0	5	3	0	0	0	0	0	false	5	false	d8e69009
 18526-9fab89	567	taken	side	30	2ring1	5	90	0	2	2	0	0	0	0	0	false	5	false	d8e69009
 18526-9fab89	568	taken	back	50	2ring1	5	84	0	3	3	0	0	0	0	0	false	5	false	63e03c67
@@ -645,25 +645,25 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18526-9fab89	594	death		0	2ring1	3	33	0	7	4	0	0	0	0	0	false	5	false	b8b06fd3
 18526-9fab89	596	taken	side	30	2ring1	2	30	0	4	2	0	0	0	0	0	false	5	false	b8b06fd3
 18526-9fab89	599	taken	side	30	2ring1	2	30	0	4	2	0	0	0	0	0	false	5	false	f681bb03
-18526-9fab89	609	taken	side	30	3belowRing1	1	20	0	2	2	0	0	0	0	0	false	5	false	
-18526-9fab89	609	death		0	3belowRing1	1	20	0	2	2	0	0	0	0	0	false	5	false	
+18526-9fab89	609	taken	side	30	3belowRing1	1	20	0	2	2	0	0	0	0	0	false	5	false
+18526-9fab89	609	death		0	3belowRing1	1	20	0	2	2	0	0	0	0	0	false	5	false
 18526-9fab89	628	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	6	false	7def6f9f
-18526-9fab89	628	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	6	false	
+18526-9fab89	628	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	6	false
 18526-9fab89	629	dealt	side	30	3belowRing1	5	80	0	2	1	0	100	0	0	0	false	6	false	7def6f9f
 18526-9fab89	629	taken	side	30	3belowRing1	5	80	0	2	1	0	0	0	0	0	false	6	false	7def6f9f
 18526-9fab89	705	taken	back	50	2ring1	5	49	0	1	1	0	0	0	0	0	false	6	false	fa8b7298
-18526-9fab89	706	taken	side	30	2ring1	5	39	0	1	1	0	0	0	0	0	false	6	false	
-18526-9fab89	706	death		0	2ring1	5	39	0	1	1	0	0	0	0	0	false	6	false	
-18526-9fab89	710	taken	side	30	3belowRing1	4	44	0	1	1	0	0	0	0	0	false	6	false	
-18526-9fab89	710	death		0	3belowRing1	4	44	0	1	1	0	0	0	0	0	false	6	false	
+18526-9fab89	706	taken	side	30	2ring1	5	39	0	1	1	0	0	0	0	0	false	6	false
+18526-9fab89	706	death		0	2ring1	5	39	0	1	1	0	0	0	0	0	false	6	false
+18526-9fab89	710	taken	side	30	3belowRing1	4	44	0	1	1	0	0	0	0	0	false	6	false
+18526-9fab89	710	death		0	3belowRing1	4	44	0	1	1	0	0	0	0	0	false	6	false
 18526-9fab89	712	taken	back	50	2ring1	3	50	0	2	1	0	0	0	0	0	false	6	false	fa8b7298
 18526-9fab89	712	death		0	2ring1	3	50	0	2	1	0	0	0	0	0	false	6	false	fa8b7298
 18526-9fab89	714	taken	back	50	3belowRing1	2	50	0	1	1	0	0	0	0	0	false	6	false	fa8b7298
 18526-9fab89	714	death		0	3belowRing1	2	50	0	1	1	0	0	0	0	0	false	6	false	fa8b7298
-18526-9fab89	725	taken	back	50	3belowRing1	1	50	0	1	1	0	0	0	0	0	false	6	false	
-18526-9fab89	725	death		0	3belowRing1	1	50	0	1	1	0	0	0	0	0	false	6	false	
+18526-9fab89	725	taken	back	50	3belowRing1	1	50	0	1	1	0	0	0	0	0	false	6	false
+18526-9fab89	725	death		0	3belowRing1	1	50	0	1	1	0	0	0	0	0	false	6	false
 18526-9fab89	739	dealt	back	50	3belowRing1	5	100	0	2	1	0	100	0	0	0	false	7	false	2d4ab68b
-18526-9fab89	745	taken	back	50	3belowRing1	5	61	0	1	1	0	0	0	0	0	false	7	false	
+18526-9fab89	745	taken	back	50	3belowRing1	5	61	0	1	1	0	0	0	0	0	false	7	false
 18526-9fab89	821	dealt	back	50	2ring1	5	100	0	5	3	0	70	0	0	0	false	8	false	d6b0a7ed
 18526-9fab89	824	dealt	side	30	2ring1	5	100	0	6	4	0	20	0	0	0	false	8	false	d6b0a7ed
 18526-9fab89	824	kill		0	2ring1	5	100	0	6	4	0	20	0	0	0	false	8	false	d6b0a7ed
@@ -688,7 +688,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18527-d7235c	23	taken	back	50	3belowRing1	4	85	2	2	2	0	0	0	0	0	false	1	false	ccf2ff60
 18527-d7235c	23	death		0	3belowRing1	4	85	2	2	2	0	0	0	0	0	false	1	false	ccf2ff60
 18527-d7235c	94	dealt	side	30	4mid	2	100	2	1	1	0	100	0	3	0	true	1	false	b340147c
-18527-d7235c	196	takenBlocked	front	0	1spawn	5	100	0	1	1	0	0	0	0	0	false	2	false	
+18527-d7235c	196	takenBlocked	front	0	1spawn	5	100	0	1	1	0	0	0	0	0	false	2	false
 18527-d7235c	201	taken	front	20	2ring1	5	100	0	5	3	0	0	0	0	0	false	2	false	13a2ac1b
 18527-d7235c	204	dealt	back	50	2ring1	5	96	0	6	5	0	100	0	0	0	false	2	false	9a0391bb
 18527-d7235c	204	dealt	side	30	2ring1	5	96	0	6	5	0	100	0	0	0	false	2	false	9a0391bb
@@ -696,11 +696,11 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18527-d7235c	206	dealt	side	30	2ring1	5	96	0	6	5	0	20	0	0	0	true	2	false	9a0391bb
 18527-d7235c	206	kill		0	2ring1	5	96	0	6	5	0	20	0	0	0	true	2	false	9a0391bb
 18527-d7235c	237	dealt	side	30	4mid	4	95	0	2	2	0	70	0	0	0	false	2	false	3f0032fc
-18527-d7235c	243	taken	back	50	4mid	4	95	0	0	0	0	0	0	0	0	false	2	false	
-18527-d7235c	247	taken	back	50	4mid	4	82	0	0	0	0	0	0	0	0	false	2	false	
-18527-d7235c	247	death		0	4mid	4	82	0	0	0	0	0	0	0	0	false	2	false	
-18527-d7235c	274	taken	side	30	3belowRing1	2	28	0	1	1	0	0	0	0	0	false	2	false	
-18527-d7235c	274	death		0	3belowRing1	2	28	0	1	1	0	0	0	0	0	false	2	false	
+18527-d7235c	243	taken	back	50	4mid	4	95	0	0	0	0	0	0	0	0	false	2	false
+18527-d7235c	247	taken	back	50	4mid	4	82	0	0	0	0	0	0	0	0	false	2	false
+18527-d7235c	247	death		0	4mid	4	82	0	0	0	0	0	0	0	0	false	2	false
+18527-d7235c	274	taken	side	30	3belowRing1	2	28	0	1	1	0	0	0	0	0	false	2	false
+18527-d7235c	274	death		0	3belowRing1	2	28	0	1	1	0	0	0	0	0	false	2	false
 18527-d7235c	290	taken	back	50	2ring1	5	100	0	2	2	0	0	0	0	0	false	3	false	dd03159e
 18527-d7235c	291	dealt	back	50	2ring1	5	90	0	2	2	0	100	0	0	0	true	3	false	dd03159e
 18527-d7235c	295	taken	front	20	3belowRing1	5	90	0	1	1	0	0	0	0	0	false	3	false	dd1a0061
@@ -721,15 +721,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18527-d7235c	435	dealt	front	20	2ring1	5	74	0	13	6	0	20	0	0	0	false	4	false	09d06a31
 18527-d7235c	435	dealt	back	50	2ring1	5	74	0	13	6	0	100	0	0	0	false	4	false	3c073ed1
 18527-d7235c	435	kill		0	2ring1	5	74	0	13	6	0	20	0	0	0	false	4	false	09d06a31
-18527-d7235c	438	taken	back	50	2ring1	5	74	0	6	4	0	0	0	0	0	false	4	false	
-18527-d7235c	438	death		0	2ring1	5	74	0	6	4	0	0	0	0	0	false	4	false	
+18527-d7235c	438	taken	back	50	2ring1	5	74	0	6	4	0	0	0	0	0	false	4	false
+18527-d7235c	438	death		0	2ring1	5	74	0	6	4	0	0	0	0	0	false	4	false
 18527-d7235c	439	dealt	back	50	2ring1	4	80	0	7	4	0	100	0	0	0	false	4	false	3c073ed1
 18527-d7235c	440	dealt	front	20	2ring1	4	80	0	7	5	0	30	0	0	0	true	4	false	3c073ed1
-18527-d7235c	444	taken	back	50	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	4	false	
-18527-d7235c	444	death		0	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	4	false	
-18527-d7235c	462	taken	back	50	4mid	3	73	0	0	0	0	0	0	0	0	false	4	false	
-18527-d7235c	462	death		0	4mid	3	73	0	0	0	0	0	0	0	0	false	4	false	
-18528-fa04ec	3	takenBlocked	back	0	2ring1	5	100	0	3	1	0	0	0	0	0	false	1	false	
+18527-d7235c	444	taken	back	50	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	4	false
+18527-d7235c	444	death		0	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	4	false
+18527-d7235c	462	taken	back	50	4mid	3	73	0	0	0	0	0	0	0	0	false	4	false
+18527-d7235c	462	death		0	4mid	3	73	0	0	0	0	0	0	0	0	false	4	false
+18528-fa04ec	3	takenBlocked	back	0	2ring1	5	100	0	3	1	0	0	0	0	0	false	1	false
 18528-fa04ec	4	dealt	back	50	2ring1	5	100	0	6	3	0	100	0	0	0	false	1	false	5e7f151b
 18528-fa04ec	6	taken	side	30	2ring1	5	100	0	6	2	0	0	0	0	0	false	1	false	e7e9e7b4
 18528-fa04ec	6	taken	back	50	2ring1	5	100	0	6	2	0	0	0	0	0	false	1	false	5e7f151b
@@ -739,7 +739,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18528-fa04ec	8	taken	back	50	2ring1	5	94	0	7	2	0	0	0	0	0	false	1	false	5e7f151b
 18528-fa04ec	8	kill		0	2ring1	5	94	0	10	3	0	20	0	0	0	false	1	false	5e7f151b
 18528-fa04ec	9	dealt	side	30	2ring1	5	84	0	3	1	0	100	0	0	0	false	1	false	5e7f151b
-18528-fa04ec	10	taken	side	30	2ring1	5	94	0	4	3	0	0	0	0	0	false	1	false	
+18528-fa04ec	10	taken	side	30	2ring1	5	94	0	4	3	0	0	0	0	0	false	1	false
 18528-fa04ec	10	taken	back	50	2ring1	5	94	0	4	3	0	0	0	0	0	false	1	false	e7e9e7b4
 18528-fa04ec	10	dealt	back	50	2ring1	5	94	0	5	3	0	70	0	0	0	false	1	false	5e7f151b
 18528-fa04ec	11	taken	back	50	2ring1	5	78	0	6	3	0	0	0	0	0	false	1	false	e7e9e7b4
@@ -756,38 +756,38 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18528-fa04ec	68	taken	back	50	2ring1	5	100	1	3	1	0	0	0	0	0	false	2	false	4d00d09c
 18528-fa04ec	69	taken	back	50	2ring1	5	90	1	3	2	0	0	0	0	0	false	2	false	4d00d09c
 18528-fa04ec	70	taken	front	20	2ring1	5	80	1	4	2	0	0	0	0	0	false	2	false	4d00d09c
-18528-fa04ec	224	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	3	false	
-18528-fa04ec	228	taken	back	50	3belowRing1	5	90	1	2	1	0	0	0	0	0	false	3	false	
-18528-fa04ec	228	death		0	3belowRing1	5	90	1	2	1	0	0	0	0	0	false	3	false	
-18528-fa04ec	246	takenBlocked	back	0	4mid	4	62	2	2	1	0	0	0	0	0	false	3	false	
+18528-fa04ec	224	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	3	false
+18528-fa04ec	228	taken	back	50	3belowRing1	5	90	1	2	1	0	0	0	0	0	false	3	false
+18528-fa04ec	228	death		0	3belowRing1	5	90	1	2	1	0	0	0	0	0	false	3	false
+18528-fa04ec	246	takenBlocked	back	0	4mid	4	62	2	2	1	0	0	0	0	0	false	3	false
 18528-fa04ec	257	dealt	side	30	4mid	4	62	1	3	2	1	75	0	0	0	false	3	false	a391a821
 18528-fa04ec	366	taken	back	50	3belowRing1	5	60	0	1	1	0	0	0	0	0	false	4	false	fa549c94
 18528-fa04ec	366	death		0	3belowRing1	5	60	0	1	1	0	0	0	0	0	false	4	false	fa549c94
 18528-fa04ec	441	taken	front	20	3belowRing1	3	42	0	1	1	0	0	0	0	0	false	4	false	81e35298
-18528-fa04ec	455	taken	side	30	2ring1	3	35	0	2	1	0	0	0	0	0	false	4	false	
+18528-fa04ec	455	taken	side	30	2ring1	3	35	0	2	1	0	0	0	0	0	false	4	false
 18528-fa04ec	455	taken	side	30	2ring1	3	35	0	2	1	0	0	0	0	0	false	4	false	ddc6e36e
-18528-fa04ec	455	death		0	2ring1	3	35	0	2	1	0	0	0	0	0	false	4	false	
-18528-fa04ec	457	taken	side	30	2ring1	2	35	0	2	1	0	0	0	0	0	false	4	false	
-18528-fa04ec	457	death		0	2ring1	2	35	0	2	1	0	0	0	0	0	false	4	false	
+18528-fa04ec	455	death		0	2ring1	3	35	0	2	1	0	0	0	0	0	false	4	false
+18528-fa04ec	457	taken	side	30	2ring1	2	35	0	2	1	0	0	0	0	0	false	4	false
+18528-fa04ec	457	death		0	2ring1	2	35	0	2	1	0	0	0	0	0	false	4	false
 18528-fa04ec	486	dealt	front	20	3belowRing1	5	100	0	2	1	0	20	0	0	0	true	5	false	8f195fb9
 18528-fa04ec	486	kill		0	3belowRing1	5	100	0	2	1	0	20	0	0	0	true	5	false	8f195fb9
 18528-fa04ec	877	taken	side	30	2ring1	5	100	0	2	1	0	0	0	0	0	false	7	false	ff08f2b8
-18529-a773f4	5	takenBlocked	side	0	1spawn	5	100	0	10	3	0	0	0	0	0	false	1	false	
+18529-a773f4	5	takenBlocked	side	0	1spawn	5	100	0	10	3	0	0	0	0	0	false	1	false
 18529-a773f4	8	dealt	side	30	2ring1	5	100	0	10	4	0	100	0	0	0	false	1	false	e7aa7c4a
 18529-a773f4	95	taken	back	50	3belowRing1	4	100	1	3	2	0	0	0	0	0	false	1	false	62e669ce
-18529-a773f4	99	taken	back	50	3belowRing1	4	100	1	0	0	0	0	0	0	0	false	1	false	
+18529-a773f4	99	taken	back	50	3belowRing1	4	100	1	0	0	0	0	0	0	0	false	1	false
 18529-a773f4	109	taken	side	30	2ring1	4	88	1	3	1	0	0	0	0	0	false	1	false	a9c01fde
 18529-a773f4	109	taken	front	20	2ring1	4	88	1	3	1	0	0	0	0	0	false	1	false	a9c01fde
 18529-a773f4	109	death		0	2ring1	4	88	1	3	1	0	0	0	0	0	false	1	false	a9c01fde
 18529-a773f4	111	dealt	back	50	2ring1	3	100	1	2	1	0	100	0	1	0	false	1	false	a9c01fde
-18529-a773f4	111	taken	back	50	2ring1	3	100	1	0	0	0	0	0	0	0	false	1	false	
+18529-a773f4	111	taken	back	50	2ring1	3	100	1	0	0	0	0	0	0	0	false	1	false
 18529-a773f4	449	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	3	false	5dfc9b09
-18529-a773f4	449	taken	side	30	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	3	false	
+18529-a773f4	449	taken	side	30	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	3	false
 18529-a773f4	452	taken	back	50	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	3	false	5dfc9b09
 18529-a773f4	452	death		0	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	3	false	5dfc9b09
 18529-a773f4	455	taken	side	30	3belowRing1	4	92	0	3	1	0	0	0	0	0	false	3	false	5dfc9b09
 18529-a773f4	455	taken	front	20	3belowRing1	4	92	0	3	1	0	0	0	0	0	false	3	false	5dfc9b09
-18529-a773f4	457	taken	front	20	2ring1	4	80	0	4	2	0	0	0	0	0	false	3	false	
+18529-a773f4	457	taken	front	20	2ring1	4	80	0	4	2	0	0	0	0	0	false	3	false
 18529-a773f4	458	taken	side	30	2ring1	4	75	0	5	3	0	0	0	0	0	false	3	false	2d73cc3b
 18529-a773f4	459	taken	back	50	3belowRing1	4	49	0	5	3	0	0	0	0	0	false	3	false	5dfc9b09
 18529-a773f4	459	death		0	3belowRing1	4	49	0	5	3	0	0	0	0	0	false	3	false	5dfc9b09
@@ -798,8 +798,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18529-a773f4	591	dealt	side	30	2ring1	5	100	0	1	1	0	60	0	0	0	false	4	false	3a332203
 18529-a773f4	668	dealt	back	50	4mid	4	100	0	3	2	0	30	0	0	0	true	4	false	f68fa2ea
 18529-a773f4	668	kill		0	4mid	4	100	0	3	2	0	30	0	0	0	true	4	false	f68fa2ea
-18529-a773f4	749	taken	side	30	2ring1	2	62	0	2	2	0	0	0	0	0	false	4	false	
-18529-a773f4	749	death		0	2ring1	2	62	0	2	2	0	0	0	0	0	false	4	false	
+18529-a773f4	749	taken	side	30	2ring1	2	62	0	2	2	0	0	0	0	0	false	4	false
+18529-a773f4	749	death		0	2ring1	2	62	0	2	2	0	0	0	0	0	false	4	false
 18529-a773f4	781	dealt	side	30	1spawn	5	100	0	3	2	0	100	0	0	0	false	6	false	6a534a9c
 18529-a773f4	782	dealt	front	20	2ring1	5	100	0	4	1	0	100	0	0	0	false	6	false	6a534a9c
 18529-a773f4	783	dealt	front	20	2ring1	5	100	0	3	1	0	100	0	0	0	false	6	false	6a534a9c
@@ -818,30 +818,30 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18530-9d16a8	29	kill		0	3belowRing1	5	100	0	2	2	0	50	0	0	0	false	1	false	913be271
 18530-9d16a8	30	dealt	side	30	3belowRing1	5	100	0	2	1	0	80	0	0	0	true	1	false	c99becec
 18530-9d16a8	31	dealt	side	30	3belowRing1	5	100	0	2	1	0	50	0	0	0	false	1	false	c99becec
-18530-9d16a8	32	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	1	false	
+18530-9d16a8	32	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	1	false
 18530-9d16a8	32	dealt	side	30	2ring1	5	100	0	3	2	0	20	0	0	0	false	1	false	c99becec
 18530-9d16a8	32	kill		0	2ring1	5	100	0	3	2	0	20	0	0	0	false	1	false	c99becec
 18530-9d16a8	33	taken	back	50	2ring1	5	94	0	2	2	0	0	0	0	0	false	1	false	21c23e05
-18530-9d16a8	38	taken	back	50	2ring1	5	84	0	0	0	0	0	0	0	0	false	1	false	
-18530-9d16a8	38	death		0	2ring1	5	84	0	0	0	0	0	0	0	0	false	1	false	
+18530-9d16a8	38	taken	back	50	2ring1	5	84	0	0	0	0	0	0	0	0	false	1	false
+18530-9d16a8	38	death		0	2ring1	5	84	0	0	0	0	0	0	0	0	false	1	false
 18530-9d16a8	39	dealt	back	50	2ring1	4	92	0	2	2	0	60	0	0	0	false	1	false	6ab7fd1d
 18530-9d16a8	40	dealt	side	30	2ring1	4	92	0	3	2	0	10	0	0	0	false	1	false	6ab7fd1d
 18530-9d16a8	40	kill		0	2ring1	4	92	0	3	2	0	10	0	0	0	false	1	false	6ab7fd1d
 18530-9d16a8	52	dealt	side	30	3belowRing1	4	92	0	5	4	1	80	0	0	0	false	1	false	248b436c
 18530-9d16a8	111	taken	back	50	4mid	3	73	0	1	1	0	0	0	0	0	false	1	false	37d7a21e
 18530-9d16a8	111	death		0	4mid	3	73	0	1	1	0	0	0	0	0	false	1	false	37d7a21e
-18530-9d16a8	152	takenBlocked	side	0	1spawn	5	100	0	3	1	0	0	0	0	0	false	2	false	
+18530-9d16a8	152	takenBlocked	side	0	1spawn	5	100	0	3	1	0	0	0	0	0	false	2	false
 18530-9d16a8	153	dealt	side	30	2ring1	5	100	0	2	1	0	100	0	0	0	false	2	false	172dcdd8
 18530-9d16a8	155	taken	back	50	2ring1	5	100	0	2	1	0	0	0	0	0	false	2	false	172dcdd8
 18530-9d16a8	156	dealt	side	30	2ring1	5	90	0	1	1	0	70	0	0	0	false	2	false	172dcdd8
 18530-9d16a8	167	dealt	side	30	2ring1	5	90	0	3	3	0	50	0	0	0	false	2	false	c44f5549
 18530-9d16a8	545	taken	back	50	4mid	5	60	0	0	0	0	0	0	0	0	false	3	false	898e688f
 18530-9d16a8	545	death		0	4mid	5	60	0	0	0	0	0	0	0	0	false	3	false	898e688f
-18530-9d16a8	699	takenBlocked	front	0	4mid	1	100	1	1	1	0	0	0	0	0	false	3	false	
-18531-a8b623	7	takenBlocked	side	0	1spawn	5	100	0	7	4	0	0	0	0	0	false	1	false	
-18531-a8b623	20	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	1	false	
-18531-a8b623	26	taken	back	50	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	1	false	
-18531-a8b623	26	death		0	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	1	false	
+18530-9d16a8	699	takenBlocked	front	0	4mid	1	100	1	1	1	0	0	0	0	0	false	3	false
+18531-a8b623	7	takenBlocked	side	0	1spawn	5	100	0	7	4	0	0	0	0	0	false	1	false
+18531-a8b623	20	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	1	false
+18531-a8b623	26	taken	back	50	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	1	false
+18531-a8b623	26	death		0	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	1	false
 18531-a8b623	29	dealt	back	50	3belowRing1	4	88	0	1	1	0	50	0	1	0	false	1	false	1768f3da
 18531-a8b623	29	kill		0	3belowRing1	4	88	0	1	1	0	50	0	1	0	false	1	false	1768f3da
 18531-a8b623	34	taken	side	30	3belowRing1	4	88	0	3	2	0	0	0	0	0	false	1	false	1768f3da
@@ -849,21 +849,21 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18531-a8b623	37	taken	back	50	3belowRing1	4	80	0	3	2	0	0	0	0	0	false	1	false	9b025cf3
 18531-a8b623	37	kill		0	3belowRing1	4	80	0	3	2	0	10	0	0	0	false	1	false	1768f3da
 18531-a8b623	39	taken	front	20	3belowRing1	4	68	0	3	1	0	0	0	0	0	false	1	false	9b025cf3
-18531-a8b623	42	taken	back	50	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	1	false	
-18531-a8b623	42	death		0	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	1	false	
-18531-a8b623	45	taken	back	50	3belowRing1	3	73	0	0	0	0	0	0	0	0	false	1	false	
-18531-a8b623	58	taken	side	30	2ring1	3	57	0	2	2	0	0	0	0	0	false	1	false	
-18531-a8b623	58	death		0	2ring1	3	57	0	2	2	0	0	0	0	0	false	1	false	
-18531-a8b623	309	takenBlocked	back	0	4mid	5	80	1	0	0	0	0	0	0	0	false	2	false	
-18531-a8b623	309	taken	side	30	4mid	5	80	1	0	0	0	0	0	0	0	false	2	false	
+18531-a8b623	42	taken	back	50	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	1	false
+18531-a8b623	42	death		0	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	1	false
+18531-a8b623	45	taken	back	50	3belowRing1	3	73	0	0	0	0	0	0	0	0	false	1	false
+18531-a8b623	58	taken	side	30	2ring1	3	57	0	2	2	0	0	0	0	0	false	1	false
+18531-a8b623	58	death		0	2ring1	3	57	0	2	2	0	0	0	0	0	false	1	false
+18531-a8b623	309	takenBlocked	back	0	4mid	5	80	1	0	0	0	0	0	0	0	false	2	false
+18531-a8b623	309	taken	side	30	4mid	5	80	1	0	0	0	0	0	0	0	false	2	false
 18531-a8b623	565	taken	side	30	2ring1	3	100	0	3	1	0	0	0	0	0	false	2	false	0ff285ea
 18531-a8b623	565	taken	front	20	2ring1	3	100	0	3	1	0	0	0	0	0	false	2	false	0ff285ea
 18531-a8b623	566	dealt	side	30	2ring1	3	83	0	3	1	0	100	0	0	0	false	2	false	0ff285ea
 18531-a8b623	566	taken	back	50	2ring1	3	83	0	3	1	0	0	0	0	0	false	2	false	0ff285ea
 18531-a8b623	567	taken	front	20	2ring1	3	83	0	3	1	0	0	0	0	0	false	2	false	0ff285ea
-18531-a8b623	569	taken	back	50	2ring1	3	77	0	0	0	0	0	0	0	0	false	2	false	
-18531-a8b623	569	death		0	2ring1	3	77	0	0	0	0	0	0	0	0	false	2	false	
-18531-a8b623	570	taken	back	50	3belowRing1	2	100	0	0	0	0	0	0	0	0	false	2	false	
+18531-a8b623	569	taken	back	50	2ring1	3	77	0	0	0	0	0	0	0	0	false	2	false
+18531-a8b623	569	death		0	2ring1	3	77	0	0	0	0	0	0	0	0	false	2	false
+18531-a8b623	570	taken	back	50	3belowRing1	2	100	0	0	0	0	0	0	0	0	false	2	false
 18531-a8b623	576	taken	back	50	3belowRing1	2	75	0	1	1	0	0	0	0	0	false	2	false	ab2df828
 18531-a8b623	576	death		0	3belowRing1	2	75	0	1	1	0	0	0	0	0	false	2	false	ab2df828
 18531-a8b623	618	dealt	side	30	4mid	5	60	0	1	1	0	25	0	0	0	true	3	false	eb5ebd16
@@ -880,24 +880,24 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18531-a8b623	878	taken	back	50	2ring1	2	100	1	2	1	0	0	0	0	0	false	4	false	0ff285ea
 18531-a8b623	878	taken	side	30	2ring1	2	100	1	2	1	0	0	0	0	0	false	4	false	0ff285ea
 18531-a8b623	880	dealt	back	50	2ring1	2	60	1	4	1	0	100	0	0	0	false	4	false	0ff285ea
-18531-a8b623	884	taken	back	50	2ring1	2	60	1	0	0	0	0	0	0	0	false	4	false	
-18531-a8b623	884	death		0	2ring1	2	60	1	0	0	0	0	0	0	0	false	4	false	
+18531-a8b623	884	taken	back	50	2ring1	2	60	1	0	0	0	0	0	0	0	false	4	false
+18531-a8b623	884	death		0	2ring1	2	60	1	0	0	0	0	0	0	0	false	4	false
 18531-a8b623	886	dealt	side	30	2ring1	1	100	1	2	1	0	100	0	0	0	false	4	false	0ff285ea
-18532-230dd9	581	takenBlocked	side	0	3belowRing1	4	100	4	1	1	0	0	0	0	0	false	1	false	
+18532-230dd9	581	takenBlocked	side	0	3belowRing1	4	100	4	1	1	0	0	0	0	0	false	1	false
 18533-2aa0f1	8	dealt	front	20	2ring1	5	100	0	5	2	0	100	0	0	0	false	1	false	da899c55
 18533-2aa0f1	9	taken	back	50	2ring1	5	100	0	5	2	0	0	0	0	0	false	1	false	da899c55
 18533-2aa0f1	10	dealt	side	30	1spawn	5	90	0	5	2	0	100	0	0	0	false	1	false	da899c55
 18533-2aa0f1	14	taken	front	20	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	1	false	91164d3f
 18533-2aa0f1	16	taken	side	30	3belowRing1	5	100	0	2	2	0	0	0	0	0	false	1	false	91164d3f
 18533-2aa0f1	17	dealt	side	30	3belowRing1	5	94	0	3	2	1	100	0	0	0	false	1	false	91164d3f
-18533-2aa0f1	18	taken	back	50	3belowRing1	5	94	0	3	3	1	0	0	0	0	false	1	false	
+18533-2aa0f1	18	taken	back	50	3belowRing1	5	94	0	3	3	1	0	0	0	0	false	1	false
 18533-2aa0f1	18	dealt	side	30	3belowRing1	5	94	0	3	3	1	70	0	0	0	false	1	false	91164d3f
 18533-2aa0f1	20	taken	side	30	3belowRing1	5	84	0	1	1	0	0	0	0	0	false	1	false	91164d3f
-18533-2aa0f1	23	taken	back	50	2ring1	5	78	0	1	1	0	0	0	0	0	false	1	false	
-18533-2aa0f1	23	death		0	2ring1	5	78	0	1	1	0	0	0	0	0	false	1	false	
+18533-2aa0f1	23	taken	back	50	2ring1	5	78	0	1	1	0	0	0	0	0	false	1	false
+18533-2aa0f1	23	death		0	2ring1	5	78	0	1	1	0	0	0	0	0	false	1	false
 18533-2aa0f1	25	dealt	back	50	2ring1	4	92	0	3	3	0	100	0	0	0	false	1	false	91164d3f
 18533-2aa0f1	26	taken	side	30	3belowRing1	4	92	0	4	3	0	0	0	0	0	false	1	false	d3d2e2a3
-18533-2aa0f1	26	taken	back	50	2ring1	4	92	0	3	3	0	0	0	0	0	false	1	false	
+18533-2aa0f1	26	taken	back	50	2ring1	4	92	0	3	3	0	0	0	0	0	false	1	false
 18533-2aa0f1	27	taken	back	50	3belowRing1	4	72	0	3	2	0	0	0	0	0	false	1	false	d3d2e2a3
 18533-2aa0f1	27	dealt	back	50	3belowRing1	4	72	0	4	3	0	100	0	0	0	false	1	false	d3d2e2a3
 18533-2aa0f1	28	dealt	side	30	3belowRing1	4	60	0	4	2	0	20	0	0	0	false	1	false	d3d2e2a3
@@ -926,8 +926,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18533-2aa0f1	66	kill		0	2ring1	5	72	0	3	1	0	30	0	0	0	false	2	false	c497e147
 18533-2aa0f1	67	dealt	front	20	3belowRing1	4	80	0	4	2	0	30	0	1	0	false	2	false	c497e147
 18533-2aa0f1	69	taken	front	20	3belowRing1	4	80	0	1	1	0	0	0	0	0	false	2	false	c497e147
-18533-2aa0f1	70	taken	back	50	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false	
-18533-2aa0f1	70	death		0	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false	
+18533-2aa0f1	70	taken	back	50	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false
+18533-2aa0f1	70	death		0	3belowRing1	4	75	0	0	0	0	0	0	0	0	false	2	false
 18533-2aa0f1	81	dealt	side	30	3belowRing1	3	83	0	1	1	0	25	0	0	0	true	2	false	d688a82e
 18533-2aa0f1	81	kill		0	3belowRing1	3	83	0	1	1	0	25	0	0	0	true	2	false	d688a82e
 18533-2aa0f1	119	taken	front	20	4mid	3	77	1	2	2	1	0	0	0	0	false	2	false	859a66c0
@@ -954,36 +954,36 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18533-2aa0f1	676	dealt	side	30	3belowRing1	3	100	0	4	2	0	80	0	0	0	false	5	false	08e473bb
 18533-2aa0f1	676	dealt	side	30	3belowRing1	3	100	0	4	2	0	100	0	0	0	false	5	false	a9bafd70
 18533-2aa0f1	677	dealt	side	30	3belowRing1	3	100	0	5	3	0	100	0	0	0	true	5	false	08e473bb
-18533-2aa0f1	678	taken	front	20	3belowRing1	3	100	0	7	4	0	0	0	0	0	false	5	false	
+18533-2aa0f1	678	taken	front	20	3belowRing1	3	100	0	7	4	0	0	0	0	0	false	5	false
 18533-2aa0f1	680	taken	side	30	2ring1	3	93	0	6	3	0	0	0	0	0	false	5	false	08e473bb
-18533-2aa0f1	681	taken	side	30	2ring1	3	83	0	5	3	0	0	0	0	0	false	5	false	
-18533-2aa0f1	688	taken	back	50	2ring1	3	73	0	1	1	0	0	0	0	0	false	5	false	
-18533-2aa0f1	688	death		0	2ring1	3	73	0	1	1	0	0	0	0	0	false	5	false	
+18533-2aa0f1	681	taken	side	30	2ring1	3	83	0	5	3	0	0	0	0	0	false	5	false
+18533-2aa0f1	688	taken	back	50	2ring1	3	73	0	1	1	0	0	0	0	0	false	5	false
+18533-2aa0f1	688	death		0	2ring1	3	73	0	1	1	0	0	0	0	0	false	5	false
 18533-2aa0f1	720	taken	front	20	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	6	false	da899c55
-18533-2aa0f1	722	taken	side	30	3belowRing1	5	96	0	0	0	0	0	0	0	0	false	6	false	
-18533-2aa0f1	723	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	6	false	
-18533-2aa0f1	723	death		0	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	6	false	
-18533-2aa0f1	726	taken	back	50	3belowRing1	4	88	0	0	0	0	0	0	0	0	false	6	false	
+18533-2aa0f1	722	taken	side	30	3belowRing1	5	96	0	0	0	0	0	0	0	0	false	6	false
+18533-2aa0f1	723	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	6	false
+18533-2aa0f1	723	death		0	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	6	false
+18533-2aa0f1	726	taken	back	50	3belowRing1	4	88	0	0	0	0	0	0	0	0	false	6	false
 18533-2aa0f1	728	taken	back	50	3belowRing1	4	75	0	2	2	1	0	0	0	0	false	6	false	da899c55
 18533-2aa0f1	728	death		0	3belowRing1	4	75	0	2	2	1	0	0	0	0	false	6	false	da899c55
-18533-2aa0f1	729	taken	back	50	3belowRing1	3	83	0	1	1	1	0	0	0	0	false	6	false	
-18533-2aa0f1	729	death		0	3belowRing1	3	83	0	1	1	1	0	0	0	0	false	6	false	
-18534-7191d5	298	taken	side	30	4mid	3	83	2	1	1	0	0	0	0	0	false	1	false	
+18533-2aa0f1	729	taken	back	50	3belowRing1	3	83	0	1	1	1	0	0	0	0	false	6	false
+18533-2aa0f1	729	death		0	3belowRing1	3	83	0	1	1	1	0	0	0	0	false	6	false
+18534-7191d5	298	taken	side	30	4mid	3	83	2	1	1	0	0	0	0	0	false	1	false
 18534-7191d5	331	taken	front	20	4mid	3	73	2	1	1	0	0	0	0	0	false	1	false	bf546fee
 18534-7191d5	331	death		0	4mid	3	73	2	1	1	0	0	0	0	0	false	1	false	bf546fee
 18535-fe9445	7	dealt	side	30	2ring1	5	100	0	2	1	0	100	0	0	0	true	1	false	8d49077d
-18535-fe9445	9	taken	side	30	2ring1	5	100	0	3	2	0	0	0	0	0	false	1	false	
+18535-fe9445	9	taken	side	30	2ring1	5	100	0	3	2	0	0	0	0	0	false	1	false
 18535-fe9445	184	dealt	back	50	4mid	4	100	1	1	1	0	50	0	1	0	false	1	false	8d49077d
 18535-fe9445	184	kill		0	4mid	4	100	1	1	1	0	50	0	1	0	false	1	false	8d49077d
 18535-fe9445	225	taken	back	50	4mid	4	88	1	1	1	0	0	0	0	0	false	1	false	8d49077d
 18535-fe9445	225	death		0	4mid	4	88	1	1	1	0	0	0	0	0	false	1	false	8d49077d
 18535-fe9445	237	dealt	back	50	4mid	2	100	1	1	1	0	100	0	3	0	false	1	false	8d49077d
-18535-fe9445	252	taken	side	30	2ring1	5	100	0	2	1	0	0	0	0	0	false	2	false	
-18535-fe9445	253	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	2	false	
-18535-fe9445	254	taken	back	50	3belowRing1	5	69	0	0	0	0	0	0	0	0	false	2	false	
-18535-fe9445	258	taken	side	30	3belowRing1	5	59	0	0	0	0	0	0	0	0	false	2	false	
-18535-fe9445	259	taken	back	50	3belowRing1	5	53	0	0	0	0	0	0	0	0	false	2	false	
-18535-fe9445	259	death		0	3belowRing1	5	53	0	0	0	0	0	0	0	0	false	2	false	
+18535-fe9445	252	taken	side	30	2ring1	5	100	0	2	1	0	0	0	0	0	false	2	false
+18535-fe9445	253	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	2	false
+18535-fe9445	254	taken	back	50	3belowRing1	5	69	0	0	0	0	0	0	0	0	false	2	false
+18535-fe9445	258	taken	side	30	3belowRing1	5	59	0	0	0	0	0	0	0	0	false	2	false
+18535-fe9445	259	taken	back	50	3belowRing1	5	53	0	0	0	0	0	0	0	0	false	2	false
+18535-fe9445	259	death		0	3belowRing1	5	53	0	0	0	0	0	0	0	0	false	2	false
 18535-fe9445	327	dealt	back	50	2ring1	5	100	0	5	3	0	100	0	0	0	false	3	false	f709215a
 18535-fe9445	328	taken	side	30	2ring1	5	100	0	6	3	0	0	0	0	0	false	3	false	cf54ea3f
 18535-fe9445	328	dealt	front	20	2ring1	5	100	0	6	3	0	100	0	0	0	false	3	false	cf54ea3f
@@ -994,21 +994,21 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18535-fe9445	331	dealt	front	20	2ring1	5	82	0	4	1	0	80	0	0	0	false	3	false	cf54ea3f
 18535-fe9445	332	taken	back	50	2ring1	5	82	0	4	2	0	0	0	0	0	false	3	false	cf54ea3f
 18535-fe9445	333	dealt	front	20	2ring1	5	72	0	2	2	0	60	0	0	0	false	3	false	cf54ea3f
-18535-fe9445	341	taken	back	50	3belowRing1	5	62	1	0	0	0	0	0	0	0	false	3	false	
-18535-fe9445	341	death		0	3belowRing1	5	62	1	0	0	0	0	0	0	0	false	3	false	
-18535-fe9445	345	taken	back	50	3belowRing1	4	72	1	1	1	0	0	0	0	0	false	3	false	
-18535-fe9445	346	taken	side	30	3belowRing1	4	60	1	0	0	0	0	0	0	0	false	3	false	
-18535-fe9445	346	death		0	3belowRing1	4	60	1	0	0	0	0	0	0	0	false	3	false	
+18535-fe9445	341	taken	back	50	3belowRing1	5	62	1	0	0	0	0	0	0	0	false	3	false
+18535-fe9445	341	death		0	3belowRing1	5	62	1	0	0	0	0	0	0	0	false	3	false
+18535-fe9445	345	taken	back	50	3belowRing1	4	72	1	1	1	0	0	0	0	0	false	3	false
+18535-fe9445	346	taken	side	30	3belowRing1	4	60	1	0	0	0	0	0	0	0	false	3	false
+18535-fe9445	346	death		0	3belowRing1	4	60	1	0	0	0	0	0	0	0	false	3	false
 18535-fe9445	368	dealt	side	30	2ring1	5	100	0	1	1	0	50	0	0	0	false	4	false	53912818
 18535-fe9445	369	dealt	back	50	2ring1	5	100	0	1	1	0	20	0	0	0	false	4	false	53912818
 18535-fe9445	369	kill		0	2ring1	5	100	0	1	1	0	20	0	0	0	false	4	false	53912818
 18535-fe9445	372	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	4	false	ad5cf685
 18535-fe9445	373	dealt	side	30	2ring1	5	94	0	1	1	0	100	0	0	0	false	4	false	ad5cf685
-18535-fe9445	376	taken	back	50	2ring1	5	94	0	0	0	0	0	0	0	0	false	4	false	
-18535-fe9445	387	taken	back	50	3belowRing1	5	44	0	1	1	0	0	0	0	0	false	4	false	
-18535-fe9445	387	death		0	3belowRing1	5	44	0	1	1	0	0	0	0	0	false	4	false	
+18535-fe9445	376	taken	back	50	2ring1	5	94	0	0	0	0	0	0	0	0	false	4	false
+18535-fe9445	387	taken	back	50	3belowRing1	5	44	0	1	1	0	0	0	0	0	false	4	false
+18535-fe9445	387	death		0	3belowRing1	5	44	0	1	1	0	0	0	0	0	false	4	false
 18535-fe9445	535	taken	back	50	4mid	4	36	0	1	1	0	0	0	0	0	false	4	false	0cb484c0
-18535-fe9445	813	taken	back	50	2ring1	5	100	0	2	2	0	0	0	0	0	false	5	false	
+18535-fe9445	813	taken	back	50	2ring1	5	100	0	2	2	0	0	0	0	0	false	5	false
 18535-fe9445	819	taken	front	20	3belowRing1	5	90	0	1	1	0	0	0	0	0	false	5	false	6ba936de
 18535-fe9445	820	dealt	back	50	3belowRing1	5	86	0	4	1	0	100	0	0	0	false	5	false	6ba936de
 18535-fe9445	821	dealt	back	50	3belowRing1	5	86	0	2	1	0	50	0	0	0	false	5	false	6ba936de
@@ -1026,15 +1026,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18535-fe9445	834	dealt	side	30	3belowRing1	3	73	0	3	1	0	100	0	0	0	false	5	false	6ba936de
 18535-fe9445	835	dealt	front	20	3belowRing1	3	73	0	2	1	0	70	0	2	0	false	5	false	6ba936de
 18535-fe9445	835	taken	back	50	3belowRing1	3	73	0	2	1	0	0	0	0	0	false	5	false	6ba936de
-18536-35ca1a	11	takenBlocked	side	0	3belowRing1	5	100	1	3	1	0	0	0	0	0	false	1	false	
+18536-35ca1a	11	takenBlocked	side	0	3belowRing1	5	100	1	3	1	0	0	0	0	0	false	1	false
 18536-35ca1a	11	taken	side	30	3belowRing1	5	100	1	3	1	0	0	0	0	0	false	1	false	2edda38f
 18536-35ca1a	12	dealt	side	30	3belowRing1	5	79	0	5	2	0	100	0	0	0	false	1	false	2edda38f
 18536-35ca1a	14	dealt	side	30	3belowRing1	5	95	0	3	2	0	100	0	1	0	false	1	false	2edda38f
 18536-35ca1a	15	taken	front	20	3belowRing1	5	95	0	2	1	0	0	0	0	0	false	1	false	2edda38f
-18536-35ca1a	33	taken	side	30	2ring1	5	90	0	1	1	0	0	0	0	0	false	1	false	
+18536-35ca1a	33	taken	side	30	2ring1	5	90	0	1	1	0	0	0	0	0	false	1	false
 18536-35ca1a	39	taken	back	50	2ring1	5	94	0	0	0	0	0	0	0	0	false	1	false	6ed45378
-18536-35ca1a	40	taken	back	50	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	1	false	
-18536-35ca1a	119	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	2	false	
+18536-35ca1a	40	taken	back	50	3belowRing1	5	84	0	0	0	0	0	0	0	0	false	1	false
+18536-35ca1a	119	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	2	false
 18536-35ca1a	123	taken	back	50	3belowRing1	5	94	0	2	1	0	0	0	0	0	false	2	false	6a6f4264
 18536-35ca1a	124	taken	front	20	3belowRing1	5	84	0	2	1	0	0	0	0	0	false	2	false	6a6f4264
 18536-35ca1a	124	dealt	back	50	3belowRing1	5	84	0	2	1	0	100	0	0	0	false	2	false	6a6f4264
@@ -1045,9 +1045,9 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18536-35ca1a	285	taken	side	30	4mid	4	92	1	0	0	0	0	0	0	0	false	2	false	a93cf824
 18536-35ca1a	286	dealt	side	30	4mid	4	85	1	1	1	0	20	0	0	0	false	2	false	a93cf824
 18536-35ca1a	286	kill		0	4mid	4	85	1	1	1	0	20	0	0	0	false	2	false	a93cf824
-18536-35ca1a	308	taken	side	30	4mid	4	80	2	0	0	0	0	0	0	0	false	2	false	
-18536-35ca1a	308	death		0	4mid	4	80	2	0	0	0	0	0	0	0	false	2	false	
-18536-35ca1a	637	taken	back	50	3belowRing1	5	100	0	2	1	0	0	0	0	0	false	3	false	
+18536-35ca1a	308	taken	side	30	4mid	4	80	2	0	0	0	0	0	0	0	false	2	false
+18536-35ca1a	308	death		0	4mid	4	80	2	0	0	0	0	0	0	0	false	2	false
+18536-35ca1a	637	taken	back	50	3belowRing1	5	100	0	2	1	0	0	0	0	0	false	3	false
 18536-35ca1a	639	dealt	back	50	3belowRing1	5	90	0	2	1	0	100	0	0	0	false	3	false	56d67917
 18536-35ca1a	640	dealt	side	30	3belowRing1	5	90	0	1	1	0	50	0	0	0	false	3	false	56d67917
 18536-35ca1a	641	taken	back	50	3belowRing1	5	90	0	1	1	0	0	0	0	0	false	3	false	56d67917
@@ -1056,38 +1056,38 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18536-35ca1a	701	dealt	side	30	2ring1	5	96	0	4	2	0	20	0	0	0	true	4	false	64f63a81
 18536-35ca1a	701	dealt	side	30	2ring1	5	96	0	3	2	0	50	0	0	0	false	4	false	64f63a81
 18536-35ca1a	701	kill		0	2ring1	5	96	0	4	2	0	20	0	0	0	true	4	false	64f63a81
-18536-35ca1a	706	taken	side	30	3belowRing1	5	96	0	0	0	0	0	0	0	0	false	4	false	
+18536-35ca1a	706	taken	side	30	3belowRing1	5	96	0	0	0	0	0	0	0	0	false	4	false
 18536-35ca1a	758	taken	back	50	4mid	4	75	0	1	1	0	0	0	0	0	false	4	false	0161ab57
 18536-35ca1a	759	taken	back	50	4mid	4	62	0	2	1	0	0	0	0	0	false	4	false	0161ab57
 18536-35ca1a	759	death		0	4mid	4	62	0	2	1	0	0	0	0	0	false	4	false	0161ab57
-18536-35ca1a	762	taken	back	50	4mid	3	77	0	0	0	0	0	0	0	0	false	4	false	
-18536-35ca1a	762	death		0	4mid	3	77	0	0	0	0	0	0	0	0	false	4	false	
+18536-35ca1a	762	taken	back	50	4mid	3	77	0	0	0	0	0	0	0	0	false	4	false
+18536-35ca1a	762	death		0	4mid	3	77	0	0	0	0	0	0	0	0	false	4	false
 18536-35ca1a	853	dealt	side	30	2ring1	5	100	0	4	2	0	40	0	0	0	true	5	false	8851ff0b
 18536-35ca1a	853	dealt	side	30	2ring1	5	100	0	4	2	0	100	0	0	0	true	5	false	498fe110
 18536-35ca1a	853	kill		0	2ring1	5	100	0	4	2	0	40	0	0	0	true	5	false	8851ff0b
 18536-35ca1a	854	taken	back	50	2ring1	5	100	0	2	1	0	0	0	0	0	false	5	false	498fe110
 18536-35ca1a	854	dealt	side	30	2ring1	5	100	0	2	1	0	70	0	0	0	false	5	false	498fe110
 18536-35ca1a	855	taken	back	50	2ring1	5	90	0	1	1	0	0	0	0	0	false	5	false	498fe110
-18536-35ca1a	857	taken	back	50	2ring1	5	80	0	1	1	0	0	0	0	0	false	5	false	
-18536-35ca1a	857	death		0	2ring1	5	80	0	1	1	0	0	0	0	0	false	5	false	
-18537-1e418d	28	taken	back	50	3belowRing1	4	75	0	1	1	0	0	0	0	0	false	1	false	
-18537-1e418d	28	death		0	3belowRing1	4	75	0	1	1	0	0	0	0	0	false	1	false	
+18536-35ca1a	857	taken	back	50	2ring1	5	80	0	1	1	0	0	0	0	0	false	5	false
+18536-35ca1a	857	death		0	2ring1	5	80	0	1	1	0	0	0	0	0	false	5	false
+18537-1e418d	28	taken	back	50	3belowRing1	4	75	0	1	1	0	0	0	0	0	false	1	false
+18537-1e418d	28	death		0	3belowRing1	4	75	0	1	1	0	0	0	0	0	false	1	false
 18537-1e418d	156	taken	side	30	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	2	false	1eb0d245
 18537-1e418d	157	dealt	side	30	3belowRing1	5	94	0	1	1	0	100	0	0	0	false	2	false	1eb0d245
 18537-1e418d	160	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	2	false	1eb0d245
 18537-1e418d	161	dealt	side	30	3belowRing1	5	84	0	1	1	0	70	0	0	0	false	2	false	1eb0d245
 18537-1e418d	181	taken	side	30	3belowRing1	5	84	0	3	2	0	0	0	0	0	false	2	false	1eb0d245
 18537-1e418d	182	dealt	front	20	3belowRing1	5	78	0	3	2	0	100	0	0	0	false	2	false	1eb0d245
-18537-1e418d	184	taken	back	50	3belowRing1	5	78	0	1	1	0	0	0	0	0	false	2	false	
-18537-1e418d	186	taken	back	50	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	2	false	
+18537-1e418d	184	taken	back	50	3belowRing1	5	78	0	1	1	0	0	0	0	0	false	2	false
+18537-1e418d	186	taken	back	50	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	2	false
 18537-1e418d	186	taken	side	30	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	2	false	1eb0d245
-18537-1e418d	186	death		0	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	2	false	
+18537-1e418d	186	death		0	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	2	false
 18537-1e418d	190	dealt	back	50	3belowRing1	4	54	0	2	2	0	50	0	0	0	true	2	false	a710c0c7
 18537-1e418d	190	kill		0	3belowRing1	4	54	0	2	2	0	50	0	0	0	true	2	false	a710c0c7
 18537-1e418d	195	taken	back	50	4mid	4	54	0	1	1	0	0	0	0	0	false	2	false	a710c0c7
 18537-1e418d	202	taken	side	30	4mid	4	41	0	1	1	0	0	0	0	0	false	2	false	a710c0c7
 18537-1e418d	202	death		0	4mid	4	41	0	1	1	0	0	0	0	0	false	2	false	a710c0c7
-18537-1e418d	546	taken	back	50	4mid	2	95	1	0	0	0	0	0	0	0	false	2	false	
+18537-1e418d	546	taken	back	50	4mid	2	95	1	0	0	0	0	0	0	0	false	2	false
 18537-1e418d	548	taken	back	50	4mid	2	70	1	1	1	0	0	0	0	0	false	2	false	a58f8afe
 18537-1e418d	548	death		0	4mid	2	70	1	1	1	0	0	0	0	0	false	2	false	a58f8afe
 18537-1e418d	550	dealt	side	30	4mid	1	100	1	2	1	0	100	0	2	0	false	2	false	a58f8afe
@@ -1099,14 +1099,14 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18537-1e418d	642	kill		0	3belowRing1	5	94	0	4	2	0	60	0	0	0	false	3	false	65e4f02d
 18537-1e418d	643	dealt	front	20	2ring1	5	94	0	5	2	0	10	0	0	0	true	3	false	65e4f02d
 18537-1e418d	643	kill		0	2ring1	5	94	0	5	2	0	10	0	0	0	true	3	false	65e4f02d
-18537-1e418d	645	taken	side	30	2ring1	5	94	0	4	2	0	0	0	0	0	false	3	false	
+18537-1e418d	645	taken	side	30	2ring1	5	94	0	4	2	0	0	0	0	0	false	3	false
 18537-1e418d	648	dealt	back	50	2ring1	5	88	0	6	3	0	30	0	0	0	true	3	false	5afa6cfd
 18537-1e418d	648	kill		0	2ring1	5	88	0	6	3	0	30	0	0	0	true	3	false	5afa6cfd
-18537-1e418d	649	taken	front	20	2ring1	5	88	0	6	3	0	0	0	0	0	false	3	false	
+18537-1e418d	649	taken	front	20	2ring1	5	88	0	6	3	0	0	0	0	0	false	3	false
 18538-1751b2	7	taken	back	50	2ring1	5	100	0	6	3	0	0	0	0	0	false	1	false	a1505191
-18538-1751b2	8	taken	back	50	2ring1	5	90	0	6	3	0	0	0	0	0	false	1	false	
+18538-1751b2	8	taken	back	50	2ring1	5	90	0	6	3	0	0	0	0	0	false	1	false
 18538-1751b2	8	dealt	back	50	2ring1	5	90	0	6	3	0	100	0	1	0	false	1	false	a1505191
-18538-1751b2	10	taken	back	50	2ring1	5	80	0	4	4	0	0	0	0	0	false	1	false	
+18538-1751b2	10	taken	back	50	2ring1	5	80	0	4	4	0	0	0	0	0	false	1	false
 18538-1751b2	11	taken	back	50	2ring1	5	70	0	8	4	0	0	0	0	0	false	1	false	419a6229
 18538-1751b2	11	taken	back	50	2ring1	5	70	0	4	3	0	0	0	0	0	false	1	false	14c6cbee
 18538-1751b2	11	taken	side	30	2ring1	5	70	0	8	5	0	0	0	0	0	false	1	false	e0fd8735
@@ -1115,13 +1115,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18538-1751b2	12	dealt	side	30	2ring1	4	48	0	3	2	0	100	0	0	0	false	1	false	e0fd8735
 18538-1751b2	12	taken	side	30	2ring1	4	48	0	5	3	0	0	0	0	0	false	1	false	35181cdb
 18538-1751b2	12	death		0	2ring1	4	48	0	5	3	0	0	0	0	0	false	1	false	35181cdb
-18538-1751b2	14	taken	back	50	2ring1	3	57	0	4	3	0	0	0	0	0	false	1	false	
-18538-1751b2	14	death		0	2ring1	3	57	0	4	3	0	0	0	0	0	false	1	false	
+18538-1751b2	14	taken	back	50	2ring1	3	57	0	4	3	0	0	0	0	0	false	1	false
+18538-1751b2	14	death		0	2ring1	3	57	0	4	3	0	0	0	0	0	false	1	false
 18538-1751b2	16	taken	side	30	2ring1	2	75	0	3	1	0	0	0	0	0	false	1	false	e0fd8735
-18538-1751b2	18	taken	back	50	2ring1	2	60	0	3	3	0	0	0	0	0	false	1	false	
-18538-1751b2	18	death		0	2ring1	2	60	0	3	3	0	0	0	0	0	false	1	false	
+18538-1751b2	18	taken	back	50	2ring1	2	60	0	3	3	0	0	0	0	0	false	1	false
+18538-1751b2	18	death		0	2ring1	2	60	0	3	3	0	0	0	0	0	false	1	false
 18538-1751b2	27	taken	side	30	2ring1	1	100	0	4	1	0	0	0	0	0	false	1	false	a922c0b8
-18538-1751b2	30	taken	back	50	3belowRing1	1	70	0	0	0	0	0	0	0	0	false	1	false	
+18538-1751b2	30	taken	back	50	3belowRing1	1	70	0	0	0	0	0	0	0	0	false	1	false
 18538-1751b2	201	dealt	side	30	4mid	5	100	2	1	1	0	100	0	3	0	false	2	false	1419a376
 18538-1751b2	205	dealt	back	50	4mid	5	100	2	1	1	0	70	0	3	0	false	2	false	1419a376
 18538-1751b2	264	dealt	front	20	4mid	4	100	3	1	1	0	100	0	4	0	true	2	false	165fed69
@@ -1130,7 +1130,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18538-1751b2	332	kill		0	4mid	4	100	4	1	1	0	20	0	4	0	false	2	false	20ce0457
 18538-1751b2	346	dealt	side	30	4mid	4	100	4	1	1	0	100	0	1	0	false	2	false	04ff700d
 18538-1751b2	368	dealt	side	30	4mid	4	100	4	1	1	0	100	0	5	0	false	2	false	824b9d56
-18538-1751b2	449	takenBlocked	side	0	4mid	4	81	4	1	1	0	0	0	0	0	false	2	false	
+18538-1751b2	449	takenBlocked	side	0	4mid	4	81	4	1	1	0	0	0	0	0	false	2	false
 18538-1751b2	450	dealt	front	20	4mid	4	81	3	2	1	0	50	0	0	0	false	2	false	91431b89
 18539-2d3c7e	7	taken	back	50	2ring1	5	100	0	4	2	0	0	0	0	0	false	1	false	f47411c5
 18539-2d3c7e	8	taken	side	30	2ring1	5	90	0	8	3	0	0	0	0	0	false	1	false	f47411c5
@@ -1139,8 +1139,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18539-2d3c7e	9	taken	side	30	2ring1	5	84	0	8	4	0	0	0	0	0	false	1	false	f47411c5
 18539-2d3c7e	13	taken	back	50	3belowRing1	5	78	0	0	0	0	0	0	0	0	false	1	false	da6919c0
 18539-2d3c7e	14	dealt	side	30	3belowRing1	5	68	0	2	1	0	100	0	0	0	false	1	false	da6919c0
-18539-2d3c7e	16	taken	back	50	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	1	false	
-18539-2d3c7e	16	death		0	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	1	false	
+18539-2d3c7e	16	taken	back	50	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	1	false
+18539-2d3c7e	16	death		0	3belowRing1	5	68	0	2	2	0	0	0	0	0	false	1	false
 18539-2d3c7e	18	dealt	side	30	3belowRing1	4	85	0	3	2	0	100	0	1	0	false	1	false	da6919c0
 18539-2d3c7e	19	dealt	side	30	3belowRing1	4	85	0	2	2	0	80	0	0	0	false	1	false	da6919c0
 18539-2d3c7e	22	dealt	side	30	3belowRing1	4	85	0	3	2	0	50	0	0	0	false	1	false	da6919c0
@@ -1154,27 +1154,27 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18539-2d3c7e	178	taken	side	30	4mid	4	100	1	1	1	0	0	0	0	0	false	1	false	a13be296
 18539-2d3c7e	180	taken	side	30	4mid	4	92	1	1	1	0	0	0	0	0	false	1	false	71bd6ef5
 18539-2d3c7e	182	dealt	front	20	4mid	4	85	1	1	1	0	100	0	0	0	false	1	false	0ebeda9d
-18539-2d3c7e	244	taken	side	30	4mid	4	80	2	0	0	0	0	0	0	0	false	1	false	
-18539-2d3c7e	244	death		0	4mid	4	80	2	0	0	0	0	0	0	0	false	1	false	
+18539-2d3c7e	244	taken	side	30	4mid	4	80	2	0	0	0	0	0	0	0	false	1	false
+18539-2d3c7e	244	death		0	4mid	4	80	2	0	0	0	0	0	0	0	false	1	false
 18539-2d3c7e	246	dealt	side	30	4mid	3	100	2	1	1	0	80	0	0	0	false	1	false	0ebeda9d
-18539-2d3c7e	335	taken	back	50	4mid	3	83	2	0	0	0	0	0	0	0	false	1	false	
-18539-2d3c7e	335	death		0	4mid	3	83	2	0	0	0	0	0	0	0	false	1	false	
+18539-2d3c7e	335	taken	back	50	4mid	3	83	2	0	0	0	0	0	0	0	false	1	false
+18539-2d3c7e	335	death		0	4mid	3	83	2	0	0	0	0	0	0	0	false	1	false
 18540-3271a9	6	taken	side	30	2ring1	5	100	1	9	5	0	0	0	0	0	false	1	false	fce54a08
 18540-3271a9	6	taken	side	30	2ring1	5	100	1	10	5	0	0	0	0	0	false	1	false	d5f96c59
 18540-3271a9	8	dealt	side	30	2ring1	5	88	1	11	5	0	100	0	0	0	false	1	false	1a502b5d
-18540-3271a9	9	takenBlocked	side	0	2ring1	5	100	1	9	4	0	0	0	0	0	false	1	false	
+18540-3271a9	9	takenBlocked	side	0	2ring1	5	100	1	9	4	0	0	0	0	0	false	1	false
 18540-3271a9	9	taken	front	20	2ring1	5	100	1	10	6	0	0	0	0	0	false	1	false	f046ffa3
 18540-3271a9	9	dealt	front	20	2ring1	5	100	1	11	6	0	100	0	0	0	false	1	false	1a502b5d
 18540-3271a9	9	dealt	side	30	2ring1	5	100	1	10	6	0	100	0	0	0	false	1	false	f046ffa3
-18540-3271a9	10	taken	back	50	2ring1	5	96	0	8	3	0	0	0	0	0	false	1	false	
+18540-3271a9	10	taken	back	50	2ring1	5	96	0	8	3	0	0	0	0	0	false	1	false
 18540-3271a9	12	taken	front	20	2ring1	5	86	0	9	4	0	0	0	0	0	false	1	false	1a502b5d
 18540-3271a9	13	dealt	side	30	2ring1	5	82	0	7	3	0	100	0	0	0	true	1	false	d5f96c59
 18540-3271a9	13	taken	side	30	2ring1	5	82	0	7	3	0	0	0	0	0	false	1	false	1a502b5d
 18540-3271a9	14	dealt	side	30	2ring1	5	80	0	8	3	0	100	0	0	0	true	1	false	1a502b5d
 18540-3271a9	15	taken	side	30	2ring1	5	80	0	7	3	0	0	0	0	0	false	1	false	f046ffa3
 18540-3271a9	15	taken	front	20	2ring1	5	80	0	7	3	0	0	0	0	0	false	1	false	d5f96c59
-18540-3271a9	18	taken	side	30	2ring1	5	70	0	0	0	0	0	0	0	0	false	1	false	
-18540-3271a9	18	death		0	2ring1	5	70	0	0	0	0	0	0	0	0	false	1	false	
+18540-3271a9	18	taken	side	30	2ring1	5	70	0	0	0	0	0	0	0	0	false	1	false
+18540-3271a9	18	death		0	2ring1	5	70	0	0	0	0	0	0	0	0	false	1	false
 18540-3271a9	96	dealt	side	30	4mid	3	100	2	1	1	0	80	0	1	0	false	1	false	e6472689
 18540-3271a9	97	dealt	front	20	4mid	3	100	2	1	1	0	50	0	1	0	false	1	false	e6472689
 18540-3271a9	198	dealt	side	30	4mid	3	100	3	1	1	0	100	0	5	0	false	1	false	e6472689
@@ -1184,7 +1184,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18540-3271a9	223	dealt	side	30	4mid	3	100	3	2	1	0	90	0	5	0	false	1	false	e6472689
 18540-3271a9	224	dealt	side	30	4mid	3	100	3	2	1	0	60	0	5	0	false	1	false	e6472689
 18540-3271a9	240	dealt	back	50	4mid	3	83	3	1	1	0	100	0	5	0	false	1	false	e6472689
-18540-3271a9	269	takenBlocked	side	0	4mid	3	100	3	1	1	0	0	0	0	0	false	1	false	
+18540-3271a9	269	takenBlocked	side	0	4mid	3	100	3	1	1	0	0	0	0	0	false	1	false
 18540-3271a9	270	dealt	front	20	4mid	3	100	2	2	1	0	100	0	5	0	false	1	false	e6472689
 18540-3271a9	270	dealt	side	30	4mid	3	100	2	2	1	0	100	0	5	0	false	1	false	e6472689
 18541-ad903c	9	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	1	false	1cd54e49
@@ -1193,7 +1193,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18541-ad903c	224	dealt	back	50	3belowRing1	5	90	1	4	3	0	25	0	1	0	false	1	false	98c9e920
 18541-ad903c	224	kill		0	3belowRing1	5	90	1	4	3	0	25	0	1	0	false	1	false	98c9e920
 18541-ad903c	261	dealt	back	50	2ring1	5	85	1	2	1	0	80	0	0	0	true	1	false	fbc1d796
-18541-ad903c	292	takenBlocked	back	0	2ring1	5	85	1	3	3	0	0	0	0	0	false	1	false	
+18541-ad903c	292	takenBlocked	back	0	2ring1	5	85	1	3	3	0	0	0	0	0	false	1	false
 18541-ad903c	293	taken	side	30	2ring1	5	85	0	5	3	0	0	0	0	0	false	1	false	af9088eb
 18541-ad903c	293	taken	side	30	3belowRing1	5	85	0	4	3	0	0	0	0	0	false	1	false	6b7edfbc
 18541-ad903c	293	death		0	3belowRing1	5	85	0	4	3	0	0	0	0	0	false	1	false	6b7edfbc
@@ -1211,8 +1211,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18541-ad903c	508	dealt	front	20	2ring1	5	86	0	1	1	0	60	0	0	0	false	2	false	b70e1d27
 18541-ad903c	509	dealt	back	50	2ring1	5	86	0	1	1	0	40	0	0	0	true	2	false	b70e1d27
 18541-ad903c	509	kill		0	2ring1	5	86	0	1	1	0	40	0	0	0	true	2	false	b70e1d27
-18541-ad903c	540	taken	front	20	2ring1	5	86	1	2	2	0	0	0	0	0	false	2	false	
-18541-ad903c	542	taken	side	30	3belowRing1	5	82	1	1	1	0	0	0	0	0	false	2	false	
+18541-ad903c	540	taken	front	20	2ring1	5	86	1	2	2	0	0	0	0	0	false	2	false
+18541-ad903c	542	taken	side	30	3belowRing1	5	82	1	1	1	0	0	0	0	0	false	2	false
 18541-ad903c	571	dealt	back	50	4mid	5	76	1	1	1	0	100	0	0	0	false	2	false	bc0a2e24
 18541-ad903c	572	dealt	back	50	4mid	5	76	1	1	1	0	50	0	0	0	false	2	false	bc0a2e24
 18541-ad903c	572	kill		0	4mid	5	76	1	1	1	0	50	0	0	0	false	2	false	bc0a2e24
@@ -1225,7 +1225,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18543-02caaf	22	dealt	front	20	3belowRing1	5	100	1	4	2	0	100	0	0	0	true	1	false	9244a1d1
 18543-02caaf	23	taken	front	20	3belowRing1	5	100	1	2	1	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	31	dealt	back	50	3belowRing1	5	96	1	1	1	0	70	0	0	0	false	1	false	9244a1d1
-18543-02caaf	40	taken	back	50	3belowRing1	5	81	1	0	0	0	0	0	0	0	false	1	false	
+18543-02caaf	40	taken	back	50	3belowRing1	5	81	1	0	0	0	0	0	0	0	false	1	false
 18543-02caaf	44	taken	back	50	3belowRing1	5	71	1	0	0	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	44	death		0	3belowRing1	5	71	1	0	0	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	48	taken	back	50	3belowRing1	4	89	1	3	1	0	0	0	0	0	false	1	false	9244a1d1
@@ -1233,16 +1233,16 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18543-02caaf	48	kill		0	3belowRing1	4	89	1	3	1	0	20	0	0	0	false	1	false	9244a1d1
 18543-02caaf	49	taken	back	50	3belowRing1	4	76	1	0	0	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	49	death		0	3belowRing1	4	76	1	0	0	0	0	0	0	0	false	1	false	9244a1d1
-18543-02caaf	52	taken	back	50	3belowRing1	3	92	1	0	0	0	0	0	0	0	false	1	false	
+18543-02caaf	52	taken	back	50	3belowRing1	3	92	1	0	0	0	0	0	0	0	false	1	false
 18543-02caaf	54	taken	side	30	3belowRing1	3	83	1	0	0	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	55	dealt	side	30	3belowRing1	3	73	1	3	1	1	50	0	0	0	false	1	false	9244a1d1
 18543-02caaf	56	taken	back	50	4mid	3	73	1	2	1	1	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	58	taken	side	30	4mid	3	73	1	1	1	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	59	dealt	side	30	4mid	3	63	1	2	1	1	100	0	0	0	false	1	false	9244a1d1
 18543-02caaf	63	dealt	side	30	4mid	3	80	1	2	1	1	70	0	0	0	false	1	false	9244a1d1
-18543-02caaf	66	taken	back	50	4mid	3	90	1	4	1	1	0	0	0	0	false	1	false	
-18543-02caaf	68	takenBlocked	side	0	4mid	3	73	1	1	1	0	0	0	0	0	false	1	false	
-18543-02caaf	70	taken	front	20	4mid	3	73	0	1	1	0	0	0	0	0	false	1	false	
+18543-02caaf	66	taken	back	50	4mid	3	90	1	4	1	1	0	0	0	0	false	1	false
+18543-02caaf	68	takenBlocked	side	0	4mid	3	73	1	1	1	0	0	0	0	0	false	1	false
+18543-02caaf	70	taken	front	20	4mid	3	73	0	1	1	0	0	0	0	0	false	1	false
 18543-02caaf	71	taken	side	30	4mid	3	67	0	1	1	0	0	0	0	0	false	1	false	9244a1d1
 18543-02caaf	72	dealt	side	30	4mid	3	57	0	1	1	0	70	0	1	0	false	1	false	9244a1d1
 18543-02caaf	73	taken	side	30	4mid	3	73	0	1	1	0	0	0	0	0	false	1	false	9244a1d1
@@ -1253,7 +1253,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18543-02caaf	200	dealt	side	30	4mid	4	100	0	1	1	0	100	0	0	0	true	2	false	ca714c39
 18543-02caaf	207	dealt	front	20	4mid	4	100	0	1	1	0	20	0	0	0	false	2	false	ca714c39
 18543-02caaf	207	kill		0	4mid	4	100	0	1	1	0	20	0	0	0	false	2	false	ca714c39
-18543-02caaf	878	takenBlocked	side	0	2ring1	3	100	3	5	2	0	0	0	0	0	false	2	false	
+18543-02caaf	878	takenBlocked	side	0	2ring1	3	100	3	5	2	0	0	0	0	0	false	2	false
 18544-2a75c8	12	dealt	side	30	2ring1	5	100	0	4	2	0	100	0	0	0	false	1	false	93394390
 18544-2a75c8	12	dealt	back	50	2ring1	5	100	0	4	2	0	100	0	0	0	false	1	false	93394390
 18544-2a75c8	13	dealt	front	20	2ring1	5	100	0	6	2	0	20	0	0	0	false	1	false	93394390
@@ -1263,19 +1263,19 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18544-2a75c8	26	dealt	back	50	2ring1	5	100	0	3	2	0	100	0	0	0	false	1	false	700df67e
 18544-2a75c8	26	taken	front	20	2ring1	5	100	0	3	2	0	0	0	0	0	false	1	false	93394390
 18544-2a75c8	28	dealt	side	30	2ring1	5	96	0	2	1	0	50	0	0	0	false	1	false	700df67e
-18544-2a75c8	39	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	1	false	
+18544-2a75c8	39	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	1	false
 18544-2a75c8	56	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	1	false	a390bd03
 18544-2a75c8	56	death		0	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	1	false	a390bd03
 18544-2a75c8	57	dealt	side	30	3belowRing1	4	100	0	3	2	0	100	0	0	0	false	1	false	a390bd03
 18544-2a75c8	58	taken	side	30	3belowRing1	4	100	0	5	3	0	0	0	0	0	false	1	false	a390bd03
-18544-2a75c8	61	taken	back	50	3belowRing1	4	92	0	0	0	0	0	0	0	0	false	1	false	
+18544-2a75c8	61	taken	back	50	3belowRing1	4	92	0	0	0	0	0	0	0	0	false	1	false
 18544-2a75c8	62	taken	back	50	3belowRing1	4	80	0	2	1	0	0	0	0	0	false	1	false	5999ea4c
 18544-2a75c8	63	taken	back	50	3belowRing1	4	68	0	1	1	0	0	0	0	0	false	1	false	5999ea4c
 18544-2a75c8	63	taken	side	30	3belowRing1	4	68	0	1	1	0	0	0	0	0	false	1	false	5999ea4c
 18544-2a75c8	63	death		0	3belowRing1	4	68	0	1	1	0	0	0	0	0	false	1	false	5999ea4c
-18544-2a75c8	253	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	2	false	
-18544-2a75c8	257	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	2	false	
-18544-2a75c8	257	death		0	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	2	false	
+18544-2a75c8	253	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	2	false
+18544-2a75c8	257	taken	back	50	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	2	false
+18544-2a75c8	257	death		0	3belowRing1	5	90	0	0	0	0	0	0	0	0	false	2	false
 18544-2a75c8	261	taken	side	30	4mid	4	100	0	1	1	0	0	0	0	0	false	2	false	e49b65f9
 18544-2a75c8	264	taken	back	50	4mid	4	92	0	2	1	0	0	0	0	0	false	2	false	e49b65f9
 18544-2a75c8	264	taken	side	30	4mid	4	92	0	2	1	0	0	0	0	0	false	2	false	e49b65f9
@@ -1284,13 +1284,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18544-2a75c8	265	dealt	side	30	4mid	3	100	0	3	1	0	50	0	0	0	false	2	false	e49b65f9
 18544-2a75c8	265	dealt	front	20	4mid	3	100	0	3	1	0	20	0	0	0	false	2	false	e49b65f9
 18544-2a75c8	265	kill		0	4mid	3	100	0	3	1	0	20	0	0	0	false	2	false	e49b65f9
-18544-2a75c8	379	taken	back	50	3belowRing1	5	75	0	0	0	0	0	0	0	0	false	3	false	
+18544-2a75c8	379	taken	back	50	3belowRing1	5	75	0	0	0	0	0	0	0	0	false	3	false
 18544-2a75c8	383	taken	side	30	3belowRing1	5	65	0	0	0	0	0	0	0	0	false	3	false	36557414
 18544-2a75c8	385	dealt	back	50	3belowRing1	5	59	0	1	1	0	70	0	0	0	false	3	false	36557414
 18544-2a75c8	388	dealt	side	30	3belowRing1	5	59	0	1	1	0	20	0	0	0	true	3	false	36557414
 18544-2a75c8	388	kill		0	3belowRing1	5	59	0	1	1	0	20	0	0	0	true	3	false	36557414
-18544-2a75c8	401	taken	side	30	4mid	5	59	0	1	1	1	0	0	0	0	false	3	false	
-18544-2a75c8	401	death		0	4mid	5	59	0	1	1	1	0	0	0	0	false	3	false	
+18544-2a75c8	401	taken	side	30	4mid	5	59	0	1	1	1	0	0	0	0	false	3	false
+18544-2a75c8	401	death		0	4mid	5	59	0	1	1	1	0	0	0	0	false	3	false
 18544-2a75c8	875	taken	side	30	4mid	5	65	0	1	1	0	0	0	0	0	false	5	false	239a4133
 18544-2a75c8	875	death		0	4mid	5	65	0	1	1	0	0	0	0	0	false	5	false	239a4133
 18544-2a75c8	876	dealt	side	30	4mid	4	75	0	1	1	0	50	0	0	0	false	5	false	239a4133
@@ -1300,7 +1300,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18545-dea1d8	34	dealt	side	30	3belowRing1	3	90	0	4	1	0	100	0	0	0	false	1	false	176b1e52
 18545-dea1d8	34	taken	side	30	3belowRing1	3	90	0	4	1	0	0	0	0	0	false	1	false	176b1e52
 18545-dea1d8	36	taken	back	50	3belowRing1	3	80	0	3	1	0	0	0	0	0	false	1	false	176b1e52
-18545-dea1d8	40	taken	back	50	3belowRing1	2	75	0	0	0	0	0	0	0	0	false	1	false	
+18545-dea1d8	40	taken	back	50	3belowRing1	2	75	0	0	0	0	0	0	0	0	false	1	false
 18545-dea1d8	53	taken	back	50	2ring1	5	100	0	3	2	0	0	0	0	0	false	2	false	0141826f
 18545-dea1d8	54	dealt	back	50	2ring1	5	90	0	3	2	0	80	0	0	0	false	2	false	0141826f
 18545-dea1d8	54	taken	front	20	2ring1	5	90	0	4	3	0	0	0	0	0	false	2	false	d9072b7e
@@ -1309,8 +1309,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18545-dea1d8	57	dealt	side	30	2ring1	5	76	0	5	3	0	70	0	0	0	false	2	false	d9072b7e
 18545-dea1d8	58	taken	back	50	2ring1	5	76	0	5	3	0	0	0	0	0	false	2	false	d9072b7e
 18545-dea1d8	58	death		0	2ring1	5	76	0	5	3	0	0	0	0	0	false	2	false	d9072b7e
-18545-dea1d8	118	taken	back	50	4mid	4	45	0	0	0	0	0	0	0	0	false	2	false	
-18545-dea1d8	118	death		0	4mid	4	45	0	0	0	0	0	0	0	0	false	2	false	
+18545-dea1d8	118	taken	back	50	4mid	4	45	0	0	0	0	0	0	0	0	false	2	false
+18545-dea1d8	118	death		0	4mid	4	45	0	0	0	0	0	0	0	0	false	2	false
 18545-dea1d8	164	dealt	front	20	2ring1	5	100	0	7	3	0	100	0	0	0	false	3	false	1ce4f107
 18545-dea1d8	166	dealt	side	30	2ring1	5	100	0	6	4	0	100	0	0	0	true	3	false	b17c82cc
 18545-dea1d8	168	dealt	back	50	3belowRing1	5	100	0	3	3	0	100	0	0	0	false	3	false	1ce4f107
@@ -1330,13 +1330,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18545-dea1d8	193	dealt	front	20	2ring1	5	100	0	9	4	0	100	0	0	0	false	3	false	d918d064
 18545-dea1d8	193	taken	front	20	2ring1	5	100	0	8	4	0	0	0	0	0	false	3	false	a4ba47d7
 18545-dea1d8	197	taken	back	50	2ring1	5	96	0	4	3	0	0	0	0	0	false	3	false	a4ba47d7
-18545-dea1d8	201	taken	back	50	2ring1	5	86	0	0	0	0	0	0	0	0	false	3	false	
-18545-dea1d8	201	death		0	2ring1	5	86	0	0	0	0	0	0	0	0	false	3	false	
+18545-dea1d8	201	taken	back	50	2ring1	5	86	0	0	0	0	0	0	0	0	false	3	false
+18545-dea1d8	201	death		0	2ring1	5	86	0	0	0	0	0	0	0	0	false	3	false
 18545-dea1d8	420	dealt	front	20	4mid	4	75	3	1	1	0	100	0	5	0	false	3	false	61ad5da2
 18545-dea1d8	423	dealt	back	50	4mid	4	75	3	2	1	1	100	0	5	0	false	3	false	61ad5da2
 18545-dea1d8	446	dealt	back	50	4mid	4	100	3	1	1	0	75	0	4	0	false	3	false	8cdbe734
 18545-dea1d8	463	dealt	side	30	4mid	4	100	4	2	1	1	50	0	5	0	false	3	false	61ad5da2
-18546-b6c7c6	4	takenBlocked	side	0	1spawn	5	100	0	7	3	0	0	0	0	0	false	1	false	
+18546-b6c7c6	4	takenBlocked	side	0	1spawn	5	100	0	7	3	0	0	0	0	0	false	1	false
 18546-b6c7c6	6	taken	side	30	2ring1	5	100	0	8	3	0	0	0	0	0	false	1	false	3c197302
 18546-b6c7c6	7	dealt	side	30	2ring1	5	94	0	8	4	0	100	0	0	0	false	1	false	3c197302
 18546-b6c7c6	8	taken	back	50	2ring1	5	100	0	5	2	0	0	0	0	0	false	1	false	550070df
@@ -1356,11 +1356,11 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18546-b6c7c6	65	taken	front	20	2ring1	3	57	0	2	1	1	0	0	0	0	false	1	false	efd683a5
 18546-b6c7c6	67	taken	front	20	2ring1	3	50	0	4	2	1	0	0	0	0	false	1	false	4140995c
 18546-b6c7c6	67	taken	side	30	2ring1	3	50	0	4	2	1	0	0	0	0	false	1	false	efd683a5
-18546-b6c7c6	69	taken	side	30	2ring1	3	33	0	1	1	0	0	0	0	0	false	1	false	
-18546-b6c7c6	69	death		0	2ring1	3	33	0	1	1	0	0	0	0	0	false	1	false	
-18546-b6c7c6	70	taken	back	50	2ring1	2	40	0	1	1	0	0	0	0	0	false	1	false	
-18546-b6c7c6	70	death		0	2ring1	2	40	0	1	1	0	0	0	0	0	false	1	false	
-18546-b6c7c6	71	taken	back	50	2ring1	1	50	0	1	1	0	0	0	0	0	false	1	false	
+18546-b6c7c6	69	taken	side	30	2ring1	3	33	0	1	1	0	0	0	0	0	false	1	false
+18546-b6c7c6	69	death		0	2ring1	3	33	0	1	1	0	0	0	0	0	false	1	false
+18546-b6c7c6	70	taken	back	50	2ring1	2	40	0	1	1	0	0	0	0	0	false	1	false
+18546-b6c7c6	70	death		0	2ring1	2	40	0	1	1	0	0	0	0	0	false	1	false
+18546-b6c7c6	71	taken	back	50	2ring1	1	50	0	1	1	0	0	0	0	0	false	1	false
 18546-b6c7c6	71	death		0	2ring1	1	50	0	1	1	0	0	0	0	0	false	1	false	3eb72943
 18546-b6c7c6	155	taken	back	50	4mid	5	45	0	0	0	0	0	0	0	0	false	2	false	bb704cfc
 18546-b6c7c6	155	death		0	4mid	5	45	0	0	0	0	0	0	0	0	false	2	false	bb704cfc
@@ -1368,7 +1368,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18546-b6c7c6	444	taken	back	50	5ring2	3	90	0	1	1	0	0	0	0	0	false	2	false	6611bc0a
 18546-b6c7c6	489	taken	front	20	5ring2	3	83	0	2	1	2	0	0	0	0	false	2	false	0af92faf
 18546-b6c7c6	491	taken	front	20	5ring2	3	83	0	1	1	1	0	0	0	0	false	2	false	0af92faf
-18547-8cac0d	14	taken	front	20	2ring1	5	100	0	1	1	0	0	0	0	0	false	1	false	
+18547-8cac0d	14	taken	front	20	2ring1	5	100	0	1	1	0	0	0	0	0	false	1	false
 18547-8cac0d	49	taken	back	50	4mid	5	76	0	0	0	0	0	0	0	0	false	1	false	4f447a46
 18547-8cac0d	49	death		0	4mid	5	76	0	0	0	0	0	0	0	0	false	1	false	4f447a46
 18547-8cac0d	219	dealt	side	30	4mid	3	100	1	2	1	0	100	0	3	0	false	1	false	e8265f66
@@ -1383,7 +1383,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18548-2b9508	37	dealt	back	50	3belowRing1	5	100	0	5	2	0	70	0	0	0	true	1	false	bdeb5446
 18548-2b9508	39	dealt	back	50	3belowRing1	5	90	0	2	2	0	50	0	0	0	false	1	false	65b55a54
 18548-2b9508	39	kill		0	3belowRing1	5	90	0	2	2	0	50	0	0	0	false	1	false	65b55a54
-18548-2b9508	45	taken	back	50	3belowRing1	5	85	0	2	1	0	0	0	0	0	false	1	false	
+18548-2b9508	45	taken	back	50	3belowRing1	5	85	0	2	1	0	0	0	0	0	false	1	false
 18548-2b9508	45	death		0	3belowRing1	5	85	0	2	1	0	0	0	0	0	false	1	false	65b55a54
 18548-2b9508	48	dealt	side	30	3belowRing1	4	94	0	4	3	0	25	0	0	0	true	1	false	1e66416e
 18548-2b9508	48	dealt	side	30	3belowRing1	4	94	0	4	3	0	50	0	0	0	false	1	false	65b55a54
@@ -1393,13 +1393,13 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18548-2b9508	75	taken	back	50	2ring1	4	79	0	1	1	0	0	0	0	0	false	1	false	ff65f7af
 18548-2b9508	75	death		0	2ring1	4	79	0	1	1	0	0	0	0	0	false	1	false	ff65f7af
 18548-2b9508	76	taken	side	30	2ring1	3	90	0	1	1	0	0	0	0	0	false	1	false	ff65f7af
-18548-2b9508	79	taken	side	30	2ring1	3	80	0	0	0	0	0	0	0	0	false	1	false	
-18548-2b9508	80	taken	back	50	3belowRing1	3	70	0	0	0	0	0	0	0	0	false	1	false	
-18548-2b9508	80	death		0	3belowRing1	3	70	0	0	0	0	0	0	0	0	false	1	false	
+18548-2b9508	79	taken	side	30	2ring1	3	80	0	0	0	0	0	0	0	0	false	1	false
+18548-2b9508	80	taken	back	50	3belowRing1	3	70	0	0	0	0	0	0	0	0	false	1	false
+18548-2b9508	80	death		0	3belowRing1	3	70	0	0	0	0	0	0	0	0	false	1	false
 18548-2b9508	131	dealt	back	50	4mid	2	100	0	1	1	0	100	0	2	0	false	1	false	a119cc2d
 18548-2b9508	136	dealt	back	50	4mid	2	100	0	1	1	0	100	0	0	0	false	1	false	bdeb5446
-18548-2b9508	158	taken	back	50	4mid	2	62	0	0	0	0	0	0	0	0	false	1	false	
-18548-2b9508	158	death		0	4mid	2	62	0	0	0	0	0	0	0	0	false	1	false	
+18548-2b9508	158	taken	back	50	4mid	2	62	0	0	0	0	0	0	0	0	false	1	false
+18548-2b9508	158	death		0	4mid	2	62	0	0	0	0	0	0	0	0	false	1	false
 18548-2b9508	220	taken	side	30	2ring1	5	100	0	1	1	0	0	0	0	0	false	2	false	af010ed2
 18548-2b9508	269	dealt	front	20	2ring1	5	100	0	5	2	0	80	0	0	0	false	2	false	39bf25f8
 18548-2b9508	271	dealt	side	30	2ring1	5	100	0	6	3	0	30	0	0	0	false	2	false	c4fe7e03
@@ -1443,42 +1443,42 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18548-2b9508	763	dealt	side	30	2ring1	5	90	0	4	2	0	100	0	0	0	false	4	false	e19f87ec
 18548-2b9508	763	dealt	side	30	2ring1	5	90	0	4	2	0	70	0	0	0	false	4	false	e19f87ec
 18548-2b9508	765	taken	side	30	2ring1	5	90	0	6	2	0	0	0	0	0	false	4	false	e6513a9b
-18548-2b9508	770	taken	back	50	3belowRing1	5	74	0	1	1	0	0	0	0	0	false	4	false	
+18548-2b9508	770	taken	back	50	3belowRing1	5	74	0	1	1	0	0	0	0	0	false	4	false
 18548-2b9508	828	taken	front	20	3belowRing1	5	39	1	4	3	0	0	0	0	0	false	4	false	577980f1
 18548-2b9508	831	taken	back	50	2ring1	5	35	1	1	1	0	0	0	0	0	false	4	false	577980f1
 18548-2b9508	831	death		0	2ring1	5	35	1	1	1	0	0	0	0	0	false	4	false	577980f1
 18548-2b9508	846	taken	side	30	2ring1	4	39	1	1	1	0	0	0	0	0	false	4	false	36241bfe
 18548-2b9508	854	taken	front	20	2ring1	4	31	1	3	2	0	0	0	0	0	false	4	false	bc9d7c6e
-18548-2b9508	879	takenBlocked	side	0	1spawn	5	100	0	1	1	0	0	0	0	0	false	5	false	
+18548-2b9508	879	takenBlocked	side	0	1spawn	5	100	0	1	1	0	0	0	0	0	false	5	false
 18548-2b9508	881	dealt	back	50	2ring1	5	100	0	1	1	0	100	0	0	0	false	5	false	ff65f7af
 18548-2b9508	881	dealt	side	30	2ring1	5	100	0	1	1	0	100	0	0	0	false	5	false	ff65f7af
 18548-2b9508	882	dealt	back	50	1spawn	5	100	0	1	1	0	20	0	0	0	false	5	false	ff65f7af
 18548-2b9508	882	kill		0	1spawn	5	100	0	1	1	0	20	0	0	0	false	5	false	ff65f7af
 18548-2b9508	887	dealt	side	30	2ring1	5	100	0	1	1	0	100	0	0	0	false	5	false	ff65f7af
-18548-2b9508	888	taken	back	50	2ring1	5	100	0	1	1	0	0	0	0	0	false	5	false	
+18548-2b9508	888	taken	back	50	2ring1	5	100	0	1	1	0	0	0	0	0	false	5	false
 18549-111de0	6	taken	back	50	3belowRing1	5	100	0	6	2	0	0	0	0	0	false	1	false	8e2bf53e
 18549-111de0	7	dealt	back	50	3belowRing1	5	90	0	6	3	0	100	0	1	0	false	1	false	8e2bf53e
 18549-111de0	204	taken	side	30	2ring1	4	81	1	2	1	0	0	0	0	0	false	1	false	116ba22a
-18549-111de0	204	taken	back	50	2ring1	4	81	1	2	1	0	0	0	0	0	false	1	false	
+18549-111de0	204	taken	back	50	2ring1	4	81	1	2	1	0	0	0	0	0	false	1	false
 18549-111de0	204	death		0	2ring1	4	81	1	2	1	0	0	0	0	0	false	1	false	116ba22a
 18549-111de0	205	taken	side	30	2ring1	3	83	1	3	1	0	0	0	0	0	false	1	false	116ba22a
 18549-111de0	206	dealt	side	30	2ring1	3	90	1	2	1	0	100	0	1	0	false	1	false	116ba22a
-18549-111de0	208	taken	back	50	2ring1	3	100	1	1	1	0	0	0	0	0	false	1	false	
+18549-111de0	208	taken	back	50	2ring1	3	100	1	1	1	0	0	0	0	0	false	1	false
 18549-111de0	212	taken	back	50	2ring1	3	83	1	1	1	0	0	0	0	0	false	1	false	116ba22a
-18549-111de0	213	taken	side	30	2ring1	3	67	1	2	1	0	0	0	0	0	false	1	false	
-18549-111de0	213	taken	front	20	2ring1	3	67	1	2	1	0	0	0	0	0	false	1	false	
-18549-111de0	213	death		0	2ring1	3	67	1	2	1	0	0	0	0	0	false	1	false	
-18549-111de0	247	taken	side	30	2ring1	2	75	1	3	1	0	0	0	0	0	false	1	false	
+18549-111de0	213	taken	side	30	2ring1	3	67	1	2	1	0	0	0	0	0	false	1	false
+18549-111de0	213	taken	front	20	2ring1	3	67	1	2	1	0	0	0	0	0	false	1	false
+18549-111de0	213	death		0	2ring1	3	67	1	2	1	0	0	0	0	0	false	1	false
+18549-111de0	247	taken	side	30	2ring1	2	75	1	3	1	0	0	0	0	0	false	1	false
 18549-111de0	248	taken	side	30	2ring1	2	60	1	1	1	0	0	0	0	0	false	1	false	c451215b
 18549-111de0	248	death		0	2ring1	2	60	1	1	1	0	0	0	0	0	false	1	false	c451215b
 18549-111de0	275	taken	back	50	3belowRing1	5	100	0	1	1	0	0	0	0	0	false	2	false	85bd3f5a
 18549-111de0	276	dealt	back	50	3belowRing1	5	90	0	1	1	0	25	0	0	0	true	2	false	85bd3f5a
 18549-111de0	276	kill		0	3belowRing1	5	90	0	1	1	0	25	0	0	0	true	2	false	85bd3f5a
-18549-111de0	304	taken	back	50	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	2	false	
-18549-111de0	304	death		0	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	2	false	
+18549-111de0	304	taken	back	50	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	2	false
+18549-111de0	304	death		0	3belowRing1	5	80	0	0	0	0	0	0	0	0	false	2	false
 18549-111de0	320	dealt	side	30	3belowRing1	4	75	1	2	2	0	100	0	0	0	false	2	false	85bd3f5a
-18549-111de0	329	taken	back	50	3belowRing1	4	56	1	0	0	0	0	0	0	0	false	2	false	
-18549-111de0	329	death		0	3belowRing1	4	56	1	0	0	0	0	0	0	0	false	2	false	
+18549-111de0	329	taken	back	50	3belowRing1	4	56	1	0	0	0	0	0	0	0	false	2	false
+18549-111de0	329	death		0	3belowRing1	4	56	1	0	0	0	0	0	0	0	false	2	false
 18549-111de0	361	taken	back	50	3belowRing1	3	67	1	1	1	0	0	0	0	0	false	2	false	85bd3f5a
 18549-111de0	361	death		0	3belowRing1	3	67	1	1	1	0	0	0	0	0	false	2	false	85bd3f5a
 18549-111de0	363	taken	side	30	3belowRing1	2	75	1	1	1	0	0	0	0	0	false	2	false	85bd3f5a
@@ -1495,26 +1495,26 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18549-111de0	448	dealt	back	50	3belowRing1	4	80	0	1	1	0	80	0	0	0	false	3	false	a9223744
 18549-111de0	450	taken	side	30	3belowRing1	4	80	0	3	2	0	0	0	0	0	false	3	false	564480ec
 18549-111de0	453	taken	back	50	2ring1	4	72	0	3	2	0	0	0	0	0	false	3	false	a9223744
-18549-111de0	453	death		0	2ring1	4	72	0	3	2	0	0	0	0	0	false	3	false	
+18549-111de0	453	death		0	2ring1	4	72	0	3	2	0	0	0	0	0	false	3	false
 18549-111de0	455	taken	back	50	2ring1	3	80	0	2	1	0	0	0	0	0	false	3	false	a9223744
 18549-111de0	455	taken	back	50	2ring1	3	80	0	2	1	0	0	0	0	0	false	3	false	a9223744
 18549-111de0	455	death		0	2ring1	3	80	0	2	1	0	0	0	0	0	false	3	false	a9223744
-18549-111de0	456	taken	side	30	2ring1	2	75	0	1	1	0	0	0	0	0	false	3	false	
-18549-111de0	456	taken	front	20	2ring1	2	75	0	2	2	0	0	0	0	0	false	3	false	
+18549-111de0	456	taken	side	30	2ring1	2	75	0	1	1	0	0	0	0	0	false	3	false
+18549-111de0	456	taken	front	20	2ring1	2	75	0	2	2	0	0	0	0	0	false	3	false
 18549-111de0	468	taken	side	30	3belowRing1	2	50	0	2	1	0	0	0	0	0	false	3	false	acd9d079
 18549-111de0	469	taken	back	50	3belowRing1	2	35	0	1	1	0	0	0	0	0	false	3	false	acd9d079
 18549-111de0	469	death		0	3belowRing1	2	35	0	1	1	0	0	0	0	0	false	3	false	acd9d079
 18549-111de0	473	taken	side	30	3belowRing1	1	20	0	3	2	0	0	0	0	0	false	3	false	24c35a72
-18549-111de0	473	taken	back	50	3belowRing1	1	20	0	3	2	0	0	0	0	0	false	3	false	
+18549-111de0	473	taken	back	50	3belowRing1	1	20	0	3	2	0	0	0	0	0	false	3	false
 18549-111de0	473	death		0	3belowRing1	1	20	0	3	2	0	0	0	0	0	false	3	false	24c35a72
 18549-111de0	492	taken	side	30	1spawn	5	100	0	2	1	0	0	0	0	0	false	4	false	670077f7
-18549-111de0	492	taken	side	30	2ring1	5	100	0	2	1	0	0	0	0	0	false	4	false	
+18549-111de0	492	taken	side	30	2ring1	5	100	0	2	1	0	0	0	0	0	false	4	false
 18549-111de0	493	taken	side	30	2ring1	5	88	0	2	1	0	0	0	0	0	false	4	false	670077f7
-18549-111de0	496	taken	back	50	2ring1	5	82	0	0	0	0	0	0	0	0	false	4	false	
-18549-111de0	496	death		0	2ring1	5	82	0	0	0	0	0	0	0	0	false	4	false	
-18549-111de0	497	taken	back	50	2ring1	4	92	0	0	0	0	0	0	0	0	false	4	false	
-18549-111de0	498	taken	back	50	2ring1	4	80	0	0	0	0	0	0	0	0	false	4	false	
-18549-111de0	498	death		0	2ring1	4	80	0	0	0	0	0	0	0	0	false	4	false	
+18549-111de0	496	taken	back	50	2ring1	5	82	0	0	0	0	0	0	0	0	false	4	false
+18549-111de0	496	death		0	2ring1	5	82	0	0	0	0	0	0	0	0	false	4	false
+18549-111de0	497	taken	back	50	2ring1	4	92	0	0	0	0	0	0	0	0	false	4	false
+18549-111de0	498	taken	back	50	2ring1	4	80	0	0	0	0	0	0	0	0	false	4	false
+18549-111de0	498	death		0	2ring1	4	80	0	0	0	0	0	0	0	0	false	4	false
 18549-111de0	504	dealt	side	30	2ring1	3	90	0	3	1	0	100	0	0	0	false	4	false	b8b5d3a5
 18549-111de0	506	taken	back	50	2ring1	3	90	0	4	2	0	0	0	0	0	false	4	false	b8b5d3a5
 18549-111de0	507	dealt	back	50	2ring1	3	73	0	4	1	0	100	0	0	0	false	4	false	b8b5d3a5
@@ -1522,7 +1522,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18549-111de0	507	taken	side	30	2ring1	3	73	0	6	3	0	0	0	0	0	false	4	false	b8b5d3a5
 18549-111de0	507	death		0	2ring1	3	73	0	6	3	0	0	0	0	0	false	4	false	b8b5d3a5
 18549-111de0	511	dealt	back	50	2ring1	2	85	0	2	2	0	100	0	0	0	false	4	false	f4256e2c
-18549-111de0	513	taken	front	20	2ring1	2	85	0	1	1	0	0	0	0	0	false	4	false	
+18549-111de0	513	taken	front	20	2ring1	2	85	0	1	1	0	0	0	0	0	false	4	false
 18549-111de0	769	taken	side	30	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	5	false	75b10448
 18549-111de0	770	dealt	side	30	3belowRing1	5	94	0	1	1	0	80	0	0	0	false	5	false	75b10448
 18549-111de0	773	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	5	false	75b10448
@@ -1554,20 +1554,20 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18550-af2473	13	taken	front	20	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false	810fa16d
 18550-af2473	13	taken	side	30	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false	43532d2d
 18550-af2473	13	taken	back	50	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false	43532d2d
-18550-af2473	13	taken	back	50	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false	
+18550-af2473	13	taken	back	50	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false
 18550-af2473	13	death		0	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false	810fa16d
-18550-af2473	13	death		0	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false	
+18550-af2473	13	death		0	2ring1	4	88	0	4	2	0	0	0	0	0	false	1	false
 18550-af2473	29	dealt	back	50	3belowRing1	5	100	0	5	3	0	100	0	0	0	false	2	false	65b7c434
 18550-af2473	30	dealt	back	50	3belowRing1	5	100	0	6	3	0	50	0	0	0	false	2	false	e7568f44
 18550-af2473	30	kill		0	3belowRing1	5	100	0	6	3	0	50	0	0	0	false	2	false	e7568f44
 18550-af2473	32	taken	side	30	3belowRing1	5	100	0	3	2	0	0	0	0	0	false	2	false	65b7c434
-18550-af2473	35	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	2	false	
+18550-af2473	35	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	2	false
 18550-af2473	35	taken	back	50	3belowRing1	5	94	0	0	0	0	0	0	0	0	false	2	false	e7568f44
 18550-af2473	37	dealt	back	50	3belowRing1	5	74	0	1	1	0	100	0	0	0	false	2	false	e7568f44
 18550-af2473	38	taken	back	50	3belowRing1	5	74	0	2	1	0	0	0	0	0	false	2	false	e7568f44
 18550-af2473	38	death		0	3belowRing1	5	74	0	2	1	0	0	0	0	0	false	2	false	e7568f44
-18550-af2473	39	taken	back	50	3belowRing1	4	88	0	0	0	0	0	0	0	0	false	2	false	
-18550-af2473	39	death		0	3belowRing1	4	88	0	0	0	0	0	0	0	0	false	2	false	
+18550-af2473	39	taken	back	50	3belowRing1	4	88	0	0	0	0	0	0	0	0	false	2	false
+18550-af2473	39	death		0	3belowRing1	4	88	0	0	0	0	0	0	0	0	false	2	false
 18550-af2473	43	taken	back	50	3belowRing1	3	100	1	2	2	0	0	0	0	0	false	2	false	e7568f44
 18550-af2473	49	taken	back	50	3belowRing1	3	83	1	0	0	0	0	0	0	0	false	2	false	e7568f44
 18550-af2473	49	death		0	3belowRing1	3	83	1	0	0	0	0	0	0	0	false	2	false	e7568f44
@@ -1594,11 +1594,11 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18550-af2473	303	taken	side	30	2ring1	3	73	0	6	2	0	0	0	0	0	false	4	false	c4ad2577
 18550-af2473	304	dealt	side	30	2ring1	3	63	0	4	2	0	80	0	0	0	false	4	false	c4ad2577
 18550-af2473	305	taken	back	50	2ring1	3	63	0	4	2	0	0	0	0	0	false	4	false	c4ad2577
-18550-af2473	307	taken	back	50	2ring1	3	47	0	0	0	0	0	0	0	0	false	4	false	
-18550-af2473	307	death		0	2ring1	3	47	0	0	0	0	0	0	0	0	false	4	false	
-18550-af2473	308	taken	side	30	2ring1	2	45	0	1	1	0	0	0	0	0	false	4	false	
-18550-af2473	309	taken	back	50	2ring1	2	30	0	0	0	0	0	0	0	0	false	4	false	
-18550-af2473	309	death		0	2ring1	2	30	0	0	0	0	0	0	0	0	false	4	false	
+18550-af2473	307	taken	back	50	2ring1	3	47	0	0	0	0	0	0	0	0	false	4	false
+18550-af2473	307	death		0	2ring1	3	47	0	0	0	0	0	0	0	0	false	4	false
+18550-af2473	308	taken	side	30	2ring1	2	45	0	1	1	0	0	0	0	0	false	4	false
+18550-af2473	309	taken	back	50	2ring1	2	30	0	0	0	0	0	0	0	0	false	4	false
+18550-af2473	309	death		0	2ring1	2	30	0	0	0	0	0	0	0	0	false	4	false
 18550-af2473	330	taken	back	50	2ring1	5	100	0	6	3	0	0	0	0	0	false	5	false	d72575be
 18550-af2473	331	taken	back	50	3belowRing1	5	90	0	4	2	0	0	0	0	0	false	5	false	d72575be
 18550-af2473	331	taken	back	50	2ring1	5	90	0	4	2	0	0	0	0	0	false	5	false	d72575be
@@ -1623,27 +1623,27 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18551-5ee779	15	dealt	side	30	2ring1	5	94	0	3	2	0	40	0	0	0	false	1	false	080b77fb
 18551-5ee779	15	taken	back	50	2ring1	5	94	0	3	2	0	0	0	0	0	false	1	false	080b77fb
 18551-5ee779	15	taken	back	50	2ring1	5	94	0	3	2	0	0	0	0	0	false	1	false	080b77fb
-18551-5ee779	17	taken	side	30	2ring1	5	74	0	1	1	0	0	0	0	0	false	1	false	
+18551-5ee779	17	taken	side	30	2ring1	5	74	0	1	1	0	0	0	0	0	false	1	false
 18551-5ee779	17	dealt	back	50	2ring1	5	74	0	1	1	0	10	0	0	0	false	1	false	080b77fb
-18551-5ee779	17	death		0	2ring1	5	74	0	1	1	0	0	0	0	0	false	1	false	
+18551-5ee779	17	death		0	2ring1	5	74	0	1	1	0	0	0	0	0	false	1	false
 18551-5ee779	17	kill		0	2ring1	5	74	0	1	1	0	10	0	0	0	false	1	false	080b77fb
-18551-5ee779	18	taken	back	50	2ring1	4	88	0	0	0	0	0	0	0	0	false	1	false	
-18551-5ee779	21	taken	back	50	2ring1	4	75	0	2	1	0	0	0	0	0	false	1	false	
-18551-5ee779	21	death		0	2ring1	4	75	0	2	1	0	0	0	0	0	false	1	false	
+18551-5ee779	18	taken	back	50	2ring1	4	88	0	0	0	0	0	0	0	0	false	1	false
+18551-5ee779	21	taken	back	50	2ring1	4	75	0	2	1	0	0	0	0	0	false	1	false
+18551-5ee779	21	death		0	2ring1	4	75	0	2	1	0	0	0	0	0	false	1	false
 18551-5ee779	24	taken	side	30	2ring1	3	83	0	2	1	0	0	0	0	0	false	1	false	f8ccf9e1
 18551-5ee779	25	taken	side	30	2ring1	3	73	0	4	1	0	0	0	0	0	false	1	false	f8ccf9e1
 18551-5ee779	27	taken	front	20	2ring1	3	63	0	2	1	0	0	0	0	0	false	1	false	f8ccf9e1
 18551-5ee779	27	taken	front	20	2ring1	3	63	0	2	1	0	0	0	0	0	false	1	false	f8ccf9e1
-18551-5ee779	29	taken	side	30	2ring1	3	50	0	2	2	0	0	0	0	0	false	1	false	
-18551-5ee779	29	death		0	2ring1	3	50	0	2	2	0	0	0	0	0	false	1	false	
+18551-5ee779	29	taken	side	30	2ring1	3	50	0	2	2	0	0	0	0	0	false	1	false
+18551-5ee779	29	death		0	2ring1	3	50	0	2	2	0	0	0	0	0	false	1	false
 18551-5ee779	31	taken	front	20	2ring1	2	65	0	2	1	0	0	0	0	0	false	1	false	b4a13150
-18551-5ee779	32	taken	front	20	2ring1	2	55	0	2	1	0	0	0	0	0	false	1	false	
-18551-5ee779	32	taken	side	30	2ring1	2	55	0	2	1	0	0	0	0	0	false	1	false	
-18551-5ee779	32	death		0	2ring1	2	55	0	2	1	0	0	0	0	0	false	1	false	
-18551-5ee779	38	taken	side	30	2ring1	1	80	0	2	1	0	0	0	0	0	false	1	false	
+18551-5ee779	32	taken	front	20	2ring1	2	55	0	2	1	0	0	0	0	0	false	1	false
+18551-5ee779	32	taken	side	30	2ring1	2	55	0	2	1	0	0	0	0	0	false	1	false
+18551-5ee779	32	death		0	2ring1	2	55	0	2	1	0	0	0	0	0	false	1	false
+18551-5ee779	38	taken	side	30	2ring1	1	80	0	2	1	0	0	0	0	0	false	1	false
 18551-5ee779	39	taken	front	20	2ring1	1	50	0	1	1	0	0	0	0	0	false	1	false	b4a13150
-18551-5ee779	44	taken	back	50	2ring1	1	30	0	2	1	0	0	0	0	0	false	1	false	
-18551-5ee779	44	death		0	2ring1	1	30	0	2	1	0	0	0	0	0	false	1	false	
+18551-5ee779	44	taken	back	50	2ring1	1	30	0	2	1	0	0	0	0	0	false	1	false
+18551-5ee779	44	death		0	2ring1	1	30	0	2	1	0	0	0	0	0	false	1	false
 18551-5ee779	67	taken	side	30	2ring1	5	100	0	2	1	0	0	0	0	0	false	2	false	ac5b5f48
 18551-5ee779	68	dealt	front	20	2ring1	5	94	0	3	2	0	100	0	0	0	false	2	false	ac5b5f48
 18551-5ee779	69	taken	side	30	2ring1	5	94	0	4	2	0	0	0	0	0	false	2	false	ac5b5f48
@@ -1664,28 +1664,28 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18552-0487ab	138	kill		0	4mid	5	82	0	1	1	0	20	0	1	0	false	1	false	fff92a33
 18552-0487ab	170	taken	back	50	2ring1	5	82	0	1	1	0	0	0	0	0	false	1	false	678d10f6
 18552-0487ab	173	dealt	back	50	2ring1	5	72	0	2	1	0	100	0	0	0	false	1	false	678d10f6
-18552-0487ab	175	taken	side	30	2ring1	5	72	0	2	1	0	0	0	0	0	false	1	false	
-18552-0487ab	175	death		0	2ring1	5	72	0	2	1	0	0	0	0	0	false	1	false	
-18552-0487ab	177	taken	side	30	2ring1	4	82	0	0	0	0	0	0	0	0	false	1	false	
+18552-0487ab	175	taken	side	30	2ring1	5	72	0	2	1	0	0	0	0	0	false	1	false
+18552-0487ab	175	death		0	2ring1	5	72	0	2	1	0	0	0	0	0	false	1	false
+18552-0487ab	177	taken	side	30	2ring1	4	82	0	0	0	0	0	0	0	0	false	1	false
 18552-0487ab	182	dealt	side	30	2ring1	4	75	0	5	3	0	100	0	0	0	false	1	false	678d10f6
 18552-0487ab	184	dealt	side	30	2ring1	4	75	0	4	1	0	20	0	0	0	false	1	false	d5340af5
 18552-0487ab	184	taken	side	30	2ring1	4	75	0	4	1	0	0	0	0	0	false	1	false	d5340af5
 18552-0487ab	184	kill		0	2ring1	4	75	0	4	1	0	20	0	0	0	false	1	false	d5340af5
-18552-0487ab	186	taken	side	30	2ring1	4	68	0	0	0	0	0	0	0	0	false	1	false	
-18552-0487ab	211	taken	front	20	2ring1	2	60	0	1	1	0	0	0	0	0	false	1	false	
+18552-0487ab	186	taken	side	30	2ring1	4	68	0	0	0	0	0	0	0	0	false	1	false
+18552-0487ab	211	taken	front	20	2ring1	2	60	0	1	1	0	0	0	0	0	false	1	false
 18552-0487ab	214	taken	side	30	2ring1	2	50	0	4	3	0	0	0	0	0	false	1	false	69baf013
 18552-0487ab	216	taken	side	30	2ring1	2	35	0	3	1	0	0	0	0	0	false	1	false	76c62654
 18552-0487ab	216	death		0	2ring1	2	35	0	3	1	0	0	0	0	0	false	1	false	76c62654
-18552-0487ab	219	taken	side	30	2ring1	1	40	0	1	1	0	0	0	0	0	false	1	false	
+18552-0487ab	219	taken	side	30	2ring1	1	40	0	1	1	0	0	0	0	0	false	1	false
 18552-0487ab	220	taken	front	20	2ring1	1	10	0	3	1	0	0	0	0	0	false	1	false	76c62654
 18552-0487ab	220	death		0	2ring1	1	10	0	3	1	0	0	0	0	0	false	1	false	76c62654
 18552-0487ab	266	dealt	side	30	4mid	5	90	0	1	1	0	100	0	0	0	false	2	false	1455808d
 18552-0487ab	304	dealt	side	30	4mid	4	88	0	1	1	0	100	0	0	0	false	2	false	de7f3a46
 18552-0487ab	328	dealt	side	30	4mid	4	88	0	1	1	0	100	0	6	0	false	2	false	72fc4f76
 18552-0487ab	328	dealt	back	50	4mid	4	88	0	1	1	0	100	0	6	0	false	2	false	72fc4f76
-18552-0487ab	430	takenBlocked	front	0	1spawn	5	100	0	4	1	0	0	0	0	0	false	3	false	
+18552-0487ab	430	takenBlocked	front	0	1spawn	5	100	0	4	1	0	0	0	0	0	false	3	false
 18552-0487ab	441	dealt	back	50	3belowRing1	5	100	0	2	1	0	100	0	0	0	false	3	false	6d7c7b15
-18552-0487ab	446	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	3	false	
+18552-0487ab	446	taken	back	50	3belowRing1	5	100	0	0	0	0	0	0	0	0	false	3	false
 18552-0487ab	449	dealt	back	50	4mid	5	90	0	1	1	0	50	0	0	0	false	3	false	6d7c7b15
 18552-0487ab	449	kill		0	4mid	5	90	0	1	1	0	50	0	0	0	false	3	false	6d7c7b15
 18552-0487ab	463	dealt	side	30	3belowRing1	5	90	0	1	1	0	100	0	0	0	false	3	false	9635820c
@@ -1697,7 +1697,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18552-0487ab	633	dealt	side	30	3belowRing1	5	100	0	2	1	0	25	0	0	0	false	4	false	303cc43b
 18552-0487ab	633	kill		0	3belowRing1	5	100	0	2	1	0	25	0	0	0	false	4	false	303cc43b
 18552-0487ab	671	taken	front	20	4mid	5	100	0	1	1	0	0	0	0	0	false	4	false	812f9d66
-18552-0487ab	675	taken	back	50	4mid	5	96	0	0	0	0	0	0	0	0	false	4	false	
+18552-0487ab	675	taken	back	50	4mid	5	96	0	0	0	0	0	0	0	0	false	4	false
 18552-0487ab	687	taken	back	50	3belowRing1	5	86	0	1	1	0	0	0	0	0	false	4	false	812f9d66
 18552-0487ab	692	taken	side	30	4mid	5	66	0	1	1	0	0	0	0	0	false	4	false	812f9d66
 18552-0487ab	692	death		0	4mid	5	66	0	1	1	0	0	0	0	0	false	4	false	812f9d66
@@ -1728,8 +1728,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18553-cf4bde	177	dealt	front	20	4mid	6	71	1	1	1	0	100	0	1	0	false	1	false	c7ff561e
 18553-cf4bde	431	dealt	side	30	6inner	2	100	2	1	1	0	100	0	0	0	false	1	false	95830c35
 18553-cf4bde	436	dealt	back	50	6inner	2	100	2	2	1	0	100	0	0	0	false	1	false	47500ae2
-18553-cf4bde	617	takenBlocked	back	0	1spawn	7	100	0	1	1	0	0	0	0	0	false	2	false	
-18553-cf4bde	619	takenBlocked	side	0	1spawn	7	100	0	1	1	0	0	0	0	0	false	2	false	
+18553-cf4bde	617	takenBlocked	back	0	1spawn	7	100	0	1	1	0	0	0	0	0	false	2	false
+18553-cf4bde	619	takenBlocked	side	0	1spawn	7	100	0	1	1	0	0	0	0	0	false	2	false
 18553-cf4bde	620	dealt	side	30	1spawn	7	100	0	1	1	0	100	0	0	0	true	2	false	20842f56
 18553-cf4bde	622	dealt	side	30	2ring1	7	100	0	3	1	0	100	0	0	0	false	2	false	452393e4
 18553-cf4bde	630	dealt	back	50	3belowRing1	7	100	0	3	1	0	100	0	0	0	false	2	false	aa3049fa
@@ -1745,7 +1745,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18553-cf4bde	646	dealt	side	30	3belowRing1	6	100	0	1	1	0	50	0	0	0	false	2	false	8a22605f
 18553-cf4bde	650	dealt	front	20	3belowRing1	6	100	0	1	1	0	20	0	0	0	false	2	false	8a22605f
 18553-cf4bde	650	kill		0	3belowRing1	6	100	0	1	1	0	20	0	0	0	false	2	false	8a22605f
-18553-cf4bde	656	taken	front	20	3belowRing1	6	92	0	2	2	0	0	0	0	0	false	2	false	
+18553-cf4bde	656	taken	front	20	3belowRing1	6	92	0	2	2	0	0	0	0	0	false	2	false
 18553-cf4bde	657	dealt	side	30	4mid	6	88	0	2	1	0	100	0	0	0	false	2	false	aa3049fa
 18553-cf4bde	662	dealt	side	30	4mid	6	88	0	1	1	0	70	0	0	0	false	2	false	aa3049fa
 18553-cf4bde	674	dealt	back	50	4mid	6	80	0	1	1	0	50	0	0	0	true	2	false	aa3049fa
@@ -1757,14 +1757,14 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18553-cf4bde	690	kill		0	4mid	6	72	0	1	1	0	50	0	0	0	false	2	false	7f912bfc
 18553-cf4bde	698	dealt	side	30	4mid	5	76	0	1	1	0	50	0	0	0	false	2	false	6203d8eb
 18553-cf4bde	719	dealt	side	30	4mid	5	76	0	1	1	0	50	0	0	0	false	2	false	6203d8eb
-18553-cf4bde	727	taken	side	30	4mid	5	76	0	0	0	0	0	0	0	0	false	2	false	
+18553-cf4bde	727	taken	side	30	4mid	5	76	0	0	0	0	0	0	0	0	false	2	false
 18553-cf4bde	733	taken	back	50	4mid	5	70	0	0	0	0	0	0	0	0	false	2	false	d0783450
 18553-cf4bde	733	death		0	4mid	5	70	0	0	0	0	0	0	0	0	false	2	false	d0783450
 18553-cf4bde	745	taken	back	50	4mid	4	80	0	1	1	0	0	0	0	0	false	2	false	d0783450
 18553-cf4bde	745	death		0	4mid	4	80	0	1	1	0	0	0	0	0	false	2	false	d0783450
 18553-cf4bde	750	dealt	back	50	4mid	3	83	2	1	1	0	50	0	1	0	false	2	false	d0783450
 18553-cf4bde	750	kill		0	4mid	3	83	2	1	1	0	50	0	1	0	false	2	false	d0783450
-18553-cf4bde	775	takenBlocked	back	0	4mid	3	67	2	0	0	0	0	0	0	0	false	2	false	
+18553-cf4bde	775	takenBlocked	back	0	4mid	3	67	2	0	0	0	0	0	0	0	false	2	false
 18554-06f96a	9	taken	back	50	2ring1	7	100	1	5	3	0	0	0	0	0	false	1	false	25ed6e00
 18554-06f96a	10	taken	side	30	2ring1	7	93	1	7	3	0	0	0	0	0	false	1	false	55e607b6
 18554-06f96a	11	taken	back	50	2ring1	7	89	1	6	3	0	0	0	0	0	false	1	false	25adbef9
@@ -1797,7 +1797,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18554-06f96a	76	dealt	back	50	4mid	3	80	1	1	1	0	100	0	0	0	false	1	false	2f332e17
 18554-06f96a	94	dealt	back	50	4mid	3	80	1	2	1	0	60	0	3	0	false	1	false	8aadfbc4
 18554-06f96a	97	taken	front	20	4mid	3	80	1	2	1	0	0	0	0	0	false	1	false	8aadfbc4
-18554-06f96a	127	taken	side	30	4mid	3	73	1	2	2	0	0	0	0	0	false	1	false	
+18554-06f96a	127	taken	side	30	4mid	3	73	1	2	2	0	0	0	0	0	false	1	false
 18554-06f96a	128	taken	front	20	4mid	3	63	1	2	2	0	0	0	0	0	false	1	false	55e607b6
 18554-06f96a	128	taken	side	30	4mid	3	63	1	2	2	0	0	0	0	0	false	1	false	55e607b6
 18554-06f96a	128	death		0	4mid	3	63	1	2	2	0	0	0	0	0	false	1	false	55e607b6
@@ -1819,16 +1819,16 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18554-06f96a	226	death		0	3belowRing1	5	79	0	3	3	0	0	0	0	0	false	2	false	7a593826
 18554-06f96a	233	dealt	side	30	3belowRing1	4	80	0	2	2	0	25	0	0	0	false	2	false	1777e8a3
 18554-06f96a	233	kill		0	3belowRing1	4	80	0	2	2	0	25	0	0	0	false	2	false	1777e8a3
-18554-06f96a	234	taken	back	50	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	2	false	
+18554-06f96a	234	taken	back	50	3belowRing1	4	80	0	2	2	0	0	0	0	0	false	2	false
 18554-06f96a	236	dealt	side	30	2ring1	4	68	0	6	3	0	100	0	3	0	false	2	false	3ad593a8
 18554-06f96a	239	taken	back	50	2ring1	4	68	0	4	1	0	0	0	0	0	false	2	false	3ad593a8
-18554-06f96a	240	taken	back	50	4mid	4	55	0	0	0	0	0	0	0	0	false	2	false	
+18554-06f96a	240	taken	back	50	4mid	4	55	0	0	0	0	0	0	0	0	false	2	false
 18554-06f96a	240	taken	front	20	2ring1	4	55	0	5	2	0	0	0	0	0	false	2	false	3ad593a8
-18554-06f96a	240	death		0	4mid	4	55	0	0	0	0	0	0	0	0	false	2	false	
+18554-06f96a	240	death		0	4mid	4	55	0	0	0	0	0	0	0	0	false	2	false
 18554-06f96a	240	death		0	2ring1	4	55	0	5	2	0	0	0	0	0	false	2	false	3ad593a8
 18554-06f96a	241	taken	front	20	2ring1	2	75	0	4	2	0	0	0	0	0	false	2	false	3ad593a8
-18554-06f96a	242	taken	side	30	2ring1	2	65	0	2	2	0	0	0	0	0	false	2	false	
-18554-06f96a	242	death		0	2ring1	2	65	0	2	2	0	0	0	0	0	false	2	false	
+18554-06f96a	242	taken	side	30	2ring1	2	65	0	2	2	0	0	0	0	0	false	2	false
+18554-06f96a	242	death		0	2ring1	2	65	0	2	2	0	0	0	0	0	false	2	false
 18554-06f96a	255	dealt	side	30	3belowRing1	7	100	0	2	2	0	30	0	0	0	false	3	false	fe798728
 18554-06f96a	255	kill		0	3belowRing1	7	100	0	2	2	0	30	0	0	0	false	3	false	fe798728
 18554-06f96a	258	dealt	front	20	3belowRing1	7	100	0	1	1	0	100	0	0	0	true	3	false	f67d9d84
@@ -1850,29 +1850,29 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18554-06f96a	368	dealt	side	30	4mid	6	54	1	1	1	0	100	0	0	0	false	3	false	7cbf6b21
 18554-06f96a	370	taken	side	30	4mid	6	54	1	0	0	0	0	0	0	0	false	3	false	7cbf6b21
 18554-06f96a	370	death		0	4mid	6	54	1	0	0	0	0	0	0	0	false	3	false	7cbf6b21
-18554-06f96a	382	takenBlocked	back	0	3belowRing1	5	60	1	0	0	0	0	0	0	0	false	3	false	
+18554-06f96a	382	takenBlocked	back	0	3belowRing1	5	60	1	0	0	0	0	0	0	0	false	3	false
 18554-06f96a	384	taken	back	50	3belowRing1	5	60	0	2	1	0	0	0	0	0	false	3	false	7cbf6b21
 18554-06f96a	384	taken	side	30	3belowRing1	5	60	0	2	1	0	0	0	0	0	false	3	false	7cbf6b21
 18554-06f96a	384	death		0	3belowRing1	5	60	0	2	1	0	0	0	0	0	false	3	false	7cbf6b21
-18554-06f96a	389	taken	back	50	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	3	false	
+18554-06f96a	389	taken	back	50	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	3	false
 18554-06f96a	389	taken	front	20	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	3	false	7cbf6b21
 18554-06f96a	389	death		0	3belowRing1	4	62	0	1	1	0	0	0	0	0	false	3	false	7cbf6b21
 18554-06f96a	419	taken	side	30	3belowRing1	1	100	0	2	1	0	0	0	0	0	false	3	false	3e0439b5
-18554-06f96a	420	taken	back	50	4mid	1	70	0	0	0	0	0	0	0	0	false	3	false	
-18554-06f96a	434	takenBlocked	back	0	1spawn	7	100	0	0	0	0	0	0	0	0	false	4	false	
+18554-06f96a	420	taken	back	50	4mid	1	70	0	0	0	0	0	0	0	0	false	3	false
+18554-06f96a	434	takenBlocked	back	0	1spawn	7	100	0	0	0	0	0	0	0	0	false	4	false
 18554-06f96a	435	dealt	side	30	2ring1	7	100	0	1	1	0	30	0	0	0	false	4	false	a8f9a336
 18554-06f96a	437	dealt	back	50	2ring1	7	100	0	6	2	0	50	0	0	0	false	4	false	a8f9a336
 18554-06f96a	437	kill		0	2ring1	7	100	0	6	2	0	50	0	0	0	false	4	false	a8f9a336
 18554-06f96a	438	taken	back	50	2ring1	7	100	0	3	2	0	0	0	0	0	false	4	false	3e72bac2
-18554-06f96a	439	takenBlocked	back	0	1spawn	7	93	0	1	1	0	0	0	0	0	false	4	false	
+18554-06f96a	439	takenBlocked	back	0	1spawn	7	93	0	1	1	0	0	0	0	0	false	4	false
 18554-06f96a	441	taken	back	50	2ring1	7	93	0	2	1	0	0	0	0	0	false	4	false	3e72bac2
 18554-06f96a	441	death		0	2ring1	7	93	0	2	1	0	0	0	0	0	false	4	false	3e72bac2
 18554-06f96a	442	dealt	back	50	2ring1	6	100	0	1	1	0	10	0	0	0	false	4	false	3e72bac2
 18554-06f96a	442	kill		0	2ring1	6	100	0	1	1	0	10	0	0	0	false	4	false	3e72bac2
 18554-06f96a	443	taken	back	50	2ring1	6	100	0	2	1	0	0	0	0	0	false	4	false	3e72bac2
 18554-06f96a	443	taken	side	30	2ring1	6	100	0	2	1	0	0	0	0	0	false	4	false	3e72bac2
-18554-06f96a	444	taken	side	30	2ring1	6	87	0	0	0	0	0	0	0	0	false	4	false	
-18554-06f96a	444	death		0	2ring1	6	87	0	0	0	0	0	0	0	0	false	4	false	
+18554-06f96a	444	taken	side	30	2ring1	6	87	0	0	0	0	0	0	0	0	false	4	false
+18554-06f96a	444	death		0	2ring1	6	87	0	0	0	0	0	0	0	0	false	4	false
 18554-06f96a	456	dealt	back	50	3belowRing1	5	100	0	1	1	0	50	0	0	0	false	4	false	1210a489
 18554-06f96a	456	kill		0	3belowRing1	5	100	0	1	1	0	50	0	0	0	false	4	false	1210a489
 18554-06f96a	595	dealt	back	50	4mid	7	93	1	2	1	0	100	0	0	0	true	5	false	d4931131
@@ -1921,12 +1921,12 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18555-f8f418	303	taken	side	30	3belowRing1	6	67	1	2	1	0	0	0	0	0	false	2	false	57f7b1d8
 18555-f8f418	317	taken	front	20	3belowRing1	6	62	1	3	1	0	0	0	0	0	false	2	false	6a2fb0d7
 18555-f8f418	317	death		0	3belowRing1	6	62	1	3	1	0	0	0	0	0	false	2	false	6a2fb0d7
-18555-f8f418	359	takenBlocked	front	0	4mid	4	62	1	3	1	2	0	0	0	0	false	2	false	
-18555-f8f418	359	taken	side	30	4mid	4	62	1	3	1	2	0	0	0	0	false	2	false	
+18555-f8f418	359	takenBlocked	front	0	4mid	4	62	1	3	1	2	0	0	0	0	false	2	false
+18555-f8f418	359	taken	side	30	4mid	4	62	1	3	1	2	0	0	0	0	false	2	false
 18555-f8f418	363	taken	front	20	4mid	4	55	0	2	1	0	0	0	0	0	false	2	false	6a2fb0d7
 18555-f8f418	363	death		0	4mid	4	55	0	2	1	0	0	0	0	0	false	2	false	6a2fb0d7
 18555-f8f418	365	dealt	side	30	4mid	3	67	0	1	1	0	100	0	1	0	false	2	false	6a2fb0d7
-18555-f8f418	384	taken	front	20	4mid	2	50	0	2	1	0	0	0	0	0	false	2	false	
+18555-f8f418	384	taken	front	20	4mid	2	50	0	2	1	0	0	0	0	0	false	2	false
 18555-f8f418	418	taken	side	30	3belowRing1	7	100	0	1	1	0	0	0	0	0	false	3	false	4f1966bc
 18555-f8f418	420	dealt	back	50	3belowRing1	7	96	0	1	1	0	100	0	7	0	false	3	false	4f1966bc
 18555-f8f418	422	dealt	front	20	3belowRing1	7	96	0	2	1	0	50	0	7	0	false	3	false	4f1966bc
@@ -1946,8 +1946,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18556-379431	15	death		0	2ring1	7	89	1	4	4	2	0	0	0	0	false	1	false	50bcfaad
 18556-379431	17	dealt	side	30	3belowRing1	6	92	1	4	3	0	100	0	0	0	false	1	false	39a95183
 18556-b24bc5	12	taken	back	50	2ring1	7	100	1	5	4	0	0	0	0	0	false	1	false	a3698eaa
-18556-b24bc5	14	taken	back	50	3belowRing1	7	93	1	3	2	0	0	0	0	0	false	1	false	
-18556-b24bc5	14	death		0	3belowRing1	7	93	1	3	2	0	0	0	0	0	false	1	false	
+18556-b24bc5	14	taken	back	50	3belowRing1	7	93	1	3	2	0	0	0	0	0	false	1	false
+18556-b24bc5	14	death		0	3belowRing1	7	93	1	3	2	0	0	0	0	0	false	1	false
 18556-b24bc5	16	dealt	back	50	3belowRing1	6	100	1	3	2	0	100	0	0	0	false	1	false	a3698eaa
 18556-b24bc5	51	dealt	side	30	4mid	6	100	1	3	3	0	100	0	0	0	false	1	false	d24717e7
 18556-b24bc5	53	dealt	side	30	4mid	6	100	1	3	2	0	70	0	0	0	false	1	false	d24717e7
@@ -1958,9 +1958,9 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18556-b24bc5	114	taken	back	50	4mid	6	100	1	4	2	0	0	0	0	0	false	1	false	fb23e308
 18556-b24bc5	117	dealt	back	50	4mid	6	100	1	2	2	0	25	0	1	0	false	1	false	fb23e308
 18556-b24bc5	117	kill		0	4mid	6	100	1	2	2	0	25	0	1	0	false	1	false	fb23e308
-18556-b24bc5	277	taken	back	50	4mid	6	92	3	1	1	0	0	0	0	0	false	1	false	
+18556-b24bc5	277	taken	back	50	4mid	6	92	3	1	1	0	0	0	0	0	false	1	false
 18556-b24bc5	279	taken	front	20	4mid	6	83	3	2	1	0	0	0	0	0	false	1	false	27e67464
-18556-b24bc5	279	taken	back	50	4mid	6	83	3	2	1	0	0	0	0	0	false	1	false	
+18556-b24bc5	279	taken	back	50	4mid	6	83	3	2	1	0	0	0	0	0	false	1	false
 18556-b24bc5	279	death		0	4mid	6	83	3	2	1	0	0	0	0	0	false	1	false	27e67464
 18556-b24bc5	827	taken	back	50	2ring1	7	100	0	2	1	0	0	0	0	0	false	2	false	5e8e82ac
 18556-b24bc5	828	dealt	back	50	2ring1	7	93	0	2	1	0	100	0	0	0	false	2	false	5e8e82ac
@@ -1974,7 +1974,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18557-a11840	12	dealt	back	50	2ring1	7	100	0	6	5	0	50	0	0	0	true	1	false	d7c9026a
 18557-a11840	12	kill		0	2ring1	7	100	0	6	5	0	50	0	0	0	true	1	false	d7c9026a
 18557-a11840	13	taken	side	30	2ring1	7	100	0	7	3	0	0	0	0	0	false	1	false	bacceec6
-18557-a11840	17	taken	back	50	2ring1	7	89	0	4	3	0	0	0	0	0	false	1	false	
+18557-a11840	17	taken	back	50	2ring1	7	89	0	4	3	0	0	0	0	0	false	1	false
 18557-a11840	17	dealt	side	30	3belowRing1	7	89	0	4	3	0	100	0	0	0	false	1	false	abc9d067
 18557-a11840	35	dealt	side	30	4mid	6	100	0	7	2	0	100	0	0	0	false	1	false	abc9d067
 18557-a11840	36	taken	side	30	4mid	6	92	0	4	2	0	0	0	0	0	false	1	false	abc9d067
@@ -1983,21 +1983,21 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18557-a11840	43	taken	back	50	4mid	6	92	0	2	2	0	0	0	0	0	false	1	false	43b0060b
 18557-a11840	44	taken	front	20	4mid	6	83	0	3	3	0	0	0	0	0	false	1	false	abc9d067
 18557-a11840	45	taken	back	50	4mid	6	80	0	2	2	0	0	0	0	0	false	1	false	7fe8039f
-18557-a11840	45	taken	back	50	4mid	6	80	0	2	2	0	0	0	0	0	false	1	false	
+18557-a11840	45	taken	back	50	4mid	6	80	0	2	2	0	0	0	0	0	false	1	false
 18557-a11840	45	death		0	4mid	6	80	0	2	2	0	0	0	0	0	false	1	false	43b0060b
 18557-a11840	50	dealt	back	50	4mid	5	76	0	1	1	0	100	0	0	0	false	1	false	abc9d067
-18557-a11840	51	taken	back	50	4mid	5	76	0	3	1	0	0	0	0	0	false	1	false	
+18557-a11840	51	taken	back	50	4mid	5	76	0	3	1	0	0	0	0	0	false	1	false
 18557-a11840	51	taken	side	30	4mid	5	76	0	3	1	0	0	0	0	0	false	1	false	abc9d067
-18557-a11840	52	taken	side	30	4mid	5	50	0	1	1	0	0	0	0	0	false	1	false	
-18557-a11840	52	death		0	4mid	5	50	0	1	1	0	0	0	0	0	false	1	false	
+18557-a11840	52	taken	side	30	4mid	5	50	0	1	1	0	0	0	0	0	false	1	false
+18557-a11840	52	death		0	4mid	5	50	0	1	1	0	0	0	0	0	false	1	false
 18557-a11840	56	taken	side	30	4mid	4	62	0	4	1	0	0	0	0	0	false	1	false	abc9d067
-18557-a11840	61	taken	side	30	4mid	3	57	0	1	1	0	0	0	0	0	false	1	false	
+18557-a11840	61	taken	side	30	4mid	3	57	0	1	1	0	0	0	0	0	false	1	false
 18557-a11840	87	taken	front	20	4mid	3	63	0	2	1	0	0	0	0	0	false	1	false	abc9d067
-18557-a11840	87	taken	front	20	4mid	3	63	0	2	1	0	0	0	0	0	false	1	false	
+18557-a11840	87	taken	front	20	4mid	3	63	0	2	1	0	0	0	0	0	false	1	false
 18557-a11840	87	death		0	4mid	3	63	0	2	1	0	0	0	0	0	false	1	false	abc9d067
 18557-a11840	88	taken	side	30	4mid	2	75	0	2	1	0	0	0	0	0	false	1	false	abc9d067
-18557-a11840	95	taken	front	20	4mid	2	60	0	1	1	0	0	0	0	0	false	1	false	
-18557-a11840	95	death		0	4mid	2	60	0	1	1	0	0	0	0	0	false	1	false	
+18557-a11840	95	taken	front	20	4mid	2	60	0	1	1	0	0	0	0	0	false	1	false
+18557-a11840	95	death		0	4mid	2	60	0	1	1	0	0	0	0	0	false	1	false
 18557-a11840	106	dealt	side	30	1spawn	7	100	0	4	2	0	50	0	0	0	false	2	false	6dab5185
 18557-a11840	107	dealt	side	30	2ring1	7	100	0	1	1	0	100	0	0	0	false	2	false	6dab5185
 18557-a11840	110	dealt	side	30	2ring1	7	100	0	2	1	0	100	0	0	0	false	2	false	6dab5185
@@ -2009,7 +2009,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18557-a11840	152	dealt	front	20	4mid	5	96	1	2	2	0	100	0	1	0	true	2	false	f9eef6c2
 18557-a11840	153	taken	front	20	4mid	5	96	1	2	2	0	0	0	0	0	false	2	false	f9eef6c2
 18557-a11840	224	dealt	side	30	2ring1	7	100	0	4	3	0	100	0	0	0	false	3	false	571e6593
-18557-a11840	227	taken	side	30	3belowRing1	7	100	0	0	0	0	0	0	0	0	false	3	false	
+18557-a11840	227	taken	side	30	3belowRing1	7	100	0	0	0	0	0	0	0	0	false	3	false
 18557-a11840	342	taken	back	50	2ring1	7	100	0	2	2	0	0	0	0	0	false	4	false	63b15c74
 18557-a11840	343	dealt	back	50	2ring1	7	93	0	2	2	0	100	0	0	0	false	4	false	63b15c74
 18557-a11840	346	taken	back	50	2ring1	7	86	0	2	2	0	0	0	0	0	false	4	false	63b15c74
@@ -2033,9 +2033,9 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18557-a11840	509	taken	front	20	2ring1	7	76	0	2	2	0	0	0	0	0	false	5	false	d1a02488
 18557-a11840	510	taken	side	30	2ring1	7	71	0	2	2	0	0	0	0	0	false	5	false	04c91c2c
 18557-a11840	510	death		0	2ring1	7	71	0	2	2	0	0	0	0	0	false	5	false	04c91c2c
-18557-a11840	511	taken	back	50	2ring1	6	77	0	4	4	0	0	0	0	0	false	5	false	
-18557-a11840	511	taken	front	20	2ring1	6	77	0	4	4	0	0	0	0	0	false	5	false	
-18557-a11840	511	death		0	2ring1	6	77	0	4	4	0	0	0	0	0	false	5	false	
+18557-a11840	511	taken	back	50	2ring1	6	77	0	4	4	0	0	0	0	0	false	5	false
+18557-a11840	511	taken	front	20	2ring1	6	77	0	4	4	0	0	0	0	0	false	5	false
+18557-a11840	511	death		0	2ring1	6	77	0	4	4	0	0	0	0	0	false	5	false
 18557-a11840	512	dealt	back	50	2ring1	5	80	0	2	2	0	100	0	0	0	false	5	false	04c91c2c
 18557-a11840	513	taken	back	50	2ring1	5	78	0	2	1	0	0	0	0	0	false	5	false	b3778639
 18557-a11840	513	taken	front	20	2ring1	5	78	0	2	1	0	0	0	0	0	false	5	false	b3778639
@@ -2068,11 +2068,11 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18557-a11840	759	death		0	3belowRing1	7	71	0	1	1	0	0	0	0	0	false	7	false	5f087642
 18557-a11840	788	taken	side	30	4mid	6	50	0	0	0	0	0	0	0	0	false	7	false	5f087642
 18557-a11840	788	death		0	4mid	6	50	0	0	0	0	0	0	0	0	false	7	false	5f087642
-18557-a11840	816	taken	side	30	2ring1	4	56	0	2	1	0	0	0	0	0	false	7	false	
+18557-a11840	816	taken	side	30	2ring1	4	56	0	2	1	0	0	0	0	0	false	7	false
 18557-a11840	816	taken	front	20	2ring1	4	56	0	2	1	0	0	0	0	0	false	7	false	cd2a8d5f
-18557-a11840	816	death		0	2ring1	4	56	0	2	1	0	0	0	0	0	false	7	false	
-18557-a11840	834	taken	side	30	2ring1	2	38	0	4	3	0	0	0	0	0	false	7	false	
-18557-a11840	834	death		0	2ring1	2	38	0	4	3	0	0	0	0	0	false	7	false	
+18557-a11840	816	death		0	2ring1	4	56	0	2	1	0	0	0	0	0	false	7	false
+18557-a11840	834	taken	side	30	2ring1	2	38	0	4	3	0	0	0	0	0	false	7	false
+18557-a11840	834	death		0	2ring1	2	38	0	4	3	0	0	0	0	0	false	7	false
 18557-a11840	844	dealt	front	20	2ring1	7	100	0	1	1	0	10	0	0	0	false	8	false	03700b76
 18557-a11840	844	kill		0	2ring1	7	100	0	1	1	0	10	0	0	0	false	8	false	03700b76
 18557-a11840	854	dealt	back	50	2ring1	7	100	0	1	1	0	50	0	0	0	true	8	false	58b88438
@@ -2087,39 +2087,39 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18557-a11840	878	kill		0	2ring1	6	83	0	4	1	0	30	0	0	0	true	8	false	7b4c2b74
 18557-a11840	879	taken	side	30	2ring1	6	83	0	6	4	0	0	0	0	0	false	8	false	7b4c2b74
 18557-a11840	880	taken	side	30	2ring1	6	78	0	3	2	0	0	0	0	0	false	8	false	7b4c2b74
-18558-993201	9	takenBlocked	side	0	2ring1	7	100	2	3	2	0	0	0	0	0	false	1	false	
+18558-993201	9	takenBlocked	side	0	2ring1	7	100	2	3	2	0	0	0	0	0	false	1	false
 18558-993201	12	taken	back	50	3belowRing1	7	100	1	3	3	1	0	0	0	0	false	1	false	9c8ca1c3
-18558-993201	13	taken	back	50	2ring1	7	93	1	4	3	1	0	0	0	0	false	1	false	
+18558-993201	13	taken	back	50	2ring1	7	93	1	4	3	1	0	0	0	0	false	1	false
 18558-993201	16	taken	front	20	3belowRing1	7	86	1	3	2	0	0	0	0	0	false	1	false	f6526e74
 18558-993201	18	dealt	side	30	3belowRing1	7	83	1	3	2	0	100	0	1	0	false	1	false	f6526e74
 18558-993201	20	taken	back	50	3belowRing1	7	90	1	2	1	0	0	0	0	0	false	1	false	f6526e74
 18558-993201	20	death		0	3belowRing1	7	90	1	2	1	0	0	0	0	0	false	1	false	f6526e74
 18558-993201	22	taken	front	20	3belowRing1	6	97	1	4	2	0	0	0	0	0	false	1	false	f6526e74
 18558-993201	27	dealt	side	30	3belowRing1	6	88	1	1	1	0	70	0	1	0	false	1	false	f6526e74
-18558-993201	42	taken	side	30	4mid	6	79	2	0	0	0	0	0	0	0	false	1	false	
-18558-993201	42	death		0	4mid	6	79	2	0	0	0	0	0	0	0	false	1	false	
+18558-993201	42	taken	side	30	4mid	6	79	2	0	0	0	0	0	0	0	false	1	false
+18558-993201	42	death		0	4mid	6	79	2	0	0	0	0	0	0	0	false	1	false
 18558-993201	49	taken	back	50	4mid	5	90	2	2	2	2	0	0	0	0	false	1	false	9c8ca1c3
 18558-993201	130	taken	side	30	4mid	3	100	1	0	0	0	0	0	0	0	false	1	false	9c8ca1c3
 18558-993201	150	taken	side	30	3belowRing1	3	73	1	2	1	1	0	0	0	0	false	1	false	9c8ca1c3
 18558-993201	150	taken	side	30	3belowRing1	3	73	1	2	1	1	0	0	0	0	false	1	false	9c8ca1c3
 18558-993201	152	dealt	back	50	3belowRing1	3	70	1	2	1	0	100	0	0	0	false	1	false	9c8ca1c3
-18558-993201	154	taken	back	50	3belowRing1	3	70	1	1	1	0	0	0	0	0	false	1	false	
+18558-993201	154	taken	back	50	3belowRing1	3	70	1	1	1	0	0	0	0	0	false	1	false
 18558-993201	154	taken	front	20	3belowRing1	3	70	1	1	1	0	0	0	0	0	false	1	false	9c8ca1c3
 18558-993201	154	death		0	3belowRing1	3	70	1	1	1	0	0	0	0	0	false	1	false	9c8ca1c3
-18558-993201	181	taken	back	50	2ring1	7	100	0	2	1	0	0	0	0	0	false	2	false	
+18558-993201	181	taken	back	50	2ring1	7	100	0	2	1	0	0	0	0	0	false	2	false
 18558-993201	184	taken	back	50	3belowRing1	7	93	0	1	1	0	0	0	0	0	false	2	false	1aa8bfd2
 18558-993201	188	taken	back	50	3belowRing1	6	75	0	1	1	0	0	0	0	0	false	2	false	1aa8bfd2
 18558-993201	196	taken	side	30	3belowRing1	6	58	0	2	1	0	0	0	0	0	false	2	false	eec9ba94
 18558-993201	196	taken	front	20	3belowRing1	6	58	0	2	1	0	0	0	0	0	false	2	false	eec9ba94
-18558-993201	209	takenBlocked	side	0	4mid	4	50	1	0	0	0	0	0	0	0	false	2	false	
-18558-993201	234	taken	back	50	4mid	1	50	0	0	0	0	0	0	0	0	false	2	false	
-18558-993201	234	death		0	4mid	1	50	0	0	0	0	0	0	0	0	false	2	false	
+18558-993201	209	takenBlocked	side	0	4mid	4	50	1	0	0	0	0	0	0	0	false	2	false
+18558-993201	234	taken	back	50	4mid	1	50	0	0	0	0	0	0	0	0	false	2	false
+18558-993201	234	death		0	4mid	1	50	0	0	0	0	0	0	0	0	false	2	false
 18558-993201	341	dealt	side	30	3belowRing1	6	92	0	3	1	0	50	0	0	0	false	4	false	45d49ac9
 18558-993201	365	taken	back	50	3belowRing1	6	79	0	1	1	0	0	0	0	0	false	4	false	45d49ac9
 18558-993201	365	death		0	3belowRing1	6	79	0	1	1	0	0	0	0	0	false	4	false	45d49ac9
 18558-993201	385	taken	side	30	4mid	3	100	0	1	1	0	0	0	0	0	false	4	false	8d657eac
 18558-993201	390	taken	side	30	4mid	3	90	0	2	1	0	0	0	0	0	false	4	false	8d657eac
-18558-993201	391	taken	back	50	4mid	3	80	0	1	1	0	0	0	0	0	false	4	false	
+18558-993201	391	taken	back	50	4mid	3	80	0	1	1	0	0	0	0	0	false	4	false
 18558-993201	391	death		0	4mid	3	80	0	1	1	0	0	0	0	0	false	4	false	8d657eac
 18558-993201	427	taken	front	20	4mid	2	100	0	3	2	0	0	0	0	0	false	4	false	1306c9b0
 18558-993201	486	taken	back	50	2ring1	7	100	0	11	4	0	0	0	0	0	false	5	false	d2a0919b
@@ -2133,34 +2133,34 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18558-993201	494	death		0	2ring1	6	85	0	2	1	0	0	0	0	0	false	5	false	f3f2c264
 18558-993201	508	dealt	back	50	3belowRing1	5	94	0	1	1	0	100	0	0	0	false	5	false	e3887f95
 18558-993201	509	dealt	side	30	3belowRing1	5	94	0	2	2	0	40	0	0	0	false	5	false	19ecb354
-18558-993201	510	taken	front	20	3belowRing1	5	94	0	3	2	0	0	0	0	0	false	5	false	
-18558-993201	526	taken	back	50	4mid	5	55	0	0	0	0	0	0	0	0	false	5	false	
-18558-993201	526	death		0	4mid	5	55	0	0	0	0	0	0	0	0	false	5	false	
-18558-993201	530	taken	side	30	4mid	4	44	0	0	0	0	0	0	0	0	false	5	false	
-18558-993201	530	death		0	4mid	4	44	0	0	0	0	0	0	0	0	false	5	false	
-18558-993201	564	takenBlocked	back	0	2ring1	7	100	0	1	1	0	0	0	0	0	false	6	false	
+18558-993201	510	taken	front	20	3belowRing1	5	94	0	3	2	0	0	0	0	0	false	5	false
+18558-993201	526	taken	back	50	4mid	5	55	0	0	0	0	0	0	0	0	false	5	false
+18558-993201	526	death		0	4mid	5	55	0	0	0	0	0	0	0	0	false	5	false
+18558-993201	530	taken	side	30	4mid	4	44	0	0	0	0	0	0	0	0	false	5	false
+18558-993201	530	death		0	4mid	4	44	0	0	0	0	0	0	0	0	false	5	false
+18558-993201	564	takenBlocked	back	0	2ring1	7	100	0	1	1	0	0	0	0	0	false	6	false
 18558-993201	681	taken	front	20	4mid	4	62	1	1	1	0	0	0	0	0	false	6	false	04314e46
-18558-993201	693	taken	back	50	3belowRing1	4	58	1	1	1	0	0	0	0	0	false	6	false	
-18558-993201	693	taken	side	30	3belowRing1	4	58	1	1	1	0	0	0	0	0	false	6	false	
-18558-993201	693	death		0	3belowRing1	4	58	1	1	1	0	0	0	0	0	false	6	false	
+18558-993201	693	taken	back	50	3belowRing1	4	58	1	1	1	0	0	0	0	0	false	6	false
+18558-993201	693	taken	side	30	3belowRing1	4	58	1	1	1	0	0	0	0	0	false	6	false
+18558-993201	693	death		0	3belowRing1	4	58	1	1	1	0	0	0	0	0	false	6	false
 18558-993201	781	taken	back	50	2ring1	7	100	0	0	0	0	0	0	0	0	false	7	false	88f60f99
-18558-993201	782	taken	side	30	2ring1	7	93	0	1	1	0	0	0	0	0	false	7	false	
-18559-03e935	15	taken	back	50	3belowRing1	7	89	1	0	0	0	0	0	0	0	false	1	false	
-18559-03e935	17	taken	side	30	3belowRing1	7	89	1	1	1	0	0	0	0	0	false	1	false	
-18559-03e935	19	taken	back	50	4mid	7	85	1	0	0	0	0	0	0	0	false	1	false	
-18559-03e935	19	death		0	4mid	7	85	1	0	0	0	0	0	0	0	false	1	false	
+18558-993201	782	taken	side	30	2ring1	7	93	0	1	1	0	0	0	0	0	false	7	false
+18559-03e935	15	taken	back	50	3belowRing1	7	89	1	0	0	0	0	0	0	0	false	1	false
+18559-03e935	17	taken	side	30	3belowRing1	7	89	1	1	1	0	0	0	0	0	false	1	false
+18559-03e935	19	taken	back	50	4mid	7	85	1	0	0	0	0	0	0	0	false	1	false
+18559-03e935	19	death		0	4mid	7	85	1	0	0	0	0	0	0	0	false	1	false
 18559-03e935	40	taken	back	50	4mid	6	100	1	1	1	0	0	0	0	0	false	1	false	56bc85d1
 18559-03e935	213	taken	back	50	4mid	5	100	1	0	0	0	0	0	0	0	false	1	false	ca60979c
-18559-03e935	222	takenBlocked	front	0	4mid	5	100	1	1	1	0	0	0	0	0	false	1	false	
-18559-03e935	547	takenBlocked	back	0	6inner	3	100	3	0	0	0	0	0	0	0	false	1	true	
+18559-03e935	222	takenBlocked	front	0	4mid	5	100	1	1	1	0	0	0	0	0	false	1	false
+18559-03e935	547	takenBlocked	back	0	6inner	3	100	3	0	0	0	0	0	0	0	false	1	true
 18559-03e935	582	taken	back	50	2ring1	7	100	0	2	2	0	0	0	0	0	false	2	true	8787dd84
-18559-03e935	585	taken	back	50	2ring1	7	93	0	1	1	0	0	0	0	0	false	2	true	
+18559-03e935	585	taken	back	50	2ring1	7	93	0	1	1	0	0	0	0	0	false	2	true
 18559-03e935	585	death		0	2ring1	7	93	0	1	1	0	0	0	0	0	false	2	true	b4117ceb
 18559-03e935	748	taken	side	30	3belowRing1	7	86	0	2	2	0	0	0	0	0	false	3	true	0da0f078
 18559-03e935	845	taken	side	30	4mid	3	40	0	0	0	0	0	0	0	0	false	3	true	566c8583
-18559-03e935	855	taken	side	30	4mid	2	20	0	0	0	0	0	0	0	0	false	3	true	
-18559-03e935	855	death		0	4mid	2	20	0	0	0	0	0	0	0	0	false	3	true	
-18560-230905	14	takenBlocked	side	0	2ring1	7	93	0	3	2	0	0	0	0	0	false	1	false	
+18559-03e935	855	taken	side	30	4mid	2	20	0	0	0	0	0	0	0	0	false	3	true
+18559-03e935	855	death		0	4mid	2	20	0	0	0	0	0	0	0	0	false	3	true
+18560-230905	14	takenBlocked	side	0	2ring1	7	93	0	3	2	0	0	0	0	0	false	1	false
 18560-230905	43	dealt	back	50	4mid	7	100	0	1	1	0	50	0	1	0	false	1	false	83d440e6
 18560-230905	45	dealt	back	50	4mid	7	100	0	3	1	0	50	0	1	0	false	1	false	83d440e6
 18560-230905	45	kill		0	4mid	7	100	0	3	1	0	50	0	1	0	false	1	false	83d440e6
@@ -2198,8 +2198,8 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18562-d36d9e	19	taken	back	50	3belowRing1	7	86	0	1	1	0	0	0	0	0	false	1	false	cbcf3d44
 18562-d36d9e	21	dealt	back	50	3belowRing1	7	79	0	3	1	0	50	0	0	0	false	1	false	835a3d40
 18562-d36d9e	21	kill		0	3belowRing1	7	79	0	3	1	0	50	0	0	0	false	1	false	835a3d40
-18562-d36d9e	23	taken	back	50	3belowRing1	6	83	0	1	1	0	0	0	0	0	false	1	false	
-18562-d36d9e	23	death		0	3belowRing1	6	83	0	1	1	0	0	0	0	0	false	1	false	
+18562-d36d9e	23	taken	back	50	3belowRing1	6	83	0	1	1	0	0	0	0	0	false	1	false
+18562-d36d9e	23	death		0	3belowRing1	6	83	0	1	1	0	0	0	0	0	false	1	false
 18562-d36d9e	31	dealt	side	30	4mid	5	90	0	3	3	0	30	0	0	0	false	1	false	835a3d40
 18562-d36d9e	37	dealt	side	30	4mid	5	90	0	2	2	0	30	0	0	0	true	1	false	1dd41753
 18562-d36d9e	37	dealt	back	50	4mid	5	90	0	2	2	0	20	0	0	0	false	1	false	835a3d40
@@ -2214,15 +2214,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18562-d36d9e	62	taken	side	30	3belowRing1	4	78	0	4	1	0	0	0	0	0	false	1	false	486bac8f
 18562-d36d9e	62	taken	front	20	3belowRing1	4	78	0	4	1	0	0	0	0	0	false	1	false	486bac8f
 18562-d36d9e	62	death		0	3belowRing1	4	78	0	4	1	0	0	0	0	0	false	1	false	486bac8f
-18562-d36d9e	63	taken	front	20	3belowRing1	3	87	0	1	1	0	0	0	0	0	false	1	false	
+18562-d36d9e	63	taken	front	20	3belowRing1	3	87	0	1	1	0	0	0	0	0	false	1	false
 18562-d36d9e	64	taken	back	50	3belowRing1	3	55	0	1	1	0	0	0	0	0	false	1	false	1bb0d990
 18562-d36d9e	64	death		0	3belowRing1	3	55	0	1	1	0	0	0	0	0	false	1	false	1bb0d990
-18562-d36d9e	65	taken	back	50	3belowRing1	2	70	0	1	1	0	0	0	0	0	false	1	false	
-18562-d36d9e	68	taken	side	30	3belowRing1	2	45	0	2	1	0	0	0	0	0	false	1	false	
+18562-d36d9e	65	taken	back	50	3belowRing1	2	70	0	1	1	0	0	0	0	0	false	1	false
+18562-d36d9e	68	taken	side	30	3belowRing1	2	45	0	2	1	0	0	0	0	0	false	1	false
 18562-d36d9e	68	taken	back	50	3belowRing1	2	45	0	2	1	0	0	0	0	0	false	1	false	486bac8f
-18562-d36d9e	68	death		0	3belowRing1	2	45	0	2	1	0	0	0	0	0	false	1	false	
-18562-d36d9e	69	taken	back	50	3belowRing1	1	30	0	1	1	0	0	0	0	0	false	1	false	
-18562-d36d9e	69	death		0	3belowRing1	1	30	0	1	1	0	0	0	0	0	false	1	false	
+18562-d36d9e	68	death		0	3belowRing1	2	45	0	2	1	0	0	0	0	0	false	1	false
+18562-d36d9e	69	taken	back	50	3belowRing1	1	30	0	1	1	0	0	0	0	0	false	1	false
+18562-d36d9e	69	death		0	3belowRing1	1	30	0	1	1	0	0	0	0	0	false	1	false
 18562-d36d9e	94	taken	side	30	2ring1	7	100	0	3	2	0	0	0	0	0	false	2	false	501b7b10
 18562-d36d9e	95	taken	back	50	2ring1	7	96	0	5	1	0	0	0	0	0	false	2	false	501b7b10
 18562-d36d9e	95	taken	back	50	3belowRing1	7	96	0	5	1	0	0	0	0	0	false	2	false	501b7b10
@@ -2230,40 +2230,40 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18562-d36d9e	103	dealt	back	50	3belowRing1	7	77	0	1	1	0	50	0	0	0	false	2	false	b3a7ccd8
 18562-d36d9e	103	kill		0	3belowRing1	7	77	0	1	1	0	50	0	0	0	false	2	false	b3a7ccd8
 18562-d36d9e	203	dealt	front	20	4mid	7	96	2	2	1	0	50	0	1	0	false	2	false	b83309fb
-18562-d36d9e	205	taken	back	50	4mid	7	96	2	0	0	0	0	0	0	0	false	2	false	
-18562-d36d9e	207	taken	back	50	4mid	7	89	2	0	0	0	0	0	0	0	false	2	false	
-18562-d36d9e	207	death		0	4mid	7	89	2	0	0	0	0	0	0	0	false	2	false	
-18562-d36d9e	212	taken	back	50	4mid	6	96	2	0	0	0	0	0	0	0	false	2	false	
+18562-d36d9e	205	taken	back	50	4mid	7	96	2	0	0	0	0	0	0	0	false	2	false
+18562-d36d9e	207	taken	back	50	4mid	7	89	2	0	0	0	0	0	0	0	false	2	false
+18562-d36d9e	207	death		0	4mid	7	89	2	0	0	0	0	0	0	0	false	2	false
+18562-d36d9e	212	taken	back	50	4mid	6	96	2	0	0	0	0	0	0	0	false	2	false
 18562-d36d9e	222	dealt	side	30	4mid	6	79	2	1	1	0	25	0	0	0	false	2	false	b83309fb
 18562-d36d9e	222	kill		0	4mid	6	79	2	1	1	0	25	0	0	0	false	2	false	b83309fb
 18562-d36d9e	256	taken	side	30	4mid	6	71	2	1	1	0	0	0	0	0	false	2	false	b83309fb
-18562-d36d9e	258	taken	back	50	4mid	6	58	2	1	1	0	0	0	0	0	false	2	false	
+18562-d36d9e	258	taken	back	50	4mid	6	58	2	1	1	0	0	0	0	0	false	2	false
 18562-d36d9e	258	death		0	4mid	6	58	2	1	1	0	0	0	0	0	false	2	false	b83309fb
 18562-d36d9e	265	dealt	front	20	4mid	4	61	2	2	1	0	50	0	0	0	true	2	false	b83309fb
 18562-d36d9e	268	taken	side	30	4mid	4	61	2	2	2	1	0	0	0	0	false	2	false	b83309fb
 18562-d36d9e	268	death		0	4mid	4	61	2	2	2	1	0	0	0	0	false	2	false	2b30443e
 18562-d36d9e	323	dealt	front	20	4mid	3	100	3	1	1	0	50	0	0	0	false	2	false	44f79a73
-18562-d36d9e	331	takenBlocked	side	0	4mid	3	100	3	2	1	0	0	0	0	0	false	2	false	
-18562-d36d9e	342	takenBlocked	back	0	4mid	3	100	2	1	1	0	0	0	0	0	false	2	false	
-18562-d36d9e	345	takenBlocked	side	0	4mid	3	100	1	1	1	0	0	0	0	0	false	2	false	
-18562-d36d9e	868	taken	back	50	3belowRing1	7	100	0	0	0	0	0	0	0	0	false	3	false	
-18563-faebf2	10	taken	back	50	3belowRing1	7	100	1	2	1	0	0	0	0	0	false	1	false	
+18562-d36d9e	331	takenBlocked	side	0	4mid	3	100	3	2	1	0	0	0	0	0	false	2	false
+18562-d36d9e	342	takenBlocked	back	0	4mid	3	100	2	1	1	0	0	0	0	0	false	2	false
+18562-d36d9e	345	takenBlocked	side	0	4mid	3	100	1	1	1	0	0	0	0	0	false	2	false
+18562-d36d9e	868	taken	back	50	3belowRing1	7	100	0	0	0	0	0	0	0	0	false	3	false
+18563-faebf2	10	taken	back	50	3belowRing1	7	100	1	2	1	0	0	0	0	0	false	1	false
 18563-faebf2	11	taken	side	30	3belowRing1	7	93	1	0	0	0	0	0	0	0	false	1	false	d820e389
-18563-faebf2	24	taken	front	20	4mid	7	86	2	1	1	0	0	0	0	0	false	1	false	
+18563-faebf2	24	taken	front	20	4mid	7	86	2	1	1	0	0	0	0	0	false	1	false
 18563-faebf2	36	taken	back	50	4mid	7	97	3	1	1	0	0	0	0	0	false	1	false	5ee44ac8
 18563-faebf2	41	taken	front	20	4mid	7	90	3	1	1	0	0	0	0	0	false	1	false	5ee44ac8
-18563-faebf2	46	taken	back	50	4mid	7	87	3	0	0	0	0	0	0	0	false	1	false	
-18563-faebf2	46	death		0	4mid	7	87	3	0	0	0	0	0	0	0	false	1	false	
+18563-faebf2	46	taken	back	50	4mid	7	87	3	0	0	0	0	0	0	0	false	1	false
+18563-faebf2	46	death		0	4mid	7	87	3	0	0	0	0	0	0	0	false	1	false
 18563-faebf2	51	taken	back	50	4mid	6	93	3	1	1	0	0	0	0	0	false	1	false	5ee44ac8
 18563-faebf2	52	dealt	back	50	4mid	6	85	3	1	1	0	25	0	2	0	false	1	false	5ee44ac8
 18563-faebf2	52	kill		0	4mid	6	85	3	1	1	0	25	0	2	0	false	1	false	5ee44ac8
 18563-faebf2	89	dealt	back	50	4mid	6	100	3	2	1	0	50	0	0	0	false	1	false	5ee44ac8
 18563-faebf2	89	kill		0	4mid	6	100	3	2	1	0	50	0	0	0	false	1	false	5ee44ac8
 18563-faebf2	427	taken	front	20	2ring1	7	100	0	5	4	0	0	0	0	0	false	2	false	cf0a0197
-18563-faebf2	431	taken	back	50	2ring1	7	97	0	4	2	0	0	0	0	0	false	2	false	
-18563-faebf2	432	taken	side	30	2ring1	7	90	0	6	3	0	0	0	0	0	false	2	false	
+18563-faebf2	431	taken	back	50	2ring1	7	97	0	4	2	0	0	0	0	0	false	2	false
+18563-faebf2	432	taken	side	30	2ring1	7	90	0	6	3	0	0	0	0	0	false	2	false
 18563-faebf2	432	taken	back	50	3belowRing1	7	90	0	6	3	0	0	0	0	0	false	2	false	6286d5b9
-18563-faebf2	432	death		0	2ring1	7	90	0	6	3	0	0	0	0	0	false	2	false	
+18563-faebf2	432	death		0	2ring1	7	90	0	6	3	0	0	0	0	0	false	2	false
 18563-faebf2	436	taken	front	20	3belowRing1	6	92	0	3	3	0	0	0	0	0	false	2	false	6286d5b9
 18563-faebf2	437	dealt	back	50	3belowRing1	6	88	0	4	3	0	70	0	0	0	true	2	false	3317030b
 18563-faebf2	437	taken	side	30	3belowRing1	6	88	0	4	3	0	0	0	0	0	false	2	false	6286d5b9
@@ -2271,12 +2271,12 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18563-faebf2	438	dealt	back	50	3belowRing1	5	100	0	3	2	0	20	0	0	0	false	2	false	3317030b
 18563-faebf2	438	dealt	side	30	3belowRing1	5	100	0	3	2	0	20	0	0	0	false	2	false	3317030b
 18563-faebf2	438	kill		0	3belowRing1	5	100	0	3	2	0	20	0	0	0	false	2	false	3317030b
-18563-faebf2	479	taken	back	50	4mid	5	50	0	1	1	0	0	0	0	0	false	2	false	
-18563-faebf2	479	death		0	4mid	5	50	0	1	1	0	0	0	0	0	false	2	false	
+18563-faebf2	479	taken	back	50	4mid	5	50	0	1	1	0	0	0	0	0	false	2	false
+18563-faebf2	479	death		0	4mid	5	50	0	1	1	0	0	0	0	0	false	2	false
 18563-faebf2	488	taken	back	50	4mid	4	38	0	2	1	0	0	0	0	0	false	2	false	09c8adee
 18563-faebf2	488	death		0	4mid	4	38	0	2	1	0	0	0	0	0	false	2	false	09c8adee
-18563-faebf2	526	taken	back	50	4mid	2	38	0	0	0	0	0	0	0	0	false	2	false	
-18563-faebf2	526	death		0	4mid	2	38	0	0	0	0	0	0	0	0	false	2	false	
+18563-faebf2	526	taken	back	50	4mid	2	38	0	0	0	0	0	0	0	0	false	2	false
+18563-faebf2	526	death		0	4mid	2	38	0	0	0	0	0	0	0	0	false	2	false
 18563-faebf2	615	dealt	back	50	4mid	4	69	0	1	1	0	25	0	0	0	false	3	false	9b7209d4
 18563-faebf2	615	kill		0	4mid	4	69	0	1	1	0	25	0	0	0	false	3	false	9b7209d4
 18564-53787c	21	dealt	side	30	3belowRing1	7	100	0	1	1	0	25	0	0	0	true	1	false	09ea2041
@@ -2285,19 +2285,19 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18564-53787c	70	kill		0	4mid	7	100	0	1	1	0	30	0	0	0	false	1	false	6d9dac62
 18564-53787c	104	taken	side	30	4mid	7	100	0	1	1	0	0	0	0	0	false	1	false	be53a85a
 18564-53787c	198	dealt	side	30	4mid	7	100	0	1	1	0	25	0	5	0	false	1	false	bc64aff3
-18564-53787c	234	taken	side	30	2ring1	6	92	0	3	2	0	0	0	0	0	false	1	false	
+18564-53787c	234	taken	side	30	2ring1	6	92	0	3	2	0	0	0	0	0	false	1	false
 18564-53787c	234	taken	side	30	2ring1	6	92	0	3	2	0	0	0	0	0	false	1	false	aa59d7e0
-18564-53787c	383	taken	front	20	4mid	5	85	0	1	1	1	0	0	0	0	false	1	false	
+18564-53787c	383	taken	front	20	4mid	5	85	0	1	1	1	0	0	0	0	false	1	false
 18564-53787c	384	taken	side	30	4mid	5	81	0	0	0	0	0	0	0	0	false	1	false	fa60b7ad
 18564-53787c	434	taken	side	30	4mid	4	81	0	1	1	1	0	0	0	0	false	1	false	fa60b7ad
 18565-70a8a5	96	taken	front	20	3belowRing1	4	88	2	2	1	0	0	0	0	0	false	1	false	1ada842d
-18565-70a8a5	125	taken	back	50	3belowRing1	4	81	2	0	0	0	0	0	0	0	false	1	false	
-18565-70a8a5	125	death		0	3belowRing1	4	81	2	0	0	0	0	0	0	0	false	1	false	
+18565-70a8a5	125	taken	back	50	3belowRing1	4	81	2	0	0	0	0	0	0	0	false	1	false
+18565-70a8a5	125	death		0	3belowRing1	4	81	2	0	0	0	0	0	0	0	false	1	false
 18565-70a8a5	285	taken	side	30	3belowRing1	7	82	0	1	1	0	0	0	0	0	false	2	false	1ada842d
 18565-70a8a5	297	taken	side	30	3belowRing1	6	87	0	1	1	0	0	0	0	0	false	2	false	1ada842d
-18565-70a8a5	305	taken	back	50	3belowRing1	6	82	0	1	1	0	0	0	0	0	false	2	false	
-18565-70a8a5	305	taken	back	50	3belowRing1	6	82	0	1	1	0	0	0	0	0	false	2	false	
-18565-70a8a5	305	death		0	3belowRing1	6	82	0	1	1	0	0	0	0	0	false	2	false	
+18565-70a8a5	305	taken	back	50	3belowRing1	6	82	0	1	1	0	0	0	0	0	false	2	false
+18565-70a8a5	305	taken	back	50	3belowRing1	6	82	0	1	1	0	0	0	0	0	false	2	false
+18565-70a8a5	305	death		0	3belowRing1	6	82	0	1	1	0	0	0	0	0	false	2	false
 18565-70a8a5	376	dealt	front	20	3belowRing1	7	100	0	1	1	0	50	0	0	0	false	3	false	c333f288
 18565-70a8a5	379	taken	side	30	3belowRing1	7	100	0	1	1	0	0	0	0	0	false	3	false	c333f288
 18565-70a8a5	383	taken	side	30	4mid	7	96	0	1	1	0	0	0	0	0	false	3	false	c333f288
@@ -2314,16 +2314,16 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18565-70a8a5	417	dealt	side	30	4mid	5	94	0	2	1	0	25	0	0	0	false	3	false	0cc12c47
 18565-70a8a5	417	kill		0	4mid	5	94	0	2	1	0	25	0	0	0	false	3	false	0cc12c47
 18565-70a8a5	455	taken	back	50	2ring1	7	100	0	3	3	0	0	0	0	0	false	4	false	a909b5f0
-18565-70a8a5	459	taken	back	50	2ring1	7	93	0	1	1	0	0	0	0	0	false	4	false	
+18565-70a8a5	459	taken	back	50	2ring1	7	93	0	1	1	0	0	0	0	0	false	4	false
 18565-70a8a5	459	taken	side	30	3belowRing1	7	93	0	9	4	0	0	0	0	0	false	4	false	f4e680f2
-18565-70a8a5	459	death		0	2ring1	7	93	0	1	1	0	0	0	0	0	false	4	false	
+18565-70a8a5	459	death		0	2ring1	7	93	0	1	1	0	0	0	0	0	false	4	false
 18565-70a8a5	465	taken	back	50	3belowRing1	6	95	0	1	1	0	0	0	0	0	false	4	false	c53f5170
-18565-70a8a5	469	taken	back	50	3belowRing1	6	87	0	0	0	0	0	0	0	0	false	4	false	
-18565-70a8a5	469	death		0	3belowRing1	6	87	0	0	0	0	0	0	0	0	false	4	false	
+18565-70a8a5	469	taken	back	50	3belowRing1	6	87	0	0	0	0	0	0	0	0	false	4	false
+18565-70a8a5	469	death		0	3belowRing1	6	87	0	0	0	0	0	0	0	0	false	4	false
 18565-70a8a5	497	dealt	front	20	4mid	5	54	0	1	1	0	50	0	0	0	false	4	false	1654fd31
-18565-70a8a5	502	taken	side	30	4mid	5	54	0	2	1	0	0	0	0	0	false	4	false	
-18565-70a8a5	514	taken	back	50	4mid	4	62	0	1	1	0	0	0	0	0	false	4	false	
-18565-70a8a5	514	death		0	4mid	4	62	0	1	1	0	0	0	0	0	false	4	false	
+18565-70a8a5	502	taken	side	30	4mid	5	54	0	2	1	0	0	0	0	0	false	4	false
+18565-70a8a5	514	taken	back	50	4mid	4	62	0	1	1	0	0	0	0	0	false	4	false
+18565-70a8a5	514	death		0	4mid	4	62	0	1	1	0	0	0	0	0	false	4	false
 18566-e6c0d3	40	taken	side	30	4mid	7	100	0	1	1	0	0	0	0	0	false	1	false	5553fd85
 18566-e6c0d3	42	dealt	front	20	4mid	7	100	0	1	1	0	50	0	1	0	false	1	false	5553fd85
 18566-e6c0d3	44	taken	back	50	4mid	7	100	0	1	1	0	0	0	0	0	false	1	false	5553fd85
@@ -2340,10 +2340,10 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18566-e6c0d3	212	death		0	4mid	7	84	1	1	1	0	0	0	0	0	false	1	false	339df3da
 18566-e6c0d3	216	taken	front	20	4mid	6	87	1	2	1	0	0	0	0	0	false	1	false	339df3da
 18566-e6c0d3	216	taken	side	30	4mid	6	87	1	2	1	0	0	0	0	0	false	1	false	339df3da
-18566-e6c0d3	223	taken	back	50	4mid	6	78	1	1	1	0	0	0	0	0	false	1	false	
-18566-e6c0d3	223	death		0	4mid	6	78	1	1	1	0	0	0	0	0	false	1	false	
-18566-e6c0d3	248	taken	back	50	4mid	4	88	0	0	0	0	0	0	0	0	false	1	false	
-18566-e6c0d3	248	taken	side	30	4mid	4	88	0	0	0	0	0	0	0	0	false	1	false	
+18566-e6c0d3	223	taken	back	50	4mid	6	78	1	1	1	0	0	0	0	0	false	1	false
+18566-e6c0d3	223	death		0	4mid	6	78	1	1	1	0	0	0	0	0	false	1	false
+18566-e6c0d3	248	taken	back	50	4mid	4	88	0	0	0	0	0	0	0	0	false	1	false
+18566-e6c0d3	248	taken	side	30	4mid	4	88	0	0	0	0	0	0	0	0	false	1	false
 18566-e6c0d3	316	taken	side	30	3belowRing1	7	100	0	0	0	0	0	0	0	0	false	2	false	c3b8b334
 18566-e6c0d3	525	taken	back	50	2ring1	7	100	0	2	1	0	0	0	0	0	false	3	false	6a3197d7
 18566-e6c0d3	527	taken	side	30	2ring1	7	93	0	4	2	0	0	0	0	0	false	3	false	bac831db
@@ -2359,25 +2359,25 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18566-e6c0d3	571	kill		0	4mid	5	94	0	3	2	1	25	0	5	0	false	3	false	2d34c48b
 18566-e6c0d3	640	dealt	side	30	4mid	5	79	0	2	1	0	25	0	1	0	false	3	false	e98a112b
 18566-e6c0d3	640	kill		0	4mid	5	79	0	2	1	0	25	0	1	0	false	3	false	e98a112b
-18566-e6c0d3	726	takenBlocked	side	0	1spawn	7	100	0	5	3	0	0	0	0	0	false	4	false	
-18566-e6c0d3	726	takenBlocked	front	0	1spawn	7	100	0	5	3	0	0	0	0	0	false	4	false	
+18566-e6c0d3	726	takenBlocked	side	0	1spawn	7	100	0	5	3	0	0	0	0	0	false	4	false
+18566-e6c0d3	726	takenBlocked	front	0	1spawn	7	100	0	5	3	0	0	0	0	0	false	4	false
 18566-e6c0d3	778	taken	side	30	4mid	6	46	0	5	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	778	taken	front	20	4mid	6	46	0	5	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	778	taken	side	30	4mid	6	46	0	5	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	778	death		0	4mid	6	46	0	5	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	780	taken	front	20	4mid	5	39	0	2	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	781	taken	side	30	4mid	5	35	0	4	1	0	0	0	0	0	false	4	false	03876f17
-18566-e6c0d3	781	taken	side	30	4mid	5	35	0	4	1	0	0	0	0	0	false	4	false	
+18566-e6c0d3	781	taken	side	30	4mid	5	35	0	4	1	0	0	0	0	0	false	4	false
 18566-e6c0d3	781	death		0	4mid	5	35	0	4	1	0	0	0	0	0	false	4	false	03876f17
-18566-e6c0d3	781	death		0	4mid	5	35	0	4	1	0	0	0	0	0	false	4	false	
+18566-e6c0d3	781	death		0	4mid	5	35	0	4	1	0	0	0	0	0	false	4	false
 18566-e6c0d3	782	taken	back	50	4mid	3	42	0	1	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	782	death		0	4mid	3	42	0	1	1	0	0	0	0	0	false	4	false	03876f17
 18566-e6c0d3	793	taken	back	50	4mid	2	50	0	1	1	0	0	0	0	0	false	4	false	8922aaf5
 18566-e6c0d3	793	death		0	4mid	2	50	0	1	1	0	0	0	0	0	false	4	false	8922aaf5
-18566-e6c0d3	797	taken	back	50	4mid	1	50	0	0	0	0	0	0	0	0	false	4	false	
-18566-e6c0d3	797	death		0	4mid	1	50	0	0	0	0	0	0	0	0	false	4	false	
+18566-e6c0d3	797	taken	back	50	4mid	1	50	0	0	0	0	0	0	0	0	false	4	false
+18566-e6c0d3	797	death		0	4mid	1	50	0	0	0	0	0	0	0	0	false	4	false
 18566-e6c0d3	823	taken	back	50	3belowRing1	7	100	0	4	2	0	0	0	0	0	false	5	false	339df3da
-18566-e6c0d3	825	taken	side	30	3belowRing1	7	93	0	3	1	0	0	0	0	0	false	5	false	
+18566-e6c0d3	825	taken	side	30	3belowRing1	7	93	0	3	1	0	0	0	0	0	false	5	false
 18566-e6c0d3	834	dealt	front	20	3belowRing1	7	81	0	1	1	0	50	0	0	0	false	5	false	339df3da
 18566-e6c0d3	835	taken	front	20	3belowRing1	7	81	0	2	2	0	0	0	0	0	false	5	false	339df3da
 18566-e6c0d3	836	dealt	side	30	4mid	7	79	0	1	1	0	100	0	0	0	true	5	false	339df3da
@@ -2386,28 +2386,28 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18566-e6c0d3	839	death		0	4mid	7	79	0	2	1	0	0	0	0	0	false	5	false	339df3da
 18566-e6c0d3	849	taken	back	50	4mid	6	75	0	3	2	0	0	0	0	0	false	5	false	339df3da
 18566-e6c0d3	849	death		0	4mid	6	75	0	3	2	0	0	0	0	0	false	5	false	339df3da
-18566-e6c0d3	851	taken	back	50	4mid	5	80	0	1	1	0	0	0	0	0	false	5	false	
-18566-e6c0d3	851	death		0	4mid	5	80	0	1	1	0	0	0	0	0	false	5	false	
+18566-e6c0d3	851	taken	back	50	4mid	5	80	0	1	1	0	0	0	0	0	false	5	false
+18566-e6c0d3	851	death		0	4mid	5	80	0	1	1	0	0	0	0	0	false	5	false
 18566-e6c0d3	854	dealt	back	50	4mid	4	69	0	2	2	0	30	0	0	0	false	5	false	9f6af2f4
 18566-e6c0d3	854	kill		0	4mid	4	69	0	2	2	0	30	0	0	0	false	5	false	9f6af2f4
 18566-e6c0d3	855	taken	side	30	4mid	4	69	0	1	1	0	0	0	0	0	false	5	false	339df3da
-18566-e6c0d3	857	taken	back	50	4mid	4	61	0	1	1	0	0	0	0	0	false	5	false	
-18566-e6c0d3	857	death		0	4mid	4	61	0	1	1	0	0	0	0	0	false	5	false	
+18566-e6c0d3	857	taken	back	50	4mid	4	61	0	1	1	0	0	0	0	0	false	5	false
+18566-e6c0d3	857	death		0	4mid	4	61	0	1	1	0	0	0	0	0	false	5	false
 18566-e6c0d3	861	taken	front	20	4mid	3	73	0	2	1	0	0	0	0	0	false	5	false	339df3da
-18566-e6c0d3	865	taken	side	30	4mid	3	67	0	1	1	0	0	0	0	0	false	5	false	
-18566-e6c0d3	865	taken	back	50	4mid	3	67	0	1	1	0	0	0	0	0	false	5	false	
-18566-e6c0d3	865	death		0	4mid	3	67	0	1	1	0	0	0	0	0	false	5	false	
+18566-e6c0d3	865	taken	side	30	4mid	3	67	0	1	1	0	0	0	0	0	false	5	false
+18566-e6c0d3	865	taken	back	50	4mid	3	67	0	1	1	0	0	0	0	0	false	5	false
+18566-e6c0d3	865	death		0	4mid	3	67	0	1	1	0	0	0	0	0	false	5	false
 18566-e6c0d3	871	taken	front	20	4mid	2	65	0	1	1	0	0	0	0	0	false	5	false	339df3da
-18567-0f6e1e	8	takenBlocked	side	0	2ring1	7	100	0	2	1	0	0	0	0	0	false	1	false	
-18567-0f6e1e	13	taken	side	30	2ring1	7	91	0	0	0	0	0	0	0	0	false	1	false	
-18567-0f6e1e	14	taken	back	50	2ring1	7	83	0	0	0	0	0	0	0	0	false	1	false	
-18567-0f6e1e	22	taken	back	50	2ring1	4	80	0	0	0	0	0	0	0	0	false	1	false	
-18567-0f6e1e	22	death		0	2ring1	4	80	0	0	0	0	0	0	0	0	false	1	false	
+18567-0f6e1e	8	takenBlocked	side	0	2ring1	7	100	0	2	1	0	0	0	0	0	false	1	false
+18567-0f6e1e	13	taken	side	30	2ring1	7	91	0	0	0	0	0	0	0	0	false	1	false
+18567-0f6e1e	14	taken	back	50	2ring1	7	83	0	0	0	0	0	0	0	0	false	1	false
+18567-0f6e1e	22	taken	back	50	2ring1	4	80	0	0	0	0	0	0	0	0	false	1	false
+18567-0f6e1e	22	death		0	2ring1	4	80	0	0	0	0	0	0	0	0	false	1	false
 18567-0f6e1e	58	dealt	back	50	4mid	3	67	0	1	1	0	25	0	4	0	false	1	false	d015c776
-18567-0f6e1e	94	taken	side	30	4mid	2	100	0	0	0	0	0	0	0	0	false	1	false	
-18567-0f6e1e	186	taken	side	30	5ring2	2	100	1	0	0	0	0	0	0	0	false	1	false	
+18567-0f6e1e	94	taken	side	30	4mid	2	100	0	0	0	0	0	0	0	0	false	1	false
+18567-0f6e1e	186	taken	side	30	5ring2	2	100	1	0	0	0	0	0	0	0	false	1	false
 18567-0f6e1e	455	taken	side	30	2ring1	5	80	0	4	2	0	0	0	0	0	false	2	false	b223ce71
-18567-0f6e1e	459	taken	side	30	2ring1	5	74	0	3	1	0	0	0	0	0	false	2	false	
+18567-0f6e1e	459	taken	side	30	2ring1	5	74	0	3	1	0	0	0	0	0	false	2	false
 18567-0f6e1e	459	taken	side	30	2ring1	5	74	0	3	1	0	0	0	0	0	false	2	false	72f0d830
 18567-0f6e1e	461	taken	side	30	2ring1	5	62	0	4	2	0	0	0	0	0	false	2	false	72f0d830
 18567-0f6e1e	462	taken	front	20	2ring1	5	56	0	7	2	0	0	0	0	0	false	2	false	72f0d830
@@ -2420,10 +2420,10 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18567-0f6e1e	467	taken	side	30	2ring1	3	53	0	5	2	0	0	0	0	0	false	2	false	e0b77c54
 18567-0f6e1e	467	taken	back	50	2ring1	3	53	0	5	2	0	0	0	0	0	false	2	false	e0b77c54
 18567-0f6e1e	467	death		0	2ring1	3	53	0	5	2	0	0	0	0	0	false	2	false	e0b77c54
-18567-0f6e1e	468	taken	side	30	2ring1	2	40	0	0	0	0	0	0	0	0	false	2	false	
-18567-0f6e1e	468	death		0	2ring1	2	40	0	0	0	0	0	0	0	0	false	2	false	
-18567-0f6e1e	501	takenBlocked	front	0	1spawn	6	95	0	10	2	0	0	0	0	0	false	3	false	
-18567-0f6e1e	501	takenBlocked	side	0	1spawn	6	95	0	10	2	0	0	0	0	0	false	3	false	
+18567-0f6e1e	468	taken	side	30	2ring1	2	40	0	0	0	0	0	0	0	0	false	2	false
+18567-0f6e1e	468	death		0	2ring1	2	40	0	0	0	0	0	0	0	0	false	2	false
+18567-0f6e1e	501	takenBlocked	front	0	1spawn	6	95	0	10	2	0	0	0	0	0	false	3	false
+18567-0f6e1e	501	takenBlocked	side	0	1spawn	6	95	0	10	2	0	0	0	0	0	false	3	false
 18567-0f6e1e	501	taken	side	30	2ring1	6	95	0	10	2	0	0	0	0	0	false	3	false	257301bf
 18567-0f6e1e	527	dealt	back	50	4mid	6	72	0	2	1	0	50	0	0	0	false	3	false	6c115cc0
 18567-0f6e1e	527	kill		0	4mid	6	72	0	2	1	0	50	0	0	0	false	3	false	6c115cc0
@@ -2433,18 +2433,18 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18567-0f6e1e	542	taken	front	20	3belowRing1	5	52	0	1	1	0	0	0	0	0	false	3	false	ff9bb5ac
 18567-0f6e1e	543	taken	back	50	3belowRing1	5	48	0	2	1	0	0	0	0	0	false	3	false	ff9bb5ac
 18567-0f6e1e	543	death		0	3belowRing1	5	48	0	2	1	0	0	0	0	0	false	3	false	ff9bb5ac
-18567-0f6e1e	548	taken	back	50	2ring1	3	50	0	3	2	0	0	0	0	0	false	3	false	
-18567-0f6e1e	548	death		0	2ring1	3	50	0	3	2	0	0	0	0	0	false	3	false	
+18567-0f6e1e	548	taken	back	50	2ring1	3	50	0	3	2	0	0	0	0	0	false	3	false
+18567-0f6e1e	548	death		0	2ring1	3	50	0	3	2	0	0	0	0	0	false	3	false
 18567-0f6e1e	579	dealt	side	30	3belowRing1	7	93	0	1	1	0	10	0	0	0	false	4	false	ee76eda9
 18567-0f6e1e	579	kill		0	3belowRing1	7	93	0	1	1	0	10	0	0	0	false	4	false	ee76eda9
 18567-0f6e1e	580	taken	side	30	3belowRing1	7	93	0	2	1	0	0	0	0	0	false	4	false	ee76eda9
 18567-0f6e1e	583	taken	side	30	3belowRing1	7	89	0	2	1	0	0	0	0	0	false	4	false	ee76eda9
 18567-0f6e1e	586	taken	front	20	3belowRing1	7	84	0	2	1	0	0	0	0	0	false	4	false	ee76eda9
 18567-0f6e1e	750	taken	back	50	3belowRing1	7	100	0	1	1	0	0	0	0	0	false	5	false	b223ce71
-18567-0f6e1e	774	taken	back	50	4mid	7	93	0	0	0	0	0	0	0	0	false	5	false	
-18567-0f6e1e	774	death		0	4mid	7	93	0	0	0	0	0	0	0	0	false	5	false	
-18567-0f6e1e	787	taken	back	50	4mid	3	83	0	0	0	0	0	0	0	0	false	5	false	
-18567-0f6e1e	787	death		0	4mid	3	83	0	0	0	0	0	0	0	0	false	5	false	
+18567-0f6e1e	774	taken	back	50	4mid	7	93	0	0	0	0	0	0	0	0	false	5	false
+18567-0f6e1e	774	death		0	4mid	7	93	0	0	0	0	0	0	0	0	false	5	false
+18567-0f6e1e	787	taken	back	50	4mid	3	83	0	0	0	0	0	0	0	0	false	5	false
+18567-0f6e1e	787	death		0	4mid	3	83	0	0	0	0	0	0	0	0	false	5	false
 18569-25af83	9	taken	side	30	2ring1	7	100	0	9	3	0	0	0	0	0	false	1	false	c25d162b
 18569-25af83	9	taken	front	20	2ring1	7	100	0	9	3	0	0	0	0	0	false	1	false	c25d162b
 18569-25af83	10	taken	back	50	2ring1	7	93	0	9	3	0	0	0	0	0	false	1	false	3222785c
@@ -2456,7 +2456,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18569-25af83	17	taken	back	50	3belowRing1	6	78	1	3	2	0	0	0	0	0	false	1	false	3222785c
 18569-25af83	17	death		0	3belowRing1	6	78	1	3	2	0	0	0	0	0	false	1	false	3222785c
 18569-25af83	18	taken	back	50	3belowRing1	5	94	1	2	2	0	0	0	0	0	false	1	false	c25d162b
-18569-25af83	18	taken	side	30	3belowRing1	5	94	1	2	2	0	0	0	0	0	false	1	false	
+18569-25af83	18	taken	side	30	3belowRing1	5	94	1	2	2	0	0	0	0	0	false	1	false
 18569-25af83	20	taken	back	50	3belowRing1	5	78	1	4	2	0	0	0	0	0	false	1	false	c25d162b
 18569-25af83	22	taken	side	30	3belowRing1	5	68	1	2	1	0	0	0	0	0	false	1	false	3222785c
 18569-25af83	22	death		0	3belowRing1	5	68	1	2	1	0	0	0	0	0	false	1	false	3222785c
@@ -2464,7 +2464,7 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18569-25af83	40	dealt	front	20	4mid	4	100	2	2	1	0	50	0	0	0	false	1	false	2acb2e2a
 18569-25af83	48	dealt	back	50	4mid	4	100	2	2	1	0	30	0	0	0	false	1	false	2acb2e2a
 18569-25af83	48	kill		0	4mid	4	100	2	2	1	0	30	0	0	0	false	1	false	2acb2e2a
-18569-25af83	58	takenBlocked	front	0	4mid	4	100	2	1	1	0	0	0	0	0	false	1	false	
+18569-25af83	58	takenBlocked	front	0	4mid	4	100	2	1	1	0	0	0	0	0	false	1	false
 18569-25af83	114	dealt	back	50	4mid	4	100	4	1	1	0	50	0	0	0	false	1	false	87c92685
 18569-25af83	114	kill		0	4mid	4	100	4	1	1	0	50	0	0	0	false	1	false	87c92685
 18569-25af83	335	dealt	back	50	3belowRing1	7	100	0	1	1	0	50	0	0	0	false	2	true	e2c082a1
@@ -2472,15 +2472,15 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18569-25af83	353	taken	side	30	3belowRing1	7	93	0	2	1	0	0	0	0	0	false	2	true	1b9e7f2b
 18569-25af83	373	taken	back	50	4mid	7	89	0	1	1	0	0	0	0	0	false	2	true	1b9e7f2b
 18569-25af83	420	taken	side	30	2ring1	7	67	0	7	4	0	0	0	0	0	false	2	true	94969e28
-18569-25af83	421	taken	side	30	2ring1	7	63	0	7	3	0	0	0	0	0	false	2	true	
-18569-25af83	421	death		0	2ring1	7	63	0	7	3	0	0	0	0	0	false	2	true	
-18569-25af83	422	taken	back	50	2ring1	6	70	0	4	2	0	0	0	0	0	false	2	true	
+18569-25af83	421	taken	side	30	2ring1	7	63	0	7	3	0	0	0	0	0	false	2	true
+18569-25af83	421	death		0	2ring1	7	63	0	7	3	0	0	0	0	0	false	2	true
+18569-25af83	422	taken	back	50	2ring1	6	70	0	4	2	0	0	0	0	0	false	2	true
 18569-25af83	422	taken	side	30	2ring1	6	70	0	4	2	0	0	0	0	0	false	2	true	bd38053e
-18569-25af83	422	death		0	2ring1	6	70	0	4	2	0	0	0	0	0	false	2	true	
-18569-25af83	426	taken	back	50	2ring1	4	68	0	2	2	0	0	0	0	0	false	2	true	
-18569-25af83	426	death		0	2ring1	4	68	0	2	2	0	0	0	0	0	false	2	true	
-18569-25af83	448	taken	front	20	2ring1	3	73	0	3	3	0	0	0	0	0	false	2	true	
-18569-25af83	448	death		0	2ring1	3	73	0	3	3	0	0	0	0	0	false	2	true	
+18569-25af83	422	death		0	2ring1	6	70	0	4	2	0	0	0	0	0	false	2	true
+18569-25af83	426	taken	back	50	2ring1	4	68	0	2	2	0	0	0	0	0	false	2	true
+18569-25af83	426	death		0	2ring1	4	68	0	2	2	0	0	0	0	0	false	2	true
+18569-25af83	448	taken	front	20	2ring1	3	73	0	3	3	0	0	0	0	0	false	2	true
+18569-25af83	448	death		0	2ring1	3	73	0	3	3	0	0	0	0	0	false	2	true
 18569-25af83	487	taken	side	30	3belowRing1	7	86	0	4	2	0	0	0	0	0	false	3	true	8c0cfd16
 18569-25af83	488	taken	side	30	3belowRing1	7	81	0	4	2	0	0	0	0	0	false	3	true	8c0cfd16
 18569-25af83	548	taken	front	20	3belowRing1	6	48	0	1	1	0	0	0	0	0	false	3	true	b851419d
@@ -2505,31 +2505,31 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18569-25af83	582	death		0	2ring1	6	82	0	5	2	0	0	0	0	0	false	4	true	4a4a17c2
 18569-25af83	584	taken	side	30	2ring1	5	94	0	7	1	0	0	0	0	0	false	4	true	aab73de5
 18569-25af83	584	taken	side	30	2ring1	5	94	0	7	1	0	0	0	0	0	false	4	true	aab73de5
-18569-25af83	584	taken	front	20	2ring1	5	94	0	7	1	0	0	0	0	0	false	4	true	
+18569-25af83	584	taken	front	20	2ring1	5	94	0	7	1	0	0	0	0	0	false	4	true
 18569-25af83	584	taken	back	50	2ring1	5	94	0	7	1	0	0	0	0	0	false	4	true	aab73de5
 18569-25af83	585	taken	side	30	2ring1	5	68	0	2	1	0	0	0	0	0	false	4	true	aab73de5
 18569-25af83	585	death		0	2ring1	5	68	0	2	1	0	0	0	0	0	false	4	true	aab73de5
 18569-25af83	620	dealt	side	30	4mid	4	52	1	1	1	0	25	0	0	0	false	4	true	22f1388c
 18569-25af83	620	kill		0	4mid	4	52	1	1	1	0	25	0	0	0	false	4	true	22f1388c
 18569-25af83	632	dealt	front	20	4mid	2	60	1	1	1	0	50	0	0	0	false	4	true	dfe332a7
-18569-25af83	717	taken	back	50	4mid	7	93	0	0	0	0	0	0	0	0	false	5	true	
-18569-25af83	717	death		0	4mid	7	93	0	0	0	0	0	0	0	0	false	5	true	
-18569-25af83	816	taken	front	20	4mid	5	35	1	1	1	0	0	0	0	0	false	5	true	
+18569-25af83	717	taken	back	50	4mid	7	93	0	0	0	0	0	0	0	0	false	5	true
+18569-25af83	717	death		0	4mid	7	93	0	0	0	0	0	0	0	0	false	5	true
+18569-25af83	816	taken	front	20	4mid	5	35	1	1	1	0	0	0	0	0	false	5	true
 18569-25af83	874	taken	side	30	2ring1	7	100	0	6	3	0	0	0	0	0	false	6	true	2b4240e5
-18570-a50e09	12	takenBlocked	side	0	3belowRing1	7	89	2	5	2	0	0	0	0	0	false	1	false	
-18570-a50e09	31	taken	back	50	4mid	4	38	0	0	0	0	0	0	0	0	false	1	false	
-18570-a50e09	31	death		0	4mid	4	38	0	0	0	0	0	0	0	0	false	1	false	
-18570-a50e09	37	taken	back	50	3belowRing1	3	42	0	0	0	0	0	0	0	0	false	1	false	
-18570-a50e09	37	death		0	3belowRing1	3	42	0	0	0	0	0	0	0	0	false	1	false	
+18570-a50e09	12	takenBlocked	side	0	3belowRing1	7	89	2	5	2	0	0	0	0	0	false	1	false
+18570-a50e09	31	taken	back	50	4mid	4	38	0	0	0	0	0	0	0	0	false	1	false
+18570-a50e09	31	death		0	4mid	4	38	0	0	0	0	0	0	0	0	false	1	false
+18570-a50e09	37	taken	back	50	3belowRing1	3	42	0	0	0	0	0	0	0	0	false	1	false
+18570-a50e09	37	death		0	3belowRing1	3	42	0	0	0	0	0	0	0	0	false	1	false
 18570-a50e09	483	dealt	back	50	3belowRing1	7	89	0	4	2	0	25	0	0	0	true	3	false	2efdc758
 18570-a50e09	483	kill		0	3belowRing1	7	89	0	4	2	0	25	0	0	0	true	3	false	2efdc758
 18570-a50e09	484	dealt	side	30	3belowRing1	7	89	0	5	2	0	25	0	0	0	true	3	false	2efdc758
 18570-a50e09	484	taken	front	20	3belowRing1	7	89	0	5	2	0	0	0	0	0	false	3	false	2efdc758
 18570-a50e09	484	kill		0	3belowRing1	7	89	0	5	2	0	25	0	0	0	true	3	false	2efdc758
-18570-a50e09	485	taken	side	30	3belowRing1	7	54	0	2	2	0	0	0	0	0	false	3	false	
-18570-a50e09	485	death		0	3belowRing1	7	54	0	2	2	0	0	0	0	0	false	3	false	
-18570-a50e09	489	taken	back	50	3belowRing1	6	59	0	0	0	0	0	0	0	0	false	3	false	
-18570-a50e09	489	death		0	3belowRing1	6	59	0	0	0	0	0	0	0	0	false	3	false	
+18570-a50e09	485	taken	side	30	3belowRing1	7	54	0	2	2	0	0	0	0	0	false	3	false
+18570-a50e09	485	death		0	3belowRing1	7	54	0	2	2	0	0	0	0	0	false	3	false
+18570-a50e09	489	taken	back	50	3belowRing1	6	59	0	0	0	0	0	0	0	0	false	3	false
+18570-a50e09	489	death		0	3belowRing1	6	59	0	0	0	0	0	0	0	0	false	3	false
 18570-a50e09	493	taken	side	30	4mid	5	56	0	5	1	0	0	0	0	0	false	3	false	9fe72c5f
 18570-a50e09	493	taken	side	30	4mid	5	56	0	5	1	0	0	0	0	0	false	3	false	9fe72c5f
 18570-a50e09	493	dealt	back	50	4mid	5	56	0	5	1	0	25	0	0	0	false	3	false	9fe72c5f
@@ -2552,48 +2552,48 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18570-a50e09	676	taken	side	30	3belowRing1	7	97	0	4	3	0	0	0	0	0	false	5	false	4685bf5a
 18570-a50e09	689	dealt	back	50	3belowRing1	7	75	0	2	2	0	25	0	1	0	false	5	false	4685bf5a
 18570-a50e09	689	kill		0	3belowRing1	7	75	0	2	2	0	25	0	1	0	false	5	false	4685bf5a
-18570-a50e09	694	taken	side	30	3belowRing1	7	75	0	1	1	0	0	0	0	0	false	5	false	
+18570-a50e09	694	taken	side	30	3belowRing1	7	75	0	1	1	0	0	0	0	0	false	5	false
 18570-a50e09	712	taken	side	30	3belowRing1	7	56	1	1	1	0	0	0	0	0	false	5	false	4685bf5a
 18570-a50e09	728	dealt	back	50	4mid	7	45	1	1	1	0	50	0	0	0	false	5	false	d308d131
 18570-a50e09	728	kill		0	4mid	7	45	1	1	1	0	50	0	0	0	false	5	false	d308d131
-18570-a50e09	731	taken	back	50	4mid	7	45	1	0	0	0	0	0	0	0	false	5	false	
-18570-a50e09	734	taken	back	50	4mid	7	38	1	0	0	0	0	0	0	0	false	5	false	
-18570-a50e09	734	death		0	4mid	7	38	1	0	0	0	0	0	0	0	false	5	false	
-18570-a50e09	758	taken	back	50	3belowRing1	5	44	1	0	0	0	0	0	0	0	false	5	false	
-18570-a50e09	758	death		0	3belowRing1	5	44	1	0	0	0	0	0	0	0	false	5	false	
-18571-8719f4	169	takenBlocked	side	0	4mid	6	92	3	0	0	0	0	0	0	0	false	1	false	
-18571-8719f4	263	taken	back	50	4mid	5	75	2	0	0	0	0	0	0	0	false	1	false	
+18570-a50e09	731	taken	back	50	4mid	7	45	1	0	0	0	0	0	0	0	false	5	false
+18570-a50e09	734	taken	back	50	4mid	7	38	1	0	0	0	0	0	0	0	false	5	false
+18570-a50e09	734	death		0	4mid	7	38	1	0	0	0	0	0	0	0	false	5	false
+18570-a50e09	758	taken	back	50	3belowRing1	5	44	1	0	0	0	0	0	0	0	false	5	false
+18570-a50e09	758	death		0	3belowRing1	5	44	1	0	0	0	0	0	0	0	false	5	false
+18571-8719f4	169	takenBlocked	side	0	4mid	6	92	3	0	0	0	0	0	0	0	false	1	false
+18571-8719f4	263	taken	back	50	4mid	5	75	2	0	0	0	0	0	0	0	false	1	false
 18571-8719f4	404	taken	back	50	2ring1	2	100	0	4	4	0	0	0	0	0	false	2	false	7ceed6b0
-18571-8719f4	408	taken	back	50	3belowRing1	2	75	0	1	1	0	0	0	0	0	false	2	false	
-18571-8719f4	408	death		0	3belowRing1	2	75	0	1	1	0	0	0	0	0	false	2	false	
-18571-8719f4	410	taken	back	50	3belowRing1	1	100	0	0	0	0	0	0	0	0	false	2	false	
+18571-8719f4	408	taken	back	50	3belowRing1	2	75	0	1	1	0	0	0	0	0	false	2	false
+18571-8719f4	408	death		0	3belowRing1	2	75	0	1	1	0	0	0	0	0	false	2	false
+18571-8719f4	410	taken	back	50	3belowRing1	1	100	0	0	0	0	0	0	0	0	false	2	false
 18571-8719f4	428	taken	back	50	2ring1	7	100	0	11	3	0	0	0	0	0	false	3	false	67ac093a
 18571-8719f4	429	taken	back	50	2ring1	7	93	0	10	3	0	0	0	0	0	false	3	false	67ac093a
 18571-8719f4	431	taken	back	50	2ring1	7	86	0	5	2	0	0	0	0	0	false	3	false	67ac093a
-18571-8719f4	432	taken	back	50	2ring1	7	79	0	5	2	0	0	0	0	0	false	3	false	
-18571-8719f4	432	death		0	2ring1	7	79	0	5	2	0	0	0	0	0	false	3	false	
-18571-8719f4	434	taken	back	50	2ring1	6	83	0	3	3	0	0	0	0	0	false	3	false	
-18571-8719f4	434	death		0	2ring1	6	83	0	3	3	0	0	0	0	0	false	3	false	
+18571-8719f4	432	taken	back	50	2ring1	7	79	0	5	2	0	0	0	0	0	false	3	false
+18571-8719f4	432	death		0	2ring1	7	79	0	5	2	0	0	0	0	0	false	3	false
+18571-8719f4	434	taken	back	50	2ring1	6	83	0	3	3	0	0	0	0	0	false	3	false
+18571-8719f4	434	death		0	2ring1	6	83	0	3	3	0	0	0	0	0	false	3	false
 18571-8719f4	435	taken	back	50	2ring1	5	90	0	7	5	0	0	0	0	0	false	3	false	c008a3a1
-18571-8719f4	439	taken	back	50	2ring1	5	80	0	3	2	0	0	0	0	0	false	3	false	
+18571-8719f4	439	taken	back	50	2ring1	5	80	0	3	2	0	0	0	0	0	false	3	false
 18571-8719f4	439	taken	side	30	2ring1	5	80	0	3	2	0	0	0	0	0	false	3	false	6a661d9c
-18571-8719f4	439	death		0	2ring1	5	80	0	3	2	0	0	0	0	0	false	3	false	
-18571-8719f4	441	taken	back	50	2ring1	4	80	0	2	2	0	0	0	0	0	false	3	false	
-18571-8719f4	441	death		0	2ring1	4	80	0	2	2	0	0	0	0	0	false	3	false	
+18571-8719f4	439	death		0	2ring1	5	80	0	3	2	0	0	0	0	0	false	3	false
+18571-8719f4	441	taken	back	50	2ring1	4	80	0	2	2	0	0	0	0	0	false	3	false
+18571-8719f4	441	death		0	2ring1	4	80	0	2	2	0	0	0	0	0	false	3	false
 18571-8719f4	451	dealt	front	20	3belowRing1	3	90	0	2	2	0	25	0	0	0	false	3	false	d733e87c
 18571-8719f4	457	dealt	back	50	3belowRing1	2	100	0	1	1	0	50	0	0	0	false	3	false	1062fe25
 18571-8719f4	457	kill		0	3belowRing1	2	100	0	1	1	0	50	0	0	0	false	3	false	1062fe25
-18571-8719f4	471	taken	side	30	4mid	2	38	0	0	0	0	0	0	0	0	false	3	false	
-18571-8719f4	471	death		0	4mid	2	38	0	0	0	0	0	0	0	0	false	3	false	
-18571-8719f4	484	takenBlocked	side	0	1spawn	7	100	0	5	1	0	0	0	0	0	false	4	false	
-18571-8719f4	486	takenBlocked	side	0	1spawn	7	100	0	2	1	0	0	0	0	0	false	4	false	
-18571-8719f4	486	takenBlocked	front	0	1spawn	7	100	0	2	1	0	0	0	0	0	false	4	false	
-18571-8719f4	509	taken	back	50	4mid	7	86	0	0	0	0	0	0	0	0	false	4	false	
-18571-8719f4	595	taken	back	50	4mid	7	71	0	2	1	0	0	0	0	0	false	4	false	
-18571-8719f4	595	death		0	4mid	7	71	0	2	1	0	0	0	0	0	false	4	false	
+18571-8719f4	471	taken	side	30	4mid	2	38	0	0	0	0	0	0	0	0	false	3	false
+18571-8719f4	471	death		0	4mid	2	38	0	0	0	0	0	0	0	0	false	3	false
+18571-8719f4	484	takenBlocked	side	0	1spawn	7	100	0	5	1	0	0	0	0	0	false	4	false
+18571-8719f4	486	takenBlocked	side	0	1spawn	7	100	0	2	1	0	0	0	0	0	false	4	false
+18571-8719f4	486	takenBlocked	front	0	1spawn	7	100	0	2	1	0	0	0	0	0	false	4	false
+18571-8719f4	509	taken	back	50	4mid	7	86	0	0	0	0	0	0	0	0	false	4	false
+18571-8719f4	595	taken	back	50	4mid	7	71	0	2	1	0	0	0	0	0	false	4	false
+18571-8719f4	595	death		0	4mid	7	71	0	2	1	0	0	0	0	0	false	4	false
 18571-8719f4	596	taken	side	30	4mid	6	46	0	2	1	0	0	0	0	0	false	4	false	f77c7aea
-18571-8719f4	600	taken	back	50	4mid	3	40	0	0	0	0	0	0	0	0	false	4	false	
-18571-8719f4	600	death		0	4mid	3	40	0	0	0	0	0	0	0	0	false	4	false	
+18571-8719f4	600	taken	back	50	4mid	3	40	0	0	0	0	0	0	0	0	false	4	false
+18571-8719f4	600	death		0	4mid	3	40	0	0	0	0	0	0	0	0	false	4	false
 18571-8719f4	617	taken	back	50	2ring1	7	100	0	10	3	0	0	0	0	0	false	5	false	d77f0a16
 18571-8719f4	618	taken	back	50	2ring1	7	93	0	9	3	0	0	0	0	0	false	5	false	2bef294d
 18571-8719f4	619	taken	side	30	2ring1	7	86	0	7	4	0	0	0	0	0	false	5	false	2bef294d
@@ -2604,6 +2604,6 @@ round	turn	kind	side	dmg	zone	ourN	ourHP	ourArmor	enemyN	enemyTeams	enemyArmor	t
 18571-8719f4	621	taken	side	30	2ring1	6	82	0	4	2	0	0	0	0	0	false	5	false	bdffeef4
 18571-8719f4	622	taken	side	30	2ring1	6	77	0	3	1	0	0	0	0	0	false	5	false	bdffeef4
 18571-8719f4	624	taken	front	20	2ring1	6	72	0	3	1	0	0	0	0	0	false	5	false	bdffeef4
-18571-8719f4	624	death		0	2ring1	6	72	0	3	1	0	0	0	0	0	false	5	false	
+18571-8719f4	624	death		0	2ring1	6	72	0	3	1	0	0	0	0	0	false	5	false
 18571-8719f4	650	dealt	back	50	4mid	5	72	0	1	1	0	50	0	0	0	false	5	false	cf77cf3a
 18571-8719f4	650	kill		0	4mid	5	72	0	1	1	0	50	0	0	0	false	5	false	cf77cf3a

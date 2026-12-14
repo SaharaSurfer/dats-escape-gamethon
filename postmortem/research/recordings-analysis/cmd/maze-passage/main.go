@@ -41,7 +41,10 @@ func main() {
 		K := func(x, y int) uint8 { return r.At(x, y) }
 		// map-level counts for LOO map rate
 		mo, mk := 0, 0
-		type pb struct{ bx, by int; st uint8 }
+		type pb struct {
+			bx, by int
+			st     uint8
+		}
 		var list []pb
 		for by := 0; by < b.N; by++ {
 			for bx := 0; bx < b.N; bx++ {

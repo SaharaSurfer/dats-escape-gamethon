@@ -28,7 +28,10 @@ import (
 
 const R = 220 // block half-range
 
-type unit struct{ u, v int; s uint8 }
+type unit struct {
+	u, v int
+	s    uint8
+}
 
 type grid struct {
 	id    string

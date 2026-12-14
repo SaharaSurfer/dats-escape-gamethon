@@ -1,6 +1,8 @@
 // raster: ASCII map of a window of one round's observed terrain.
-//   . floor  # wall  ? unseen  o cell one of our mice stood on  H hatch (fired under us)
-//   T teleport entrance (threw us)  E exit cell (evacuationCells)  C centre
+//
+//	. floor  # wall  ? unseen  o cell one of our mice stood on  H hatch (fired under us)
+//	T teleport entrance (threw us)  E exit cell (evacuationCells)  C centre
+//
 // go run ./cmd/raster <recordings dir> <round> <cx> <cy> <half> [maxTurn]
 package main
 

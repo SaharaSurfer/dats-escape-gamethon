@@ -44,8 +44,8 @@ func BallFuture(w *model.World, h int) []map[model.Cell]bool {
 }
 
 // Exported views of the planner's sets, for the prototype.
-func Standing(w *model.World) map[model.Cell]bool { return standing(w) }
-func NextSweeps(w *model.World) map[model.Cell]bool { return nextSweeps(w) }
-func NoRest(w *model.World) map[model.Cell]bool { return noRest(w) }
+func Standing(w *model.World) map[model.Cell]bool             { return standing(w) }
+func NextSweeps(w *model.World) map[model.Cell]bool           { return nextSweeps(w) }
+func NoRest(w *model.World) map[model.Cell]bool               { return noRest(w) }
 func Shut(t map[model.Cell]model.Terrain) map[model.Cell]bool { return shut(t) }
-func Exit() model.Cell { return exit }
+func Exit() model.Cell                                        { return exit }

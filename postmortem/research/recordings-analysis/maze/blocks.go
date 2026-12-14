@@ -8,11 +8,11 @@ package maze
 const Mixed = 3
 
 type Blocks struct {
-	N   int     // blocks per side
-	Lab []uint8 // Unseen/Floor/Wall/Mixed
-	Obs []uint8 // observed cells in block (0..4)
-	Fl  []uint8 // floor cells observed
-	Tn  []uint16 // first turn any cell of the block was seen
+	N     int      // blocks per side
+	Lab   []uint8  // Unseen/Floor/Wall/Mixed
+	Obs   []uint8  // observed cells in block (0..4)
+	Fl    []uint8  // floor cells observed
+	Tn    []uint16 // first turn any cell of the block was seen
 	TnAll []uint16 // turn by which all observed cells were seen (last first-seen)
 }
 

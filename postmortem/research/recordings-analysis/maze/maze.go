@@ -16,18 +16,18 @@ const (
 )
 
 type Round struct {
-	ID    string
-	Size  int
-	Lab   []uint8  // Size*Size, Unseen/Floor/Wall
-	Turn  []uint16 // first-seen turn
-	Conf  int      // within-round contradictions
-	Paths map[string][][2]int // unused placeholder
-	MiceAt [][2]int // every own mouse position seen (all turns)
+	ID      string
+	Size    int
+	Lab     []uint8             // Size*Size, Unseen/Floor/Wall
+	Turn    []uint16            // first-seen turn
+	Conf    int                 // within-round contradictions
+	Paths   map[string][][2]int // unused placeholder
+	MiceAt  [][2]int            // every own mouse position seen (all turns)
 	MaxTurn int
 }
 
 func (r *Round) Idx(x, y int) int { return y*r.Size + x }
-func (r *Round) In(x, y int) bool  { return x >= 0 && y >= 0 && x < r.Size && y < r.Size }
+func (r *Round) In(x, y int) bool { return x >= 0 && y >= 0 && x < r.Size && y < r.Size }
 func (r *Round) At(x, y int) uint8 {
 	if !r.In(x, y) {
 		return Unseen

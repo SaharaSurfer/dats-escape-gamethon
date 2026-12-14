@@ -5,16 +5,18 @@
 // For each round (not merged) and T: knowledge K_T = cells first seen at
 // turn <= T. Targets = cells first seen after T. Cell-level logistic
 // regression, 8 folds by map (rounds of a reused map share a fold), models:
-//   const      bias only (= predict the majority label, floor)
-//   lattice    lattice class x radial band (1-cell bins near the rings)
-//   lat+tmpl   + label of the cell in OTHER maps (majority vote of all other
-//              distinct maps; fixed rim/ring template)
-//   lat+cell   lattice + cell-neighbour rules from K_T (4-neighbours, block
-//              mates, the passage cell in line, a pillar's two passage
-//              neighbours): the information D18's rules use
-//   lat+local  lattice + local features from K_T (block mates, neighbours,
-//              passage context: rooms' other passages, straight-across)
-//   full       lattice + template + local
+//
+//	const      bias only (= predict the majority label, floor)
+//	lattice    lattice class x radial band (1-cell bins near the rings)
+//	lat+tmpl   + label of the cell in OTHER maps (majority vote of all other
+//	           distinct maps; fixed rim/ring template)
+//	lat+cell   lattice + cell-neighbour rules from K_T (4-neighbours, block
+//	           mates, the passage cell in line, a pillar's two passage
+//	           neighbours): the information D18's rules use
+//	lat+local  lattice + local features from K_T (block mates, neighbours,
+//	           passage context: rooms' other passages, straight-across)
+//	full       lattice + template + local
+//
 // Reports accuracy, log-loss and correct counts on: all targets; interior
 // (inner+mid bands); frontier (target 4-adjacent to a known floor cell at T).
 package main
@@ -232,7 +234,10 @@ func main() {
 		}
 		wg.Wait()
 		models := []string{"const", "lattice", "lat+tmpl", "lat+cell", "lat+local", "full"}
-		type sc struct{ n, ok int; ll float64 }
+		type sc struct {
+			n, ok int
+			ll    float64
+		}
 		res := make([]map[string]*sc, len(models))
 		var wg2 sync.WaitGroup
 		for mi, name := range models {

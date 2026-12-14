@@ -22,9 +22,9 @@ import (
 )
 
 const (
-	S                  = 823
-	X0, X1, Y0, Y1     = 620, 780, 330, 490
-	nr                 = 40 // rooms per side
+	S              = 823
+	X0, X1, Y0, Y1 = 620, 780, 330, 490
+	nr             = 40 // rooms per side
 )
 
 type item struct {

@@ -32,10 +32,10 @@ Analysis by an Opus agent, 2026-12-14; the lead session checked the headline cou
 
 `out/near.out`, variant A: only traps already known when the mouse entered the cell.
 
-| Distance to the nearest known… | 1          | 2          | 3              | 4     | 5 and more |
-| ------------------------------ | ---------- | ---------- | -------------- | ----- | ---------- |
-| fired hatch                    | 0 of 3,953 | 0 of 3,306 | 85 of 4,550    | 1.17% | 1.1–1.5%   |
-| fired teleport                 | 0 of 2,106 | 0 of 1,821 | 48 of 2,756    | 1.53% | 1.0–1.5%   |
+| Distance to the nearest known… | 1           | 2          | 3             | 4     | 5 and more |
+| ------------------------------ | ----------- | ---------- | ------------- | ----- | ---------- |
+| fired hatch                    | 0 of 3,953  | 0 of 3,306 | 85 of 4,550   | 1.17% | 1.1–1.5%   |
+| fired teleport                 | 0 of 2,106  | 0 of 1,821 | 48 of 2,756   | 1.53% | 1.0–1.5%   |
 | any trap or lane               | 0 of 21,600 | 3 of 9,976 | 292 of 14,846 | 1.58% | 1.3–1.8%   |
 
 - Within 2 of a fired hatch: 0 of 7,259. Within 2 of a fired teleport: 0 of 3,927.
@@ -67,15 +67,15 @@ Analysis by an Opus agent, 2026-12-14; the lead session checked the headline cou
 
 `out/rules.out`, using only what was known at each entry.
 
-| Rule                                                               | First entries | Hatches | Rate   | Upper 95% |
-| ------------------------------------------------------------------ | ------------- | ------- | ------ | --------- |
-| S1: within 2 of a fired hatch or teleport                          | 11,092        | 0       | 0%     | 0.027%    |
-| S2: on or within 2 of a lane with at least one observed end        | 21,039        | 0       | 0%     | 0.014%    |
-| S3: a coin or cheese lies on the cell                              | 2,441         | 5       | 0.205% | 0.43%     |
-| **Safe = S1 or S2 or S3**                                          | **33,866**    | **5**   | 0.015% | 0.031%    |
-| On or within 2 of a lane with no observed end (not safe)           | 5,854         | 5       | 0.085% | 0.18%     |
-| Exactly 3 from a known trap or lane, outside the above             | 14,587        | 291     | 2.0%   | 2.2%      |
-| Everything else                                                    | 113,568       | 1,704   | 1.5%   | 1.56%     |
+| Rule                                                        | First entries | Hatches | Rate   | Upper 95% |
+| ----------------------------------------------------------- | ------------- | ------- | ------ | --------- |
+| S1: within 2 of a fired hatch or teleport                   | 11,092        | 0       | 0%     | 0.027%    |
+| S2: on or within 2 of a lane with at least one observed end | 21,039        | 0       | 0%     | 0.014%    |
+| S3: a coin or cheese lies on the cell                       | 2,441         | 5       | 0.205% | 0.43%     |
+| **Safe = S1 or S2 or S3**                                   | **33,866**    | **5**   | 0.015% | 0.031%    |
+| On or within 2 of a lane with no observed end (not safe)    | 5,854         | 5       | 0.085% | 0.18%     |
+| Exactly 3 from a known trap or lane, outside the above      | 14,587        | 291     | 2.0%   | 2.2%      |
+| Everything else                                             | 113,568       | 1,704   | 1.5%   | 1.56%     |
 
 - The safe rules cover 20.2% of first entries (median 19.8% per round). At the end of a round they mark about 650 (S1) and 1,040 (S2) of roughly 7,900 seen floor cells.
 - Hatch odds for the cell price: 0 in the safe zones, 2.0% at distance 3 from a known trap, 1.5% on other unwalked floor.

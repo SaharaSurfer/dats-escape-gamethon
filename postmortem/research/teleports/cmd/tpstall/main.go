@@ -29,7 +29,11 @@ func band(r float64) string {
 
 func main() {
 	rounds, _ := rec.LoadAll(os.Args[1], nil)
-	type st struct{ n, thrown, open int; lens []int; tl []int }
+	type st struct {
+		n, thrown, open int
+		lens            []int
+		tl              []int
+	}
 	res := map[string]*st{}
 	get := func(b string) *st {
 		if res[b] == nil {

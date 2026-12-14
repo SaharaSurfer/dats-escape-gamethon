@@ -15,18 +15,18 @@ import (
 type Cell = rec.Cell
 
 type obs struct {
-	round           string
-	n               int
-	mouse           string
-	hit             bool
-	endIn, startIn  bool
-	meetSync        bool // same cell at same unit sub-step, or swap
-	meetFrac        bool // continuous-time meeting with mouse speed len/turn
-	active          int
-	sinceHit        int // turns since this lane's ball last hit one of ours (-1 none)
-	imm             bool
-	exec            []Cell
-	sweep           []Cell
+	round          string
+	n              int
+	mouse          string
+	hit            bool
+	endIn, startIn bool
+	meetSync       bool // same cell at same unit sub-step, or swap
+	meetFrac       bool // continuous-time meeting with mouse speed len/turn
+	active         int
+	sinceHit       int // turns since this lane's ball last hit one of ours (-1 none)
+	imm            bool
+	exec           []Cell
+	sweep          []Cell
 }
 
 func main() {

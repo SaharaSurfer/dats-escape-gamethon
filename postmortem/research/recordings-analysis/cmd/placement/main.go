@@ -49,13 +49,13 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	zoneCount := counter{}   // kind|zone -> distinct cells
-	floorZone := counter{}   // zone -> observed floor
-	wallNb := counter{}      // kind|nwalls -> count (only cells with all 4 neighbours known)
-	latt := counter{}        // kind|class
+	zoneCount := counter{} // kind|zone -> distinct cells
+	floorZone := counter{} // zone -> observed floor
+	wallNb := counter{}    // kind|nwalls -> count (only cells with all 4 neighbours known)
+	latt := counter{}      // kind|class
 	perRound := map[string]counter{}
-	tpDist := counter{}      // landing distance bucket
-	tpGain := []float64{}    // radial gain (positive = toward centre)
+	tpDist := counter{}   // landing distance bucket
+	tpGain := []float64{} // radial gain (positive = toward centre)
 	tpUnseen, tpTotal := 0, 0
 	// cheese dynamics
 	cheeseFate := counter{}

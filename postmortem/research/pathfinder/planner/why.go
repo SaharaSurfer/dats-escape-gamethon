@@ -2,18 +2,18 @@ package planner
 
 // Trace is per-mouse instrumentation added for the pathfinder analysis.
 type Trace struct {
-	Goal               string
-	Leader             bool
-	Speed              int
-	Planned            int // len(path) after speed cap
-	AfterRegroup       int
-	Regroup            string // wait, slow
-	AfterTaken         int
-	TakenBy            map[string]int
-	Cover              bool
-	Final              int
-	FrontierSweepCut   bool
-	Frontier string
+	Goal             string
+	Leader           bool
+	Speed            int
+	Planned          int // len(path) after speed cap
+	AfterRegroup     int
+	Regroup          string // wait, slow
+	AfterTaken       int
+	TakenBy          map[string]int
+	Cover            bool
+	Final            int
+	FrontierSweepCut bool
+	Frontier         string
 }
 
 var Traces map[string]*Trace
@@ -33,4 +33,5 @@ func whyTaken(tr *Trace, c cell, ends, next, sweep map[cell]bool, kept map[cell]
 		tr.TakenBy["armed"]++
 	}
 }
+
 var FrontierWhy string
