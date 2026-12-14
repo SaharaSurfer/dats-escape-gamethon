@@ -25,12 +25,13 @@ import { SAFE_CLASSES, safeAt } from "./safe";
 import { LANE_LEGEND, lanesAt } from "./lanes";
 
 // Live bots run on the bot machine: test bot on 8081, final bot on 8082.
-// A bot that only serves recordings, and plays no round, listens on 8083.
+// A bot that only serves recordings, and plays no round, listens on 8083,
+// or on VITE_RECORDINGS_PORT beside the bots already running.
 const host = import.meta.env.VITE_BOT_HOST || location.hostname;
 const ports: Record<string, number> = {
   test: 8081,
   final: 8082,
-  recordings: 8083,
+  recordings: Number(import.meta.env.VITE_RECORDINGS_PORT) || 8083,
 };
 const me =
   localStorage.getItem("name") ||

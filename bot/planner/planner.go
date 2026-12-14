@@ -1548,15 +1548,20 @@ const exactSweep = 13
 func dangers(w *model.World) [][]cell {
 	var out [][]cell
 	for _, b := range w.Balls {
-		d := w.BallDanger(b)
-		if len(d) > exactSweep && w.State.TurnNo-b.SeenTurn > staleBall {
-			d = w.BallPath(b.Current)
-		}
-		if len(d) > 0 {
+		if d := danger(w, b); len(d) > 0 {
 			out = append(out, d)
 		}
 	}
 	return out
+}
+
+// danger is the cells one ball may sweep this turn (dangers).
+func danger(w *model.World, b model.BallTrack) []cell {
+	d := w.BallDanger(b)
+	if len(d) > exactSweep && w.State.TurnNo-b.SeenTurn > staleBall {
+		d = w.BallPath(b.Current)
+	}
+	return d
 }
 
 // sweeps are the cells a ball crosses this turn. D14: a ball hits any mouse
@@ -1578,22 +1583,28 @@ func sweeps(w *model.World) map[cell]bool {
 func nextSweeps(w *model.World) map[cell]bool {
 	h := map[cell]bool{}
 	for _, d := range dangers(w) {
-		n := len(d)
-		if n < 2 || n > exactSweep {
-			continue
-		}
-		var facing string
-		for name, dir := range dirs {
-			if add(d[n-2], dir, 1) == d[n-1] {
-				facing = name
-			}
-		}
-		for _, c := range w.BallPath(game.DtoVisibleTrap{Type: "ball",
-			Active: true, Position: d[n-1][:], Facing: facing}) {
+		for _, c := range nextSweep(w, d) {
 			h[c] = true
 		}
 	}
 	return h
+}
+
+// nextSweep is the cells a ball whose sweep this turn is d crosses next
+// turn, while d is exact; none otherwise.
+func nextSweep(w *model.World, d []cell) []cell {
+	n := len(d)
+	if n < 2 || n > exactSweep {
+		return nil
+	}
+	var facing string
+	for name, dir := range dirs {
+		if add(d[n-2], dir, 1) == d[n-1] {
+			facing = name
+		}
+	}
+	return w.BallPath(game.DtoVisibleTrap{Type: "ball",
+		Active: true, Position: d[n-1][:], Facing: facing})
 }
 
 // standing are the hazards that stay put. D13: an armed hatch or teleport

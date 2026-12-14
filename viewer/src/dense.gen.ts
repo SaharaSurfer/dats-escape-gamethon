@@ -77,6 +77,11 @@ export interface Round {
   hpPerCell: { [key: string]: number /* float64 */};
   spawnKills: number /* int */;
   spawnDeaths: number /* int */;
+  /**
+   * SpawnEnemyHP is the HP lost to enemy hits in the spawn band; absent
+   * when none, as in a simulated round without opponents.
+   */
+  spawnEnemyHp?: number /* int */;
   trips: Trip[];
 }
 /**
@@ -122,6 +127,7 @@ export interface Trip {
   kills: number /* int */;
   spawnKills: number /* int */;
   spawnDeaths: number /* int */;
+  spawnEnemyHp?: number /* int */;
 }
 /**
  * Death is one mouse lost. Turn is the first game state without it.

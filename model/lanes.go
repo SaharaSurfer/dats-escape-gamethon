@@ -129,38 +129,6 @@ func (w *World) Lanes() []contracts.BallLane {
 	return out
 }
 
-// NextSweeps returns, as [x1, y1, x2, y2], the cells each ball with a known
-// schedule covers from this turn to the next: one swept interval of its
-// line, reflections included.
-func (w *World) NextSweeps() [][4]int {
-	var out [][4]int
-	for _, t := range w.Balls {
-		if len(t.cycle.options) != 1 {
-			continue
-		}
-		cells := t.cycleDanger(w.State.TurnNo)
-		lo, hi := cells[0], cells[0]
-		for _, c := range cells {
-			lo = Cell{min(lo[0], c[0]), min(lo[1], c[1])}
-			hi = Cell{max(hi[0], c[0]), max(hi[1], c[1])}
-		}
-		out = append(out, [4]int{lo[0], lo[1], hi[0], hi[1]})
-	}
-	return out
-}
-
-// PredictedBalls returns the cell each ball with a known schedule is on
-// this turn, in sight or not, in the order of NextSweeps.
-func (w *World) PredictedBalls() [][2]int {
-	var out [][2]int
-	for _, t := range w.Balls {
-		if len(t.cycle.options) == 1 {
-			out = append(out, t.cycleDanger(w.State.TurnNo)[0])
-		}
-	}
-	return out
-}
-
 // dropBallCrushes forgets each hatch known only from a fatal stop once it
 // lies on a ball line: no hatch lies on one (postmortem/research/
 // trap-spacing), so the stop was a ball crush.

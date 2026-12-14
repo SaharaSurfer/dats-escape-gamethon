@@ -35,12 +35,9 @@ func TestLaneKeptAfterItsTrackForgetsIt(t *testing.T) {
 		!known[0].LoSeen || !known[0].HiSeen || known[0].Vertical {
 		t.Fatalf("lane with a known schedule: %+v", known)
 	}
-	// The ball covers 341..344 and back from 121 to 122.
-	if got := w.NextSweeps(); !slices.Equal(got, [][4]int{{341, 47, 344, 47}}) {
-		t.Fatal(got)
-	}
 	// It is in sight on 341 now; the schedule says the same.
-	if got := w.PredictedBalls(); !slices.Equal(got, [][2]int{{341, 47}}) {
+	got := w.Balls[0].cycleDanger(121)
+	if len(got) == 0 || got[0] != (Cell{341, 47}) {
 		t.Fatal(got)
 	}
 	frame(122, "")
@@ -50,7 +47,7 @@ func TestLaneKeptAfterItsTrackForgetsIt(t *testing.T) {
 	if got := w.Lanes(); !slices.Equal(got, known) {
 		t.Fatalf("lane forgotten: %+v, had %+v", got, known)
 	}
-	if len(w.NextSweeps()) != 0 || len(w.PredictedBalls()) != 0 {
+	if len(w.Balls[0].cycle.options) != 0 {
 		t.Fatal("a contradicted schedule still predicts")
 	}
 	for range 50 {

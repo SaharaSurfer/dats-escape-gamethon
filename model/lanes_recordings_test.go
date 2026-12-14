@@ -58,7 +58,6 @@ func TestLanesOnRecordings(t *testing.T) {
 			for _, p := range w.State.Cells {
 				visible[Cell(p)] = true
 			}
-			sweeps := before.NextSweeps()
 			for _, b := range before.Balls {
 				if len(b.cycle.options) != 1 {
 					continue
@@ -69,10 +68,7 @@ func TestLanesOnRecordings(t *testing.T) {
 				axis := laneAxis(b.LastSeen.Facing)
 				end := Cell(b.LastSeen.Position)
 				end[axis] = pos
-				if !slices.ContainsFunc(sweeps, func(s [4]int) bool {
-					return end[0] >= s[0] && end[0] <= s[2] &&
-						end[1] >= s[1] && end[1] <= s[3]
-				}) {
+				if !slices.Contains(b.cycleDanger(before.State.TurnNo), end) {
 					outside++
 				}
 				found := false

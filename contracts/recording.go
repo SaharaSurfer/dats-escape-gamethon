@@ -103,19 +103,57 @@ const (
 	ClassTrapRing = 6
 )
 
-// BallLanes is the ball-lane layer: every ball line the model saw this
-// round (postmortem/DECISIONS.md, Balls). With Full set, Lanes is the
-// whole list: the bot sends it when the list changed, on its first turn
-// and now and then for a viewer that skipped a turn; otherwise the list
-// last sent stands. Next holds, as [x1, y1, x2, y2] with x1 <= x2 and
-// y1 <= y2, the cells each ball with a known schedule covers from this
-// turn to the next. A turn with neither carries no Lanes.
+// BallLanes is the ball-lane layer: the ball lines the model saw, and the
+// ball hazards the planner avoids this turn (postmortem/DECISIONS.md,
+// Balls; bot/planner BallHazards).
+//
+// Lanes and Paths stand until a turn sends them again: with Full set, a
+// turn carries both whole lists. The bot sends them when either changed,
+// on its first turn and now and then for a viewer that skipped a turn.
+// Lanes is every span a ball was seen to roll this round, the confirmed
+// part of its lane. Paths is each tracked ball's predicted lane, as
+// LaneRuns; a recording made before Paths has none.
+//
+// Now, Next and At belong to their own turn. Now and Next are runs of
+// cells, [x1, y1, x2, y2] with x1 <= x2 and y1 <= y2, each on one row
+// or column: Now the cells any tracked ball may sweep this turn, which
+// no path of ours crosses, the stale ball's likeliest sweep included;
+// Next the cells the balls with an exact sweep cross next turn, where
+// no move of ours ends. At is where each of those balls stands. Before
+// Now, a recording's Next and At covered only the balls with a known
+// schedule. A turn with no Full list and no Now or Next carries no Lanes.
 type BallLanes struct {
 	Full  bool       `json:"full,omitempty"`
 	Lanes []BallLane `json:"lanes,omitempty"`
+	Paths []LaneRun  `json:"paths,omitempty"`
+	Now   [][4]int   `json:"now,omitempty"`
 	Next  [][4]int   `json:"next,omitempty"`
 	At    [][2]int   `json:"at,omitempty"`
 }
+
+// LaneRun is a run of a predicted lane, [x1, y1, x2, y2] as in
+// BallLanes.Now, and what we know of it: LaneSeen, LaneProbable or
+// LaneHit.
+type LaneRun struct {
+	Run  [4]int `json:"run"`
+	Kind string `json:"kind"`
+}
+
+// The kinds of LaneRun.
+const (
+	// LaneSeen is floor we have seen on a ball's line, from its last
+	// sighting on to a wall or the unseen: the line the planner keeps a
+	// hungry mouse from eating on.
+	LaneSeen = "seen"
+	// LaneProbable is unseen cells past seen floor on a ball's line, up
+	// to the seen wall that likely ends its lane.
+	LaneProbable = "probable"
+	// LaneHit is a line a ball likely rolls on, learned from a ball hit
+	// on one of our mice where no ball was seen, so its orientation may
+	// be unconfirmed: a hit lane may be a row and a column through the
+	// same cell.
+	LaneHit = "hit"
+)
 
 // BallLane is one ball line, from its end cell Lo to its end cell Hi
 // along a row, or a column when Vertical. A ball rolled over every cell
