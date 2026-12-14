@@ -1,9 +1,13 @@
 // The ball-lane layer (contracts.BallLanes): the spans balls were seen to
 // roll (the confirmed part of each lane), each ball's predicted lane, and
-// the cells the planner holds swept this turn and next. The two lists
-// stand until a turn carries full ones; the swept cells belong to their
-// own turn only. A recording older than predicted lanes and this-turn
-// sweeps carries neither, and draws as it did.
+// the cells the planner holds swept. The two lists stand until a turn
+// carries full ones; the swept cells belong to their own turn only.
+//
+// The map shows the move that led to a turn (glide.ts), so the layer is
+// worded by that move: the cells the planner held swept the turn before
+// are where the balls are rolling, and the ones it holds swept this turn
+// are where they roll next. The cells it bans to stand on (BallLanes.Next)
+// lie a move further and are not drawn.
 import {
   LaneHit,
   LaneProbable,
@@ -11,15 +15,17 @@ import {
   type LaneRun,
   type Turn,
 } from "./contracts.gen";
+import { follows } from "./glide";
 import type { Memory } from "./world";
 
 export interface Lanes {
   lanes: BallLane[];
   // Each ball's predicted lane, as runs of a kind.
   paths: LaneRun[];
-  // Runs of cells a ball may sweep this turn: no path crosses them.
-  now: number[][];
-  // Runs of cells a ball sweeps next turn: no move ends on them.
+  // Runs of cells a ball may sweep in the move shown.
+  rolling: number[][];
+  // Runs of cells a ball may sweep in the move after it: no path ordered
+  // this turn crosses them.
   next: number[][];
   // Where each ball with an exact sweep is this turn, seen or not.
   at: number[][];
@@ -28,33 +34,34 @@ export interface Lanes {
 // Colours and legend labels.
 export const LANE_COLOR = "#ff8a80";
 export const NOW_COLOR = "#ff1744";
-export const NEXT_COLOR = "#ffab40";
+export const NEXT_COLOR = "#ffd740";
 export const HIT_COLOR = "#b388ff";
 export const LANE_LEGEND = [
-  { color: LANE_COLOR, label: "Линия шара: пройдена шаром (число — период)" },
-  { color: LANE_COLOR, label: "┤ конец виден: разворот или стена" },
-  { color: LANE_COLOR, label: "○ конец не виден" },
-  { color: LANE_COLOR, label: "— линия шара по виденному полу" },
-  { color: LANE_COLOR, label: "┄ вероятная линия: через невиданное до стены" },
-  { color: HIT_COLOR, label: "┈ линия по удару шара, ось не подтверждена" },
-  { color: NOW_COLOR, label: "Шар может пройти в этом ходу: не пересекать" },
-  { color: NEXT_COLOR, label: "□ шар пройдёт на следующем ходу: не стоять" },
+  { color: NOW_COLOR, label: "Шар катится в показанном ходу" },
+  { color: NEXT_COLOR, label: "Шар прокатится следующим ходом: не пересекать" },
   { color: "#ffffff", label: "◌ шар по расчёту (виден или нет)" },
+  { color: LANE_COLOR, label: "Линия шара (┄ — не видена, число — период)" },
+  { color: HIT_COLOR, label: "┈ линия по удару шара" },
 ];
 
-// The layer at frame `index`: the last full lists up to it, and the
-// frame's own swept cells. Empty before the first full list (a recording
+// The layer at frame `index`: the last full lists up to it, the frame's
+// own swept cells as the next move's, and those of the turn right before
+// as the shown move's. Empty before the first full list (a recording
 // older than the layer).
 export function lanesAt(turns: Turn[], index: number): Lanes {
   let start = index;
   while (start >= 0 && !turns[start]?.lanes?.full) start--;
   const full = start < 0 ? undefined : turns[start].lanes;
   const own = turns[index]?.lanes;
+  const before =
+    turns[index] && follows(turns[index - 1], turns[index])
+      ? turns[index - 1].lanes
+      : undefined;
   return {
     lanes: full?.lanes ?? [],
     paths: full?.paths ?? [],
-    now: own?.now ?? [],
-    next: own?.next ?? [],
+    rolling: before?.now ?? [],
+    next: own?.now ?? [],
     at: own?.at ?? [],
   };
 }
@@ -69,9 +76,10 @@ export function span(a: number[], b: number[]): [number, number][] {
   return out;
 }
 
-// drawLanes paints the layer, from the bottom: this turn's swept cells
-// filled, next turn's outlined, a line along each predicted lane (solid
-// on seen floor, dashed where probable, dotted for a hit lane), a band
+// drawLanes paints the layer, from the bottom: the cells swept in the
+// shown move and in the next filled, each in its colour, a line along
+// each predicted lane (solid on seen floor, dashed where probable,
+// dotted for a hit lane), a band
 // along each confirmed lane with a bar across a seen end, a ring on an
 // unseen one and the period at the middle, and a ring on each ball. A
 // cell the memory holds as a wall is skipped; where the squad has not
@@ -84,6 +92,7 @@ export function drawLanes(
   oy: number,
   memory: Memory | undefined,
   asOf: number,
+  rings = true,
 ): void {
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
@@ -102,26 +111,15 @@ export function drawLanes(
   };
   ctx.save();
   ctx.fillStyle = NOW_COLOR;
-  for (const [x, y, a] of cells(layer.now)) {
+  // A cell in both (a ball that turns at a wall) takes both tints.
+  for (const [x, y, a] of cells(layer.rolling)) {
     ctx.globalAlpha = 0.4 * a;
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
   }
-  // A recording older than `now` has only next-turn cells: filled, as
-  // they were drawn then.
-  const outline = layer.now.length > 0;
-  ctx.fillStyle = ctx.strokeStyle = NEXT_COLOR;
-  ctx.lineWidth = Math.max(1, cell * 0.12);
+  ctx.fillStyle = NEXT_COLOR;
   for (const [x, y, a] of cells(layer.next)) {
-    ctx.globalAlpha = (outline ? 0.9 : 0.55) * a;
-    if (outline) {
-      const inset = ctx.lineWidth / 2 + cell * 0.08;
-      ctx.strokeRect(
-        ox + x * cell + inset,
-        oy + y * cell + inset,
-        cell - 2 * inset,
-        cell - 2 * inset,
-      );
-    } else ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+    ctx.globalAlpha = 0.3 * a;
+    ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
   }
   ctx.lineCap = "round";
   for (const { run, kind } of layer.paths) {
@@ -191,21 +189,29 @@ export function drawLanes(
       ctx.fillStyle = LANE_COLOR;
     }
   }
-  // A dashed ring where the planner puts each ball; a ball in sight is
-  // drawn over it (draw.ts).
-  ctx.globalAlpha = 1;
+  ctx.restore();
+  if (rings) for (const [x, y] of layer.at) drawRing(ctx, cell, cx(x), cy(y));
+}
+
+// A dashed ring where the planner puts a ball, its centre at [px,py] in
+// pixels; a ball in sight is drawn over it (draw.ts).
+export function drawRing(
+  ctx: CanvasRenderingContext2D,
+  cell: number,
+  px: number,
+  py: number,
+): void {
+  ctx.save();
   ctx.setLineDash([Math.max(2, cell * 0.18), Math.max(2, cell * 0.12)]);
-  for (const [x, y] of layer.at) {
-    for (const [color, width] of [
-      ["#0b0b10", 0.2],
-      ["#ffffff", 0.1],
-    ] as const) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(1.5, cell * width);
-      ctx.beginPath();
-      ctx.arc(cx(x), cy(y), cell * 0.34, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+  for (const [color, width] of [
+    ["#0b0b10", 0.2],
+    ["#ffffff", 0.1],
+  ] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.5, cell * width);
+    ctx.beginPath();
+    ctx.arc(px, py, cell * 0.34, 0, Math.PI * 2);
+    ctx.stroke();
   }
   ctx.restore();
 }

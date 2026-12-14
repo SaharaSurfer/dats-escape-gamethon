@@ -5,7 +5,8 @@ import { causeText, fatalEvents, roundDeaths, type Death } from "./deaths";
 import { denseSummary, denseTable, roundKey } from "./dense";
 import type { Round } from "./dense.gen";
 import type { Header, Line, Control, Turn } from "./contracts.gen";
-import { draw, drawHud, transform, clampCenter } from "./draw";
+import { draw, drawHud, drawMovers, transform, clampCenter } from "./draw";
+import { carry, glides, noGlides, type Glides } from "./glide";
 import { trailColour } from "./movement";
 import type { State } from "./draw";
 import { mouseGoals } from "./goals";
@@ -650,7 +651,55 @@ const alarmTimer = window.setInterval(() => {
 }, 1000);
 import.meta.hot?.dispose(() => window.clearInterval(alarmTimer));
 
+// The map without what moves between turns, kept so that a frame of a
+// glide repaints only the movers over it.
+const still = document.createElement("canvas");
+// The turn on the map and the glides into it, on a clock that starts when
+// the turn is first shown: panning or a timer's repaint does not restart it.
+let gliding:
+  | { turn: Turn; index: number; paths: Glides; start: number; ms: number }
+  | undefined;
+let glideFrame = 0;
+import.meta.hot?.dispose(() => cancelAnimationFrame(glideFrame));
+// A step forward through a recording glides this long.
+const STEP_MS = 300;
+
+// The glides into turn t, the frame at index. Only a turn shown right
+// after the one before it glides: a live turn for a little over the usual
+// gap between turns, a scrubbed one for STEP_MS. A turn that comes while
+// the glides before it are under way carries them on (carry), so a mover
+// neither jumps nor, while turns come on time, stands still.
+function glidesInto(t: Turn, index: number) {
+  const before = gliding;
+  if (before?.turn === t) return before;
+  const follows =
+    !!before &&
+    index === before.index + 1 &&
+    state.turns[index - 1] === before.turn;
+  let ms = follows ? STEP_MS : 0;
+  if (follows && t === liveTurn()) {
+    const gap =
+      timing.medianGap(state.turns.slice(-16)) ||
+      ((t.state as State).nextTurnIn ?? 0) * 1000;
+    ms = Math.min(2500, gap * 1.15);
+  }
+  const done =
+    before && before.ms ? (Date.now() - before.start) / before.ms : 1;
+  gliding = {
+    turn: t,
+    index,
+    paths:
+      follows && ms
+        ? carry(before!.paths, done, glides(state.turns[index - 1], t))
+        : noGlides(),
+    start: Date.now(),
+    ms,
+  };
+  return gliding;
+}
+
 function show(): void {
+  cancelAnimationFrame(glideFrame);
   slider.max = String(Math.max(state.turns.length - 1, 0));
   if (state.following) slider.value = slider.max;
   const t = state.turns[Number(slider.value)];
@@ -746,7 +795,8 @@ function show(): void {
   $("hidden-control").hidden = !hidden;
   $("hidden-legend").hidden = !hidden || !hiddenLayer.checked;
   try {
-    draw(canvas, t.state, {
+    const opts = {
+      still: true,
       deaths,
       attacks,
       goals,
@@ -761,8 +811,21 @@ function show(): void {
       memory: state.memory,
       turn: Number(slider.value),
       view: state.view,
-    });
-    drawHud(canvas, hudOf(t.debug));
+    };
+    draw(canvas, t.state, opts);
+    still.width = canvas.width;
+    still.height = canvas.height;
+    still.getContext("2d")!.drawImage(canvas, 0, 0);
+    const g = glidesInto(t, index);
+    const hud = hudOf(t.debug);
+    const paint = () => {
+      const progress = g.ms ? Math.min(1, (Date.now() - g.start) / g.ms) : 1;
+      canvas.getContext("2d")!.drawImage(still, 0, 0);
+      drawMovers(canvas, t.state, opts, g.paths, progress);
+      drawHud(canvas, hud);
+      if (progress < 1) glideFrame = requestAnimationFrame(paint);
+    };
+    paint();
   } catch (err) {
     // A stale kept state after a code change must never freeze the page
     // silently; the version gate in store.ts is the real fix, this makes

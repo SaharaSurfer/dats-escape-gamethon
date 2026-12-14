@@ -9,10 +9,11 @@ import { exitCells } from "./exit";
 import type { Death } from "./deaths";
 import type { components } from "./game.gen";
 import type { HiddenTraps, Turn } from "./contracts.gen";
+import { along, noGlides, type Glides } from "./glide";
 import { drawGoals, type MouseGoal } from "./goals";
 import { drawMovement } from "./movement";
 import { SAFE_CLASSES } from "./safe";
-import { drawLanes, type Lanes } from "./lanes";
+import { drawLanes, drawRing, type Lanes } from "./lanes";
 import type { HudLine, Mark } from "./debug";
 import { FACING, STATIONARY, type Memory } from "./world";
 
@@ -43,6 +44,9 @@ export interface DrawOpts {
   // middle when unset). The canvas keeps its size; the scale inside it
   // changes.
   view?: View;
+  // Leave out what moves between turns (our mice, enemies, balls):
+  // drawMovers paints them, wherever on their way they are.
+  still?: boolean;
 }
 
 // The map's transform: the fit scale times the zoom, clamped so cells stay
@@ -212,6 +216,210 @@ function points(s: State): number[][] {
   return pts;
 }
 
+// The view's bounds come from the memory when there is one: it only
+// grows, so the zoom holds still between turns. Without it, fall back
+// to the points this state names.
+function place(canvas: HTMLCanvasElement, s: State, opts: DrawOpts) {
+  const b =
+    opts.memory?.bounds() ??
+    boundsOf(points(s)) ??
+    (ringRadii(s) && s.size
+      ? { minX: 0, minY: 0, w: s.size[0], h: s.size[1] }
+      : undefined);
+  return b && transform(canvas, b, opts.view ?? { zoom: 1 });
+}
+
+// A visible rolling ball, its centre at [px,py] in pixels.
+function drawBall(
+  ctx: CanvasRenderingContext2D,
+  cell: number,
+  px: number,
+  py: number,
+  t: { active?: boolean; facing?: string },
+): void {
+  ctx.beginPath();
+  ctx.arc(px, py, cell * 0.34, 0, Math.PI * 2);
+  // White over a dark rim reads on plain floor and on a tinted layer.
+  ctx.strokeStyle = "#0b0b10";
+  ctx.lineWidth = Math.max(3, cell * 0.16);
+  ctx.stroke();
+  if (t.active) {
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = Math.max(1.5, cell * 0.07);
+    ctx.stroke();
+  }
+  const [fx, fy] = FACING[t.facing ?? ""] ?? [0, 0];
+  if (fx || fy) {
+    ctx.strokeStyle = "#616161";
+    ctx.lineWidth = Math.max(2, cell * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + fx * cell * 0.45, py + fy * cell * 0.45);
+    ctx.stroke();
+  }
+}
+
+// A mouse drawn like one — oval body, triangular head, ears, a curling
+// tail — its centre at [px,py] in pixels, facing along [fx,fy], with
+// health and label over it. Everything scales with the cell; the tail,
+// ears and eyes drop first as the view zooms out.
+function drawUnit(
+  ctx: CanvasRenderingContext2D,
+  cell: number,
+  px: number,
+  py: number,
+  [fx, fy]: number[],
+  hp: number | undefined,
+  main: string,
+  name?: string,
+): void {
+  const r = cell * 0.32;
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(Math.atan2(fy, fx));
+  // Tail: root under the body, curling behind and aside.
+  if (cell >= 12) {
+    ctx.strokeStyle = main;
+    ctx.lineWidth = Math.max(1.5, cell * 0.06);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.7, 0);
+    ctx.bezierCurveTo(-r * 1.5, r * 0.2, -r * 1.2, r * 0.75, -r * 1.9, r * 0.8);
+    ctx.stroke();
+  }
+  // Ears: two discs peeking past the head's base.
+  if (cell >= 16) {
+    ctx.fillStyle = main;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(r * 0.45, s * r * 0.62, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Body, then the head's wedge over it.
+  ctx.fillStyle = main;
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.1, 0, r * 1.05, r * 0.74, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(r * 0.4, -r * 0.6);
+  ctx.lineTo(r * 1.55, 0);
+  ctx.lineTo(r * 0.4, r * 0.6);
+  ctx.closePath();
+  ctx.fill();
+  // Eyes, when the view is close enough to carry them.
+  if (cell >= 18) {
+    ctx.fillStyle = "#111";
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(r * 0.85, s * r * 0.2, Math.max(1, r * 0.09), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  if (hp !== undefined) {
+    const frac = Math.max(0, Math.min(1, hp / 100));
+    ctx.fillStyle = "#333";
+    ctx.fillRect(px - cell * 0.4, py - cell * 0.52, cell * 0.8, cell * 0.1);
+    ctx.fillStyle =
+      frac > 0.5 ? "#66d17a" : frac > 0.25 ? "#e2b344" : "#d16060";
+    ctx.fillRect(
+      px - cell * 0.4,
+      py - cell * 0.52,
+      cell * 0.8 * frac,
+      cell * 0.1,
+    );
+  }
+  if (name && cell >= 20)
+    text(ctx, name, px, py + cell * 0.44, cell * 0.26, "#ddd");
+}
+
+// What moves between turns, over a drawing made with opts.still: visible
+// balls, our mice and the enemies in view, each the share `progress` (0 to
+// 1) of the way along its glide to where the state has it. One without a
+// glide stands where the state has it.
+export function drawMovers(
+  canvas: HTMLCanvasElement,
+  raw: unknown,
+  opts: DrawOpts,
+  glides: Glides,
+  progress: number,
+): void {
+  const s = raw as State;
+  const placed = place(canvas, s, opts);
+  if (!placed) return;
+  const { cell, ox, oy } = placed;
+  const ctx = canvas.getContext("2d")!;
+  // Where a mover is now, in pixels, and the way it faces.
+  const spot = (
+    path: number[][] | undefined,
+    position: number[],
+    facing: string | undefined,
+  ) => {
+    const at =
+      path && progress < 1
+        ? along(path, progress)
+        : { at: position, heading: [0, 0] };
+    const [hx, hy] = at.heading;
+    return {
+      px: ox + (at.at[0] + 0.5) * cell,
+      py: oy + (at.at[1] + 0.5) * cell,
+      heading: hx || hy ? at.heading : (FACING[facing ?? ""] ?? [0, 0]),
+    };
+  };
+  (opts.lanes?.at ?? []).forEach((p, i) => {
+    const { px, py } = spot(glides.rings[i], p, undefined);
+    drawRing(ctx, cell, px, py);
+  });
+  (s.traps ?? []).forEach((t, i) => {
+    if (!t.position) return;
+    const { px, py } = spot(glides.traps[i], t.position, t.facing);
+    drawBall(ctx, cell, px, py, t);
+  });
+  for (const m of s.mice ?? []) {
+    if (!m.position) continue;
+    const coins = (m as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
+    const no = opts.memory?.mouseNo(m.id) ?? label(m.id);
+    const { px, py, heading } = spot(
+      glides.units.get(m.id ?? ""),
+      m.position,
+      m.facing,
+    );
+    drawUnit(
+      ctx,
+      cell,
+      px,
+      py,
+      heading,
+      m.hp,
+      MOUSE_COLOR,
+      `${no}${coins ? ` ${coins}c` : ""}`,
+    );
+  }
+  for (const e of s.enemy ?? []) {
+    if (!e.position) continue;
+    const coins = (e as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
+    const { px, py, heading } = spot(
+      glides.units.get(e.id ?? ""),
+      e.position,
+      e.facing,
+    );
+    drawUnit(
+      ctx,
+      cell,
+      px,
+      py,
+      heading,
+      e.hp,
+      "#ef5350",
+      coins ? `${coins}c` : undefined,
+    );
+  }
+}
+
 export function draw(
   canvas: HTMLCanvasElement,
   raw: unknown,
@@ -224,18 +432,10 @@ export function draw(
   ctx.fillStyle = "#0e0e12";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // The view's bounds come from the memory when there is one: it only
-  // grows, so the zoom holds still between turns. Without it, fall back
-  // to the points this state names.
   const rings = ringRadii(s);
-  const b =
-    opts.memory?.bounds() ??
-    boundsOf(points(s)) ??
-    (rings && s.size
-      ? { minX: 0, minY: 0, w: s.size[0], h: s.size[1] }
-      : undefined);
-  if (!b) return;
-  const { cell, ox, oy } = transform(canvas, b, opts.view ?? { zoom: 1 });
+  const placed = place(canvas, s, opts);
+  if (!placed) return;
+  const { cell, ox, oy } = placed;
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
 
@@ -357,6 +557,7 @@ export function draw(
       oy,
       opts.memory,
       opts.turn ?? Number.POSITIVE_INFINITY,
+      false,
     );
 
   // These are geometric guides, including on parts of the map still in fog.
@@ -436,36 +637,8 @@ export function draw(
       );
   }
 
-  // Traps: visible rolling balls; fired traps are drawn from the memory
-  // below, which keeps each firing with its type.
-  for (const t of s.traps ?? []) {
-    if (!t.position) continue;
-    const [x, y] = t.position;
-    ctx.beginPath();
-    ctx.arc(cx(x), cy(y), cell * 0.34, 0, Math.PI * 2);
-    // White over a dark rim reads on plain floor and on a tinted layer.
-    ctx.strokeStyle = "#0b0b10";
-    ctx.lineWidth = Math.max(3, cell * 0.16);
-    ctx.stroke();
-    if (t.active) {
-      ctx.fillStyle = "#fff";
-      ctx.fill();
-    } else {
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = Math.max(1.5, cell * 0.07);
-      ctx.stroke();
-    }
-    const [fx, fy] = FACING[t.facing ?? ""] ?? [0, 0];
-    if (fx || fy) {
-      ctx.strokeStyle = "#616161";
-      ctx.lineWidth = Math.max(2, cell * 0.08);
-      ctx.beginPath();
-      ctx.moveTo(cx(x), cy(y));
-      ctx.lineTo(cx(x) + fx * cell * 0.45, cy(y) + fy * cell * 0.45);
-      ctx.stroke();
-    }
-  }
-
+  // Fired traps are drawn from the memory below, which keeps each firing
+  // with its type; visible balls come with the movers.
   // Paint exactly the reported tiles, including partial sightings.
   {
     const cells = exitCells(s);
@@ -701,90 +874,6 @@ export function draw(
     }
   }
 
-  // The squad and the enemies it sees: a mouse drawn like one — oval
-  // body, triangular head, ears, a curling tail — facing along its
-  // heading, with health and label over it. Everything scales with the
-  // cell; the tail, ears and eyes drop first as the view zooms out.
-  const unit = (
-    m: { position?: number[]; facing?: string; hp?: number },
-    main: string,
-    name?: string,
-  ) => {
-    if (!m.position) return;
-    const [x, y] = m.position;
-    const r = cell * 0.32;
-    const [fx, fy] = FACING[m.facing ?? ""] ?? [0, 0];
-    ctx.save();
-    ctx.translate(cx(x), cy(y));
-    ctx.rotate(Math.atan2(fy, fx));
-    // Tail: root under the body, curling behind and aside.
-    if (cell >= 12) {
-      ctx.strokeStyle = main;
-      ctx.lineWidth = Math.max(1.5, cell * 0.06);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.7, 0);
-      ctx.bezierCurveTo(
-        -r * 1.5,
-        r * 0.2,
-        -r * 1.2,
-        r * 0.75,
-        -r * 1.9,
-        r * 0.8,
-      );
-      ctx.stroke();
-    }
-    // Ears: two discs peeking past the head's base.
-    if (cell >= 16) {
-      ctx.fillStyle = main;
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(r * 0.45, s * r * 0.62, r * 0.32, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    // Body, then the head's wedge over it.
-    ctx.fillStyle = main;
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.1, 0, r * 1.05, r * 0.74, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(r * 0.4, -r * 0.6);
-    ctx.lineTo(r * 1.55, 0);
-    ctx.lineTo(r * 0.4, r * 0.6);
-    ctx.closePath();
-    ctx.fill();
-    // Eyes, when the view is close enough to carry them.
-    if (cell >= 18) {
-      ctx.fillStyle = "#111";
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(r * 0.85, s * r * 0.2, Math.max(1, r * 0.09), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-    if (m.hp !== undefined) {
-      const frac = Math.max(0, Math.min(1, m.hp / 100));
-      ctx.fillStyle = "#333";
-      ctx.fillRect(
-        cx(x) - cell * 0.4,
-        cy(y) - cell * 0.52,
-        cell * 0.8,
-        cell * 0.1,
-      );
-      ctx.fillStyle =
-        frac > 0.5 ? "#66d17a" : frac > 0.25 ? "#e2b344" : "#d16060";
-      ctx.fillRect(
-        cx(x) - cell * 0.4,
-        cy(y) - cell * 0.52,
-        cell * 0.8 * frac,
-        cell * 0.1,
-      );
-    }
-    if (name && cell >= 20)
-      text(ctx, name, cx(x), cy(y) + cell * 0.44, cell * 0.26, "#ddd");
-  };
   // A fallen mouse has a tail and a crossed eye. The frame around it
   // distinguishes an open hatch from a ball even without colour.
   for (const d of opts.deaths ?? []) {
@@ -847,15 +936,7 @@ export function draw(
         colour,
       );
   }
-  for (const m of s.mice ?? []) {
-    const coins = (m as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
-    const no = opts.memory?.mouseNo(m.id) ?? label(m.id);
-    unit(m, MOUSE_COLOR, `${no}${coins ? ` ${coins}c` : ""}`);
-  }
-  for (const e of s.enemy ?? []) {
-    const coins = (e as { pocket?: { coins?: number } }).pocket?.coins ?? 0;
-    unit(e, "#ef5350", coins ? `${coins}c` : undefined);
-  }
+  if (!opts.still) drawMovers(canvas, raw, opts, noGlides(), 1);
 
   // The planner's marks, last so they sit over everything. They anchor to
   // the state's transform, so a view without bounds draws none; a `to`
