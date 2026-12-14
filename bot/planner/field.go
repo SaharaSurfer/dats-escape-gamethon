@@ -23,6 +23,7 @@ const (
 	markFoe                      // in g.foes
 	markNoRest                   // in g.noRest
 	markWalked                   // in g.walked, or a mate's step before
+	markHitLane                  // in g.hitLanes
 )
 
 // price is the price, in units, of standing on a cell with marks m, with
@@ -44,6 +45,11 @@ func price(m mark, unseen, hatch int32) int32 {
 		// 18549-111de0, turns 551-618, the leader's way from [83,603] ran
 		// down the lane on x 84 beside the free x 83, and every turn was
 		// cut at this sweep or the next.
+		p++
+	}
+	if m&markHitLane != 0 {
+		// Of two ways as short, the one beside the lane of a ball that hit
+		// a mouse of ours (hitLanes): a passage is two cells wide.
 		p++
 	}
 	p = p*unit + unseen
@@ -120,6 +126,9 @@ func (g grid) staticMarks(c cell) mark {
 	}
 	if g.foes[c] {
 		m |= markFoe
+	}
+	if g.hitLanes[c] {
+		m |= markHitLane
 	}
 	return m
 }
@@ -269,12 +278,12 @@ func predicted(w *model.World, bet, cut float64) *guess {
 // board is the turn's terrain and the marks and zones that stay put
 // through the turn, as dense arrays over the square [0, 2R] that holds the
 // map around its centre (R, R). The grids of a turn copied from one share
-// its terrain, pinched, foes and safe, so one board serves them all: a
-// grid with other sets of those needs a board of its own.
+// its terrain, pinched, foes, hitLanes and safe, so one board serves them
+// all: a grid with other sets of those needs a board of its own.
 type board struct {
 	size    int
 	terrain []model.Terrain
-	marks   []mark  // markPinched and markFoe
+	marks   []mark  // markPinched, markFoe and markHitLane
 	zone    []uint8 // the SafeCells class
 }
 
@@ -297,6 +306,7 @@ func newBoard(g grid) *board {
 	}
 	stamp(b, b.marks, g.pinched, markPinched)
 	stamp(b, b.marks, g.foes, markFoe)
+	stamp(b, b.marks, g.hitLanes, markHitLane)
 	for c, class := range g.safe {
 		if i := b.at(c); i >= 0 {
 			b.zone[i] = uint8(class)

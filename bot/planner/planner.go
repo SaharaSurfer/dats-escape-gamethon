@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
@@ -45,6 +46,10 @@ type Debug struct {
 	Teams map[string]int `json:"teams,omitempty"`
 	// Frontier is the frontier the first leader walks to this turn.
 	Frontier *Frontier `json:"frontier,omitempty"`
+	// HitLanes are the lanes balls hit our mice on this round (hitLanes):
+	// each cell costs a step more, no mouse eats on one, and no move of a
+	// mouse a ball kills ends on one when it can end before it.
+	HitLanes []contracts.BallLane `json:"hitLanes,omitempty"`
 }
 
 // Order is a waypoint order and the live mice that walk by it.
@@ -160,8 +165,10 @@ func Plan(
 	// their leader had tried. The cells a mate walks this turn count as
 	// walked where it gets there first: a hatch there fires under it.
 	safe := w.SafeCells()
+	struck, drawn := hitLanes(w)
+	debug.HitLanes = drawn
 	g := grid{terrain: w.Terrain, hazard: hazards(w), walked: w.Walked,
-		mates: map[cell]int{}, hit: int(p["hatch"]), safe: safe,
+		mates: map[cell]int{}, hit: int(p["hatch"]), safe: safe, hitLanes: struck,
 		guess:   predicted(w, p["wallBet"], p["probableWall"]),
 		pinched: pinched(w.Terrain), foes: nearFoes(s)}
 	g.board = newBoard(g)
@@ -212,8 +219,7 @@ func Plan(
 	}
 	// D16: a mouse eats before a step a trap there could kill it on.
 	lines := ballLines(w)
-	struckAt := struckLines(w)
-	maps.Copy(lines, struckAt)
+	maps.Copy(lines, struck)
 	unproven := func(c cell) bool { return hatchRisk(safe[c]) > 0 }
 	for t, m := range march {
 		if m.thrown != nil && !sweep[dest[t]] {
@@ -930,13 +936,27 @@ func Plan(
 			return ends[c] || next[c] || sweep[c] || ok && id != mo.Id ||
 				armed(c) && (goal != "teleport" || !jump[c])
 		}
-		for len(path) > 0 && taken(path[len(path)-1]) {
-			path = path[:len(path)-1]
+		// Nor, for a mouse a ball kills, on the lane of a ball that hit a
+		// mouse of ours, unless the move steps on no cell off such lanes
+		// before: then it has no other way on, along the lane or onto it
+		// (D14), and goes on. Replayed on rounds 18657-18667, of the moves
+		// our mice made that ended on such a lane, 8 of 43 were hit at 75 HP
+		// or less, 2 of 145 above.
+		kills := mo.Hp <= ballDamage && mo.Equipment.Cap == 0
+		offLane := func(c cell) bool { return !struck[c] }
+		trim := func(path []cell) []cell {
+			for n := len(path); n > 0 && (taken(path[n-1]) ||
+				kills && struck[path[n-1]] &&
+					slices.ContainsFunc(path[:n-1], offLane)); n = len(path) {
+				path = path[:n-1]
+			}
+			return path
 		}
-		// D16: a mouse that would eat anywhere but stands where a ball just
-		// hit it steps off the ball's lines, to eat beside them next turn.
+		path = trim(path)
+		// D16: a mouse that would eat anywhere but stands where a ball hit
+		// a mouse steps off the ball's lines, to eat beside them next turn.
 		hungry := mo.Pocket.Cheese > 0 && float64(mo.Hp) <= p["eatAnywhere"] &&
-			struckAt[from]
+			struck[from]
 		if hungry || len(path) == 0 && (g.hazard[from] || next[from] || armed(from)) {
 			// D14: step off the sweep, whatever the mouse was doing. In
 			// that round, turns 795 and 797, a member stood blocked on a
@@ -951,10 +971,7 @@ func Plan(
 				}
 			}
 			off := nearest(g, from, safe, lootSearchNodes)
-			off = off[:min(len(off), speed)]
-			for len(off) > 0 && taken(off[len(off)-1]) {
-				off = off[:len(off)-1]
-			}
+			off = trim(off[:min(len(off), speed)])
 			// A hungry mouse with no cover in reach walks on.
 			if len(off) > 0 || len(path) == 0 {
 				goal, path, end = "cover", off, from
@@ -1181,6 +1198,9 @@ type grid struct {
 	// foes holds the cells within a dash of an enemy we see (D9): wary is
 	// the extra price of each.
 	foes map[cell]bool
+	// hitLanes holds the cells of the lanes balls hit our mice on (hitLanes):
+	// each costs a step more.
+	hitLanes map[cell]bool
 	// noRest holds the cells no turn can end on while a ball rolls there
 	// (D28): none is a frontier.
 	noRest map[cell]bool
