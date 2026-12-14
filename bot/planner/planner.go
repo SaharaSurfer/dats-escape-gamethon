@@ -1582,27 +1582,63 @@ func standing(w *model.World) map[cell]bool {
 }
 
 // spawns remembers, for one round, the spawn and wall cells the server
-// stopped our mice at and the paths we sent last turn.
+// stopped our mice at, the mice that have left their spawn and the paths
+// we sent last turn.
 var spawns struct {
 	round string
-	cells map[cell]bool
+	walls map[cell]bool
+	doors map[cell]bool
+	out   map[string]bool
 	sent  map[string][]cell
 }
 
-// spawnCells are the cells a mouse that has left its spawn may not enter.
-// A move result with reason "spawn" after s steps names the cell at
-// index s of the path we sent that mouse.
+// spawnCells are the cells no mouse of ours may enter: a move result with
+// reason "spawn" or "wall" after s steps names the cell at index s of the
+// path we sent that mouse. A spawn cell stops only a mouse that has left
+// its spawn, so it is banned once every mouse alive has: the ban is one
+// for the whole squad, and a refused cell may be the spawn's only door.
+// In round 18686-95f4eb the server refused 80eab065 the cell [38,545] on
+// turn 3, the door of the room three mates still stood in; with it banned
+// they had no way out, waited from turn 6 and died of the spawn's damage
+// on turn 20. A mouse is out once it has shown spawn immunity or was
+// refused a spawn cell.
 func spawnCells(w *model.World) map[cell]bool {
-	if spawns.round != w.State.RoundId {
-		spawns.round, spawns.cells = w.State.RoundId, map[cell]bool{}
+	s := &w.State
+	if spawns.round != s.RoundId {
+		spawns.round, spawns.walls = s.RoundId, map[cell]bool{}
+		spawns.doors, spawns.out = map[cell]bool{}, map[string]bool{}
 	}
-	for _, r := range w.State.Moves {
+	for _, r := range s.Moves {
 		p := spawns.sent[r.MouseId]
-		if (r.Reason == "spawn" || r.Reason == "wall") && r.Steps < len(p) {
-			spawns.cells[p[r.Steps]] = true
+		if r.Reason == "spawn" {
+			spawns.out[r.MouseId] = true
+		}
+		if r.Steps >= len(p) {
+			continue
+		}
+		switch r.Reason {
+		case "spawn":
+			spawns.doors[p[r.Steps]] = true
+		case "wall":
+			spawns.walls[p[r.Steps]] = true
 		}
 	}
-	return spawns.cells
+	cells, inside := maps.Clone(spawns.walls), false
+	out := map[string]bool{} // a dead mouse comes back in its spawn
+	for _, m := range s.Mice {
+		if m.Hp <= 0 {
+			continue
+		}
+		if spawns.out[m.Id] || m.ImmunityTurns > 0 {
+			out[m.Id] = true
+		}
+		inside = inside || !out[m.Id]
+	}
+	spawns.out = out
+	if !inside {
+		maps.Copy(cells, spawns.doors)
+	}
+	return cells
 }
 
 // open reports whether a mouse may try to step on c: anything not known to
