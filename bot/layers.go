@@ -131,7 +131,11 @@ func relayer(line []byte, world *model.World, layer *safeLayer,
 		debug["belief"] = mustJSON(b)
 		fields["debug"] = mustJSON(debug)
 	}
-	if l := lanes.next(world); l != nil {
+	var planned struct {
+		HitLanes []contracts.BallLane `json:"hitLanes"`
+	}
+	_ = json.Unmarshal(fields["debug"], &planned) // none in old recordings
+	if l := lanes.next(world, planned.HitLanes); l != nil {
 		fields["lanes"] = mustJSON(l)
 	} else {
 		delete(fields, "lanes")

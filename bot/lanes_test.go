@@ -18,7 +18,7 @@ func TestLaneLayerSendsTheListsWhenTheyChange(t *testing.T) {
 		}
 	}
 	update(`{"roundId":"r","turnNo":1,"size":[20,20]}`)
-	if got := l.next(w); got == nil || !got.Full || len(got.Lanes) != 0 ||
+	if got := l.next(w, nil); got == nil || !got.Full || len(got.Lanes) != 0 ||
 		len(got.Paths) != 0 || len(got.Now) != 0 {
 		t.Fatalf("first turn: %+v", got)
 	}
@@ -27,7 +27,7 @@ func TestLaneLayerSendsTheListsWhenTheyChange(t *testing.T) {
 	  "cells":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1]],
 	  "walls":[[0,1],[9,1]],
 	  "traps":[{"type":"ball","facing":"right","position":[3,1]}]}`)
-	got := l.next(w)
+	got := l.next(w, nil)
 	if got == nil || !got.Full || len(got.Lanes) != 1 {
 		t.Fatalf("a new lane: %+v", got)
 	}
@@ -40,7 +40,7 @@ func TestLaneLayerSendsTheListsWhenTheyChange(t *testing.T) {
 		t.Fatalf("an exact sweep: %+v", got)
 	}
 	update(`{"roundId":"r","turnNo":3,"size":[20,20]}`)
-	if got := l.next(w); got == nil || got.Full || len(got.Now) == 0 {
+	if got := l.next(w, nil); got == nil || got.Full || len(got.Now) == 0 {
 		t.Fatalf("lists unchanged, the ball still sweeps: %+v", got)
 	}
 }

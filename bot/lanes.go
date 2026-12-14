@@ -12,7 +12,9 @@ import (
 // laneLayer sends the ball-lane layer: the model's lane list and the
 // planner's predicted lanes whole when either changed and every fullEvery
 // turns, and each turn the cells the planner holds swept this turn and
-// next (planner.BallHazards). The zero value sends the lists first.
+// next (planner.BallHazards). hit are the lanes the planner learnt from
+// ball hits (Debug.HitLanes), sent among the predicted lanes as LaneHit.
+// The zero value sends the lists first.
 type laneLayer struct {
 	sent  []contracts.BallLane
 	paths []contracts.LaneRun
@@ -20,7 +22,10 @@ type laneLayer struct {
 	turns int
 }
 
-func (l *laneLayer) next(w *model.World) *contracts.BallLanes {
+func (l *laneLayer) next(
+	w *model.World,
+	hit []contracts.BallLane,
+) *contracts.BallLanes {
 	now := w.Lanes()
 	out := &contracts.BallLanes{}
 	var paths []contracts.LaneRun
@@ -32,6 +37,12 @@ func (l *laneLayer) next(w *model.World) *contracts.BallLanes {
 		if h.At != nil {
 			out.At = append(out.At, [2]int(*h.At))
 		}
+	}
+	for _, h := range hit {
+		paths = append(paths, contracts.LaneRun{
+			Run:  [4]int{h.Lo[0], h.Lo[1], h.Hi[0], h.Hi[1]},
+			Kind: contracts.LaneHit,
+		})
 	}
 	slices.SortFunc(paths, func(a, b contracts.LaneRun) int {
 		return cmp.Or(slices.Compare(a.Run[:], b.Run[:]), cmp.Compare(a.Kind, b.Kind))

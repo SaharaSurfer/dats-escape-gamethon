@@ -99,7 +99,7 @@ func (b *bot) run(ctx context.Context) {
 			Reply:    reply,
 			Debug:    mustJSON(withBelief(debug, w)),
 			Safe:     layer.next(w),
-			Lanes:    lanes.next(w),
+			Lanes:    lanes.next(w, debug.HitLanes),
 			Preset:   name,
 			PresetBy: by,
 			FetchMs:  ms(fetch),
