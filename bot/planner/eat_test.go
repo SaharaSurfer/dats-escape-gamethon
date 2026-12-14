@@ -176,3 +176,105 @@ func TestEatsEnoughPiecesInOneTurn(t *testing.T) {
 		}
 	}
 }
+
+// struckWorld is a corridor along row 450 from x 430 to the exit at
+// [450,450], with a closet of one cell off it on [side,449], all walked
+// floor. Mouse a, with two pieces of cheese, stands on at with hp on each
+// turn of hps, one turn after another; no ball was ever seen. It returns
+// the command of the last turn.
+func struckWorld(t *testing.T, side int, at cell,
+	hps ...int) game.CommandMouse {
+	t.Helper()
+	var cells, walls []string
+	for x := 430; x <= 450; x++ {
+		cells = append(cells, fmt.Sprintf("[%d,450]", x))
+		if x != side {
+			walls = append(walls, fmt.Sprintf("[%d,449]", x))
+		}
+		walls = append(walls, fmt.Sprintf("[%d,451]", x))
+	}
+	cells = append(cells, fmt.Sprintf("[%d,449]", side))
+	walls = append(walls, "[429,450]", fmt.Sprintf("[%d,448]", side))
+	terrain := fmt.Sprintf(`"cells":[%s],"walls":[%s]`,
+		strings.Join(cells, ","), strings.Join(walls, ","))
+	round := fmt.Sprintf("struck-%d-%v-%v", side, at, hps)
+	w := model.NewWorld()
+	var moves game.Moves
+	var d Debug
+	for i, hp := range hps {
+		err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+			"turnNo":%d,%s,"mice":[{"id":"a","position":[%d,%d],"hp":%d,
+			"speed":8,"pocket":{"cheese":2}}]}`, round, i+1, terrain, at[0],
+			at[1], hp)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.Walked = map[cell]bool{}
+		for c := range w.Terrain {
+			w.Walked[c] = true
+		}
+		moves, d = Plan(w, eating, 100*time.Millisecond)
+	}
+	for _, m := range moves.Mice {
+		if m.Id == "a" {
+			return m
+		}
+	}
+	t.Fatalf("no command for a; note %q", d.Note)
+	return game.CommandMouse{}
+}
+
+func TestStepsOffTheLineOfABallThatJustHit(t *testing.T) {
+	// The server reports no ball hit and the ball is out of sight, but a
+	// mouse that lost 75 HP since the last turn was hit by one, which
+	// rolls on along its row or column: in round 18658-79abd7, turn 457,
+	// mouse 9d7035cc ate on [675,433], 2 cells down the column from the
+	// hit, and the ball rolled back over it. It steps off first.
+	cmd := struckWorld(t, 441, cell{440, 450}, 100, 25)
+	if cmd.Heal > 0 {
+		t.Fatalf("the mouse just hit eats on the ball's line: %+v", cmd)
+	}
+	if n := len(cmd.Path); n == 0 || cmd.Path[n-1][0] != 441 ||
+		cmd.Path[n-1][1] != 449 {
+		t.Errorf("path %v, want it to end beside the corridor on [441,449]",
+			cmd.Path)
+	}
+}
+
+func TestStepsOffOnlyALineThatCanHoldALane(t *testing.T) {
+	// A lane has 8 cells at least, so the column through [440,450], two
+	// cells between seen walls, holds none: the ball rolls on the row,
+	// and one step up into the closet leaves it.
+	cmd := struckWorld(t, 440, cell{440, 450}, 100, 25)
+	if len(cmd.Path) != 1 || cmd.Path[0][0] != 440 || cmd.Path[0][1] != 449 {
+		t.Errorf("command %+v, want one step up to [440,449]", cmd)
+	}
+	// In the closet neither line holds a lane, so no ball rolls there.
+	if cmd := struckWorld(t, 441, cell{441, 449}, 100, 25); cmd.Heal == 0 {
+		t.Errorf("command %+v, want a heal in the closet", cmd)
+	}
+}
+
+func TestEatsWhereNoBallJustHit(t *testing.T) {
+	// At 25 HP for two turns running nothing just hit the mouse, and a
+	// loss of 50 is a hatch's; a loss of 80 is no ball's either, since
+	// only a ball's 75 ends in 5 (enemy hits of 50 and 30 in round
+	// 18668-bd54f1, turn 28): it eats on the spot.
+	for _, hps := range [][]int{{25, 25}, {75, 25}, {100, 20}} {
+		if cmd := struckWorld(t, 441, cell{440, 450}, hps...); cmd.Heal == 0 {
+			t.Errorf("HP %v: command %+v, want a heal", hps, cmd)
+		}
+	}
+}
+
+func TestWalksOnFromAKnownBallLine(t *testing.T) {
+	// Only a mouse a ball just hit stops to step off: one at 25 HP on a
+	// line we know walks on to the exit as before and eats off the line.
+	moves, d := Plan(eatWorld(t, 433, 25, true), eating, 100*time.Millisecond)
+	for _, m := range moves.Mice {
+		if n := len(m.Path); m.Id == "a" && (n == 0 || m.Path[n-1][0] <= 434) {
+			t.Errorf("command %+v, want a walk towards the exit; note %q",
+				m, d.Note)
+		}
+	}
+}

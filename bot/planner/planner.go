@@ -212,6 +212,8 @@ func Plan(
 	}
 	// D16: a mouse eats before a step a trap there could kill it on.
 	lines := ballLines(w)
+	struckAt := struckLines(w)
+	maps.Copy(lines, struckAt)
 	unproven := func(c cell) bool { return hatchRisk(safe[c]) > 0 }
 	for t, m := range march {
 		if m.thrown != nil && !sweep[dest[t]] {
@@ -931,7 +933,11 @@ func Plan(
 		for len(path) > 0 && taken(path[len(path)-1]) {
 			path = path[:len(path)-1]
 		}
-		if len(path) == 0 && (g.hazard[from] || next[from] || armed(from)) {
+		// D16: a mouse that would eat anywhere but stands where a ball just
+		// hit it steps off the ball's lines, to eat beside them next turn.
+		hungry := mo.Pocket.Cheese > 0 && float64(mo.Hp) <= p["eatAnywhere"] &&
+			struckAt[from]
+		if hungry || len(path) == 0 && (g.hazard[from] || next[from] || armed(from)) {
 			// D14: step off the sweep, whatever the mouse was doing. In
 			// that round, turns 795 and 797, a member stood blocked on a
 			// sweep it had 5 steps to leave.
@@ -940,18 +946,21 @@ func Plan(
 			// hatch [171,584] that had halved it, and the hatch killed it.
 			safe := cover(g, from, speed)
 			for c := range safe {
-				if taken(c) {
+				if taken(c) || hungry && lines[c] {
 					delete(safe, c)
 				}
 			}
-			goal, path = "cover", nearest(g, from, safe, lootSearchNodes)
-			path = path[:min(len(path), speed)]
-			for len(path) > 0 && taken(path[len(path)-1]) {
-				path = path[:len(path)-1]
+			off := nearest(g, from, safe, lootSearchNodes)
+			off = off[:min(len(off), speed)]
+			for len(off) > 0 && taken(off[len(off)-1]) {
+				off = off[:len(off)-1]
 			}
-			end = from
-			if len(path) > 0 {
-				end = path[len(path)-1]
+			// A hungry mouse with no cover in reach walks on.
+			if len(off) > 0 || len(path) == 0 {
+				goal, path, end = "cover", off, from
+				if len(path) > 0 {
+					end = path[len(path)-1]
+				}
 			}
 		}
 		// A mouse that would stand eats for free.

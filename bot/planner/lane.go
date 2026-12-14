@@ -93,13 +93,83 @@ func ballLines(w *model.World) map[cell]bool {
 		if !ok {
 			continue
 		}
-		from := cell(b.LastSeen.Position)
-		out[from] = true
-		for _, k := range []int{1, -1} {
-			for c := add(from, d, k); w.Terrain[c] == model.Floor; c = add(c, d, k) {
-				out[c] = true
+		along(w, cell(b.LastSeen.Position), d, out)
+	}
+	return out
+}
+
+// along marks from and the floor we have seen on both sides of it along d,
+// up to a wall or the unseen. It returns how many cells it marked and
+// whether a seen wall closes both ends.
+func along(w *model.World, from, d cell,
+	out map[cell]bool) (n int, closed bool) {
+	out[from] = true
+	n, closed = 1, true
+	for _, k := range []int{1, -1} {
+		c := add(from, d, k)
+		for ; w.Terrain[c] == model.Floor; c = add(c, d, k) {
+			out[c] = true
+			n++
+		}
+		closed = closed && w.Terrain[c] == model.Wall
+	}
+	return n, closed
+}
+
+// ballDamage is what a ball takes from a mouse: three quarters of max HP.
+// No other damage ends in 5: in the team logs of every recorded round a
+// hatch takes 50, an enemy's hit 0, 20, 30 or 50 and overstaying a spawn
+// 10 (rounds 18657-18680: of 500 drops of 75 HP or more between two
+// turns, 492 were logged ball hits, 3 were enemy hits of 80 in all and 5
+// had no logged cause).
+const ballDamage = 75
+
+// shortestLane is the fewest cells a ball's lane has: 8 of the lanes with
+// both ends seen in every recorded round, against 6 cells a ball rolls
+// in a turn.
+const shortestLane = 8
+
+// struck remembers, for one round, each mouse's HP on the last turn
+// planned.
+var struck struct {
+	round string
+	turn  int
+	hp    map[string]int
+}
+
+// struckLines are the lines a ball may roll on through each mouse a ball
+// hit since the last turn: its row and its column, unless seen walls close
+// that line shorter than any lane. The server reports no ball hit
+// (docs/RULES.md: later rounds carry no trapEvents) and the ball is out of
+// sight, but it rolls on and back along its lane. In rounds 18657-18680,
+// 28 of 262 mice that ate the turn after a ball hit were hit again while
+// eating, 6 of them crushed, none on a line we knew, each on the lane
+// through the hit cell (team logs): round 18658-79abd7, turn 457, mouse
+// 9d7035cc was hit on [675,431], ate on [675,433] and the ball rolled back
+// over it. Of 392 hits whose lane the round later showed, the walls never
+// closed the lane's own line through a mouse on it, and closed one of the
+// two lines for 242; both for 8, all off the lane.
+func struckLines(w *model.World) map[cell]bool {
+	s := &w.State
+	out := map[cell]bool{}
+	last := struck.round == s.RoundId && struck.turn+1 == s.TurnNo
+	hp := make(map[string]int, len(s.Mice))
+	for _, m := range s.Mice {
+		hp[m.Id] = m.Hp
+		was, ok := struck.hp[m.Id]
+		lost := was - m.Hp
+		if !last || !ok || m.Hp <= 0 || lost < ballDamage ||
+			lost%10 != ballDamage%10 || len(m.Position) != 2 {
+			continue
+		}
+		for _, d := range []cell{{1, 0}, {0, 1}} {
+			line := map[cell]bool{}
+			n, closed := along(w, cell(m.Position), d, line)
+			if !closed || n >= shortestLane {
+				maps.Copy(out, line)
 			}
 		}
 	}
+	struck.round, struck.turn, struck.hp = s.RoundId, s.TurnNo, hp
 	return out
 }
