@@ -162,8 +162,8 @@ func Plan(
 	safe := w.SafeCells()
 	g := grid{terrain: w.Terrain, hazard: hazards(w), walked: w.Walked,
 		mates: map[cell]int{}, hit: int(p["hatch"]), safe: safe,
-		guess: predicted(w, p["wallBet"]), pinched: pinched(w.Terrain),
-		foes: nearFoes(s)}
+		guess:   predicted(w, p["wallBet"], p["probableWall"]),
+		pinched: pinched(w.Terrain), foes: nearFoes(s)}
 	g.board = newBoard(g)
 	// By where it leads and whether a hatch kills the mouse.
 	type fieldKey struct {

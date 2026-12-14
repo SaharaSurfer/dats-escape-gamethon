@@ -1,6 +1,7 @@
 {
   "frontier": {
     "wallBet": 8,
+    "probableWall": 0.6,
     "hatch": 32,
     "hatchDeath": 1600,
     "gap": 2,
@@ -11,6 +12,7 @@
   },
   "expand": {
     "wallBet": 8,
+    "probableWall": 0.6,
     "hatch": 32,
     "hatchDeath": 1600,
     "gap": 2,
@@ -22,6 +24,7 @@
   },
   "corridor": {
     "wallBet": 8,
+    "probableWall": 0.6,
     "hatch": 32,
     "hatchDeath": 1600,
     "gap": 2,

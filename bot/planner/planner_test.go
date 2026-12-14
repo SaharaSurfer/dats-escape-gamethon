@@ -18,6 +18,9 @@ func plan(t *testing.T, state string) map[string][][]int {
 	return planWith(t, nil, state)
 }
 
+// predicting is a preset that prices unseen cells by the predicted map.
+var predicting = Preset{"wallBet": 8, "probableWall": 0.5}
+
 func planWith(t *testing.T, p Preset, state string) map[string][][]int {
 	t.Helper()
 	w := model.NewWorld()
@@ -482,7 +485,7 @@ func TestLeavesUnseenPillarCellsOnceTheMazeShowsThem(t *testing.T) {
 	for i := range 4 {
 		walls += fmt.Sprintf(",[%d,309],[%d,310]", 289+4*i, 289+4*i)
 	}
-	got := planWith(t, Preset{"wallBet": 8}, `{"roundId":"r35","turnNo":1,
+	got := planWith(t, predicting, `{"roundId":"r35","turnNo":1,
 		"size":[901,901],"mice":[
 		{"id":"a","position":[301,300],"hp":100,"speed":5,
 			"pocket":{"cheese":1}}],
@@ -824,7 +827,7 @@ func TestWalksOnBesideAWallSeenToStart(t *testing.T) {
 			cells = append(cells, fmt.Sprintf("[%d,%d]", x, y))
 		}
 	}
-	got := planWith(t, Preset{"wallBet": 8}, fmt.Sprintf(`{"roundId":"r41",
+	got := planWith(t, predicting, fmt.Sprintf(`{"roundId":"r41",
 		"turnNo":1,"size":[901,901],"mice":[
 		{"id":"a","position":[307,286],"hp":100,"speed":5,
 			"pocket":{"cheese":1}},
@@ -1214,7 +1217,7 @@ func TestLeavesAStepThroughAOneCellGap(t *testing.T) {
 	// south squeezes through a gap one cell wide, which the predicted map
 	// gives 1 in 8: the mouse walks round (round 18528-fa04ec, turn 76,
 	// [376,41]).
-	got := planWith(t, Preset{"wallBet": 8}, `{"roundId":"r76","turnNo":1,
+	got := planWith(t, predicting, `{"roundId":"r76","turnNo":1,
 		"size":[901,901],"mice":[
 		{"id":"a","position":[450,300],"hp":100,"speed":5,
 			"pocket":{"cheese":1}}],

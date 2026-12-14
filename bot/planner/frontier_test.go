@@ -94,6 +94,48 @@ func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
 	// field stops leading through it unseen: in round 18540-3271a9, turns
 	// 229-360, every frontier in the pocket by the inner ring looked near
 	// the exit through [251,535], behind a seen wall.
+	g := boxedLane()
+	g.guess = guessing(901, map[cell]float64{{499, 442}: 0.1})
+	f := newField(g, exit, game.ExitRadius)
+	// It stops on the floor beside the cell, which shows it: in round
+	// 18543-02caaf, turn 385, the leader was ordered on into such a cell,
+	// a wall. Beside it and still not seeing it, the mouse tries the step.
+	p, unseen, _ := frontierPath(g, f, cell{500, 438}, 5, 20, cell{}, false,
+		1, nil)
+	if unseen != (cell{499, 442}) || len(p) != 4 || p[3] != (cell{500, 442}) {
+		t.Fatalf("want 4 steps south to [500,442], got %v to %v", p, unseen)
+	}
+	p, unseen, _ = frontierPath(g, f, cell{500, 442}, 5, 20, cell{}, false, 1, nil)
+	if unseen != (cell{499, 442}) || len(p) == 0 || p[0] != (cell{499, 442}) {
+		t.Fatalf("want a step onto [499,442], got %v to %v", p, unseen)
+	}
+}
+
+func TestFrontierPathLooksBelowThePresetCut(t *testing.T) {
+	// The way west leads through [499,442], floor 6 times in 10. Below a
+	// cut of 0.75 the mouse stops beside it to look; of the unseen cells
+	// our paths first stepped into in rounds 18657-18680, those of
+	// levels 8-11 were floor only 41-65% of the time.
+	g := boxedLane()
+	g.guess = guessing(901, map[cell]float64{{499, 442}: 0.6})
+	f := newField(g, exit, game.ExitRadius)
+	from := cell{500, 438}
+	p, _, _ := frontierPath(g, f, from, 5, 20, cell{}, false, 1, nil)
+	if len(p) < 5 || p[4] != (cell{499, 442}) {
+		t.Fatalf("cut 0.5: want 5 steps on into [499,442], got %v", p)
+	}
+	g.guess.cut = 0.75
+	p, _, _ = frontierPath(g, f, from, 5, 20, cell{}, false, 1, nil)
+	if len(p) != 4 || p[3] != (cell{500, 442}) {
+		t.Fatalf("cut 0.75: want 4 steps to [500,442], got %v", p)
+	}
+}
+
+// boxedLane boxes a corridor from [500,435] to [500,450] and the exit in
+// seen walls. The only way to the exit leads west from [500,442] through
+// the unseen lane on row 442; an unseen lane north of the corridor leads
+// out of the box.
+func boxedLane() grid {
 	exit = cell{450, 450}
 	g := grid{terrain: map[cell]model.Terrain{}}
 	for x := 440; x <= 510; x++ {
@@ -115,20 +157,7 @@ func TestFrontierPathLooksAtAProbableWallTheWayLeadsThrough(t *testing.T) {
 			delete(g.terrain, cell{x, y})
 		}
 	}
-	g.guess = guessing(901, map[cell]float64{{499, 442}: 0.1})
-	f := newField(g, exit, game.ExitRadius)
-	// It stops on the floor beside the cell, which shows it: in round
-	// 18543-02caaf, turn 385, the leader was ordered on into such a cell,
-	// a wall. Beside it and still not seeing it, the mouse tries the step.
-	p, unseen, _ := frontierPath(g, f, cell{500, 438}, 5, 20, cell{}, false,
-		1, nil)
-	if unseen != (cell{499, 442}) || len(p) != 4 || p[3] != (cell{500, 442}) {
-		t.Fatalf("want 4 steps south to [500,442], got %v to %v", p, unseen)
-	}
-	p, unseen, _ = frontierPath(g, f, cell{500, 442}, 5, 20, cell{}, false, 1, nil)
-	if unseen != (cell{499, 442}) || len(p) == 0 || p[0] != (cell{499, 442}) {
-		t.Fatalf("want a step onto [499,442], got %v to %v", p, unseen)
-	}
+	return g
 }
 
 func TestFrontierPathEndsFacingTheUnseen(t *testing.T) {
@@ -264,9 +293,11 @@ func TestFrontierPathTakesATeleportThatThrewUs(t *testing.T) {
 }
 
 // guessing is a guess over a map of side n that every unseen cell is
-// floor but those of p, at a bet of 8 steps.
+// floor but those of p, at a bet of 8 steps, with probable walls below
+// 1 in 2.
 func guessing(n int, p map[cell]float64) *guess {
-	q := &guess{size: n, p: make([]float32, n*n), price: make([]int32, n*n)}
+	q := &guess{size: n, cut: 0.5, p: make([]float32, n*n),
+		price: make([]int32, n*n)}
 	for i := range q.p {
 		q.p[i] = 1
 	}

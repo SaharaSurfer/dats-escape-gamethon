@@ -148,13 +148,9 @@ func (g grid) cost(c cell, k int) int {
 	return int(price(g.marks(c, k), unseen, hatchPrice(g.hit, g.zone(c))))
 }
 
-// probableWall is the chance of floor below which an unseen cell counts
-// as a probable wall: the mouse looks at it before stepping in (D29).
-const probableWall = 0.5
-
 // likelyWall reports that c is unseen and probably a wall.
 func (g grid) likelyWall(c cell) bool {
-	return g.terrain[c] == model.Unknown && g.guess.floor(c) < probableWall
+	return g.terrain[c] == model.Unknown && g.guess.wall(c)
 }
 
 // guess is the predicted map (World.Belief) as prices, over a map of side
@@ -165,8 +161,14 @@ func (g grid) likelyWall(c cell) bool {
 // a way e times less likely to be open is worth wallBet more steps round.
 // The prototype that measured 61.5 turns against 67.3 for the D18 rules
 // over 160 cells priced 8 steps (postmortem/README.md, section 4).
+//
+// cut is the chance of floor below which an unseen cell counts as a
+// probable wall (preset knob probableWall): the mouse looks at it before
+// stepping in, and takes it for no frontier unless the way leads through
+// it (D29).
 type guess struct {
 	size  int
+	cut   float64
 	p     []float32
 	price []int32
 }
@@ -189,6 +191,11 @@ func (q *guess) floor(c cell) float64 {
 		return float64(q.p[i])
 	}
 	return 1
+}
+
+// wall reports that c is a probable wall, never without a guess.
+func (q *guess) wall(c cell) bool {
+	return q != nil && q.floor(c) < q.cut
 }
 
 // cost is the price of c while unseen, 0 without a guess there.
@@ -216,8 +223,9 @@ var guessed struct {
 }
 
 // predicted is the guess of w's predicted map at bet steps a factor e of
-// the chance of floor, nil while w has none.
-func predicted(w *model.World, bet float64) *guess {
+// the chance of floor, with probable walls below cut, nil while w has
+// none.
+func predicted(w *model.World, bet, cut float64) *guess {
 	b, s := w.Belief, &w.State
 	if b == nil || len(s.Size) != 2 {
 		return nil
@@ -225,6 +233,7 @@ func predicted(w *model.World, bet float64) *guess {
 	k := &guessed
 	if k.q != nil && k.round == s.RoundId && k.belief == b && k.bet == bet &&
 		k.turn == s.TurnNo {
+		k.q.cut = cut
 		return k.q
 	}
 	n := s.Size[0]
@@ -253,6 +262,7 @@ func predicted(w *model.World, bet float64) *guess {
 		}
 	}
 	k.round, k.turn, k.bet, k.belief = s.RoundId, s.TurnNo, bet, b
+	k.q.cut = cut
 	return k.q
 }
 
