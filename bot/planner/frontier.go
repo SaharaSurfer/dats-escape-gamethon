@@ -15,10 +15,6 @@ const frontierLocal = 12
 // such limit the offline mazes took 65 turns at the mean, not 63.
 const keptNear = 30
 
-// jumpCost is what a throw by a teleport counts for in steps: the mouse may
-// wait trapRest turns on the entrance, and may land on the wrong side.
-const jumpCost = 20
-
 // frontierSearchNodes bounds the search over seen floor for frontiers.
 const frontierSearchNodes = 40000
 
@@ -59,9 +55,10 @@ const frontierSearchNodes = 40000
 // frontier: the mouse would never get to stand there and look.
 //
 // D31: the floor a teleport has thrown a mouse of ours onto is part of the
-// way: g.jumps holds each entrance's landings, a throw counts as jumpCost
-// steps, and the search steps onto such an entrance though it is armed. A
-// path that takes a throw ends on its entrance, which comes back as via,
+// way: g.jumps holds each entrance's landings at their expected price
+// (priced; D27 says which entrances), and the search steps onto such an
+// entrance though it is armed. A path that takes a throw ends on its
+// entrance, which comes back as via,
 // {-1, -1} when the way takes none. In round 18547-8cac0d the first squad
 // crossed the inner ring by the teleport on [421,186], turns 322-332; the
 // second walked the known floor to [415,142] in 60 turns, then past that
@@ -89,7 +86,7 @@ func frontierPath(
 			}
 			reach := func(n cell, nd int) {
 				if old, seen := dist[n]; seen && old <= nd ||
-					g.terrain[n] != model.Floor {
+					g.terrain[n] != model.Floor || g.fenced(n) {
 					return
 				}
 				dist[n], prev[n] = nd, c
@@ -98,8 +95,8 @@ func frontierPath(
 				}
 				buckets[nd] = append(buckets[nd], n)
 			}
-			for _, to := range g.jumps[c] {
-				reach(to, d+jumpCost*unit)
+			for _, l := range g.jumps[c] {
+				reach(l.to, d+l.cost)
 			}
 			if g.hazard[c] && c != from {
 				continue // an armed entrance: the mouse walks no further

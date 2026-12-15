@@ -154,7 +154,16 @@ func (g grid) cost(c cell, k int) int {
 	if g.terrain[c] == model.Unknown {
 		unseen = g.guess.cost(c)
 	}
-	return int(price(g.marks(c, k), unseen, hatchPrice(g.hit, g.zone(c))))
+	return int(price(g.marks(c, k), unseen, hatchPrice(g.hit, g.zone(c))) +
+		g.rimPrice(c))
+}
+
+// rimPrice is the price, in units, of the rim tax on c (D37).
+func (g grid) rimPrice(c cell) int32 {
+	if g.rimTax == 0 || within(c, exit[0]-outerRing-g.rimWidth) {
+		return 0
+	}
+	return int32(g.rimTax * unit)
 }
 
 // likelyWall reports that c is unseen and probably a wall.
@@ -375,7 +384,7 @@ func newField(g grid, goal cell, reach int) field {
 	for y := range n {
 		for x := range n {
 			i := y*n + x
-			if b.terrain[i] == model.Wall {
+			if b.terrain[i] == model.Wall || g.fenced(cell{x, y}) {
 				continue
 			}
 			m := marks[i]
@@ -391,7 +400,8 @@ func newField(g grid, goal cell, reach int) field {
 			if g.frail && b.zone[i] == contracts.ClassSuspectBag {
 				continue
 			}
-			prices[i] = price(m, unseen, hatch[b.zone[i]])
+			prices[i] = price(m, unseen, hatch[b.zone[i]]) +
+				g.rimPrice(cell{x, y})
 			top = max(top, prices[i])
 		}
 	}

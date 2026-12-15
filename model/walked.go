@@ -7,9 +7,7 @@ import (
 
 // Walked records observations only. Predicted steps never establish safe floor.
 func (w *World) observeWalked(terrainPrivate bool) error {
-	private := false
-	mark := func(p []int) {
-		cell := Cell(p)
+	floor := func(cell Cell) {
 		if w.Terrain[cell] == Unknown {
 			if !terrainPrivate {
 				w.Terrain = maps.Clone(w.Terrain)
@@ -17,6 +15,19 @@ func (w *World) observeWalked(terrainPrivate bool) error {
 			}
 			w.Terrain[cell] = Floor
 		}
+	}
+	// A teleport stands on floor, seen or not: in round 18653 the entrance
+	// [408,383] threw our mice yet was never seen (ticket 28). Its trap
+	// keeps it off Walked.
+	for c, t := range w.Traps {
+		if t.Type == "teleport" {
+			floor(c)
+		}
+	}
+	private := false
+	mark := func(p []int) {
+		cell := Cell(p)
+		floor(cell)
 		if w.Walked[cell] {
 			return
 		}

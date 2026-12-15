@@ -94,7 +94,7 @@ func TestRecordedMaze(t *testing.T) {
 			fmt.Sprintf("%s-rec", name))
 		// The turn the nearest mouse first got within each radius.
 		var each []string
-		at := radius(spawn[0], m.size) / 20 * 20
+		at := mapRadius(spawn[0], m.size) / 20 * 20
 		for i, r := range m.depth {
 			for ; r <= at; at -= 20 {
 				each = append(each, fmt.Sprintf("%d@%d", at, i+1))
@@ -105,8 +105,8 @@ func TestRecordedMaze(t *testing.T) {
 	}
 }
 
-// radius is how far c lies from the centre of a map of that size.
-func radius(c cell, size int) int {
+// mapRadius is how far c lies from the centre of a map of that size.
+func mapRadius(c cell, size int) int {
 	mid := float64(size-1) / 2
 	return int(math.Hypot(float64(c[0])-mid, float64(c[1])-mid))
 }

@@ -43,7 +43,12 @@ type World struct {
 	Terrain map[Cell]Terrain
 	Walked  map[Cell]bool
 	Traps   map[Cell]StationaryTrap
-	Balls   []BallTrack
+	// Throws holds, by teleport entrance, every cell it has thrown a mouse
+	// of ours to this round. A restart replays the round's recordings into
+	// a new World, so it keeps them (ticket 28: in round 18653 the bot
+	// restarted on turn 335).
+	Throws map[Cell][]Cell
+	Balls  []BallTrack
 	// Belief is the predicted map, nil while the state gives no size.
 	Belief *belief.Belief
 	// lanes keeps every ball line seen this round (lanes.go).
@@ -107,6 +112,7 @@ func (w *World) Update(raw json.RawMessage) error {
 	if !reset {
 		next.Walked = w.Walked
 		next.Traps = w.Traps
+		next.Throws = w.Throws
 		next.Balls = w.Balls
 		next.Belief = w.Belief
 		next.lanes = w.lanes
@@ -141,27 +147,38 @@ func (w *World) RecordMoves(cmd game.Moves) {
 }
 
 // Round 18547: a mouse waiting on a teleport can be thrown with no move
-// result. Check the same mouse on consecutive frames at an armed entrance.
-func (w *World) waitingMouseThrown(mouse game.DtoMouse) bool {
+// result. Check the same mouse on consecutive frames at an armed entrance;
+// the cell it landed on comes with the answer.
+func (w *World) waitingMouseThrown(mouse game.DtoMouse) (Cell, bool) {
 	for _, r := range w.State.Moves {
 		if r.MouseId == mouse.Id && (r.Action == "move" || r.Action == "dash" ||
 			r.Steps > 0 || r.Reason == "teleport") {
-			return false
+			return Cell{}, false
 		}
 	}
 	if w.command.TurnNo+1 == w.State.TurnNo {
 		for _, cmd := range w.command.Mice {
 			if cmd.Id == mouse.Id && (len(cmd.Path) > 0 || cmd.Target != "") {
-				return false
+				return Cell{}, false
 			}
 		}
 	}
 	for _, now := range w.State.Mice {
 		if now.Id == mouse.Id {
-			return withinThrow(Cell(mouse.Position), Cell(now.Position))
+			to := Cell(now.Position)
+			return to, withinThrow(Cell(mouse.Position), to)
 		}
 	}
-	return false
+	return Cell{}, false
+}
+
+// throw records that the teleport on entrance threw a mouse of ours to to.
+func (w *World) throw(entrance, to Cell) {
+	w.Throws = maps.Clone(w.Throws) // shared with snapshots
+	if w.Throws == nil {
+		w.Throws = map[Cell][]Cell{}
+	}
+	w.Throws[entrance] = append(slices.Clip(w.Throws[entrance]), to)
 }
 
 func (w *World) observeTraps(prev *World) error {
@@ -176,15 +193,22 @@ func (w *World) observeTraps(prev *World) error {
 			if !trap.Active(prev.State.TurnNo) {
 				continue
 			}
-			if trap.Type == "hatch" ||
-				(trap.Type == "teleport" && w.waitingMouseThrown(mouse)) {
+			switch trap.Type {
+			case "hatch":
 				trap.FiredTurn = prev.State.TurnNo
-				trap.enemy = false // it fired under our mouse
 				found[p] = trap
+			case "teleport":
+				if to, ok := w.waitingMouseThrown(mouse); ok {
+					trap.FiredTurn = prev.State.TurnNo
+					trap.enemy = false // it fired under our mouse
+					found[p] = trap
+					w.throw(p, to)
+				}
 			}
 		}
 	}
 	balls := make(map[string]bool)
+	thrower := make(map[string][]int) // the entrance, by the mouse thrown
 	for _, e := range w.State.TrapEvents {
 		switch e.Type {
 		case "ball":
@@ -195,6 +219,9 @@ func (w *World) observeTraps(prev *World) error {
 			}
 			found[Cell(e.Position)] = StationaryTrap{Type: e.Type,
 				FiredTurn: w.State.TurnNo - 1}
+			if e.Type == "teleport" {
+				thrower[e.MouseId] = e.Position
+			}
 		}
 	}
 	for _, r := range w.State.Moves {
@@ -210,6 +237,12 @@ func (w *World) observeTraps(prev *World) error {
 			kind, pos = "hatch", r.Position
 		case "teleport":
 			kind, pos = "teleport", w.entrance(prev, r)
+			if e, ok := thrower[r.MouseId]; ok {
+				pos = e
+			}
+			if len(pos) == 2 && len(r.Position) == 2 {
+				w.throw(Cell(pos), Cell(r.Position))
+			}
 		default:
 			continue
 		}

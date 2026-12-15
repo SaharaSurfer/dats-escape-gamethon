@@ -87,7 +87,8 @@ func TestTrapResultsAndUnseenBall(t *testing.T) {
 		{"mouseId":"c","reason":"trap","position":[2,2]}],
 		"trapEvents":[{"mouseId":"c","type":"ball","position":[2,2]}]}`)
 	if len(w.Traps) != 2 || w.Traps[Cell{3, 2}].Type != "teleport" ||
-		w.Traps[Cell{1, 1}].Type != "hatch" {
+		w.Traps[Cell{1, 1}].Type != "hatch" ||
+		!slices.Equal(w.Throws[Cell{3, 2}], []Cell{{9, 9}}) {
 		t.Fatal(w.Traps)
 	}
 	tr := w.Balls[0]
@@ -102,7 +103,7 @@ func TestTrapResultsAndUnseenBall(t *testing.T) {
 		t.Fatal(w.Balls)
 	}
 	update(`{"roundId":"new","turnNo":146}`)
-	if len(w.Balls) != 0 || len(w.Traps) != 0 {
+	if len(w.Balls) != 0 || len(w.Traps) != 0 || len(w.Throws) != 0 {
 		t.Fatal("round memory leaked")
 	}
 }
@@ -426,6 +427,13 @@ func TestWaitingTeleport(t *testing.T) {
 			if w.Traps[at].FiredTurn != tc.fired ||
 				before.Traps[at].FiredTurn != 644 {
 				t.Fatal(w.Traps[at], before.Traps[at])
+			}
+			// Ticket 28: the world keeps where the throw landed.
+			thrown := tc.fired == 649
+			if got := w.Throws[at]; thrown != slices.Equal(got,
+				[]Cell{{423, 395}}) || !thrown && got != nil ||
+				before.Throws != nil {
+				t.Fatal(w.Throws, before.Throws)
 			}
 		})
 	}

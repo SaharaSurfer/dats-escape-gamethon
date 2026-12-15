@@ -97,23 +97,103 @@ func TestOrderThroughATeleport(t *testing.T) {
 	}
 }
 
-func TestStuckMouseTriesATeleport(t *testing.T) {
-	// D27: a mouse that has got no nearer the exit for the preset's
-	// "stuck" turns walks back onto the teleport that threw it.
-	w, step := teleportWorld(t, "r91")
-	p := Preset{"stuck": 5}
-	step(1, "[302,300]", "", "", p)
-	w.RecordMoves(game.Moves{RoundId: "r91", TurnNo: 1,
-		Mice: []game.CommandMouse{{Id: "a", Path: [][]int{{303, 300}}}}})
-	step(2, "[306,300]", "", throwA, p)
-	for _, turn := range []int{6, 7} {
-		want := turn == 7
-		_, debug := step(turn, "[306,300]", "", "", p)
-		if got := strings.Contains(debug.Note,
-			"a: teleport [303,300]"); got != want {
-			t.Fatalf("turn %d: note %q, teleport want %v", turn,
-				debug.Note, want)
+// policy is the teleport policy of the presets, with a stall of 5 turns.
+var policy = Preset{"stall": 5, "walkOut": 300, "reuseIn": 100,
+	"throwHP": 50, "throw": 20}
+
+// stallNotes plays a, with hp HP, by preset p: on turn 1 it steps from
+// [302,300] onto the teleport on [303,300], 208 cells from the exit
+// [450,450], which throws it to landing. It stands there on turns 6 and 7;
+// stallNotes returns the planner's notes of those turns.
+func stallNotes(t *testing.T, round string, p Preset, hp int, landing,
+	cells string) [2]string {
+	t.Helper()
+	w := model.NewWorld()
+	step := func(turn int, a, moves string) string {
+		t.Helper()
+		err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+			"turnNo":%d,"mice":[{"id":"a","position":%s,"hp":%d,
+			"speed":5}],"cells":[%s],"moves":[%s]}`, round, turn, a, hp,
+			cells, moves)))
+		if err != nil {
+			t.Fatal(err)
 		}
+		_, debug := Plan(w, p, 100*time.Millisecond)
+		return debug.Note
+	}
+	step(1, "[302,300]", "")
+	w.RecordMoves(game.Moves{RoundId: round, TurnNo: 1,
+		Mice: []game.CommandMouse{{Id: "a", Path: [][]int{{303, 300}}}}})
+	step(2, landing, fmt.Sprintf(`{"mouseId":"a","action":"move",
+		"requested":1,"steps":1,"reason":"teleport","alive":true,
+		"position":%s}`, landing))
+	return [2]string{step(6, landing, ""), step(7, landing, "")}
+}
+
+func TestStuckMouseTriesATeleport(t *testing.T) {
+	// D27: a mouse that has got no nearer the exit for the preset's stall
+	// turns walks back onto the teleport that threw it. The throw to
+	// [306,300], over cells never seen, is a landing it keeps: its clock
+	// starts on turn 2. Outside walkOut, or at throwHP HP, it takes none.
+	for _, c := range []struct {
+		name string
+		p    Preset
+		hp   int
+		want bool
+	}{
+		{"policy", policy, 100, true},
+		{"outside walkOut", Preset{"stall": 5, "walkOut": 200}, 100, false},
+		{"at throwHP", policy, 50, false},
+	} {
+		notes := stallNotes(t, "r91 "+c.name, c.p, c.hp, "[306,300]", "")
+		for k, turn := range []int{6, 7} {
+			want := c.want && turn == 7
+			if got := strings.Contains(notes[k],
+				"a: teleport [303,300]"); got != want {
+				t.Fatalf("%s, turn %d: note %q, teleport want %v", c.name,
+					turn, notes[k], want)
+			}
+		}
+	}
+}
+
+func TestThrowBackOnWalkedGroundKeepsTheClock(t *testing.T) {
+	// D27, ticket 28: the throw lands a farther from the exit, on seen
+	// floor joined to where it stood, so its clock runs on from turn 1 and
+	// it steps back on the teleport on turn 6, once the stall is up.
+	notes := stallNotes(t, "r93", policy, 100, "[298,300]",
+		"[298,300],[299,300],[300,300],[301,300],[302,300],[303,300]")
+	if !strings.Contains(notes[0], "a: teleport [303,300]") {
+		t.Fatalf("turn 6: note %q, want a back onto the teleport", notes[0])
+	}
+}
+
+func TestStallEndsAfterGateTriesThrows(t *testing.T) {
+	// Ticket 28: throws that gain nothing are tried again at once, but
+	// gateTries of them in one stall restart the clocks: the squad looks
+	// round for another "stall" turns.
+	w := model.NewWorld()
+	at := func(turn int) []game.DtoMouse {
+		t.Helper()
+		if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r94",
+			"turnNo":%d,"mice":[{"id":"a","position":[300,300],"hp":100}]}`,
+			turn))); err != nil {
+			t.Fatal(err)
+		}
+		return w.State.Mice
+	}
+	locateExit(&w.State)
+	known := grid{terrain: w.Terrain, seenOnly: true}
+	for turn := 1; turn <= 6; turn++ {
+		if got := stalled(w, known, at(turn), false, 5); got != (turn == 6) {
+			t.Fatalf("turn %d: stalled %v", turn, got)
+		}
+	}
+	live := at(7)
+	w.Throws = map[cell][]cell{{303, 300}: make([]cell, gateTries)}
+	if stalled(w, known, live, false, 5) ||
+		stalled(w, known, at(8), false, 5) {
+		t.Fatal("still stalled after gateTries throws")
 	}
 }
 

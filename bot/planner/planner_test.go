@@ -630,19 +630,20 @@ func TestCheeseGoesToTheWoundedMouse(t *testing.T) {
 
 func TestFrailMouseLeavesTheWayForCheese(t *testing.T) {
 	// The exit lies south-east and the cheese 20 cells north-west, far
-	// over lootDetour and lootNear. A healthy mouse walks on; one at half
-	// HP fetches it, since the next hatch would kill it.
+	// over lootDetour and lootNear, both inside ring 2. A healthy mouse
+	// walks on; one at half HP fetches it, since the next hatch would kill
+	// it.
 	for hp, fetch := range map[int]bool{100: false, 50: true} {
 		// A round each: D26 keeps the cheese one chose.
 		got := plan(t, fmt.Sprintf(`{"roundId":"r42-%d","turnNo":1,"mice":[
-			{"id":"a","position":[300,300],"hp":%d,"speed":5}],
-			"cheese":[[290,290]]}`, hp, hp))
+			{"id":"a","position":[350,350],"hp":%d,"speed":5}],
+			"cheese":[[340,340]]}`, hp, hp))
 		a := got["a"]
 		if len(a) == 0 {
 			t.Fatalf("hp %d: no path", hp)
 		}
 		e := a[len(a)-1]
-		if toCheese := e[0]+e[1] < 600; toCheese != fetch {
+		if toCheese := e[0]+e[1] < 700; toCheese != fetch {
 			t.Fatalf("hp %d: path %v, fetch want %v", hp, a, fetch)
 		}
 	}

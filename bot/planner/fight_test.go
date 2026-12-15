@@ -195,6 +195,19 @@ func TestNoDashInTheSpawnBand(t *testing.T) {
 	}
 }
 
+func TestNoDashWhileImmune(t *testing.T) {
+	// D37: the back hit of TestDashesIntoAnEnemysBack kills, but a dash
+	// ends the mouse's own spawn immunity.
+	got := planMoves(t, `{"roundId":"f11","turnNo":1,
+		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
+			"facing":"right","pocket":{"cheese":1},"immunityTurns":3}],
+		"enemy":[{"id":"x","position":[315,310],"hp":50,"facing":"right",
+			"dashCooldown":2,"seenBy":["a"]}]}`)
+	if a := got["a"]; a.Target != "" {
+		t.Fatalf("command %+v, want no dash while immune", a)
+	}
+}
+
 func commandOf(moves game.Moves, id string) game.CommandMouse {
 	for _, m := range moves.Mice {
 		if m.Id == id {

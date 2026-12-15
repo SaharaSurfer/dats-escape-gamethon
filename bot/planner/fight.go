@@ -129,10 +129,12 @@ func targets(w *model.World) []game.DtoEnemyMouse {
 // and it died.
 //
 // D9: a mouse in the spawn band does not dash (our human, 2026-12-12: the
-// squad spent too long fighting there).
+// squad spent too long fighting there). D37: nor does one still immune
+// from the spawn, for any target: a dash ends immunity, even one that
+// misses.
 func dash(g grid, mo game.DtoMouse, from cell, enemies []game.DtoEnemyMouse,
 	ends, next map[cell]bool) *game.CommandMouse {
-	if !pastSpawn(from) {
+	if !pastSpawn(from) || mo.ImmunityTurns > 0 {
 		return nil
 	}
 	var best *game.CommandMouse
@@ -193,7 +195,12 @@ func nearFoes(s *game.State) map[cell]bool {
 
 // pastSpawn reports that c lies inside the ring of the spawn band.
 func pastSpawn(c cell) bool {
-	dx, dy, r := c[0]-exit[0], c[1]-exit[1], exit[0]-spawnBand
+	return within(c, exit[0]-spawnBand)
+}
+
+// within reports that c lies at most r from the centre of the map.
+func within(c cell, r int) bool {
+	dx, dy := c[0]-exit[0], c[1]-exit[1]
 	return dx*dx+dy*dy <= r*r
 }
 

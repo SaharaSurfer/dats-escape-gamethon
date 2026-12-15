@@ -6,33 +6,14 @@
     "hatchDeath": 1600,
     "gap": 2,
     "frontier": 20,
-    "stuck": 40,
+    "stall": 20,
+    "walkOut": 300,
+    "reuseIn": 100,
+    "throwHP": 50,
+    "throw": 20,
     "eatAhead": 75,
-    "eatAnywhere": 50
-  },
-  "expand": {
-    "wallBet": 8,
-    "probableWall": 0.6,
-    "hatch": 32,
-    "hatchDeath": 1600,
-    "gap": 2,
-    "frontier": 20,
-    "stuck": 40,
-    "ahead": 3,
-    "eatAhead": 75,
-    "eatAnywhere": 50
-  },
-  "corridor": {
-    "wallBet": 8,
-    "probableWall": 0.6,
-    "hatch": 32,
-    "hatchDeath": 1600,
-    "gap": 2,
-    "frontier": 20,
-    "stuck": 40,
-    "ahead": 3,
-    "room": 8,
-    "eatAhead": 75,
-    "eatAnywhere": 50
+    "eatAnywhere": 50,
+    "rimTax": 3,
+    "rimWidth": 60
   }
 }

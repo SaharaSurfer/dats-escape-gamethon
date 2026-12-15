@@ -3,6 +3,8 @@ package planner
 import (
 	"encoding/json"
 	"fmt"
+	"math"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -192,8 +194,8 @@ func TestMatesRetakeTheTeleportAnEvacueeTook(t *testing.T) {
 	// squad's corridor x 10-12, open only to the unseen south, is walled
 	// off by x 13, and the teleport on [12,30] threw d to [16,30], from
 	// where it walked out up x 16. The carrier a goes for the teleport
-	// before b, nearer it with no coin, and goes again after a throw that
-	// lands it back in the corridor.
+	// before b, nearer it with no coin, which queues beside it, and goes
+	// again after a throw that lands it back in the corridor.
 	const round = "r66"
 	w := model.NewWorld()
 	var floor, walls []string
@@ -254,8 +256,10 @@ func TestMatesRetakeTheTeleportAnEvacueeTook(t *testing.T) {
 		len(a) == 0 || a[len(a)-1][0] != 12 || a[len(a)-1][1] != 30 {
 		t.Fatalf("a: path %v, want onto the teleport; note %q", a, note)
 	}
-	if strings.Contains(note, "b: teleport") {
-		t.Fatalf("note %q, want b to leave the throw to the carrier", note)
+	if b := got["b"]; !strings.Contains(note, "b: teleport") ||
+		len(b) > 0 && b[len(b)-1][0] == 12 && b[len(b)-1][1] == 30 {
+		t.Fatalf("b: path %v, want beside the teleport, leaving the throw "+
+			"to the carrier; note %q", b, note)
 	}
 	// The throw lands a back in the corridor: it takes the teleport again.
 	step(5, "", "[12,30]", "")
@@ -263,5 +267,52 @@ func TestMatesRetakeTheTeleportAnEvacueeTook(t *testing.T) {
 	if a := got["a"]; !strings.Contains(note, "a: teleport [12,30]") {
 		t.Fatalf("a: path %v after a bad landing, want the teleport "+
 			"again; note %q", a, note)
+	}
+}
+
+func TestQueuePutsCoinCarriersFirst(t *testing.T) {
+	// DECISIONS, Squad shape: mates queue one per throw, coin carriers
+	// first. a stands on the gate with no coin, b went for it last turn
+	// with one, c carries five, d none, and e, not left behind, three.
+	gate := map[cell]bool{{10, 10}: true}
+	mouse := func(id string, x, coins int) game.DtoMouse {
+		return game.DtoMouse{Id: id, Position: []int{x, 10},
+			Pocket: game.DtoMousePocket{Coins: coins}}
+	}
+	live := []game.DtoMouse{mouse("a", 10, 0), mouse("b", 30, 1),
+		mouse("c", 20, 5), mouse("d", 11, 0), mouse("e", 12, 3)}
+	left := map[string]bool{"a": true, "b": true, "c": true, "d": true}
+	var got []string
+	for _, mo := range queue(live, left, gate, map[string]bool{"b": true}) {
+		got = append(got, mo.Id)
+	}
+	if want := "b c a d"; strings.Join(got, " ") != want {
+		t.Fatalf("queue %v, want %s", got, want)
+	}
+}
+
+func TestPricedByTheShareOfLandings(t *testing.T) {
+	// D27: a throw is priced by its expected tries. The teleport on
+	// [10,10] threw our mice four times: three onto the seen corridor
+	// y 10 beside it, once onto [10,18] beyond the wall on y 15.
+	known := grid{terrain: map[cell]model.Terrain{}, seenOnly: true}
+	for x := 5; x <= 15; x++ {
+		known.terrain[cell{x, 10}] = model.Floor
+		known.terrain[cell{x, 18}] = model.Floor
+		known.terrain[cell{x, 15}] = model.Wall
+	}
+	jumps := map[cell][]cell{{10, 10}: {{12, 10}, {8, 10}, {10, 18},
+		{12, 10}}}
+	got := priced(known, jumps, 20, func(cell) bool { return true })
+	// 4 throws for 3 landings on that ground, at 20 steps a try.
+	third := int(math.Round(20 * unit * 4 / 3.0))
+	want := []landing{{cell{12, 10}, third},
+		{cell{8, 10}, third}, {cell{10, 18}, 80 * unit}}
+	if !slices.Equal(got[cell{10, 10}], want) {
+		t.Fatalf("priced %v, want %v", got, want)
+	}
+	if got = priced(known, jumps, 20,
+		func(cell) bool { return false }); len(got) > 0 {
+		t.Fatalf("priced %v, want none where the policy takes no throw", got)
 	}
 }

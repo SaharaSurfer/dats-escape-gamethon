@@ -1,7 +1,10 @@
 package planner
 
 import (
+	"encoding/json"
+	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/saharasurfer/dats-escape-gamethon/game"
@@ -280,7 +283,7 @@ func TestFrontierPathTakesATeleportThatThrewUs(t *testing.T) {
 	if slices.Contains(p, gate) || via != (cell{-1, -1}) {
 		t.Fatalf("no throw known: want a stop before it, got %v by %v", p, via)
 	}
-	g.jumps = map[cell][]cell{gate: {{460, 450}}}
+	g.jumps = map[cell][]landing{gate: {{cell{460, 450}, 20 * unit}}}
 	p, _, via = frontierPath(g, f, from, 5, 20, cell{}, false, 1, armed)
 	if via != gate || len(p) != 2 || p[1] != gate {
 		t.Fatalf("want 2 steps onto %v, got %v by %v", gate, p, via)
@@ -289,6 +292,58 @@ func TestFrontierPathTakesATeleportThatThrewUs(t *testing.T) {
 	p, _, via = frontierPath(g, f, gate, 5, 20, cell{}, false, 1, nil)
 	if via != gate || len(p) != 0 {
 		t.Fatalf("on it: want a wait by %v, got %v by %v", gate, p, via)
+	}
+}
+
+func TestFrontierPathTakesAnEntranceNeverSeen(t *testing.T) {
+	// Ticket 28, after round 18653: the entrance [408,383] threw our mice
+	// yet no game state ever showed it as floor. Here the corridor's cell
+	// [500,438] is never shown, and the teleport on it throws a, sent
+	// there from [500,437], to [460,450]: the way from the north end
+	// takes that throw.
+	g, _ := corridor()
+	g.terrain[cell{500, 434}] = model.Wall
+	g.terrain[cell{460, 450}] = model.Floor
+	gate := cell{500, 438}
+	var cells, walls []string
+	for c, k := range g.terrain {
+		s := fmt.Sprintf("[%d,%d]", c[0], c[1])
+		switch {
+		case c == gate:
+		case k == model.Floor:
+			cells = append(cells, s)
+		default:
+			walls = append(walls, s)
+		}
+	}
+	w := model.NewWorld()
+	update := func(turn int, at, moves string) {
+		t.Helper()
+		if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":"r28",
+			"turnNo":%d,"mice":[{"id":"a","position":%s,"hp":100}],
+			"cells":[%s],"walls":[%s],"moves":[%s]}`, turn, at,
+			strings.Join(cells, ","), strings.Join(walls, ","),
+			moves))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	update(1, "[500,437]", "")
+	w.RecordMoves(game.Moves{RoundId: "r28", TurnNo: 1,
+		Mice: []game.CommandMouse{{Id: "a", Path: [][]int{{500, 438}}}}})
+	update(2, "[460,450]", `{"mouseId":"a","action":"move","requested":1,
+		"steps":1,"reason":"teleport","alive":true,"position":[460,450]}`)
+	if w.Terrain[gate] != model.Floor || w.Walked[gate] {
+		t.Fatalf("entrance %v: terrain %v, walked %v, want floor not walked",
+			gate, w.Terrain[gate], w.Walked[gate])
+	}
+	g = grid{terrain: w.Terrain, hazard: map[cell]bool{gate: true}}
+	g.jumps = priced(grid{terrain: w.Terrain, seenOnly: true}, w.Throws, 20,
+		func(cell) bool { return true })
+	f := newField(g, exit, game.ExitRadius)
+	p, _, via := frontierPath(g, f, cell{500, 436}, 5, 20, cell{}, false, 1,
+		g.hazard)
+	if via != gate || len(p) != 2 || p[1] != gate {
+		t.Fatalf("want 2 steps onto %v, got %v by %v", gate, p, via)
 	}
 }
 

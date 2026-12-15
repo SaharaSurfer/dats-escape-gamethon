@@ -24,6 +24,8 @@ type maze struct {
 	// per turn, how near the centre the nearest mouse has been.
 	spawn []cell
 	depth []int
+	// watch, when set, sees the squad after each turn's moves.
+	watch func(turn int, mice []game.DtoMouse)
 }
 
 const mazeSight = 25 // cells; recordings show terrain revealed this far
@@ -228,7 +230,7 @@ func (m *maze) run(p Preset, n, limit int, id string) (
 			}
 			end := path[len(path)-1]
 			mo.Position = end[:]
-			nearest = min(nearest, radius(end, m.size))
+			nearest = min(nearest, mapRadius(end, m.size))
 			steps += len(path) - 1
 			w.State.Moves = append(w.State.Moves, game.DtoMoveResult{
 				MouseId: mo.Id, Action: "move", Steps: len(path) - 1,
@@ -238,6 +240,9 @@ func (m *maze) run(p Preset, n, limit int, id string) (
 			} else {
 				stay = append(stay, *mo)
 			}
+		}
+		if m.watch != nil {
+			m.watch(turns, w.State.Mice)
 		}
 		w.State.Mice = stay
 		if m.spawn != nil {

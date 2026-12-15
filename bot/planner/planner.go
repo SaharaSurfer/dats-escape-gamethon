@@ -170,12 +170,15 @@ func Plan(
 	g := grid{terrain: w.Terrain, hazard: hazards(w), walked: w.Walked,
 		mates: map[cell]int{}, hit: int(p["hatch"]), safe: safe, hitLanes: struck,
 		guess:   predicted(w, p["wallBet"], p["probableWall"]),
-		pinched: pinched(w.Terrain), foes: nearFoes(s)}
+		pinched: pinched(w.Terrain), foes: nearFoes(s),
+		rimTax: int(p["rimTax"]), rimWidth: int(p["rimWidth"])}
 	g.board = newBoard(g)
-	// By where it leads and whether a hatch kills the mouse.
+	// By where it leads, whether a hatch kills the mouse and whether it
+	// pays the rim tax.
 	type fieldKey struct {
-		dest  cell
-		frail bool
+		dest         cell
+		frail, fence bool
+		rimTax       int
 	}
 	exitFields := map[fieldKey]*field{}
 	recent := recentTrail(w)
@@ -228,20 +231,20 @@ func Plan(
 		}
 	}
 	// D27: a squad that gets no nearer the exit tries a teleport.
-	stuck := stalled(s, live, marching, int(p["stuck"])) && !marching
+	known := grid{terrain: w.Terrain, seenOnly: true, walked: w.Walked}
+	stuck := stalled(w, known, live, marching, int(p["stall"])) && !marching
 	// D25: a mouse left behind takes the teleport that threw a mate on.
-	// gates learns where each teleport throws our mice even under an
-	// order.
+	// gates counts each mouse's tries even under an order.
 	var gate map[cell]bool
 	var leftBehind map[string]bool
-	toGate := g // seen floor, with the gates open
+	var chained bool // the gates lead on to the exit
+	toGate := g      // seen floor, with the gates open
 	if len(live) > 0 {
-		known := grid{terrain: w.Terrain, seenOnly: true, walked: w.Walked}
-		gate, leftBehind = gates(w, known, func() *field {
+		gate, leftBehind, chained = gates(w, known, func() *field {
 			eg := g // the field most mice use this turn
 			eg.hazard, eg.trail = still, recent
 			f := newField(eg, dest[0], destReach[0])
-			exitFields[fieldKey{dest[0], eg.frail}] = &f
+			exitFields[fieldKey{dest[0], eg.frail, eg.fence, eg.rimTax}] = &f
 			return &f
 		}, live)
 		if marching {
@@ -256,34 +259,19 @@ func Plan(
 			toGate.walked[c] = true
 		}
 	}
-	// D25: one mouse at a time takes a gate: the one on it, else the one
-	// that went for it last turn, else the one carrying most coins, else
-	// the one nearest it; its mates look round their own ground meanwhile.
-	// Replayed on round 18674-62b6ef, turns 429-480, two carriers 7 coins
-	// each took the turn from each other as they walked.
-	sender, senderAt, senderCoins := "", 0, 0
-	last := func(id string) int {
-		if id == gating.sender {
-			return 0
-		}
-		return 1
+	// D27: the throws the leader's way by frontiers may take, judged by
+	// where they lead: inside reuseIn always, inside walkOut once stalled.
+	jumps := priced(known, w.Throws, p["throw"],
+		func(c cell) bool { return reusable(c, p, false) })
+	stalledJumps := jumps
+	if stuck {
+		stalledJumps = priced(known, w.Throws, p["throw"],
+			func(c cell) bool { return reusable(c, p, true) })
 	}
-	for _, mo := range live {
-		if !leftBehind[mo.Id] {
-			continue
-		}
-		d := math.MaxInt
-		for c := range gate {
-			d = min(d, manhattan(cell(mo.Position), c))
-		}
-		if c := cmp.Or(cmp.Compare(min(d, 1), min(senderAt, 1)),
-			cmp.Compare(last(mo.Id), last(sender)),
-			cmp.Compare(senderCoins, mo.Pocket.Coins), cmp.Compare(d, senderAt),
-			strings.Compare(mo.Id, sender)); sender == "" || c < 0 {
-			sender, senderAt, senderCoins = mo.Id, d, mo.Pocket.Coins
-		}
-	}
-	gating.sender = ""
+	// D25: one mouse at a time takes each gate, the first of its queue;
+	// its mates look round their own ground meanwhile.
+	sender := senders(live, leftBehind, gate, gating.senders)
+	gating.senders = map[string]bool{}
 	// D25: a mouse left behind leads no one.
 	relieved := maps.Clone(leftBehind)
 	if relieved == nil {
@@ -510,13 +498,19 @@ func Plan(
 			// in that round were frail members off tried cells.
 			mg.hit, mg.frail = int(p["hatchDeath"]), true
 		}
+		if mo.ImmunityTurns > 0 {
+			mg.rimTax = 0 // D37: it crosses the rim while immune
+		}
+		// Ticket 31: a mouse inside ring 2 does not walk back out, nor
+		// follow its leader out.
+		mg.fence = !outsideRing2(from)
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		speed := mo.Speed
 		if speed == 0 {
 			speed = baseSpeed
 		}
 		toExit := func() *field {
-			key := fieldKey{dest, mg.frail}
+			key := fieldKey{dest, mg.frail, mg.fence, mg.rimTax}
 			if exitFields[key] == nil {
 				eg := mg
 				eg.hazard, eg.trail = still, recent
@@ -539,13 +533,20 @@ func Plan(
 				continue
 			}
 		}
+		// D27: a leader at throwHP HP or less takes no teleport after a
+		// stall: no mouse that crossed ring 2 under 100 HP evacuated
+		// (postmortem/README.md, section 3).
+		tries := stuck && isLeader && float64(mo.Hp) > p["throwHP"]
 		// D26, D31: the leader's way by frontiers, found once a turn.
 		var frontier func() ([]cell, cell, cell)
 		byFrontier := func() ([]cell, cell, cell) {
 			if frontier == nil {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				fg := mg
-				fg.jumps, fg.noRest, fg.room = gating.jumps, rest, int(p["room"])
+				fg.jumps, fg.noRest, fg.room = jumps, rest, int(p["room"])
+				if tries {
+					fg.jumps = stalledJumps
+				}
 				if at, ok := headed(1-col, s.TurnNo); ok && team != nil {
 					fg.apart = &at // D33
 				}
@@ -574,10 +575,20 @@ func Plan(
 		switch {
 		case leftBehind[mo.Id]: // D25
 			jump, jg, walk = gate, toGate, gateWalk
-			if mo.Id != sender && !jump[from] {
+			jg.fence = mg.fence
+			// Ticket 28: a chain of throws that got a mate out is the
+			// way, however far: every mouse left heads for it and queues
+			// beside its gate. In round 18653, turns 349-898, two mice
+			// never had a seen way to the exit while both evacuees got in
+			// by five throws.
+			if chained {
+				walk = regroupSearchNodes
+			}
+			if !sender[mo.Id] && (!chained || jump[from]) {
 				// A throw takes one mouse every five turns, and a mate
 				// beside the gate only stands: it looks round instead,
-				// for a way the gate does not lead.
+				// for a way the gate does not lead. One on the gate
+				// steps off for the first of the queue.
 				// D31 would lead it to the gate again, so no throw is
 				// part of its way.
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
@@ -591,21 +602,24 @@ func Plan(
 			}
 		case thrown != nil && !thrown[mo.Id]: // an order through one
 			jump, jg = map[cell]bool{dest: true}, mg
-		case isLeader && !marching && len(gating.jumps[from]) > 0:
+		case isLeader && !marching && len(w.Throws[from]) > 0:
 			// D31: on an entrance its way takes, it waits for the throw.
 			if _, _, via := byFrontier(); via == from {
 				jump = map[cell]bool{from: true}
 			}
-		case stuck && isLeader && !marching: // D27
+		case tries && !marching: // D27
 			jump = teleports(w)
+			maps.DeleteFunc(jump, func(c cell, _ bool) bool {
+				return !reusable(c, p, true)
+			})
 			jg, walk = through(mg, jump, sweep), stuckWalk
 		}
 		if jump[from] {
 			// It fires under the mouse once it is armed again; till then
 			// the mouse looks round. It has had its chance to dash.
 			ends[from] = true
-			if mo.Id == sender {
-				gating.sender = sender
+			if sender[mo.Id] {
+				gating.senders[mo.Id] = true
 			}
 			gating.sent[mo.Id] = leftBehind[mo.Id]
 			gating.waited[mo.Id] = from
@@ -624,15 +638,17 @@ func Plan(
 				// one through the unseen.
 				path = nearest(through(mg, jump, sweep), from, jump,
 					regroupSearchNodes)
-				walk = stuckWalk
+				if !chained {
+					walk = stuckWalk
+				}
 			}
 			if len(path) > walk {
 				path = nil
 			}
 			if path != nil {
 				goal, gating.sent[mo.Id] = "teleport", leftBehind[mo.Id]
-				if mo.Id == sender {
-					gating.sender = sender
+				if sender[mo.Id] {
+					gating.senders[mo.Id] = true
 				}
 			}
 		}
@@ -641,6 +657,16 @@ func Plan(
 		// beside it.
 		// D24: cheese and bags within near cells are fetched off the way
 		// too, by a member as well.
+		// D37: while immune, a mouse takes loot only if it can still get
+		// past the outer ring corridor before immunity ends: the way to
+		// the loot and on in at most the steps it has left.
+		late := func(l cell, steps int) bool {
+			return mo.ImmunityTurns > 0 &&
+				steps+wayIn(l) > mo.ImmunityTurns*speed
+		}
+		inTime := func(path []cell) bool {
+			return len(path) == 0 || !late(path[len(path)-1], len(path))
+		}
 		reach := func(all map[cell]bool, detour, near int) []cell {
 			if marching {
 				return nil
@@ -651,7 +677,9 @@ func Plan(
 			// [764,412] and [72,525]; the leader stood one step from
 			// them on turns 274-322 and 696-898 and its column behind it.
 			all = maps.Clone(all)
-			maps.DeleteFunc(all, func(c cell, _ bool) bool { return rest[c] })
+			maps.DeleteFunc(all, func(c cell, _ bool) bool {
+				return rest[c] || late(c, manhattan(from, c))
+			})
 			// D28: loot a ball only rolls over stays a target, and the
 			// mouse waits beside it for the turn it can end there. In
 			// round 18550-af2473, turns 196-235, the bag on [403,91] lay
@@ -684,7 +712,8 @@ func Plan(
 				// every turn: in round 18561-68a7eb, turns 249-899, a mouse
 				// with 4 coins stood a step from the cheese on [419,275].
 				swept := len(path) <= speed && (sweep[a.at] || next[a.at])
-				if path != nil && len(path) <= a.length && !swept {
+				if path != nil && len(path) <= a.length && !swept &&
+					inTime(path) {
 					return path
 				}
 				giveUp(mo.Id, a.at, s.TurnNo)
@@ -717,7 +746,7 @@ func Plan(
 			// The straight line may hide a wall: a long way round is
 			// no detour.
 			path := toLoot(loot)
-			if len(path) > 2*detour {
+			if len(path) > 2*detour || !inTime(path) {
 				return nil
 			}
 			return path
@@ -738,7 +767,9 @@ func Plan(
 				for c, id := range kept {
 					own[c] = id == mo.Id
 				}
-				path = nearest(mg, from, own, lootSearchNodes)
+				if path = nearest(mg, from, own, lootSearchNodes); !inTime(path) {
+					path = nil
+				}
 			}
 		}
 		// D24: a second piece heals a second hatch, so a mouse with room
@@ -931,10 +962,12 @@ func Plan(
 		// A trap fires under a mouse standing on it when it is armed again
 		// (same round, turn 398), so no move ends on one armed by then.
 		// D28: nor on a cell a ball sweeps this turn or the next.
+		// D25: nor on a gate, but for its sender: one mouse at a time.
 		taken := func(c cell) bool {
 			id, ok := kept[c]
 			return ends[c] || next[c] || sweep[c] || ok && id != mo.Id ||
-				armed(c) && (goal != "teleport" || !jump[c])
+				armed(c) && (goal != "teleport" || !jump[c]) ||
+				gate[c] && leftBehind[mo.Id] && !sender[mo.Id]
 		}
 		// Nor, for a mouse a ball kills, on the lane of a ball that hit a
 		// mouse of ours, unless the move steps on no cell off such lanes
@@ -964,13 +997,15 @@ func Plan(
 			// D13: and off a trap before it is armed again. In round
 			// 18540-3271a9, turns 79-83, a mouse stood blocked on the
 			// hatch [171,584] that had halved it, and the hatch killed it.
-			safe := cover(g, from, speed)
+			cg := g
+			cg.fence = mg.fence
+			safe := cover(cg, from, speed)
 			for c := range safe {
 				if taken(c) || hungry && lines[c] {
 					delete(safe, c)
 				}
 			}
-			off := nearest(g, from, safe, lootSearchNodes)
+			off := nearest(cg, from, safe, lootSearchNodes)
 			off = trim(off[:min(len(off), speed)])
 			// A hungry mouse with no cover in reach walks on.
 			if len(off) > 0 || len(path) == 0 {
@@ -1193,8 +1228,9 @@ type grid struct {
 	// spawn band: never is the extra price of each.
 	pinched map[cell]bool
 	// jumps holds, by entrance, where each teleport has thrown our mice
-	// (D31). Only the leader's way by frontiers takes them.
-	jumps map[cell][]cell
+	// and the price of getting there (D31, priced). Only the leader's way
+	// by frontiers takes them.
+	jumps map[cell][]landing
 	// foes holds the cells within a dash of an enemy we see (D9): wary is
 	// the extra price of each.
 	foes map[cell]bool
@@ -1209,9 +1245,15 @@ type grid struct {
 	seenOnly  bool
 	triedOnly bool // restrict movement to confirmed footprints
 	room      int  // maximum frontier penalty for a small unknown region
+	// fence closes the cells outside ring 2 to a mouse inside it (ring.go).
+	fence bool
 	// apart is the unseen cell the other team's leader heads for (D33): a
 	// frontier within splitApart of it is left to that team.
 	apart *cell
+	// rimTax is the extra price, in steps, of each cell of the rim: those
+	// less than rimWidth inside the outer ring corridor, or outside it
+	// (D37). 0 for none.
+	rimTax, rimWidth int
 	// board holds terrain and the sets above that stay put, dense, for
 	// cost and newField; with none, cost reads the sets and newField
 	// builds one.
@@ -1235,10 +1277,30 @@ const (
 // roomLine reports whether the rooms lie on coordinate v.
 func roomLine(v int) bool { return v%4 == 0 || v%4 == 3 }
 
-// spawnBand is how far inside the middle of the map's edge the spawn band
-// begins: the outer ring runs 18 cells inside it, and ModelZone drew the
-// band 8 cells inside the ring.
-const spawnBand = 26
+// outerRing is how far inside the middle of the map's edge the outer ring
+// corridor runs, and spawnBand how far the spawn band begins: ModelZone
+// drew the band 8 cells inside the ring.
+const (
+	outerRing = 18
+	spawnBand = outerRing + 8
+)
+
+// D37: a mouse is past the outer ring corridor once it is ringPast cells
+// inside the ring's middle: the corridor's floor lies within 1.5 of it
+// (docs/RULES.md, rounds 18536-18539).
+const ringPast = 2
+
+// wayIn is the fewest steps from c to past the outer ring corridor: the
+// way straight to the centre, walked on the lattice.
+func wayIn(c cell) int {
+	dx, dy := float64(c[0]-exit[0]), float64(c[1]-exit[1])
+	r := math.Hypot(dx, dy)
+	gap := r - float64(exit[0]-outerRing-ringPast)
+	if gap <= 0 {
+		return 0
+	}
+	return int(math.Ceil(gap * (math.Abs(dx) + math.Abs(dy)) / r))
+}
 
 // never is the extra price of a cell in pinched: a way through one is
 // taken only when every other way is closed.
@@ -1693,7 +1755,8 @@ func spawnCells(w *model.World) map[cell]bool {
 // show us.
 func open(g grid, c cell) bool {
 	return c[0] >= 0 && c[1] >= 0 && g.terrain[c] != model.Wall &&
-		!g.hazard[c] && !g.shunned(c) && (!g.triedOnly || g.tried(c)) &&
+		!g.hazard[c] && !g.shunned(c) && !g.fenced(c) &&
+		(!g.triedOnly || g.tried(c)) &&
 		(!g.seenOnly || g.terrain[c] == model.Floor || g.tried(c))
 }
 
