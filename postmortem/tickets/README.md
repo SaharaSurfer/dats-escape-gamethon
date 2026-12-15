@@ -2,6 +2,8 @@
 
 The work in [BACKLOG.md](../BACKLOG.md), cut into tickets on 2026-12-14. Each ticket is one file and can be checked on its own. A ticket is ready when everything in "Blocked by" is done. Paths to documents in the "Source" lines are relative to `postmortem/` (TEST-IDEAS is in `docs/`).
 
+Reviewed against the fresh maps of test rounds 241 on (18782–18793) on 2026-12-16: 22, 28, 29 and 30 carry the new numbers, 29 is held because no map has repeated since, and 31 is new. The other open tickets do not depend on the map and were not rechecked.
+
 Held, with no ticket: a geared group and scouts, offensive fighting, the stall tax, retraining map beliefs between rounds, the exit door cells.
 
 | #                                  | Ticket                                                   | Blocked by | Area               | State   |
@@ -25,14 +27,15 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [17](17-trail-slots.md)            | Members on trail slots                                   | 16         | bot                | ready   |
 | [18](18-enemy-walked.md)           | Enemy walked cells and inferred teleports                | none       | bot, model         | done    |
 | [19](19-teleport-recharge.md)      | No command on a recharging teleport                      | none       | bot                | done    |
-| [20](20-teleport-policy.md)        | Teleport policy                                          | 17, 18, 19 | bot                | ready   |
+| [20](20-teleport-policy.md)        | Teleport policy                                          | 17, 18, 19 | bot                | done    |
 | [21](21-round-logic.md)            | Round logic                                              | 10         | bot                | ready   |
-| [22](22-spawn-rim.md)              | Spawn and rim rules                                      | none       | bot                | ready   |
+| [22](22-spawn-rim.md)              | Spawn and rim rules                                      | none       | bot                | done    |
 | [23](23-eating.md)                 | Eating thresholds                                        | none       | bot                | done    |
 | [24](24-loot-value.md)             | Loot value                                               | 16         | bot                | ready   |
 | [25](25-defensive-fighting.md)     | Defensive fighting                                       | none       | bot                | ready   |
 | [26](26-sim-vs-recordings.md)      | Simulator checked against recordings                     | 07, 12     | simulator          | ready   |
 | [27](27-sim-opponents.md)          | Simulator opponents                                      | 12         | simulator          | done    |
-| [28](28-exit-chain.md)             | Repeat a mate's teleport chain to the exit               | none       | bot, model         | ready   |
-| [29](29-map-memory.md)             | Map memory as a test preset                              | none       | bot, model, viewer | ready   |
+| [28](28-exit-chain.md)             | Repeat a mate's teleport chain to the exit               | none       | bot, model         | done    |
+| [29](29-map-memory.md)             | Map memory as a test preset                              | none       | bot, model, viewer | held    |
 | [30](30-ring-corridor.md)          | Walk the inner ring to find the long corridor in         | none       | bot                | ready   |
+| [31](31-stay-inside-ring-2.md)     | Stay inside ring 2                                       | none       | bot                | done    |
