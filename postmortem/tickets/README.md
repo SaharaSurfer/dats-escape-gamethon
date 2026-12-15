@@ -23,16 +23,16 @@ Held, with no ticket: a geared group and scouts, offensive fighting, the stall t
 | [13](13-dense-field.md)            | Dense distance field (prefactor)                         | none       | bot                | done    |
 | [14](14-cell-prices.md)            | Cell prices from the predicted map and hatch zones       | 04, 11, 13 | bot                | merged  |
 | [15](15-ball-schedule.md)          | Ball schedule in time                                    | 05, 13     | bot                | dropped |
-| [16](16-leader-search.md)          | Space-time leader search with reservations               | 14         | bot                | ready   |
-| [17](17-trail-slots.md)            | Members on trail slots                                   | 16         | bot                | ready   |
+| [16](16-leader-search.md)          | Space-time leader search with reservations               | 14         | bot                | dropped |
+| [17](17-trail-slots.md)            | Members on trail slots                                   | none       | bot                | ready   |
 | [18](18-enemy-walked.md)           | Enemy walked cells and inferred teleports                | none       | bot, model         | done    |
 | [19](19-teleport-recharge.md)      | No command on a recharging teleport                      | none       | bot                | done    |
 | [20](20-teleport-policy.md)        | Teleport policy                                          | 17, 18, 19 | bot                | done    |
 | [21](21-round-logic.md)            | Round logic                                              | 10         | bot                | ready   |
 | [22](22-spawn-rim.md)              | Spawn and rim rules                                      | none       | bot                | done    |
 | [23](23-eating.md)                 | Eating thresholds                                        | none       | bot                | done    |
-| [24](24-loot-value.md)             | Loot value                                               | 16         | bot                | ready   |
-| [25](25-defensive-fighting.md)     | Defensive fighting                                       | none       | bot                | ready   |
+| [24](24-loot-value.md)             | Loot value                                               | none       | bot                | ready   |
+| [25](25-defensive-fighting.md)     | Defensive fighting                                       | none       | bot                | done    |
 | [26](26-sim-vs-recordings.md)      | Simulator checked against recordings                     | 07, 12     | simulator          | ready   |
 | [27](27-sim-opponents.md)          | Simulator opponents                                      | 12         | simulator          | done    |
 | [28](28-exit-chain.md)             | Repeat a mate's teleport chain to the exit               | none       | bot, model         | done    |

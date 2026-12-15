@@ -1,8 +1,8 @@
 # 17: Members on trail slots
 
-**What to build:** Members follow the leader over walked floor by taking slots on its trail, planned with the same reservation table, so they do not collide with mates or wait in a cascade. The column stays: only the leader steps on unproven ground. The leader does not wait for mates behind it, except at a teleport. The regroup arithmetic, the jam handling and the old member rules are deleted.
+**What to build:** Members follow the leader over walked floor by taking slots on its trail, planned with a reservation table of end cells that includes mice standing still (it was to come with ticket 16, now dropped), so they do not collide with mates or wait in a cascade. The column stays: only the leader steps on unproven ground. The leader does not wait for mates behind it, except at a teleport. The regroup arithmetic, the jam handling and the old member rules are deleted.
 
-**Blocked by:** 16 (Space-time leader search with reservations)
+**Blocked by:** none
 
 **Status:** ready-for-agent
 

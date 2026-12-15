@@ -1,8 +1,8 @@
 # 24: Loot value
 
-**What to build:** Loot becomes a cost comparison in the search. Coins outside ring 2 are worth about 0; inside radius 200 with slots free a coin is worth 30–40 turns of detour. Cheese is taken up to capacity. A carrier takes no coins that lead away from the exit; cheese is exempt unless the homebound clock says there is no time. A healthy mate walks the path to remembered cheese first, and a hurt mouse prefers cheese reachable over walked cells.
+**What to build:** Loot becomes a cost comparison in the leader's frontier search (`bot/planner/frontier.go`). Coins outside ring 2 are worth about 0; inside radius 200 with slots free a coin is worth 30–40 turns of detour. Cheese is taken up to capacity. A carrier takes no coins that lead away from the exit; cheese is exempt unless the homebound clock says there is no time. A healthy mate walks the path to remembered cheese first, and a hurt mouse prefers cheese reachable over walked cells.
 
-**Blocked by:** 16 (Space-time leader search with reservations)
+**Blocked by:** none
 
 **Status:** ready-for-agent
 
