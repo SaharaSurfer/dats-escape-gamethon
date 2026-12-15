@@ -174,8 +174,8 @@ func TestMouseWaitingOnATeleportLooksRound(t *testing.T) {
 		t.Fatalf("turn 3: command %+v, want a turn about on the "+
 			"teleport; note %q", a, note)
 	}
-	// Facing down, it strikes the enemy below on its back: a kill.
-	a, note = on(4, `{"id":"x","position":[303,304],"hp":50,
+	// Facing down, it strikes the enemy below: a kill from any side.
+	a, note = on(4, `{"id":"x","position":[303,304],"hp":20,
 		"facing":"down","dashCooldown":2,"seenBy":["a"]}`)
 	if a.Target != "x" {
 		t.Fatalf("turn 4: command %+v, want a dash at x; note %q", a, note)

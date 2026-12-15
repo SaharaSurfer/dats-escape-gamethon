@@ -419,6 +419,22 @@ func Plan(
 			ends[c], g.hazard[c], still[c] = true, true, true
 		}
 	}
+	// D40: joint kills, planned before any mouse walks so that none ends
+	// on a strike cell. D9: a column's leader never fights, nor a mouse
+	// that would eat, nor one marching to an order, nor one a teleport
+	// throws before it acts.
+	var fighters []game.DtoMouse
+	for i, mo := range live {
+		at := cell(mo.Position)
+		t := w.Traps[at]
+		if mo.Hp > maxHP-cheeseHeal && float64(mo.Hp) > p["eatAnywhere"] &&
+			!march[column[i]].on &&
+			i != head[column[i]] && !jam[team[mo.Id]] &&
+			(t.Type != "teleport" || !t.Active(s.TurnNo)) {
+			fighters = append(fighters, mo)
+		}
+	}
+	joint := strikes(g, fighters, targets, ends, next)
 	// freed reports that a mouse of that team has its command this turn;
 	// one that only turns to look round stays put.
 	freed := func(t int) bool {
@@ -520,9 +536,15 @@ func Plan(
 			return exitFields[key]
 		}
 		var path []cell
+		sought := cell{-1, -1} // D39: the unseen cell a frontier way heads for
 		var loot map[cell]bool
 		var goal string
-		// D9: fight only for a kill in one hit; a leader never.
+		if cmd, ok := joint[mo.Id]; ok {
+			fmt.Fprintf(&note, "%s: strikes %s with mates\n", mo.Id, cmd.Target)
+			moves.Mice = append(moves.Mice, cmd)
+			continue
+		}
+		// D9: a blocker is struck by any mouse but a leader.
 		if mo.Hp > maxHP-cheeseHeal && !marching && !isLeader {
 			if cmd := dash(g, mo, from, targets, ends, next); cmd != nil {
 				t := cmd.Path[len(cmd.Path)-1]
@@ -864,7 +886,7 @@ func Plan(
 		}
 		aimed := false // D26: the leader keeps a frontier cell
 		if path == nil && look != nil {
-			goal, path, end = "look", look, look[len(look)-1]
+			goal, path, end, sought = "look", look, look[len(look)-1], lookAt
 			if i := slices.Index(path, lookAt); i >= 0 {
 				commit(mo.Id, "frontier", lookAt, s.TurnNo, i+1, speed)
 			}
@@ -898,6 +920,7 @@ func Plan(
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen, via cell
 				path, unseen, via = byFrontier()
+				sought = unseen
 				if n := len(path); n > 0 && path[n-1] == via {
 					// D31: the way takes this teleport's throw.
 					goal, end = "teleport", via
@@ -927,7 +950,8 @@ func Plan(
 					}
 				}
 			} else {
-				path = toExit().descend(mg, from, speed)
+				// D39: two turns of it, for the way on past this one.
+				path = toExit().descend(mg, from, 2*speed)
 			}
 		}
 		switch goal {
@@ -939,6 +963,12 @@ func Plan(
 			}
 		}
 		planned := len(path) > 0
+		// D39: the way on past this turn's move, with the unseen cell a
+		// frontier way stops short of (D29).
+		whole := path
+		if sought != (cell{-1, -1}) && !slices.Contains(path, sought) {
+			whole = append(slices.Clone(path), sought)
+		}
 		path = path[:min(len(path), speed)]
 		// D4: near the exit a carrier waits for no one. In round
 		// 18540-3271a9, turns 843-851, a leader with 7 coins 23 cells
@@ -963,9 +993,14 @@ func Plan(
 		// (same round, turn 398), so no move ends on one armed by then.
 		// D28: nor on a cell a ball sweeps this turn or the next.
 		// D25: nor on a gate, but for its sender: one mouse at a time.
+		// D40: a lone mouse one hit kills ends its move out of the sight
+		// and reach of every ready enemy we see, unless it stands in them.
+		shy := lone(mo, live) && mo.Hp <= backHit &&
+			mo.Equipment.Armor == 0 && !exposed(from, targets)
 		taken := func(c cell) bool {
 			id, ok := kept[c]
 			return ends[c] || next[c] || sweep[c] || ok && id != mo.Id ||
+				shy && exposed(c, targets) ||
 				armed(c) && (goal != "teleport" || !jump[c]) ||
 				gate[c] && leftBehind[mo.Id] && !sender[mo.Id]
 		}
@@ -1034,6 +1069,32 @@ func Plan(
 				moves.Mice = append(moves.Mice, lookRound(mo))
 			}
 			continue
+		}
+		// D38: a way that leads first into an unseen cell behind the
+		// mouse that is probably a wall: the mouse turns to see it rather
+		// than walk to it, unless it must leave where it stands.
+		if u := firstUnseen(g, path); u != nil && outOfSight(mo, *u) &&
+			g.guess.floor(*u) < p["lookBehind"] && goal != "cover" &&
+			goal != "teleport" && !g.hazard[from] && !next[from] &&
+			!armed(from) {
+			ends[from] = true
+			fmt.Fprintf(&note, "%s: turns to look at %s\n", mo.Id, str(*u))
+			moves.Mice = append(moves.Mice, lookRound(mo))
+			continue
+		}
+		// D39: a move that leaves the next turn's first unseen cell behind
+		// the mouse ends facing it, if an equal walk to the same end over
+		// seen floor does so at no greater price.
+		if p["faceAhead"] > 0 && goal != "cover" && goal != "teleport" {
+			on := whole[len(path):min(len(whole), len(path)+speed)]
+			if u := firstUnseen(g, on); u != nil {
+				if way := faceOn(mg, from, path, *u); way != nil &&
+					len(trim(way)) == len(way) {
+					path = way
+					fmt.Fprintf(&note, "%s: faces %s for %s\n", mo.Id,
+						facing(path[len(path)-2], path[len(path)-1]), str(*u))
+				}
+			}
 		}
 		ends[path[len(path)-1]] = true
 		trail[col].path = path
@@ -1659,14 +1720,8 @@ func nextSweep(w *model.World, d []cell) []cell {
 	if n < 2 || n > exactSweep {
 		return nil
 	}
-	var facing string
-	for name, dir := range dirs {
-		if add(d[n-2], dir, 1) == d[n-1] {
-			facing = name
-		}
-	}
 	return w.BallPath(game.DtoVisibleTrap{Type: "ball",
-		Active: true, Position: d[n-1][:], Facing: facing})
+		Active: true, Position: d[n-1][:], Facing: facing(d[n-2], d[n-1])})
 }
 
 // standing are the hazards that stay put. D13: an armed hatch or teleport

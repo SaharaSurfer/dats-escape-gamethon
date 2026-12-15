@@ -171,6 +171,17 @@ func (g grid) likelyWall(c cell) bool {
 	return g.terrain[c] == model.Unknown && g.guess.wall(c)
 }
 
+// firstUnseen is the first cell of path whose terrain g does not know,
+// nil if it knows them all.
+func firstUnseen(g grid, path []cell) *cell {
+	for i, c := range path {
+		if g.terrain[c] == model.Unknown {
+			return &path[i]
+		}
+	}
+	return nil
+}
+
 // guess is the predicted map (World.Belief) as prices, over a map of side
 // size: for each cell the chance that it is floor, and the price, in
 // units, of a step onto it while unseen. A way through unseen cells is

@@ -1460,3 +1460,69 @@ func TestAMateFirstOnACellMakesItWalked(t *testing.T) {
 		t.Fatalf("prices %d at the mate's step and %d after", same, later)
 	}
 }
+
+func TestTurnsToLookAtAProbableWallBehind(t *testing.T) {
+	// D38. The exit lies due south. The mouse faces north into a pocket
+	// walled north, east and west, so its only way on is south through
+	// [450,301], unseen behind it between two walls: the predicted map
+	// gives it 1 in 8. With lookBehind it turns south to see the cell;
+	// without, it walks.
+	state := `{"roundId":"r96","turnNo":1,"size":[901,901],"mice":[
+		{"id":"a","position":[450,300],"facing":"up","hp":100,"speed":5,
+			"pocket":{"cheese":1}}],
+		"cells":[[450,300]],
+		"walls":[[449,301],[451,301],[449,300],[451,300],[450,299]]}`
+	for _, look := range []float64{0, 0.2} {
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		p := Preset{"wallBet": 8, "probableWall": 0.5, "lookBehind": look}
+		moves, _ := Plan(w, p, 100*time.Millisecond)
+		if len(moves.Mice) != 1 {
+			t.Fatalf("lookBehind %v: moves %+v, want one for a", look, moves)
+		}
+		m := moves.Mice[0]
+		turned := len(m.Path) == 0 && m.Facing == "down"
+		if turned != (look > 0) {
+			t.Fatalf("lookBehind %v: move %+v", look, m)
+		}
+	}
+}
+
+func TestEndsFacingTheNextUnseenCell(t *testing.T) {
+	// D39. The mouse, speed 3, stands at the top of a hook of seen floor
+	// whose only way on is the unseen [453,301], right and back up past
+	// the hook's end: two walks of 3 steps reach [451,302], one ending
+	// with a step down, which leaves that cell behind the mouse, the
+	// other with a step right. With faceAhead the move takes the second;
+	// without, the planner's own, the first. Either way it ends on
+	// [451,302] after 3 steps.
+	state := `{"roundId":"r97","turnNo":1,"size":[901,901],"mice":[
+		{"id":"a","position":[450,300],"facing":"down","hp":100,"speed":3}],
+		"cells":[[450,300],[450,301],[450,302],[451,301],[451,302],
+			[452,302],[453,302]],
+		"walls":[[450,299],[449,300],[451,300],[449,301],[450,303],
+			[449,302],[452,301],[451,303],[452,303],[453,303],[454,302]]}`
+	for _, on := range []float64{0, 1} {
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		p := Preset{"wallBet": 8, "probableWall": 0.5, "frontier": 20,
+			"faceAhead": on}
+		moves, d := Plan(w, p, 100*time.Millisecond)
+		if len(moves.Mice) != 1 {
+			t.Fatalf("faceAhead %v: moves %+v, want one for a", on, moves)
+		}
+		path := moves.Mice[0].Path
+		if n := len(path); n != 3 || path[n-1][0] != 451 || path[n-1][1] != 302 {
+			t.Fatalf("faceAhead %v: path %v, want 3 steps to [451,302]\n%s",
+				on, path, d.Note)
+		}
+		right := path[1][0] == 450 && path[1][1] == 302
+		if right != (on > 0) {
+			t.Fatalf("faceAhead %v: path %v\n%s", on, path, d.Note)
+		}
+	}
+}
