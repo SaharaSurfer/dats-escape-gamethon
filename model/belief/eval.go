@@ -10,29 +10,49 @@ import (
 // Folds is how many groups of maps Evaluate holds out in turn.
 const Folds = 8
 
-// Score is accuracy at threshold 0.5 and mean log-loss over n cells.
-type Score struct{ N, OK, LogLoss float64 }
+// Score is accuracy at threshold 0.5 and mean log-loss over n cells, and
+// per 0.1 bin of p the cells, their summed p and the floor among them.
+type Score struct {
+	N, OK, LogLoss float64
+	bins           [10]struct{ n, p, f float64 }
+}
 
 func (s *Score) add(p float64, isFloor bool) {
+	b := &s.bins[min(int(p*10), 9)]
+	b.n++
+	b.p += p
 	p = min(max(p, 1e-3), 1-1e-3)
 	s.N++
 	if (p >= 0.5) == isFloor {
 		s.OK++
 	}
 	if isFloor {
+		b.f++
 		s.LogLoss -= math.Log(p)
 	} else {
 		s.LogLoss -= math.Log(1 - p)
 	}
 }
 
+// Calibration is the largest gap, observed floor share less mean p, over
+// the bins of at least 200 cells.
+func (s *Score) Calibration() float64 {
+	gap := 0.0
+	for _, b := range s.bins {
+		if d := (b.f - b.p) / b.n; b.n >= 200 && math.Abs(d) > math.Abs(gap) {
+			gap = d
+		}
+	}
+	return gap
+}
+
 // Report is what Evaluate measured.
 type Report struct {
 	Maps int
-	// Near, Frontier, Interior and Ring score the held-out cells: near a
-	// known cell, beside known floor, and of those, in the interior and
-	// on the rings.
-	Near, Frontier, Interior, Ring Score
+	// Near, Deep, Frontier, Interior, Ring and Inside score the held-out
+	// cells: near a known cell; of those, not and beside known floor; and
+	// of those beside, in the interior, on the rings and inside ring 2.
+	Near, Deep, Frontier, Interior, Ring, Inside Score
 	// Cost is each turn's Observe; Sent and Bytes are each turn's Delta
 	// after the first, in cells and JSON bytes; Full is the first's bytes.
 	Cost        []time.Duration
@@ -75,6 +95,7 @@ func Evaluate(rounds []*Round) *Report {
 				p := t.P(c.Keys)
 				rep.Near.add(p, c.Floor)
 				if !c.Frontier {
+					rep.Deep.add(p, c.Floor)
 					return
 				}
 				rep.Frontier.add(p, c.Floor)
@@ -83,6 +104,9 @@ func Evaluate(rounds []*Round) *Report {
 				}
 				if s.Ring(c) {
 					rep.Ring.add(p, c.Floor)
+				}
+				if s.Inside(c) {
+					rep.Inside.add(p, c.Floor)
 				}
 			})
 			rep.online(r, t, v)

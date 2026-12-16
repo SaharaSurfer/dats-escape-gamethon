@@ -22,14 +22,16 @@ func main() {
 	r := belief.Evaluate(rounds)
 	fmt.Printf("%d rounds, %d maps, %d folds by map\n\n",
 		len(rounds), r.Maps, belief.Folds)
-	fmt.Println("| held-out cells | n | accuracy | log-loss |\n|---|---|---|---|")
+	fmt.Println("| held-out cells | n | accuracy | log-loss | calibration |\n" +
+		"|---|---|---|---|---|")
 	for _, s := range []struct {
 		name string
 		s    belief.Score
-	}{{"near", r.Near}, {"frontier", r.Frontier},
-		{"interior frontier", r.Interior}, {"ring frontier", r.Ring}} {
-		fmt.Printf("| %s | %.0f | %.3f | %.3f |\n",
-			s.name, s.s.N, s.s.OK/s.s.N, s.s.LogLoss/s.s.N)
+	}{{"near", r.Near}, {"deep", r.Deep}, {"frontier", r.Frontier},
+		{"interior frontier", r.Interior}, {"ring frontier", r.Ring},
+		{"inside ring 2 frontier", r.Inside}} {
+		fmt.Printf("| %s | %.0f | %.3f | %.3f | %+.2f |\n", s.name, s.s.N,
+			s.s.OK/s.s.N, s.s.LogLoss/s.s.N, s.s.Calibration())
 	}
 	at := func(v []int) string {
 		return fmt.Sprintf("median %d p95 %d max %d",

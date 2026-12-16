@@ -31,6 +31,26 @@ func (g geom) dist(x, y int) float64 {
 	return math.Hypot(float64(x)-g.c, float64(y)-g.c)
 }
 
+// interior tells whether (x,y) lies away from the exit, the rings and the
+// rim: the part generated afresh per map.
+func (g geom) interior(x, y int) bool {
+	d := g.dist(x, y)
+	return d >= 12 && d < g.outer-9 && abs(d-g.inner) > 10
+}
+
+// telling marks the interior cells that are not lattice rooms (both
+// coordinates 0 or 3 modulo 4): the cells that tell one map from another,
+// as every map shares the rest.
+func (g geom) telling() []bool {
+	room := func(v int) bool { return v%4 == 0 || v%4 == 3 }
+	t := make([]bool, g.size*g.size)
+	for i := range t {
+		x, y := i%g.size, i/g.size
+		t[i] = g.interior(x, y) && (!room(x) || !room(y))
+	}
+	return t
+}
+
 // band codes the radial band: 0 exit, 1 inner, 2 inner ring, 3 middle,
 // 4 outer ring, 5 rim.
 func (g geom) band(d float64) int {

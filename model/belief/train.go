@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 	"github.com/saharasurfer/dats-escape-gamethon/model/dense"
@@ -27,8 +28,9 @@ type Sight struct {
 	Turn uint16
 }
 
-// ReadRounds reads the recordings in dir, one round at a time, keeping
-// only first sightings.
+// ReadRounds reads the arena recordings in dir, one round at a time,
+// keeping only first sightings. Simulator recordings play generated
+// maps, not the server's, so they are left out.
 func ReadRounds(dir string) ([]*Round, error) {
 	all, err := dense.Rounds(dir)
 	if err != nil {
@@ -36,6 +38,9 @@ func ReadRounds(dir string) ([]*Round, error) {
 	}
 	var out []*Round
 	for _, key := range slices.Sorted(maps.Keys(all)) {
+		if strings.HasPrefix(key, "sim-") {
+			continue
+		}
 		r, err := readRound(all[key])
 		if err != nil {
 			return nil, err
@@ -112,23 +117,6 @@ func readRound(files []string) (*Round, error) {
 	return r, nil
 }
 
-// reused lists the rounds that shared one map, by round number: no map
-// was reused after round 18519 (postmortem/README.md, Maze structure).
-var reused = [][]string{
-	{"18510", "18511", "18512", "18513", "18514", "18515"},
-	{"18516", "18517", "18518"},
-}
-
-// MapKey names the map a round played on.
-func MapKey(id string) string {
-	for _, g := range reused {
-		if len(id) >= 5 && slices.Contains(g, id[:5]) {
-			return g[0]
-		}
-	}
-	return id
-}
-
 // Map is the rounds played on one map and the label of each cell seen in
 // any of them.
 type Map struct {
@@ -138,16 +126,78 @@ type Map struct {
 	Lab    []uint8
 }
 
-// Maps groups rounds by map, in key order.
+// A round plays a known map when they share at least minOverlap telling
+// cells and at most maxDisagree of those differ. Rounds of one map differ
+// on none; two maps differ on about 39% of telling cells, and on at least
+// 19% whenever they share 60 or more, but on as few as 8% over a few dozen
+// cells. The test server reused maps for up to 100 rounds
+// (postmortem/research/map-reuse-and-leaders.md); rounds 18769–18777 link
+// up only through overlaps of 74–80 cells.
+const (
+	minOverlap  = 60
+	maxDisagree = 0.01
+)
+
+// Maps groups rounds by map, in key order: a round joins every map it
+// agrees with, so rounds that share few cells join through a third.
 func Maps(rounds []*Round) []*Map {
-	by := map[string]*Map{}
+	var ms []*Map
+	telling := map[int][]bool{}
 	for _, r := range rounds {
-		k := MapKey(r.ID)
-		m := by[k]
-		if m == nil {
-			m = &Map{Key: k, Size: r.Size, Lab: make([]uint8, r.Size*r.Size)}
-			by[k] = m
+		tell := telling[r.Size]
+		if tell == nil {
+			tell = newGeom(r.Size).telling()
+			telling[r.Size] = tell
 		}
+		var m *Map
+		rest := ms[:0:0]
+		for _, o := range ms {
+			switch {
+			case o.Size != r.Size || !o.plays(r, tell):
+				rest = append(rest, o)
+			case m == nil:
+				m = o
+				rest = append(rest, o)
+			default:
+				m.merge(o.Rounds...)
+			}
+		}
+		if m == nil {
+			m = &Map{Key: r.ID, Size: r.Size, Lab: make([]uint8, r.Size*r.Size)}
+			rest = append(rest, m)
+		}
+		m.merge(r)
+		ms = rest
+	}
+	slices.SortFunc(ms, func(a, b *Map) int {
+		return strings.Compare(a.Key, b.Key)
+	})
+	return ms
+}
+
+// plays tells whether r played on m: a round of the same number (the bot
+// rejoined it), or agreement on the telling cells.
+func (m *Map) plays(r *Round, tell []bool) bool {
+	num, _, _ := strings.Cut(r.ID, "-")
+	for _, o := range m.Rounds {
+		if n, _, _ := strings.Cut(o.ID, "-"); n == num {
+			return true
+		}
+	}
+	n, d := 0, 0
+	for _, s := range r.Seen {
+		if l := m.Lab[s.I]; l != unknown && tell[s.I] {
+			n++
+			if l != s.Lab {
+				d++
+			}
+		}
+	}
+	return n >= minOverlap && float64(d) <= maxDisagree*float64(n)
+}
+
+func (m *Map) merge(rounds ...*Round) {
+	for _, r := range rounds {
 		m.Rounds = append(m.Rounds, r)
 		for _, s := range r.Seen {
 			if m.Lab[s.I] == unknown {
@@ -155,11 +205,6 @@ func Maps(rounds []*Round) []*Map {
 			}
 		}
 	}
-	out := make([]*Map, 0, len(by))
-	for _, k := range slices.Sorted(maps.Keys(by)) {
-		out = append(out, by[k])
-	}
-	return out
 }
 
 // Votes counts, per map size and cell, the maps that saw floor and wall
@@ -296,11 +341,13 @@ func (s *Snapshot) Ring(t Target) bool {
 	return abs(d-s.g.inner) <= 8 || abs(d-s.g.outer) <= 6
 }
 
-// Interior tells whether the target lies away from the exit, the rings
-// and the rim: the part generated afresh per map.
-func (s *Snapshot) Interior(t Target) bool {
-	d := s.g.dist(t.X, t.Y)
-	return d >= 12 && d < s.g.outer-9 && abs(d-s.g.inner) > 10
+// Interior tells whether the target lies in the part of the map generated
+// afresh per map (geom.interior).
+func (s *Snapshot) Interior(t Target) bool { return s.g.interior(t.X, t.Y) }
+
+// Inside tells whether the target lies inside the inner ring.
+func (s *Snapshot) Inside(t Target) bool {
+	return s.g.dist(t.X, t.Y) < s.g.inner
 }
 
 func abs(v float64) float64 { return max(v, -v) }
