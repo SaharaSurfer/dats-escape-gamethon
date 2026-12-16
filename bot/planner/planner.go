@@ -48,7 +48,8 @@ type Debug struct {
 	Frontier *Frontier `json:"frontier,omitempty"`
 	// HitLanes are the lanes balls hit our mice on this round (hitLanes):
 	// each cell costs a step more, no mouse eats on one, and no move of a
-	// mouse a ball kills ends on one when it can end before it.
+	// mouse a ball kills ends on one when it can end before it, nor enters
+	// one it can walk round (D43).
 	HitLanes []contracts.BallLane `json:"hitLanes,omitempty"`
 }
 
@@ -532,6 +533,7 @@ func Plan(
 		// Ticket 31: a mouse inside ring 2 does not walk back out, nor
 		// follow its leader out.
 		mg.fence = !outsideRing2(from)
+		kills := mo.Hp <= ballDamage && mo.Equipment.Cap == 0  // by a ball
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
 		speed := mo.Speed
 		if speed == 0 {
@@ -710,9 +712,14 @@ func Plan(
 			// the bags of mice a ball had crushed lay on its lane, on
 			// [764,412] and [72,525]; the leader stood one step from
 			// them on turns 274-322 and 696-898 and its column behind it.
+			// D43: nor, to a mouse a ball kills, on a hit lane, where its
+			// move does not end (trim): in rounds 18808-18832 17 of 36 ball
+			// hits on a mouse fetching a bag fell on the line it lay on,
+			// dropped there by a mate the ball had crushed.
 			all = maps.Clone(all)
 			maps.DeleteFunc(all, func(c cell, _ bool) bool {
-				return rest[c] || late(c, manhattan(from, c))
+				return rest[c] || kills && struck[c] ||
+					late(c, manhattan(from, c))
 			})
 			// D42: near the exit a carrier takes only the coins and bags
 			// on its way. In round 18819-821e6e, turns 284-300, the leader
@@ -1053,7 +1060,6 @@ func Plan(
 		// (D14), and goes on. Replayed on rounds 18657-18667, of the moves
 		// our mice made that ended on such a lane, 8 of 43 were hit at 75 HP
 		// or less, 2 of 145 above.
-		kills := mo.Hp <= ballDamage && mo.Equipment.Cap == 0
 		offLane := func(c cell) bool { return !struck[c] }
 		trim := func(path []cell) []cell {
 			for n := len(path); n > 0 && (taken(path[n-1]) ||
@@ -1063,12 +1069,39 @@ func Plan(
 			}
 			return path
 		}
+		// D43: and its move enters no such cell it can walk round: a ball
+		// hits a mouse on any cell it enters, and in rounds 18808-18832 13
+		// of 19 mice a second hit killed died on a cell of these lanes.
+		// Each such cell costs it two moves more, so of the ways to the
+		// same end within its steps it takes the one entering fewest.
+		sg := mg
+		if kills {
+			sg.hitTax = 2 * speed
+		}
+		struckOn := func(path []cell) int {
+			n := 0
+			for _, c := range path {
+				if struck[c] {
+					n++
+				}
+			}
+			return n
+		}
 		path = trim(path)
+		if n := struckOn(path); kills && n > 0 {
+			to := map[cell]bool{path[len(path)-1]: true}
+			if way := nearest(sg, from, to, lootSearchNodes); len(way) > 0 &&
+				len(way) <= speed && struckOn(way) < n {
+				path = way
+			}
+		}
 		// D16: a mouse that would eat anywhere but stands where a ball hit
 		// a mouse steps off the ball's lines, to eat beside them next turn.
+		// D43: so does a mouse a ball kills that would stand there.
 		hungry := mo.Pocket.Cheese > 0 && float64(mo.Hp) <= p["eatAnywhere"] &&
 			struck[from]
-		if hungry || len(path) == 0 && (g.hazard[from] || next[from] || armed(from)) {
+		if hungry || len(path) == 0 && (g.hazard[from] || next[from] ||
+			armed(from) || kills && struck[from]) {
 			// D14: step off the sweep, whatever the mouse was doing. In
 			// that round, turns 795 and 797, a member stood blocked on a
 			// sweep it had 5 steps to leave.
@@ -1076,7 +1109,7 @@ func Plan(
 			// 18540-3271a9, turns 79-83, a mouse stood blocked on the
 			// hatch [171,584] that had halved it, and the hatch killed it.
 			cg := g
-			cg.fence = mg.fence
+			cg.fence, cg.hitTax = mg.fence, sg.hitTax
 			safe := cover(cg, from, speed)
 			for c := range safe {
 				if taken(c) || hungry && lines[c] {
@@ -1084,7 +1117,22 @@ func Plan(
 				}
 			}
 			off := nearest(cg, from, safe, lootSearchNodes)
-			off = trim(off[:min(len(off), speed)])
+			off = off[:min(len(off), speed)]
+			// D43: a mouse a ball kills takes cover off the hit lanes, on
+			// a way that enters no more of their cells than the way to the
+			// nearest cover.
+			if kills {
+				clean := maps.Clone(safe)
+				maps.DeleteFunc(clean, func(c cell, _ bool) bool {
+					return struck[c]
+				})
+				way := nearest(cg, from, clean, lootSearchNodes)
+				way = way[:min(len(way), speed)]
+				if len(way) > 0 && struckOn(way) <= struckOn(off) {
+					off = way
+				}
+			}
+			off = trim(off)
 			// A hungry mouse with no cover in reach walks on.
 			if len(off) > 0 || len(path) == 0 {
 				goal, path, end = "cover", off, from
@@ -1339,8 +1387,9 @@ type grid struct {
 	// the extra price of each.
 	foes map[cell]bool
 	// hitLanes holds the cells of the lanes balls hit our mice on (hitLanes):
-	// each costs a step more.
+	// each costs a step more, and hitTax steps more again (D43).
 	hitLanes map[cell]bool
+	hitTax   int
 	// noRest holds the cells no turn can end on while a ball rolls there
 	// (D28): none is a frontier, and laneTax is the extra price, in steps,
 	// of each.

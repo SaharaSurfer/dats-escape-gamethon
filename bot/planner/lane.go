@@ -140,7 +140,13 @@ type hitLane struct {
 	axis  int // 0 along a row, 1 along a column
 	cells []cell
 	hit   int
+	seen  bool // a ball was seen on it: the hit is explained
 }
+
+// laneGap is the least Chebyshev distance between two ball lanes (D43):
+// over the 3,307 lanes of 51 fresh rounds and two reused maps none came
+// closer, and none crossed or shared a cell with another.
+const laneGap = 5
 
 // hits remembers, for one round, the hit lanes and the mice alive on the
 // last turn planned.
@@ -179,15 +185,15 @@ func hitLanes(w *model.World) (map[cell]bool, []contracts.BallLane) {
 			hits.mice = append(hits.mice, mo)
 		}
 	}
-	confirmHits(w)
+	known := w.Lanes()
+	confirmHits(w, known)
 	out := map[cell]bool{}
 	var drawn []contracts.BallLane
 	for axis, d := range axes {
 		on := map[cell]bool{}
 		for _, l := range hits.lanes {
-			if l.axis == axis {
-				cells := l.span(w)
-				for _, c := range cells {
+			if l.axis == axis && l.viable(w) {
+				for _, c := range l.span(w, known) {
 					on[c], out[c] = true, true
 				}
 			}
@@ -221,11 +227,8 @@ func hitLanes(w *model.World) (map[cell]bool, []contracts.BallLane) {
 // that killed it (44 such deaths there against 72 crushes). A ball hits
 // any mouse its sweep crosses and the survivor walks on (552 of 699 hits
 // on a moving mouse fell before its last cell), so a mouse that walked
-// gives the lines it walked along: the ball's lane was one of them on 364
-// of the 687 hits whose lane a ball was seen on, and 132 of the 151
-// repeated hits fell on one, against 106 on the row or column of the
-// mouse's last cell. A mouse that stood or was thrown gives the row and
-// column of its cell. Seen walls rule out a line shorter than any lane.
+// gives the lines it walked along and those it crossed (walkedLines). A
+// mouse that stood or was thrown gives the row and column of its cell.
 func learnHits(w *model.World) {
 	s := &w.State
 	results := map[string]game.DtoMoveResult{}
@@ -252,11 +255,8 @@ func learnHits(w *model.World) {
 		}
 		hits.n++
 		for _, l := range lines {
-			n, closed := along(w, l.cells[0], axes[l.axis], map[cell]bool{})
-			if !closed || n >= model.ShortestLane {
-				l.hit = hits.n
-				hits.lanes = append(hits.lanes, l)
-			}
+			l.hit = hits.n
+			hits.lanes = append(hits.lanes, l)
 		}
 	}
 }
@@ -269,11 +269,15 @@ func crossing(c cell) []hitLane {
 	return []hitLane{{axis: 0, cells: []cell{c}}, {axis: 1, cells: []cell{c}}}
 }
 
-// walkedLines are the lines a surviving mouse walked along from `from` to
-// `to` in its move r: the straight runs of the path it was sent, without
-// the cell it set out from. A mouse that stood or was thrown, or whose
-// path does not end where it stopped (another planner sent it), gives the
-// row and the column of its cell.
+// walkedLines are the lines a surviving mouse met a ball on in its move r
+// from `from` to `to`: through each cell of the path it was sent, without
+// the cell it set out from, the line it walked along and the one across
+// it. Of the 687 hits in rounds 18657-18687 whose lane a ball was seen
+// on, the lane was one walked along on 364; in rounds 18808-18832 246 of
+// 472 hits on a moving mouse fell on a lane it only crossed (D43). A
+// mouse that stood or was thrown, or whose path does not end where it
+// stopped (another planner sent it), gives the row and the column of its
+// cell.
 func walkedLines(from, to cell, r game.DtoMoveResult) []hitLane {
 	sent := spawns.sent[r.MouseId]
 	if r.Steps == 0 || r.Reason == "teleport" || r.Steps > len(sent) ||
@@ -282,60 +286,116 @@ func walkedLines(from, to cell, r game.DtoMoveResult) []hitLane {
 	}
 	path := append([]cell{from}, sent[:r.Steps]...)
 	var out []hitLane
+	meet := func(axis int, c cell) {
+		for i, l := range out {
+			if l.axis == axis && l.cells[0][1-axis] == c[1-axis] {
+				if !slices.Contains(l.cells, c) {
+					out[i].cells = append(l.cells, c)
+				}
+				return
+			}
+		}
+		out = append(out, hitLane{axis: axis, cells: []cell{c}})
+	}
 	for i := 1; i < len(path); i++ {
 		axis := 1
 		if path[i][0] != path[i-1][0] {
 			axis = 0
 		}
-		if n := len(out); n > 0 && out[n-1].axis == axis {
-			out[n-1].cells = append(out[n-1].cells, path[i])
-			continue
-		}
-		out = append(out, hitLane{axis: axis, cells: []cell{path[i]}})
+		meet(axis, path[i])
+		meet(1-axis, path[i])
 	}
 	return out
 }
 
-// confirmHits keeps, of the alternatives of each hit, those a ball we saw
-// rolls on: the hit is explained there. Another hit on one of them is no
-// such sign, as our mice walk the same lines: of the hits whose lines held
-// their lane (one a ball was seen on) and shared one with another hit of
-// the round, 35 shared only lines off the lane, 60 only the lane and 126
-// both (rounds 18657-18687).
-func confirmHits(w *model.World) {
-	confirmed := make([]bool, len(hits.lanes))
+// confirmHits keeps, of the alternatives of each hit, those on a lane we
+// saw a ball roll (World.Lanes): on its line and touching it, the hit is
+// explained there. Another hit on one of them is no such sign, as our mice
+// walk the same lines: of the hits whose lines held their lane (one a ball
+// was seen on) and shared one with another hit of the round, 35 shared
+// only lines off the lane, 60 only the lane and 126 both (rounds
+// 18657-18687).
+func confirmHits(w *model.World, known []contracts.BallLane) {
 	for i, l := range hits.lanes {
-		cells := l.span(w)
+		cells := l.span(w, known)
+		if l.seen || len(cells) == 0 {
+			continue
+		}
 		lo, hi := cells[0][l.axis], cells[len(cells)-1][l.axis]
-		for _, b := range w.Balls {
-			d, ok := dirs[b.LastSeen.Facing]
-			at := cell(b.LastSeen.Position)
-			if ok && d[l.axis] != 0 && at[1-l.axis] == l.cells[0][1-l.axis] &&
-				at[l.axis] >= lo && at[l.axis] <= hi {
-				confirmed[i] = true
+		for _, k := range known {
+			if laneAxis(k) == l.axis && k.Lo[1-l.axis] == cells[0][1-l.axis] &&
+				k.Lo[l.axis] <= hi+1 && k.Hi[l.axis] >= lo-1 {
+				hits.lanes[i].seen = true
 			}
 		}
 	}
 	explained := map[int]bool{}
-	for i, l := range hits.lanes {
-		explained[l.hit] = explained[l.hit] || confirmed[i]
+	for _, l := range hits.lanes {
+		explained[l.hit] = explained[l.hit] || l.seen
 	}
 	kept := hits.lanes[:0]
-	for i, l := range hits.lanes {
-		if confirmed[i] || !explained[l.hit] {
+	for _, l := range hits.lanes {
+		if l.seen || !explained[l.hit] {
 			kept = append(kept, l)
 		}
 	}
 	hits.lanes = kept
 }
 
+// laneAxis is 0 for a lane along a row, 1 along a column.
+func laneAxis(l contracts.BallLane) int {
+	if l.Vertical {
+		return 1
+	}
+	return 0
+}
+
+// viable reports that the lane may be a ball's (D43): one a ball was seen
+// on, or one on a room line (roomLine: 3,187 of 3,307 lanes) that seen
+// walls do not close shorter than any lane.
+func (l hitLane) viable(w *model.World) bool {
+	if l.seen {
+		return true
+	}
+	n, closed := along(w, l.cells[0], axes[l.axis], map[cell]bool{})
+	return roomLine(l.cells[0][1-l.axis]) &&
+		(!closed || n >= model.ShortestLane)
+}
+
+// nearKnown reports that c, on a line along axis, lies within laneGap of a
+// lane on another line that we saw a ball roll: no lane runs there (D43).
+func nearKnown(c cell, axis int, known []contracts.BallLane) bool {
+	for _, k := range known {
+		ka := laneAxis(k)
+		if ka == axis && k.Lo[1-ka] == c[1-ka] {
+			continue
+		}
+		off := max(k.Lo[ka]-c[ka], c[ka]-k.Hi[ka], abs(c[1-ka]-k.Lo[1-ka]))
+		if off < laneGap {
+			return true
+		}
+	}
+	return false
+}
+
 // span is the lane's cells from its lowest to its highest: the cells the
 // ball may have met the mouse on, and beyond them up to a seen wall,
-// through unseen cells too but at most laneReach past them.
-func (l hitLane) span(w *model.World) []cell {
+// through unseen cells too but at most laneReach past them. A cell beside
+// a known lane (nearKnown) bounds it, and none such is one the ball met the
+// mouse on: with all of them beside one, the span is empty.
+func (l hitLane) span(w *model.World, known []contracts.BallLane) []cell {
 	d := axes[l.axis]
-	first, last := l.cells[0], l.cells[0]
+	var met []cell
 	for _, c := range l.cells {
+		if !nearKnown(c, l.axis, known) {
+			met = append(met, c)
+		}
+	}
+	if len(met) == 0 {
+		return nil
+	}
+	first, last := met[0], met[0]
+	for _, c := range met {
 		if c[l.axis] < first[l.axis] {
 			first = c
 		}
@@ -346,7 +406,8 @@ func (l hitLane) span(w *model.World) []cell {
 	end := func(c cell, k int) cell {
 		for range laneReach {
 			n := add(c, d, k)
-			if n[0] < 0 || n[1] < 0 || w.Terrain[n] == model.Wall {
+			if n[0] < 0 || n[1] < 0 || w.Terrain[n] == model.Wall ||
+				nearKnown(n, l.axis, known) {
 				break
 			}
 			c = n

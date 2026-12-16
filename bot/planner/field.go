@@ -163,11 +163,16 @@ func (g grid) cost(c cell, k int) int {
 // turns 232-899, the way from [103,197] ran down [97..103,196] rather
 // than the unwalked row 195 two steps longer, and the squad stood.
 // Only short lanes (g.noRest) pay: a long one is walked between sweeps.
+// D43: a hit lane's cell pays g.hitTax, to a mouse a ball kills.
 func (g grid) lanePrice(m mark) int32 {
-	if m&markNoRest == 0 {
-		return 0
+	var p int32
+	if m&markNoRest != 0 {
+		p += int32(g.laneTax * unit)
 	}
-	return int32(g.laneTax * unit)
+	if m&markHitLane != 0 {
+		p += int32(g.hitTax * unit)
+	}
+	return p
 }
 
 // rimPrice is the price, in units, of the rim tax on c (D37).

@@ -177,24 +177,27 @@ func TestEatsEnoughPiecesInOneTurn(t *testing.T) {
 	}
 }
 
-// struckWorld is a corridor along row 450 from x 430 to the exit at
-// [450,450], with a closet of one cell off it on [side,449], all walked
-// floor. Mouse a, with two pieces of cheese, stands on at with hp on each
-// turn of hps, one turn after another; no ball was ever seen. It returns
-// the command of the last turn.
+// struckWorld is a corridor along row 451 from x 430 to 450, below the
+// exit at [450,450], with a closet of one cell off it on [side,452], all
+// walked floor. Mouse a, with two pieces of cheese, stands on at with hp
+// on each turn of hps, one turn after another; no ball was ever seen. It
+// returns the command of the last turn.
 func struckWorld(t *testing.T, side int, at cell,
 	hps ...int) game.CommandMouse {
 	t.Helper()
-	var cells, walls []string
+	cells := []string{"[450,450]"}
+	walls := []string{"[450,449]", "[451,450]", "[451,451]"}
 	for x := 430; x <= 450; x++ {
-		cells = append(cells, fmt.Sprintf("[%d,450]", x))
+		cells = append(cells, fmt.Sprintf("[%d,451]", x))
 		if x != side {
-			walls = append(walls, fmt.Sprintf("[%d,449]", x))
+			walls = append(walls, fmt.Sprintf("[%d,452]", x))
 		}
-		walls = append(walls, fmt.Sprintf("[%d,451]", x))
+		if x != 450 {
+			walls = append(walls, fmt.Sprintf("[%d,450]", x))
+		}
 	}
-	cells = append(cells, fmt.Sprintf("[%d,449]", side))
-	walls = append(walls, "[429,450]", fmt.Sprintf("[%d,448]", side))
+	cells = append(cells, fmt.Sprintf("[%d,452]", side))
+	walls = append(walls, "[429,451]", fmt.Sprintf("[%d,453]", side))
 	terrain := fmt.Sprintf(`"cells":[%s],"walls":[%s]`,
 		strings.Join(cells, ","), strings.Join(walls, ","))
 	round := fmt.Sprintf("struck-%d-%v-%v", side, at, hps)
@@ -230,27 +233,27 @@ func TestStepsOffTheLineOfABallThatJustHit(t *testing.T) {
 	// rolls on along its row or column: in round 18658-79abd7, turn 457,
 	// mouse 9d7035cc ate on [675,433], 2 cells down the column from the
 	// hit, and the ball rolled back over it. It steps off first.
-	cmd := struckWorld(t, 441, cell{440, 450}, 100, 25)
+	cmd := struckWorld(t, 441, cell{440, 451}, 100, 25)
 	if cmd.Heal > 0 {
 		t.Fatalf("the mouse just hit eats on the ball's line: %+v", cmd)
 	}
 	if n := len(cmd.Path); n == 0 || cmd.Path[n-1][0] != 441 ||
-		cmd.Path[n-1][1] != 449 {
-		t.Errorf("path %v, want it to end beside the corridor on [441,449]",
+		cmd.Path[n-1][1] != 452 {
+		t.Errorf("path %v, want it to end beside the corridor on [441,452]",
 			cmd.Path)
 	}
 }
 
 func TestStepsOffOnlyALineThatCanHoldALane(t *testing.T) {
-	// A lane has 8 cells at least, so the column through [440,450], two
+	// A lane has 8 cells at least, so the column through [440,451], two
 	// cells between seen walls, holds none: the ball rolls on the row,
-	// and one step up into the closet leaves it.
-	cmd := struckWorld(t, 440, cell{440, 450}, 100, 25)
-	if len(cmd.Path) != 1 || cmd.Path[0][0] != 440 || cmd.Path[0][1] != 449 {
-		t.Errorf("command %+v, want one step up to [440,449]", cmd)
+	// and one step down into the closet leaves it.
+	cmd := struckWorld(t, 440, cell{440, 451}, 100, 25)
+	if len(cmd.Path) != 1 || cmd.Path[0][0] != 440 || cmd.Path[0][1] != 452 {
+		t.Errorf("command %+v, want one step down to [440,452]", cmd)
 	}
 	// In the closet neither line holds a lane, so no ball rolls there.
-	if cmd := struckWorld(t, 441, cell{441, 449}, 100, 25); cmd.Heal == 0 {
+	if cmd := struckWorld(t, 441, cell{441, 452}, 100, 25); cmd.Heal == 0 {
 		t.Errorf("command %+v, want a heal in the closet", cmd)
 	}
 }
@@ -261,7 +264,7 @@ func TestEatsWhereNoBallJustHit(t *testing.T) {
 	// only a ball's 75 ends in 5 (enemy hits of 50 and 30 in round
 	// 18668-bd54f1, turn 28): it eats on the spot.
 	for _, hps := range [][]int{{25, 25}, {75, 25}, {100, 20}} {
-		if cmd := struckWorld(t, 441, cell{440, 450}, hps...); cmd.Heal == 0 {
+		if cmd := struckWorld(t, 441, cell{440, 451}, hps...); cmd.Heal == 0 {
 			t.Errorf("HP %v: command %+v, want a heal", hps, cmd)
 		}
 	}
