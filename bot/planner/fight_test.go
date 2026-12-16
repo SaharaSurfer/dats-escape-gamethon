@@ -183,8 +183,9 @@ func TestStrikesAnEnemyThatBlocksTheSquad(t *testing.T) {
 
 func TestNoDashInTheSpawnBand(t *testing.T) {
 	// Our human, 2026-12-12: the squad spent too long fighting where it
-	// spawns. The same back hit as in TestDashesAtAnEnemyItKillsHoweverItTurns, at the
-	// map's edge, is not taken.
+	// spawns. The same back hit as in
+	// TestDashesAtAnEnemyItKillsHoweverItTurns, at the map's edge, is not
+	// taken.
 	got := planMoves(t, `{"roundId":"f9","turnNo":1,
 		"mice":[{"id":"a","position":[10,500],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1}}],
@@ -196,8 +197,8 @@ func TestNoDashInTheSpawnBand(t *testing.T) {
 }
 
 func TestNoDashWhileImmune(t *testing.T) {
-	// D37: the back hit of TestDashesAtAnEnemyItKillsHoweverItTurns kills, but a dash
-	// ends the mouse's own spawn immunity.
+	// D37: the back hit of TestDashesAtAnEnemyItKillsHoweverItTurns kills,
+	// but a dash ends the mouse's own spawn immunity.
 	got := planMoves(t, `{"roundId":"f11","turnNo":1,
 		"mice":[{"id":"a","position":[310,310],"hp":100,"speed":5,
 			"facing":"right","pocket":{"cheese":1},"immunityTurns":3}],
@@ -261,17 +262,26 @@ func TestSurvives(t *testing.T) {
 		seen    bool
 		want    bool
 	}{
-		{"one back hit, the enemy turns", x(50, 0, 0), []string{"right"}, true, true},
+		{"one back hit, the enemy turns", x(50, 0, 0),
+			[]string{"right"}, true, true},
 		{"one back hit, unseen", x(50, 0, 0), []string{"right"}, false, false},
-		{"one back hit, unseen, it eats", x(50, 1, 0), []string{"right"}, false, true},
-		{"one hit kills from the front", x(20, 0, 0), []string{"right"}, true, false},
-		{"two across kill from any side", x(50, 0, 0), []string{"right", "up"}, true, false},
-		{"two across, 1 HP more", x(51, 0, 0), []string{"right", "up"}, true, true},
-		{"two across, it eats", x(50, 1, 0), []string{"right", "up"}, true, true},
-		{"three kill after it eats", x(20, 1, 0), []string{"right", "up", "left"}, true, false},
-		{"it eats, but not past full HP", x(70, 2, 0), []string{"right", "up", "left"}, true, false},
+		{"one back hit, unseen, it eats", x(50, 1, 0),
+			[]string{"right"}, false, true},
+		{"one hit kills from the front", x(20, 0, 0),
+			[]string{"right"}, true, false},
+		{"two across kill from any side", x(50, 0, 0),
+			[]string{"right", "up"}, true, false},
+		{"two across, 1 HP more", x(51, 0, 0),
+			[]string{"right", "up"}, true, true},
+		{"two across, it eats", x(50, 1, 0),
+			[]string{"right", "up"}, true, true},
+		{"three kill after it eats", x(20, 1, 0),
+			[]string{"right", "up", "left"}, true, false},
+		{"it eats, but not past full HP", x(70, 2, 0),
+			[]string{"right", "up", "left"}, true, false},
 		{"armour takes one", x(50, 0, 1), []string{"right", "up"}, true, true},
-		{"three through armour", x(50, 0, 1), []string{"right", "up", "left"}, true, false},
+		{"three through armour", x(50, 0, 1),
+			[]string{"right", "up", "left"}, true, false},
 	} {
 		if got := survives(c.e, c.attacks, c.seen); got != c.want {
 			t.Errorf("%s: survives %v, want %v", c.name, got, c.want)
