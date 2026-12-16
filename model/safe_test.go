@@ -12,8 +12,10 @@ func TestSafeSquare(t *testing.T) {
 		`{"roundId":"a","turnNo":8,"walls":[[11,9]],
 		 "mice":[{"id":"m","position":[20,20]}],
 		 "trapEvents":[{"type":"hatch","position":[10,10]}],
-		 "coins":[[12,11,1],[30,30,2]],"bags":[{"position":[31,30]}]}`,
-		`{"roundId":"a","turnNo":9,"cells":[[30,30]]}`,
+		 "coins":[[12,11,1],[30,30,2]],"bags":[{"position":[31,30]}],
+		 "cells":[[32,30]]}`,
+		`{"roundId":"a","turnNo":9,"cells":[[30,30],[32,30]],
+		 "bags":[{"position":[32,30]}]}`,
 	} {
 		if err := w.Update([]byte(raw)); err != nil {
 			t.Fatal(err)
@@ -31,8 +33,9 @@ func TestSafeSquare(t *testing.T) {
 		{7, 10}:  contracts.ClassTrapRing,
 		{14, 10}: contracts.ClassNone,
 		{20, 20}: contracts.ClassWalked,
-		{30, 30}: contracts.ClassNone, // seen gone
-		{31, 30}: contracts.ClassSuspectBag,
+		{30, 30}: contracts.ClassNone,       // seen gone
+		{31, 30}: contracts.ClassNone,       // there from the first sight
+		{32, 30}: contracts.ClassSuspectBag, // turned up on seen floor
 	} {
 		if got[c] != want {
 			t.Errorf("%v: class %d, want %d", c, got[c], want)
@@ -52,7 +55,7 @@ func TestSafeLane(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			w := NewWorld()
 			for _, raw := range []string{
-				`{"roundId":"a","turnNo":1,"traps":[
+				`{"roundId":"a","turnNo":1,"cells":[[5,1],[5,2]],"traps":[
 				 {"type":"ball","position":[3,1],"facing":"right"}]}`,
 				`{"roundId":"a","turnNo":2,"walls":` + tc.walls + `,
 				 "traps":[{"type":"ball","position":[9,1],"facing":"right"}],

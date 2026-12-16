@@ -806,15 +806,33 @@ func Plan(
 			goal, loot = "cheese", cheese
 			path = reach(free, lootDetour, lootNear)
 		}
-		if path == nil {
+		// D41: a carrier that knows a way to the exit over floor no hatch
+		// can lie under takes no bag at all: it has coins and a safe way
+		// to bring them out.
+		clearHome := func() bool {
+			if !carrier || dest != exit {
+				return false
+			}
+			f := toExit()
+			way := f.descend(mg, from, math.MaxInt32)
+			if len(way) == 0 || f.distance(way[len(way)-1]) != 0 {
+				return false
+			}
+			for _, c := range way {
+				if !game.InExit(c[:], s.Size...) &&
+					(mg.terrain[c] != model.Floor || unproven(c)) {
+					return false
+				}
+			}
+			return true
+		}
+		if path == nil && !clearHome() {
 			// D2. D21: a body lies where a trap fired, so its bag is
 			// worth the walk only to a mouse that can use what is in
 			// it and gets there before the trap is armed again.
-			// A bag mostly lies where a mouse died, on a hatch: of 1,007
-			// first walks onto a bag's cell 155 set off a hatch we did
-			// not know, against 1.25 % for empty floor (ModelZone,
-			// 2026-12-12). So a mouse that hatch would kill leaves a
-			// bag of unknown source alone (D36).
+			// A bag that turned up where a mouse died hides a hatch 9%
+			// of the time (hatchRisk), so a mouse that hatch would kill
+			// leaves it alone (D36).
 			goal, loot = "bag", map[cell]bool{}
 			for c := range bags {
 				t, trap := w.Traps[c]
@@ -827,7 +845,14 @@ func Plan(
 					loot[c] = true
 				}
 			}
-			path = reach(loot, bagDetour, lootNear)
+			detour, near := bagDetour, lootNear
+			if mo.Pocket.Coins >= capacity || mg.fence {
+				// D41: a full carrier, or a mouse inside ring 2, takes
+				// only a bag on its way, as a coin, and no kept one off it.
+				loot = onTheWay(loot, *toExit(), from, lootDetour)
+				detour, near = lootDetour, 0
+			}
+			path = reach(loot, detour, near)
 			if path != nil {
 				end := path[len(path)-1]
 				if t, ok := w.Traps[end]; ok && len(path) >

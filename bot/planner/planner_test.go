@@ -752,7 +752,7 @@ func TestMemberFarBehindTakesLootBesideIt(t *testing.T) {
 }
 
 func TestComesBackForAMatesBody(t *testing.T) {
-	// D21: b dies on a hatch at [299,300] carrying 3 coins, 9 cells
+	// D21: b dies on a hatch at [299,200] carrying 3 coins, 9 cells
 	// behind a, away from the exit. A mouse with room comes back for
 	// them while the hatch rests; one with a full pocket walks on, and
 	// so does one still 9 cells away with one turn of rest left.
@@ -760,14 +760,14 @@ func TestComesBackForAMatesBody(t *testing.T) {
 		coins, turn int
 		back        bool
 	}{{0, 2, true}, {5, 2, false}, {0, 5, false}} {
-		a := fmt.Sprintf(`{"id":"a","position":[308,300],"hp":100,
+		a := fmt.Sprintf(`{"id":"a","position":[308,200],"hp":100,
 			"speed":5,"pocket":{"cheese":2,"coins":%d}}`, tc.coins)
 		states := []string{
 			fmt.Sprintf(`{"roundId":"r52-%d","turnNo":1,"mice":[%s,
-				{"id":"b","position":[300,300],"hp":50,"speed":5,
+				{"id":"b","position":[300,200],"hp":50,"speed":5,
 				"pocket":{"coins":3}}]}`, i, a),
 			fmt.Sprintf(`{"roundId":"r52-%d","turnNo":2,"mice":[%s],
-				"moves":[{"mouseId":"b","position":[299,300],
+				"moves":[{"mouseId":"b","position":[299,200],
 				"reason":"trap"}]}`, i, a),
 		}
 		if tc.turn > 2 {
@@ -1236,16 +1236,16 @@ func TestLeavesAStepThroughAOneCellGap(t *testing.T) {
 
 func TestFetchesCloseCheeseAndBagsOffTheWay(t *testing.T) {
 	// D24. The exit lies south-east; the loot lies 8 cells north-west,
-	// off the way. A mouse with room for cheese fetches the piece, before
-	// the bag; one with a full pocket fetches the bag.
-	for held, want := range map[int][2]int{1: {296, 296}, 2: {297, 295}} {
+	// off the way, outside ring 2 (D41). A mouse with room for cheese
+	// fetches the piece, before the bag; one with a full pocket fetches the bag.
+	for held, want := range map[int][2]int{1: {296, 196}, 2: {297, 195}} {
 		got := plan(t, fmt.Sprintf(`{"roundId":"r60-%d","turnNo":1,"mice":[
-			{"id":"a","position":[300,300],"hp":100,"speed":5,
+			{"id":"a","position":[300,200],"hp":100,"speed":5,
 				"pocket":{"cheese":%d}},
-			{"id":"b","position":[300,299],"hp":100,"speed":5,
+			{"id":"b","position":[300,199],"hp":100,"speed":5,
 				"pocket":{"cheese":2},"equipment":{"cap":1}}],
-			"cheese":[[296,296]],
-			"bags":[{"position":[297,295],"cap":1}]}`, held, held))
+			"cheese":[[296,196]],
+			"bags":[{"position":[297,195],"cap":1}]}`, held, held))
 		a := got["a"]
 		if len(a) == 0 {
 			t.Fatalf("held %d: no path", held)
@@ -1421,30 +1421,47 @@ func TestAnOrderIsWalkedOverKnownFloor(t *testing.T) {
 }
 
 func TestOnlyAHardyMouseStepsOnASuspectBag(t *testing.T) {
-	// D36: a bag of unknown source counts as a hatch. The corridor east
-	// holds one on [303,300]; the west end is walled. A mouse at 50 HP
-	// without a cap does not step on it; one above 50 HP, or wearing a
-	// cap, walks on over it.
+	// D36: a bag that turns up on a cell seen without one marks where a
+	// mouse died. The corridor east holds one on [303,300] from turn 2;
+	// the west end is walled. A mouse at 50 HP without a cap does not
+	// step on it; one above 50 HP, or wearing a cap, walks on over it.
+	// A bag there from the first sight of its cell is floor like any
+	// other: the mouse at 50 HP walks over it too.
 	walls := "[299,300]"
 	for x := 299; x <= 310; x++ {
 		walls += fmt.Sprintf(",[%d,299],[%d,301]", x, x)
 	}
+	bag := `"bags":[{"position":[303,300]}]`
 	for _, tc := range []struct {
 		hp, cap int
+		first   string
 		over    bool
-	}{{50, 0, false}, {51, 0, true}, {50, 1, true}} {
-		got := planWith(t, Preset{"hatch": 32, "hatchDeath": 1600},
-			fmt.Sprintf(`{"roundId":"bag-%d-%d","turnNo":1,"mice":[
-			{"id":"a","position":[300,300],"hp":%d,"speed":8,
-				"equipment":{"cap":%d}}],
-			"walls":[%s],"bags":[{"position":[303,300]}]}`,
-				tc.hp, tc.cap, tc.hp, tc.cap, walls))["a"]
+	}{{50, 0, `"cells":[[303,300]]`, false}, {51, 0, `"cells":[[303,300]]`, true},
+		{50, 1, `"cells":[[303,300]]`, true}, {50, 0, bag, true}} {
+		w := model.NewWorld()
+		var moves game.Moves
+		for turn, loot := range []string{tc.first, bag} {
+			state := fmt.Sprintf(`{"roundId":"bag-%d-%d-%d","turnNo":%d,
+				"mice":[{"id":"a","position":[300,300],"hp":%d,"speed":8,
+				"equipment":{"cap":%d}}],"walls":[%s],%s}`,
+				tc.hp, tc.cap, len(tc.first), turn+1, tc.hp, tc.cap, walls,
+				loot)
+			if err := w.Update(json.RawMessage(state)); err != nil {
+				t.Fatal(err)
+			}
+			moves, _ = Plan(w, Preset{"hatch": 32, "hatchDeath": 1600},
+				100*time.Millisecond)
+		}
+		var got [][]int
+		for _, m := range moves.Mice {
+			got = m.Path
+		}
 		over := slices.ContainsFunc(got, func(c []int) bool {
 			return c[0] == 303 && c[1] == 300
 		})
 		if over != tc.over {
-			t.Fatalf("%d HP, cap %d: path %v, over the bag %v, want %v",
-				tc.hp, tc.cap, got, over, tc.over)
+			t.Fatalf("%d HP, cap %d, first %s: path %v, over the bag %v, want %v",
+				tc.hp, tc.cap, tc.first, got, over, tc.over)
 		}
 	}
 }

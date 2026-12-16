@@ -134,7 +134,11 @@ func (w *World) Update(raw json.RawMessage) error {
 	}
 	next.keepLanes()
 	next.dropBallCrushes()
-	next.observeItems()
+	var seen map[Cell]Terrain // the terrain known before this turn
+	if !reset {
+		seen = w.Terrain
+	}
+	next.observeItems(seen)
 	*w = next
 	return nil
 }

@@ -144,7 +144,8 @@ export const ClassNearTrap = 2;
  */
 export const ClassNearLane = 3;
 /**
- * ClassSuspectBag: a bag off every ball line we know.
+ * ClassSuspectBag: a bag off every ball line we know that turned up on
+ * a cell seen before without one.
  */
 export const ClassSuspectBag = 4;
 /**

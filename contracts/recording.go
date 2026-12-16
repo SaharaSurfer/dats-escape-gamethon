@@ -95,7 +95,8 @@ const (
 	// ClassNearLane: on or within 2 of a ball lane with an end we saw,
 	// a turnaround or a wall (rule S2).
 	ClassNearLane = 3
-	// ClassSuspectBag: a bag off every ball line we know.
+	// ClassSuspectBag: a bag off every ball line we know that turned up on
+	// a cell seen before without one.
 	ClassSuspectBag = 4
 	// ClassLoot: a coin or cheese lies there (rule S3).
 	ClassLoot = 5

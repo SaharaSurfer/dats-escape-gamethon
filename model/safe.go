@@ -8,8 +8,10 @@ import (
 )
 
 // observeItems keeps the coins, cheese and bags last seen on each cell. A
-// cell in view without one drops it.
-func (w *World) observeItems() {
+// cell in view without one drops it. A bag that turns up on a cell seen
+// before without one is a "drop": a mouse died there, often on the hatch
+// that killed it (D21). seen is the terrain known before this turn.
+func (w *World) observeItems(seen map[Cell]Terrain) {
 	prev := w.Items
 	items := make(map[Cell]string, len(prev))
 	visible := make(map[Cell]bool, len(w.State.Cells))
@@ -34,8 +36,14 @@ func (w *World) observeItems() {
 		}
 	}
 	for _, b := range w.State.Bags {
-		if len(b.Position) == 2 {
-			items[Cell(b.Position)] = "bag"
+		if len(b.Position) != 2 {
+			continue
+		}
+		c := Cell(b.Position)
+		if prev[c] == "drop" || prev[c] != "bag" && seen[c] == Floor {
+			items[c] = "drop"
+		} else {
+			items[c] = "bag"
 		}
 	}
 	w.Items = items
@@ -65,9 +73,11 @@ func (w *World) SafeCells() map[Cell]int {
 			out[c] = contracts.ClassNearTrap
 		case nearLane && ld <= 2:
 			out[c] = contracts.ClassNearLane
-		// A bag where a mouse died standing lies on walked floor. Not
-		// known yet: who dropped a bag a mouse died in mid-step.
-		case w.Items[c] == "bag" && !line[c]:
+		// A bag where a mouse died standing lies on walked floor. A bag
+		// seen from the first sight of its cell takes the class of its
+		// floor: no more hatches lie under it than elsewhere (field.go,
+		// hatchRisk).
+		case w.Items[c] == "drop" && !line[c]:
 			out[c] = contracts.ClassSuspectBag
 		case w.Items[c] == "coin" || w.Items[c] == "cheese":
 			out[c] = contracts.ClassLoot
