@@ -3,10 +3,12 @@ package planner
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
@@ -350,5 +352,60 @@ func TestStaleBallKeepsItsLikeliestSweep(t *testing.T) {
 					m.Path, d.Note)
 			}
 		}
+	}
+}
+
+// beside is round 18831-b2e570, turn 300, in miniature, on the rim (D37):
+// from [49,51] the way to the frontier [41,51] runs down row 50, whose
+// cells [42..48,50] a ball rolls on every turn or the next, or beside it
+// on row 49, two steps longer.
+func beside(laneTax int) (grid, field) {
+	exit = cell{450, 450}
+	g := grid{terrain: map[cell]model.Terrain{}, rimTax: 3, rimWidth: 60,
+		noRest: map[cell]bool{}, laneTax: laneTax}
+	for x := 40; x <= 50; x++ {
+		g.terrain[cell{x, 48}] = model.Wall
+		for y := 49; y <= 51; y++ {
+			t := model.Floor
+			if x == 40 || x == 50 || y == 51 && x != 41 && x != 49 {
+				t = model.Wall
+			}
+			g.terrain[cell{x, y}] = t
+		}
+		if x > 41 && x < 49 {
+			g.noRest[cell{x, 50}] = true
+		}
+	}
+	g.terrain[cell{49, 52}] = model.Wall
+	return g, newField(g, exit, game.ExitRadius)
+}
+
+func TestWayRunsBesideAShortLane(t *testing.T) {
+	// D28: in round 18831-b2e570, turns 232-899, the leader's way ran down
+	// the lane [97..103,196] at a step's price more a cell, was cut every
+	// turn, and the squad stood. At laneTax 5 it runs beside the lane.
+	for tax, want := range map[int]bool{1: true, 5: false} {
+		g, f := beside(tax)
+		p, _, _ := frontierPath(g, f, cell{49, 51}, 20, 20, cell{}, false, 1,
+			nil)
+		end := slices.Index(p, cell{41, 51})
+		on := slices.ContainsFunc(p[:max(0, end)],
+			func(c cell) bool { return g.noRest[c] })
+		if end < 0 || on != want {
+			t.Errorf("laneTax %d: path %v, want it to [41,51] on the lane %v",
+				tax, p, want)
+		}
+	}
+}
+
+func TestWayCrossesAShortLaneItHasNoWayRound(t *testing.T) {
+	// The lane is no wall: from [45,49], with row 49 walled off west and
+	// east, the way to the frontier [45,51] crosses it at [45,50].
+	g, f := beside(5)
+	g.terrain[cell{44, 49}], g.terrain[cell{46, 49}] = model.Wall, model.Wall
+	g.terrain[cell{45, 51}] = model.Floor
+	p, _, _ := frontierPath(g, f, cell{45, 49}, 20, 20, cell{}, false, 1, nil)
+	if len(p) < 2 || p[0] != (cell{45, 50}) || p[1] != (cell{45, 51}) {
+		t.Errorf("path %v, want it across [45,50] to [45,51]", p)
 	}
 }

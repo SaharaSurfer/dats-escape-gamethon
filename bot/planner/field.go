@@ -40,13 +40,6 @@ func price(m mark, unseen, hatch int32) int32 {
 	if m&markFoe != 0 {
 		p += wary
 	}
-	if m&markNoRest != 0 {
-		// D28: of two ways as short, the one off a ball's lane. In round
-		// 18549-111de0, turns 551-618, the leader's way from [83,603] ran
-		// down the lane on x 84 beside the free x 83, and every turn was
-		// cut at this sweep or the next.
-		p++
-	}
 	if m&markHitLane != 0 {
 		// Of two ways as short, the one beside the lane of a ball that hit
 		// a mouse of ours (hitLanes): a passage is two cells wide.
@@ -154,8 +147,24 @@ func (g grid) cost(c cell, k int) int {
 	if g.terrain[c] == model.Unknown {
 		unseen = g.guess.cost(c)
 	}
-	return int(price(g.marks(c, k), unseen, hatchPrice(g.hit, g.zone(c))) +
-		g.rimPrice(c))
+	m := g.marks(c, k)
+	return int(price(m, unseen, hatchPrice(g.hit, g.zone(c))) +
+		g.rimPrice(c) + g.lanePrice(m))
+}
+
+// lanePrice is the price, in units, of the lane tax on a cell with marks
+// m (D28): a way along a short lane is cut every turn, so the leader takes
+// a way beside it a few steps longer, and crosses one in a single cell.
+// In round 18549-111de0, turns 551-618, the leader's way from [83,603] ran
+// down the lane on x 84 beside the free x 83; in round 18831-b2e570,
+// turns 232-899, the way from [103,197] ran down [97..103,196] rather
+// than the unwalked row 195 two steps longer, and the squad stood.
+// Only short lanes (g.noRest) pay: a long one is walked between sweeps.
+func (g grid) lanePrice(m mark) int32 {
+	if m&markNoRest == 0 {
+		return 0
+	}
+	return int32(g.laneTax * unit)
 }
 
 // rimPrice is the price, in units, of the rim tax on c (D37).
@@ -412,7 +421,7 @@ func newField(g grid, goal cell, reach int) field {
 				continue
 			}
 			prices[i] = price(m, unseen, hatch[b.zone[i]]) +
-				g.rimPrice(cell{x, y})
+				g.rimPrice(cell{x, y}) + g.lanePrice(m)
 			top = max(top, prices[i])
 		}
 	}

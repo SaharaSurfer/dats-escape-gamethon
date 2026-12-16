@@ -14,7 +14,8 @@
     "eatAhead": 75,
     "eatAnywhere": 50,
     "rimTax": 3,
-    "rimWidth": 60
+    "rimWidth": 60,
+    "laneTax": 5
   },
   "look": {
     "wallBet": 8,
@@ -32,6 +33,7 @@
     "eatAnywhere": 50,
     "rimTax": 3,
     "rimWidth": 60,
+    "laneTax": 5,
     "lookBehind": 0.2,
     "faceAhead": 1
   }

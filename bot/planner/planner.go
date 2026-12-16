@@ -171,7 +171,8 @@ func Plan(
 		mates: map[cell]int{}, hit: int(p["hatch"]), safe: safe, hitLanes: struck,
 		guess:   predicted(w, p["wallBet"], p["probableWall"]),
 		pinched: pinched(w.Terrain), foes: nearFoes(s),
-		rimTax: int(p["rimTax"]), rimWidth: int(p["rimWidth"])}
+		rimTax: int(p["rimTax"]), rimWidth: int(p["rimWidth"]),
+		laneTax: int(p["laneTax"])}
 	g.board = newBoard(g)
 	// By where it leads, whether a hatch kills the mouse and whether it
 	// pays the rim tax.
@@ -1299,8 +1300,10 @@ type grid struct {
 	// each costs a step more.
 	hitLanes map[cell]bool
 	// noRest holds the cells no turn can end on while a ball rolls there
-	// (D28): none is a frontier.
-	noRest map[cell]bool
+	// (D28): none is a frontier, and laneTax is the extra price, in steps,
+	// of each.
+	noRest  map[cell]bool
+	laneTax int
 	// seenOnly keeps a search to the cells we know are floor: those seen
 	// and those walked.
 	seenOnly  bool
