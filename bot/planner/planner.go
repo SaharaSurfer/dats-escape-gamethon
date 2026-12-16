@@ -410,13 +410,14 @@ func Plan(
 		regroupSpread+slack)
 	targets := targets(w)
 	kept := reserveCheese(g, live, cheese)
-	jam := jammed(s, team)
-	// The others of a jammed team stand this turn, so the one mover ends
-	// off them and walks round them: a path cut short on a standing mate
-	// loses every step again. In round 18522-7a4240, turns 360-481, the
-	// leader behind a mate sent one such path for 122 turns.
+	jam := jammed(s, live, team)
+	// The others of a jam stand this turn, so the one mover ends off them
+	// and walks round them: a path cut short on a standing mate loses
+	// every step again. In round 18522-7a4240, turns 360-481, the leader
+	// behind a mate sent one such path for 122 turns.
 	for _, mo := range live {
-		if c := cell(mo.Position); jam[team[mo.Id]] {
+		if _, ok := jam[mo.Id]; ok {
+			c := cell(mo.Position)
 			ends[c], g.hazard[c], still[c] = true, true, true
 		}
 	}
@@ -428,21 +429,24 @@ func Plan(
 	for i, mo := range live {
 		at := cell(mo.Position)
 		t := w.Traps[at]
+		_, stuck := jam[mo.Id]
 		if mo.Hp > maxHP-cheeseHeal && float64(mo.Hp) > p["eatAnywhere"] &&
 			!march[column[i]].on &&
-			i != head[column[i]] && !jam[team[mo.Id]] &&
+			i != head[column[i]] && !stuck &&
 			(t.Type != "teleport" || !t.Active(s.TurnNo)) {
 			fighters = append(fighters, mo)
 		}
 	}
 	joint := strikes(g, fighters, targets, ends, next)
-	// freed reports that a mouse of that team has its command this turn;
+	// freed reports that a mouse of that jam has its command this turn;
 	// one that only turns to look round stays put.
-	freed := func(t int) bool {
+	freed := func(j int) bool {
 		return slices.ContainsFunc(moves.Mice, func(c game.CommandMouse) bool {
-			return team[c.Id] == t && c.Facing == ""
+			k, ok := jam[c.Id]
+			return ok && k == j && c.Facing == ""
 		})
 	}
+	tried := map[int]cell{} // the last mouse of each jam that tried to move
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
 		col := column[i]
@@ -461,18 +465,18 @@ func Plan(
 				mo.Id, str(from))
 			continue
 		}
-		alone := jam[team[mo.Id]]
-		if alone && freed(team[mo.Id]) {
+		j, alone := jam[mo.Id]
+		if alone && freed(j) {
 			fmt.Fprintf(&note, "%s: hold at %s after a jam\n", mo.Id, str(from))
 			continue
 		}
 		if alone {
 			// A mouse with no way round its mates leaves the move to
 			// the next one.
-			if i > 0 && team[live[i-1].Id] == team[mo.Id] {
-				last := cell(live[i-1].Position)
+			if last, ok := tried[j]; ok {
 				g.hazard[last], still[last] = true, true
 			}
+			tried[j] = from
 			delete(g.hazard, from)
 			delete(still, from)
 			clear(exitFields)
@@ -1397,28 +1401,82 @@ func pinched(terrain map[cell]model.Terrain) map[cell]bool {
 	return p
 }
 
-// jammed reports that last turn no mouse made a step and one was stopped
-// by a tie for a cell. The server cuts each path at a wall or a spawn room
-// first; mice cut at one place then tie, lose every step and are told
-// "collision", so the obstacle stays unknown and they send the same paths
-// again: 82 turns in round 18515-c97240. After a jam one mouse moves
-// alone: it cannot tie, so its result names the obstacle.
+// jammed maps each mouse that is jammed to its jam: one of its mice moves
+// alone this turn, the others stand.
+//
+// A team is jammed when last turn none of its mice made a step and one
+// was stopped by a tie for a cell. The server cuts each path at a wall or
+// a spawn room first; mice cut at one place then tie, lose every step and
+// are told "collision", so the obstacle stays unknown and they send the
+// same paths again: 82 turns in round 18515-c97240. After a jam one mouse
+// moves alone: it cannot tie, so its result names the obstacle.
 //
 // D33: each team jams apart from the other (team is nil for one squad).
 // In round 18556-b24bc5, turns 343-378, the first team tied 36 turns
 // running while the second walked on, and no jam was seen
 // (model/analysis/first-split-18556.md).
-func jammed(s *game.State, team map[string]int) [2]bool {
+//
+// A mouse is jammed on its own when a tie cut the same path to no step
+// two turns running, whatever its mates did; all such mice are one jam
+// (ownJam). A turn it only looked round in between does not count: in
+// round 18830-b4e0a0, turns 590-608, two mice tied on every other turn
+// and turned to look on the others. In round 18809-61c552, turns 845-869,
+// the leader and a member sent first steps onto one cell 25 turns running,
+// both lost them and the
+// two mates behind them stood, while two mates far off walked on, so the
+// team never jammed; 4 cells from the exit with 40 coins, the squad never
+// got out.
+func jammed(
+	s *game.State, live []game.DtoMouse, team map[string]int,
+) map[string]int {
+	if ties.round != s.RoundId {
+		ties.round, ties.lost = s.RoundId, nil
+	}
 	var tied, stepped [2]bool
+	jam := map[string]int{}
+	lost := map[string][]cell{}
 	for _, r := range s.Moves {
+		if r.Action == "turn" { // D38: it looked round between two ties
+			if p, ok := ties.lost[r.MouseId]; ok {
+				lost[r.MouseId] = p
+			}
+			continue
+		}
 		if r.Action != "move" || r.Requested == 0 {
 			continue
 		}
 		t := team[r.MouseId]
 		stepped[t] = stepped[t] || r.Steps > 0
 		tied[t] = tied[t] || r.Reason == "collision"
+		if r.Steps == 0 && r.Reason == "collision" {
+			p := spawns.sent[r.MouseId]
+			if len(p) > 0 && slices.Equal(p, ties.lost[r.MouseId]) {
+				jam[r.MouseId] = ownJam
+			}
+			lost[r.MouseId] = p
+		}
 	}
-	return [2]bool{tied[0] && !stepped[0], tied[1] && !stepped[1]}
+	ties.lost = lost
+	for _, mo := range live {
+		if t := team[mo.Id]; tied[t] && !stepped[t] {
+			jam[mo.Id] = t
+		}
+	}
+	return jam
+}
+
+// ownJam is the jam of the mice jammed on their own; a jammed team's jam
+// is the team.
+const ownJam = 2
+
+// ties remembers, for one round, the paths a tie cut to no step last turn,
+// by mouse. It is built anew from each turn's results, so a mouse that
+// died and came back under its id, or one that did more than look round,
+// starts afresh, and a restart forgets it: the bot remembers no paths it
+// sent before.
+var ties struct {
+	round string
+	lost  map[string][]cell
 }
 
 // gear is how many pieces of equipment a mouse wears.

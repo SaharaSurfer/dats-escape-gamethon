@@ -1526,3 +1526,82 @@ func TestEndsFacingTheNextUnseenCell(t *testing.T) {
 		}
 	}
 }
+
+// tieTurns plans turns 1 to n of round with mice standing where state puts
+// them; from turn 2 each mouse of tied is told a tie cut its last path to
+// no step, and the others walked it. It returns each turn's paths and
+// notes.
+func tieTurns(t *testing.T, round string, n int, mice, walls string,
+	tied ...string) ([]map[string][][]int, []string) {
+	t.Helper()
+	w := model.NewWorld()
+	var paths []map[string][][]int
+	var notes []string
+	var results []string
+	for turn := 1; turn <= n; turn++ {
+		if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+			"turnNo":%d,"mice":[%s],"walls":[%s],"moves":[%s]}`,
+			round, turn, mice, walls, strings.Join(results, ",")))); err != nil {
+			t.Fatal(err)
+		}
+		moves, d := Plan(w, nil, 100*time.Millisecond)
+		got := map[string][][]int{}
+		results = nil
+		for _, m := range moves.Mice {
+			got[m.Id] = m.Path
+			steps, reason := len(m.Path), ""
+			if slices.Contains(tied, m.Id) {
+				steps, reason = 0, "collision"
+			}
+			results = append(results, fmt.Sprintf(`{"mouseId":%q,
+				"action":"move","requested":%d,"steps":%d,"reason":%q,
+				"alive":true}`, m.Id, len(m.Path), steps, reason))
+		}
+		paths, notes = append(paths, got), append(notes, d.Note)
+	}
+	return paths, notes
+}
+
+func TestTwoMiceTiedOnOneFirstStepPartWays(t *testing.T) {
+	// Round 18809-61c552, turns 845-869: the leader a, standing south of
+	// a corridor, and its mate b in it sent first steps onto one cell 25
+	// turns running and lost them, while c, far off, walked on. Two turns
+	// of the same lost path jam them: one moves alone, the other holds.
+	paths, notes := tieTurns(t, "tie1", 3, `
+		{"id":"a","position":[300,301],"hp":100,"speed":5},
+		{"id":"b","position":[301,300],"hp":100,"speed":5},
+		{"id":"c","position":[200,200],"hp":100,"speed":5}`,
+		`[295,299],[296,299],[297,299],[298,299],[299,299],[300,299],
+		[301,299],[302,299],[303,299],[304,299],[305,299],
+		[295,301],[296,301],[297,301],[298,301],[299,301],[301,301],
+		[302,301],[303,301],[304,301],[305,301],[300,302],[302,300]`, "a", "b")
+	first := func(turn int, id string) []int {
+		if p := paths[turn][id]; len(p) > 0 {
+			return p[0]
+		}
+		return nil
+	}
+	if a, b := first(0, "a"), first(0, "b"); a == nil || !slices.Equal(a, b) {
+		t.Fatalf("turn 1: first steps %v and %v, want one cell; note:\n%s",
+			a, b, notes[0])
+	}
+	a, b := first(2, "a"), first(2, "b")
+	if (a == nil) == (b == nil) || len(paths[2]["c"]) == 0 {
+		t.Fatalf("turn 3: paths %v, want one of a and b to move, and c; "+
+			"note:\n%s", paths[2], notes[2])
+	}
+}
+
+func TestOneTiedMouseHoldsNoMate(t *testing.T) {
+	// A tie cut b's path to no step two turns running while its mates
+	// walked: b is jammed on its own, and a and c walk on.
+	paths, notes := tieTurns(t, "tie2", 3, `
+		{"id":"a","position":[300,300],"hp":100,"speed":5},
+		{"id":"b","position":[298,300],"hp":100,"speed":5},
+		{"id":"c","position":[296,300],"hp":100,"speed":5}`, ``, "b")
+	if len(paths[2]["a"]) == 0 || len(paths[2]["c"]) == 0 ||
+		strings.Contains(notes[2], "hold") {
+		t.Fatalf("turn 3: paths %v, want a and c to walk on; note:\n%s",
+			paths[2], notes[2])
+	}
+}
