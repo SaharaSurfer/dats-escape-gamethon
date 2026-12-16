@@ -81,8 +81,9 @@ func generate(size int, seed int64, fitted bool) maze {
 			m.square(p, -1, 0, floor)
 		}
 	}
+	arm := armDraws(c, rand.New(rand.NewSource(seed+2)))
 	if fitted {
-		m.kruskal(rooms, edges, rng)
+		m.fitted(rooms, ids, edges, arm, rng)
 	} else {
 		m.regions(rooms, edges, rng)
 	}
@@ -96,7 +97,7 @@ func generate(size int, seed int64, fitted bool) maze {
 		}
 	}
 	m.square(image.Pt(c, c), -2, 2, exit)
-	m.arms(c, rand.New(rand.NewSource(seed+2)))
+	m.arms(c, arm)
 	// Sample peripheral rooms for route tests; their count is provisional.
 	phase := rng.Float64() * 2 * math.Pi
 	for i := 0; i < 16; i++ {
@@ -131,10 +132,15 @@ const braid = 0.2
 // then 33.8% of the time (research/recordings-analysis/q3-maze.md:112–113).
 const pillarFloor = 0.338
 
-func (m maze) kruskal(rooms []image.Point, edges []gate, rng *rand.Rand) {
+// kruskal joins only rooms of one label, and none of a negative label.
+func (m maze) kruskal(rooms []image.Point, edges []gate, label []int,
+	rng *rand.Rand) {
 	f := newForest(len(rooms))
 	shuffle(edges, rng)
 	for _, e := range edges {
+		if label[e.a] != label[e.b] || label[e.a] < 0 {
+			continue
+		}
 		a, b := f.root(e.a), f.root(e.b)
 		if a == b && rng.Float64() >= braid {
 			continue
@@ -143,7 +149,8 @@ func (m maze) kruskal(rooms []image.Point, edges []gate, rng *rand.Rand) {
 		m.carve(rooms[e.a], rooms[e.b], 1, 2)
 	}
 	// Pillar cells sit at residues 1 and 2 on both axes. Their passage
-	// neighbours lie towards the nearer room column and row.
+	// neighbours lie towards the nearer room column and row: two passages
+	// of one room, so a floor pillar joins no rooms its passages do not.
 	size := m.Rect.Dx()
 	for y := 1; y < size-1; y++ {
 		for x := 1; x < size-1; x++ {
@@ -326,17 +333,21 @@ var armLengths = map[int]int{6: 1, 7: 8, 10: 5, 11: 5, 12: 1, 14: 7, 15: 5,
 	16: 1, 18: 6, 19: 1, 22: 5, 23: 1, 26: 1, 27: 6, 28: 2, 30: 2, 31: 3,
 	32: 1, 34: 1, 40: 1, 43: 1}
 
-// arms stamps the exit's frame as the server's maps have it (D42): the
-// exit square walled all round at distance 3 but for a mouth on each
-// side, open with planner.MouthOpen, from which an arm runs straight out
-// along the lanes for a length drawn from armLengths, then ends at a
-// closed passage. A wall that would cut floor off the exit stays open, so
-// every room keeps its way there. The draws come from their own source,
-// so the maze, loot and spawns of a seed stay as they were.
-func (m maze) arms(c int, rng *rand.Rand) {
-	lanes := planner.ArmLanes
-	if (c+lanes[0])%4 != 3 {
-		return // no room line through the centre on this size
+// mouths are the sides of the exit's frame, in the order armDraws draws
+// them.
+var mouths = [4]image.Point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+
+// frameRing is the Chebyshev distance of the exit's frame from the centre.
+const frameRing = 3
+
+// armDraws draws the arm of each mouth: its length from armLengths, 0 for
+// a closed mouth, each mouth open with planner.MouthOpen and at least one
+// open. None where no room line runs through the centre on this size. The
+// draws come from their own source, so the loot and spawns of a seed stay
+// as they were.
+func armDraws(c int, rng *rand.Rand) (arm [4]int) {
+	if (c+planner.ArmLanes[0])%4 != 3 {
+		return arm
 	}
 	var lengths []int
 	for n, k := range armLengths {
@@ -345,6 +356,40 @@ func (m maze) arms(c int, rng *rand.Rand) {
 		}
 	}
 	slices.Sort(lengths)
+	open := [4]bool{}
+	for open == [4]bool{} {
+		for i := range open {
+			open[i] = rng.Float64() < planner.MouthOpen
+		}
+	}
+	for i := range arm {
+		if open[i] {
+			arm[i] = lengths[rng.Intn(len(lengths))]
+		}
+	}
+	return arm
+}
+
+// armEnd is the distance from the centre c, along a mouth's lanes in sign
+// s, of the closed passage that ends an arm of length n.
+func armEnd(c, s, n int) int {
+	end := frameRing + n
+	for v := c + end*s; v%4 == 3 || v%4 == 0; v += s {
+		end++
+	}
+	return end
+}
+
+// arms stamps the exit's frame as the server's maps have it (D42): the
+// exit square walled all round at distance 3 but for a mouth on each
+// side, from which an arm of the drawn length runs straight out along the
+// lanes, then ends at a closed passage. A wall that would cut floor off the
+// exit stays open, so every room keeps its way there.
+func (m maze) arms(c int, arm [4]int) {
+	lanes := planner.ArmLanes
+	if arm == [4]int{} {
+		return // no room line through the centre on this size
+	}
 	reach := m.reach()
 	// shut walls the cells of at, unless that cuts floor off the exit.
 	shut := func(at []image.Point) {
@@ -364,17 +409,8 @@ func (m maze) arms(c int, rng *rand.Rand) {
 			reach = r
 		}
 	}
-	const ring = 3
-	open := [4]bool{}
-	for {
-		for i := range open {
-			open[i] = rng.Float64() < planner.MouthOpen
-		}
-		if open != [4]bool{} {
-			break
-		}
-	}
-	for i, d := range [4]image.Point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+	const ring = frameRing
+	for i, d := range mouths {
 		across := image.Pt(abs(d.Y), abs(d.X))
 		at := func(k, off int) image.Point {
 			return image.Pt(c, c).Add(d.Mul(k)).Add(across.Mul(off))
@@ -389,11 +425,11 @@ func (m maze) arms(c int, rng *rand.Rand) {
 			}
 		}
 		shut(frame)
-		if !open[i] {
+		n := arm[i]
+		if n == 0 {
 			shut(mouth(ring))
 			continue
 		}
-		n := lengths[rng.Intn(len(lengths))]
 		for k := ring; k < ring+n; k++ {
 			for _, p := range mouth(k) {
 				if m.ColorIndexAt(p.X, p.Y) == wall {
@@ -402,13 +438,9 @@ func (m maze) arms(c int, rng *rand.Rand) {
 			}
 		}
 		reach = m.reach()
-		// An arm ends at a passage, closed.
-		end := ring + n
-		for v := c + (end)*(d.X+d.Y); v%4 == 3 || v%4 == 0; v += d.X + d.Y {
-			end++
-		}
-		// The passage and the pillars beside it: a pillar is floor only
-		// between open passages.
+		// An arm ends at a passage, closed: the passage and the pillars
+		// beside it, as a pillar is floor only between open passages.
+		end := armEnd(c, d.X+d.Y, n)
 		var closed []image.Point
 		for k := end; k <= end+1; k++ {
 			for off := lanes[0] - 1; off <= lanes[1]+1; off++ {
