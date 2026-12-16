@@ -22,12 +22,15 @@ package planner
 // ring's corridor runs.
 const outerRingInset = 18
 
+// ring2Edge is the radius of ring 2's outer wall.
+func ring2Edge() float64 {
+	return float64(exit[0]-outerRingInset+4)/2 + 2.5
+}
+
 // outsideRing2 reports that c lies beyond ring 2's corridor: on its outer
 // wall or farther from the exit.
 func outsideRing2(c cell) bool {
-	edge := float64(exit[0]-outerRingInset+4)/2 + 2.5
-	dx, dy := float64(c[0]-exit[0]), float64(c[1]-exit[1])
-	return dx*dx+dy*dy >= edge*edge
+	return radius(c) >= ring2Edge()
 }
 
 // fenced reports that c is closed to the mouse g plans for: it stands

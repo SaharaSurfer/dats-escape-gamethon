@@ -15,7 +15,9 @@
     "eatAnywhere": 50,
     "rimTax": 3,
     "rimWidth": 60,
-    "laneTax": 5
+    "laneTax": 5,
+    "nearExit": 30,
+    "exitSlack": 20
   },
   "look": {
     "wallBet": 8,
@@ -34,6 +36,8 @@
     "rimTax": 3,
     "rimWidth": 60,
     "laneTax": 5,
+    "nearExit": 30,
+    "exitSlack": 20,
     "lookBehind": 0.2,
     "faceAhead": 1
   }

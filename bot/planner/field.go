@@ -302,6 +302,9 @@ func predicted(w *model.World, bet, cut float64) *guess {
 			}
 		}
 	}
+	// D42: the predicted map does not know the exit's frame.
+	exitFrame(k.q, w.Terrain, func(c cell) float64 { return b.P(c[0], c[1]) },
+		bet)
 	k.round, k.turn, k.bet, k.belief = s.RoundId, s.TurnNo, bet, b
 	k.q.cut = cut
 	return k.q

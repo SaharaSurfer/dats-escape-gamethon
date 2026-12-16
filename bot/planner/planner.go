@@ -174,6 +174,9 @@ func Plan(
 		rimTax: int(p["rimTax"]), rimWidth: int(p["rimWidth"]),
 		laneTax: int(p["laneTax"])}
 	g.board = newBoard(g)
+	// D42: near the exit the leader looks round it, not back out.
+	g.exitSlack = p["exitSlack"]
+	g.exitFence = exitFence(s, live, p["nearExit"], g.exitSlack)
 	// By where it leads, whether a hatch kills the mouse and whether it
 	// pays the rim tax.
 	type fieldKey struct {
@@ -513,6 +516,10 @@ func Plan(
 			continue
 		}
 		carrier := mo.Pocket.Coins > 0
+		// D4: near the exit a carrier waits for no one, and takes no coin
+		// or bag off its way (D42).
+		home := carrier && dest == exit &&
+			manhattan(from, exit) <= exitNear
 		mg := g
 		if hardy(mo) == 0 {
 			// The next hatch kills it: 4 of the 7 mice hatches killed
@@ -707,6 +714,14 @@ func Plan(
 			maps.DeleteFunc(all, func(c cell, _ bool) bool {
 				return rest[c] || late(c, manhattan(from, c))
 			})
+			// D42: near the exit a carrier takes only the coins and bags
+			// on its way. In round 18819-821e6e, turns 284-300, the leader
+			// at radius 13 with 33 coins in the squad took a coin, a bag
+			// and a coin round the exit, ended at radius 38, and the squad
+			// never got out.
+			if home && goal != "cheese" {
+				all, near = onTheWay(all, *toExit(), from, 0), 0
+			}
 			// D28: loot a ball only rolls over stays a target, and the
 			// mouse waits beside it for the turn it can end there. In
 			// round 18550-af2473, turns 196-235, the bag on [403,91] lay
@@ -1004,8 +1019,6 @@ func Plan(
 		// 18540-3271a9, turns 843-851, a leader with 7 coins 23 cells
 		// from the exit stood 9 turns for a mate, then followed it off
 		// after a bag, and nobody got out.
-		home := carrier && dest == exit &&
-			manhattan(from, exit) <= exitNear
 		if goal == "teleport" || home {
 			// It neither waits for the column nor slows for it (D25).
 		} else if i == head[col] && waiting[col] {
@@ -1340,6 +1353,9 @@ type grid struct {
 	room      int  // maximum frontier penalty for a small unknown region
 	// fence closes the cells outside ring 2 to a mouse inside it (ring.go).
 	fence bool
+	// exitFence is the radius the leader's frontiers keep within near the
+	// exit, 0 for none, widened by exitSlack while none lies within (D42).
+	exitFence, exitSlack float64
 	// apart is the unseen cell the other team's leader heads for (D33): a
 	// frontier within splitApart of it is left to that team.
 	apart *cell

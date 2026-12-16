@@ -41,7 +41,7 @@ go run ./bot -play=false -addr :8083 -recordings recordings
 
 On stderr, PlanP50ms, PlanP95ms and PlanMaxms are the measured update plus planning time per decision, and Seconds the round's wall time.
 
-The map is a fixed frame (rim, outer ring corridor at radius 393, inner ring corridor at 198.5 on an 823 map, exit, 16 spawn rooms) around a maze of 2×2 rooms on a 4-cell lattice joined by 2-cell passages. `-maze` picks the maze generator:
+The map is a fixed frame (rim, outer ring corridor at radius 393, inner ring corridor at 198.5 on an 823 map, exit, 16 spawn rooms; the exit square walled but for a mouth on each side, open 9 times in 10, from which a straight arm of a measured length runs out, D42) around a maze of 2×2 rooms on a 4-cell lattice joined by 2-cell passages. `-maze` picks the maze generator:
 
 - `fitted` (default) is the generator fitted in the research (`postmortem/research/mapmodel/cmd/sim`): a Kruskal spanning tree of rooms braided with q = 0.2 (mean room degree 2.39 against 2.43 observed, `research/mapmodel/out/gen.txt:3,11`), passages fully open or closed, and a pillar cell floor with probability 0.338 when both of its passage neighbours are floor (`research/recordings-analysis/q3-maze.md:112–113`). It was fitted on 64 rounds.
 - `regions` is the old generator, fitted to rounds 18523–24: rooms grouped into regions of up to 12, partly open gates, pillar shapes from a table. It stays until ticket 26 has compared the two.

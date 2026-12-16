@@ -13,6 +13,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -95,6 +96,7 @@ func generate(size int, seed int64, fitted bool) maze {
 		}
 	}
 	m.square(image.Pt(c, c), -2, 2, exit)
+	m.arms(c, rand.New(rand.NewSource(seed+2)))
 	// Sample peripheral rooms for route tests; their count is provisional.
 	phase := rng.Float64() * 2 * math.Pi
 	for i := 0; i < 16; i++ {
@@ -315,6 +317,117 @@ func (m maze) square(p image.Point, low, high int, v uint8) {
 			m.SetColorIndex(p.X+x, p.Y+y, v)
 		}
 	}
+}
+
+// armLengths are the lengths, in cells past the exit's frame, of the 64
+// arms seen to their end on the server's maps of rounds 18782-18834, and
+// how many were that long (bot/planner/exit.go, D42).
+var armLengths = map[int]int{6: 1, 7: 8, 10: 5, 11: 5, 12: 1, 14: 7, 15: 5,
+	16: 1, 18: 6, 19: 1, 22: 5, 23: 1, 26: 1, 27: 6, 28: 2, 30: 2, 31: 3,
+	32: 1, 34: 1, 40: 1, 43: 1}
+
+// arms stamps the exit's frame as the server's maps have it (D42): the
+// exit square walled all round at distance 3 but for a mouth on each
+// side, open with planner.MouthOpen, from which an arm runs straight out
+// along the lanes for a length drawn from armLengths, then ends at a
+// closed passage. A wall that would cut floor off the exit stays open, so
+// every room keeps its way there. The draws come from their own source,
+// so the maze, loot and spawns of a seed stay as they were.
+func (m maze) arms(c int, rng *rand.Rand) {
+	lanes := planner.ArmLanes
+	if (c+lanes[0])%4 != 3 {
+		return // no room line through the centre on this size
+	}
+	var lengths []int
+	for n, k := range armLengths {
+		for range k {
+			lengths = append(lengths, n)
+		}
+	}
+	slices.Sort(lengths)
+	reach := m.reach()
+	// shut walls the cells of at, unless that cuts floor off the exit.
+	shut := func(at []image.Point) {
+		was := make([]uint8, len(at))
+		lost := 0
+		for i, p := range at {
+			if was[i] = m.ColorIndexAt(p.X, p.Y); was[i] != wall {
+				lost++
+			}
+			m.SetColorIndex(p.X, p.Y, wall)
+		}
+		if r := m.reach(); r < reach-lost {
+			for i, p := range at {
+				m.SetColorIndex(p.X, p.Y, was[i])
+			}
+		} else {
+			reach = r
+		}
+	}
+	const ring = 3
+	open := [4]bool{}
+	for {
+		for i := range open {
+			open[i] = rng.Float64() < planner.MouthOpen
+		}
+		if open != [4]bool{} {
+			break
+		}
+	}
+	for i, d := range [4]image.Point{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+		across := image.Pt(abs(d.Y), abs(d.X))
+		at := func(k, off int) image.Point {
+			return image.Pt(c, c).Add(d.Mul(k)).Add(across.Mul(off))
+		}
+		mouth := func(k int) []image.Point {
+			return []image.Point{at(k, lanes[0]), at(k, lanes[1])}
+		}
+		var frame []image.Point
+		for off := -ring; off <= ring; off++ {
+			if off != lanes[0] && off != lanes[1] {
+				frame = append(frame, at(ring, off))
+			}
+		}
+		shut(frame)
+		if !open[i] {
+			shut(mouth(ring))
+			continue
+		}
+		n := lengths[rng.Intn(len(lengths))]
+		for k := ring; k < ring+n; k++ {
+			for _, p := range mouth(k) {
+				if m.ColorIndexAt(p.X, p.Y) == wall {
+					m.SetColorIndex(p.X, p.Y, floor)
+				}
+			}
+		}
+		reach = m.reach()
+		// An arm ends at a passage, closed.
+		end := ring + n
+		for v := c + (end)*(d.X+d.Y); v%4 == 3 || v%4 == 0; v += d.X + d.Y {
+			end++
+		}
+		// The passage and the pillars beside it: a pillar is floor only
+		// between open passages.
+		var closed []image.Point
+		for k := end; k <= end+1; k++ {
+			for off := lanes[0] - 1; off <= lanes[1]+1; off++ {
+				closed = append(closed, at(k, off))
+			}
+		}
+		shut(closed)
+	}
+}
+
+// reach counts the cells a mouse reaches from the exit.
+func (m maze) reach() int {
+	n := 0
+	for _, d := range m.distances() {
+		if d >= 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // Distances use the complete terrain, reserved for evaluating the generator.

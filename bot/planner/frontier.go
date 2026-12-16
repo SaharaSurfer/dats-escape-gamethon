@@ -126,8 +126,11 @@ func frontierPath(
 			return h
 		}
 	}
-	var local, global cell
-	localH, globalCost := -1, -1
+	type candidate struct {
+		c, next cell
+		d, h    int
+	}
+	var found []candidate
 	for d, bucket := range buckets {
 		for _, c := range bucket {
 			if dist[c] != d {
@@ -136,18 +139,35 @@ func frontierPath(
 			if g.apart != nil && manhattan(c, *g.apart) <= splitApart {
 				continue // D33: the other team's
 			}
-			if _, h := beyond(g, f, c, closed, cost); h >= 0 && !g.noRest[c] {
-				if d <= frontierLocal*unit && (localH < 0 || h < localH) {
-					local, localH = c, h
-				}
-				if globalCost < 0 || d+ahead*h < globalCost {
-					global, globalCost = c, d+ahead*h
-				}
+			if next, h := beyond(g, f, c, closed, cost); h >= 0 && !g.noRest[c] {
+				found = append(found, candidate{c, next, d, h})
 			}
 		}
 	}
-	if keeping && closed(keep) {
-		keeping = false // nothing beyond it to find
+	var local, global cell
+	localH, globalCost := -1, -1
+	// D42: near the exit only the frontiers whose unseen side lies within
+	// the fence count, and it widens by its slack while none does.
+	limit := g.exitFence
+	for {
+		for _, k := range found {
+			if !inside(k.next, limit) {
+				continue
+			}
+			if k.d <= frontierLocal*unit && (localH < 0 || k.h < localH) {
+				local, localH = k.c, k.h
+			}
+			if globalCost < 0 || k.d+ahead*k.h < globalCost {
+				global, globalCost = k.c, k.d+ahead*k.h
+			}
+		}
+		if globalCost >= 0 || limit <= 0 {
+			break
+		}
+		limit = fenceOut(limit, g.exitSlack)
+	}
+	if keeping && (closed(keep) || !inside(keep, limit)) {
+		keeping = false // nothing beyond it to find, or past the fence
 	}
 	if globalCost < 0 && g.apart != nil {
 		// D33: no other frontier, so the teams share this way.
