@@ -334,6 +334,20 @@ func Plan(
 	// it on the one turn it could cross the lane.
 	steady := g
 	steady.hazard = still
+	// D44: the floor we know that joins the exit, and the exit's cells.
+	seenWay := steady
+	seenWay.seenOnly, seenWay.mates = true, nil
+	exitCells, joined := map[cell]bool{}, map[cell]bool{}
+	for x := -game.ExitRadius; x <= game.ExitRadius; x++ {
+		for y := -game.ExitRadius; y <= game.ExitRadius; y++ {
+			exitCells[cell{exit[0] + x, exit[1] + y}] = true
+		}
+	}
+	for c := range exitCells {
+		if !joined[c] && open(seenWay, c) {
+			maps.Copy(joined, flood(seenWay, c, regroupSearchNodes))
+		}
+	}
 	var led [2]cell // where each column's leader ends this turn
 	column := make([]int, len(live))
 	head := [2]int{0, -1}
@@ -521,6 +535,17 @@ func Plan(
 		// or bag off its way (D42).
 		home := carrier && dest == exit &&
 			manhattan(from, exit) <= exitNear
+		// D44: a carrier on floor we know joins the exit walks out over
+		// it, ahead of its column, its leader's frontiers and any gate. In
+		// round 18851-ca4b41 the teleport on [296,412] threw 65fc3a (turn
+		// 492) and 8af227 (turn 497), 7 coins each, onto the ground three
+		// mates had walked out over, 153 known steps from the exit; both
+		// followed their leader back through the unseen and never got out.
+		var wayOut []cell
+		if carrier && dest == exit && !marching && joined[from] {
+			wayOut = nearest(seenWay, from, exitCells, regroupSearchNodes)
+		}
+		home = home || wayOut != nil
 		mg := g
 		if hardy(mo) == 0 {
 			// The next hatch kills it: 4 of the 7 mice hatches killed
@@ -609,6 +634,7 @@ func Plan(
 		var lookAt cell
 		walk := regroupSearchNodes
 		switch {
+		case wayOut != nil: // D44: it walks out, through no teleport
 		case leftBehind[mo.Id]: // D25
 			jump, jg, walk = gate, toGate, gateWalk
 			jg.fence = mg.fence
@@ -888,6 +914,11 @@ func Plan(
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
 			path = reach(coins, lootDetour, 0)
+		}
+		if path == nil && wayOut != nil && !hold { // D44
+			if way := clearOf(wayOut, g.hazard, len(wayOut)); len(way) > 0 {
+				goal, path = "out", way
+			}
 		}
 		var end cell
 		if path != nil {
@@ -1177,7 +1208,13 @@ func Plan(
 		// the mouse ends facing it, if an equal walk to the same end over
 		// seen floor does so at no greater price.
 		if p["faceAhead"] > 0 && goal != "cover" && goal != "teleport" {
-			on := whole[len(path):min(len(whole), len(path)+speed)]
+			// The way on starts past the move's end: D43 may have taken
+			// another, longer walk there (a pilot's simulated round panicked
+			// slicing whole by the move's length).
+			on := []cell(nil)
+			if k := slices.Index(whole, path[len(path)-1]); k >= 0 {
+				on = whole[k+1 : min(len(whole), k+1+speed)]
+			}
 			if u := firstUnseen(g, on); u != nil {
 				if way := faceOn(mg, from, path, *u); way != nil &&
 					len(trim(way)) == len(way) {

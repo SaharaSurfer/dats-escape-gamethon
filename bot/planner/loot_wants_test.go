@@ -75,7 +75,7 @@ func TestACarrierWithAProvenWayHomeTakesNoBag(t *testing.T) {
 		goal   string
 	}{
 		{1, false, "bag"},
-		{1, true, "exit"},
+		{1, true, "out"}, // D44: it walks out over the known way
 		{0, true, "bag"},
 	} {
 		state := fmt.Sprintf(`{"roundId":"d41-home-%d","turnNo":1,
@@ -96,6 +96,38 @@ func TestACarrierWithAProvenWayHomeTakesNoBag(t *testing.T) {
 		if !strings.HasPrefix(d.Note, "a: "+tc.goal+" ") {
 			t.Errorf("%d coins, way walked %v: note %q, want goal %s",
 				tc.coins, tc.walked, d.Note, tc.goal)
+		}
+	}
+}
+
+func TestACarrierWithAKnownWayOutLeavesItsLeader(t *testing.T) {
+	// D44. The exit lies due south of [450,150] over walked floor. The
+	// leader, with no coin, stands 40 cells north and leads on by frontiers;
+	// its mate with coins walks out instead of following it. A mate with
+	// no coin follows.
+	for i, tc := range []struct {
+		coins int
+		goal  string
+	}{
+		{3, "out"},
+		{0, "follow"},
+	} {
+		state := fmt.Sprintf(`{"roundId":"d44-%d","turnNo":1,
+			"mice":[{"id":"a","position":[450,110],"hp":100,"speed":5,
+			"pocket":{"cheese":2,"coins":0}},
+			{"id":"b","position":[450,150],"hp":100,"speed":5,
+			"pocket":{"cheese":2,"coins":%d}}]}`, i, tc.coins)
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		for y := 110; y < 450; y++ {
+			w.Terrain[cell{450, y}] = model.Floor
+			w.Walked[cell{450, y}] = true
+		}
+		_, d := Plan(w, nil, 100*time.Millisecond)
+		if !strings.Contains(d.Note, "b: "+tc.goal+" ") {
+			t.Errorf("%d coins: note %q, want b to %s", tc.coins, d.Note, tc.goal)
 		}
 	}
 }

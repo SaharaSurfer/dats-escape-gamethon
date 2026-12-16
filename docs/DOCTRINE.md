@@ -293,6 +293,12 @@ A hatch fires under a mouse that starts a turn on it once it is armed again, eve
 - Status: guess (2026-12-16). Not yet played on the server.
 - Served by: `walkedLines`, `confirmHits`, `viable`, `nearKnown`, `span` and `laneGap` in `bot/planner/lane.go`; `hitTax` and `lanePrice` in `bot/planner/field.go`; `kills`, the trim, the cover branch and `reach` in `Plan`.
 
+**D44. A carrier with a known way out walks it.** A mouse with coins standing on floor we know that joins the exit (seen or walked floor, unbroken to an exit cell) walks that way out, ahead of following its leader, the leader's frontiers and any teleport; it waits for no one, and takes only loot on its way (as D42). A mouse with no coins plays on as before.
+
+- Evidence: round `18851-ca4b41`: the teleport on [296,412] put 282dc6 through around turns 392–397; three mice walked out by turn 440 and left a known way. The teleport threw 65fc3a (turn 492) and 8af227 (turn 497), 7 coins each, onto that ground, 153 known steps from the exit; both followed their leader back into the unseen, and neither got out. A competitor watching the round noticed the same. Replayed with this rule: 65fc3a plans out over [303,416] on turn 492, 8af227 over [310,418] on turn 497.
+- Status: guess (our human, 2026-12-16). Not yet played on the server.
+- Served by: `joined`, `exitCells`, `seenWay` and `wayOut` in `Plan`, goal `out`.
+
 ### Squad cycle
 
 **D15. Recall stragglers so the next squad comes.** A new squad (5 mice since the organisers cut it) appears only when none of ours is left on the map. A recall brings it sooner at a small penalty, and burns the coins the recalled mice carry. Our human makes that call from the viewer's recall button (2026-12-12): the bot recalls only on that press, and plays the last mice on otherwise.
