@@ -112,15 +112,30 @@ func frontierPath(
 	// hole is closed depends on all the floor the mouse can reach.
 	closed := holes(g, f, dist)
 	cost := f.distance
-	if g.room > 0 {
+	reached := func(c cell) bool {
+		_, ok := dist[c]
+		return ok
+	}
+	// D46: to a mouse inside ring 2 an unseen cell costs as much more as
+	// it is unlikely to lie on a spine. Outside, the ring's own corridor
+	// would cost more than the floor just beyond it, and the squad would
+	// work round the ring before stepping on.
+	spine := g.spine
+	if !g.fence {
+		spine = nil
+	}
+	if g.room > 0 || spine != nil {
 		cache := map[cell]int{}
 		cost = func(c cell) int {
 			if v, ok := cache[c]; ok {
 				return v
 			}
 			h := f.distance(c)
-			if h > 0 {
+			if h > 0 && g.room > 0 {
 				h += roomPenalty(g, f, c, g.room) * unit
+			}
+			if h > 0 && spine != nil {
+				h = spine.wayOn(h, c, reached)
 			}
 			cache[c] = h
 			return h

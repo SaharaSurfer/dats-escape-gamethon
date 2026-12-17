@@ -27,6 +27,10 @@ func ring2Edge() float64 {
 	return float64(exit[0]-outerRingInset+4)/2 + 2.5
 }
 
+// ring2Inner is the radius of ring 2's inner edge: its corridor is 5 cells
+// wide.
+func ring2Inner() float64 { return ring2Edge() - 5 }
+
 // outsideRing2 reports that c lies beyond ring 2's corridor: on its outer
 // wall or farther from the exit.
 func outsideRing2(c cell) bool {

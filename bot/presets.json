@@ -40,5 +40,28 @@
     "exitSlack": 20,
     "lookBehind": 0.2,
     "faceAhead": 1
+  },
+  "pocket": {
+    "wallBet": 8,
+    "probableWall": 0.6,
+    "hatch": 32,
+    "hatchDeath": 1600,
+    "gap": 2,
+    "frontier": 20,
+    "stall": 20,
+    "walkOut": 300,
+    "reuseIn": 100,
+    "throwHP": 50,
+    "throw": 20,
+    "eatAhead": 75,
+    "eatAnywhere": 50,
+    "rimTax": 3,
+    "rimWidth": 60,
+    "laneTax": 5,
+    "nearExit": 30,
+    "exitSlack": 20,
+    "lookBehind": 0.2,
+    "faceAhead": 1,
+    "spineBet": 30
   }
 }

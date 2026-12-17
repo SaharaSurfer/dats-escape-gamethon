@@ -323,6 +323,16 @@ func Plan(
 	if len(live) > 0 {
 		squadLead.round, squadLead.id[0] = s.RoundId, live[0].Id
 	}
+	// D46: inside ring 2 the leader looks for the spine, and D42 holds no
+	// squad in a pocket.
+	g.spine = newSpines(g, p["spineBet"])
+	if g.spine != nil && len(live) > 0 {
+		k, ok := g.spine.at(cell(live[0].Position))
+		if ok && !k.certain && k.odds < 0 {
+			g.exitFence = 0
+		}
+	}
+	aim := cell{-1, -1} // D46: the unseen cell the first leader heads for
 	// A teleport can drop the leader beyond a wall. The members cut off
 	// from it walk as a second column behind the first of them. Each
 	// column regroups: its leader slows while a member straggles, and
@@ -614,6 +624,9 @@ func Plan(
 				path, unseen, via := frontierPath(fg, *toExit(), from, speed,
 					int(p["frontier"]), k.at, ok, max(1, int(p["ahead"])),
 					still)
+				if i == 0 {
+					aim = unseen
+				}
 				if team != nil && unseen != (cell{-1, -1}) {
 					heading(col, unseen, s.TurnNo)
 				}
@@ -1251,6 +1264,10 @@ func Plan(
 		}
 		moves.Mice = append(moves.Mice, cmd)
 	}
+	if g.spine != nil && len(live) > 0 &&
+		!outsideRing2(cell(live[0].Position)) {
+		note.WriteString(g.spine.note(cell(live[0].Position), aim)) // D46
+	}
 	rememberPaths(moves)
 	debug.Note = note.String()
 	return moves, debug
@@ -1445,6 +1462,10 @@ type grid struct {
 	// apart is the unseen cell the other team's leader heads for (D33): a
 	// frontier within splitApart of it is left to that team.
 	apart *cell
+	// spine is the turn's spine test (D46), nil for none: inside ring 2 a
+	// frontier's way on costs as much more as it is unlikely to lie on a
+	// spine.
+	spine *spines
 	// rimTax is the extra price, in steps, of each cell of the rim: those
 	// less than rimWidth inside the outer ring corridor, or outside it
 	// (D37). 0 for none.
