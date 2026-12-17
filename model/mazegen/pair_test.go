@@ -30,7 +30,7 @@ func TestSelfPairIsZero(t *testing.T) {
 	if err := compile("../..", bin); err != nil {
 		t.Fatal(err)
 	}
-	b := build{"self", "../..", bin, "frontier"}
+	b := build{"self", "../..", bin, "pocket"}
 	args := []string{"-size", "97", "-turns", "40"}
 	n, err := playPairs([2]build{b, b}, args, []int64{1, 2, 3}, 4)
 	if err != nil {

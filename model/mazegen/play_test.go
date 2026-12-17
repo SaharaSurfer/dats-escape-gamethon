@@ -28,26 +28,26 @@ func buildEngine(t *testing.T) string {
 	return engine
 }
 
-func frontier(t *testing.T) planner.Preset {
+func preset(t *testing.T) planner.Preset {
 	t.Helper()
 	presets, err := planner.LoadPresets("../../bot/presets.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return presets["frontier"]
+	return presets["pocket"]
 }
 
 // A decision whose budget reaches the deadline is a wait, however fast the
 // planner really is; one within it keeps its moves.
 func TestBudgetOverDeadlineLosesTheTurn(t *testing.T) {
 	engine := buildEngine(t)
-	p := frontier(t)
+	p := preset(t)
 	const turns = 20
 	m := generate(97, 3, true)
 	dist := m.distances()
 	play := func(budget time.Duration) result {
 		t.Helper()
-		r, err := populate(m, 3, true).play(3, "frontier", p,
+		r, err := populate(m, 3, true).play(3, "pocket", p,
 			turns, 0, budget, engine, "", "", dist)
 		if err != nil {
 			t.Fatal(err)
@@ -71,11 +71,11 @@ func TestRecordWritesARecording(t *testing.T) {
 	const turns = 5
 	m := generate(97, 3, true)
 	a := populate(m, 3, true)
-	if _, err := a.play(3, "frontier", frontier(t), turns, 0, planBudget, engine,
+	if _, err := a.play(3, "pocket", preset(t), turns, 0, planBudget, engine,
 		"", dir, m.distances()); err != nil {
 		t.Fatal(err)
 	}
-	files, _ := filepath.Glob(filepath.Join(dir, "sim-*-3-97-frontier-*.jsonl"))
+	files, _ := filepath.Glob(filepath.Join(dir, "sim-*-3-97-pocket-*.jsonl"))
 	if len(files) != 1 {
 		t.Fatalf("recordings %v, want one", files)
 	}
@@ -147,12 +147,12 @@ func scoreRecording(t *testing.T, dir string, r result) {
 // same.
 func TestDenseNumbersMatchTheArena(t *testing.T) {
 	engine := buildEngine(t)
-	p := frontier(t)
+	p := preset(t)
 	// Seed 7 lost mice to balls and the spawn when this test was written.
 	m := generate(201, 7, true)
 	dist := m.distances()
 	dir := t.TempDir()
-	r, err := populate(m, 7, true).play(7, "frontier", p, 300, 0, planBudget,
+	r, err := populate(m, 7, true).play(7, "pocket", p, 300, 0, planBudget,
 		engine, "", dir, dist)
 	if err != nil {
 		t.Fatal(err)
@@ -160,7 +160,7 @@ func TestDenseNumbersMatchTheArena(t *testing.T) {
 	checkDense(t, r)
 	scoreRecording(t, dir, r)
 	// A squad that only waits dies on its spawn, whatever the planner does.
-	r, err = populate(m, 7, true).play(7, "frontier", p, 40, 0, 2*time.Second,
+	r, err = populate(m, 7, true).play(7, "pocket", p, 40, 0, 2*time.Second,
 		engine, "", "", dist)
 	if err != nil {
 		t.Fatal(err)
@@ -179,7 +179,7 @@ func TestOpponents(t *testing.T) {
 	engine := buildEngine(t)
 	m := generate(201, 7, true)
 	dir := t.TempDir()
-	r, err := populate(m, 7, true).play(7, "frontier", frontier(t), 300, 4,
+	r, err := populate(m, 7, true).play(7, "pocket", preset(t), 300, 4,
 		planBudget, engine, "", dir, m.distances())
 	if err != nil {
 		t.Fatal(err)
@@ -220,7 +220,7 @@ func TestOpponents(t *testing.T) {
 	if seen == 0 || walked == 0 {
 		t.Fatalf("%d enemy sightings, %d with walked cells", seen, walked)
 	}
-	off, err := populate(m, 7, true).play(7, "frontier", frontier(t), 20, 0,
+	off, err := populate(m, 7, true).play(7, "pocket", preset(t), 20, 0,
 		planBudget, engine, "", "", m.distances())
 	if err != nil {
 		t.Fatal(err)

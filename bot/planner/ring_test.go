@@ -110,5 +110,5 @@ func TestRecordedSquadStaysInRing2(t *testing.T) {
 			}
 		}
 	}
-	m.run(presets["frontier"], len(spawn), 900-570, "r31-18790")
+	m.run(presets["pocket"], len(spawn), 900-570, "r31-18790")
 }
