@@ -254,7 +254,7 @@ func TestKeepsToWalkedCells(t *testing.T) {
 			t.Fatal(err)
 		}
 		w.Walked = map[model.Cell]bool{}
-		for y := 400; y <= 450; y++ {
+		for y := 400; y <= 440; y++ { // short of the exit: no known way (D44)
 			w.Walked[model.Cell{449, y}] = true
 		}
 		moves, _ := Plan(w, Preset{"hatch": tc.hatch}, 100*time.Millisecond)

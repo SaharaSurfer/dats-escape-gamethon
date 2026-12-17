@@ -18,7 +18,7 @@ func TestMouseLeftBehindTakesTheTeleport(t *testing.T) {
 	// throws b to [306,300], and b walks on. No seen floor joins a to it,
 	// so a steps on the teleport, armed as it is: b need only be ahead.
 	for _, ahead := range []int{45, 10} {
-		if a := leftBehindPath(t, ahead); len(a) != 3 ||
+		if a := leftBehindPath(t, ahead, ""); len(a) != 3 ||
 			a[2][0] != 303 || a[2][1] != 300 {
 			t.Fatalf("b %d ahead: path %v, want three steps onto the "+
 				"teleport", ahead, a)
@@ -27,10 +27,10 @@ func TestMouseLeftBehindTakesTheTeleport(t *testing.T) {
 }
 
 // leftBehindPath is a's path once the teleport has thrown b, which walked
-// on ahead cells.
-func leftBehindPath(t *testing.T, ahead int) [][]int {
+// on ahead cells, with coins (a JSON list) lying about.
+func leftBehindPath(t *testing.T, ahead int, coins string) [][]int {
 	t.Helper()
-	round := fmt.Sprintf("r63-%d", ahead)
+	round := fmt.Sprintf("r63-%d%s", ahead, coins)
 	w := model.NewWorld()
 	step := func(state string) []game.CommandMouse {
 		t.Helper()
@@ -58,14 +58,32 @@ func leftBehindPath(t *testing.T, ahead int) [][]int {
 		floor = append(floor, fmt.Sprintf("[306,%d]", y))
 	}
 	var a [][]int
+	if coins != "" {
+		coins = `"coins":` + coins + `,`
+	}
 	for _, m := range step(fmt.Sprintf(`{"roundId":%q,"turnNo":10,`+mice+`,
-		"cells":[%s]}`, round, fmt.Sprintf("[306,%d]", 300+ahead),
+		%s"cells":[%s]}`, round, fmt.Sprintf("[306,%d]", 300+ahead), coins,
 		strings.Join(floor, ","))) {
 		if m.Id == "a" {
 			a = m.Path
 		}
 	}
 	return a
+}
+
+func TestAMouseOnItsWayToATeleportTakesACoinInOneMove(t *testing.T) {
+	// D25: a, left behind with room for coins, takes the coin 2 steps off
+	// before the teleport on [303,300], and passes one 7 steps off, more
+	// than its move of 5. Round 18900-aaa0b1, turns 222-332: de1422 with
+	// 1 of 7 coins walked to teleports for 181 turns past coins 1-8 off.
+	if a := leftBehindPath(t, 45, `[[300,302,1]]`); len(a) != 2 ||
+		a[1][0] != 300 || a[1][1] != 302 {
+		t.Fatalf("path %v, want two steps to the coin on [300,302]", a)
+	}
+	if a := leftBehindPath(t, 45, `[[300,307,1]]`); len(a) != 3 ||
+		a[2][0] != 303 || a[2][1] != 300 {
+		t.Fatalf("path %v, want three steps onto the teleport", a)
+	}
 }
 
 func TestMateLooksRoundWhileOneTakesTheTeleport(t *testing.T) {
@@ -314,5 +332,177 @@ func TestPricedByTheShareOfLandings(t *testing.T) {
 	if got = priced(known, jumps, 20,
 		func(cell) bool { return false }); len(got) > 0 {
 		t.Fatalf("priced %v, want none where the policy takes no throw", got)
+	}
+}
+
+// terrainJSON is g's known terrain as a state's cells and walls.
+func terrainJSON(g grid) string {
+	var floor, walls []string
+	for c, t := range g.terrain {
+		switch t {
+		case model.Floor:
+			floor = append(floor, fmt.Sprintf("[%d,%d]", c[0], c[1]))
+		case model.Wall:
+			walls = append(walls, fmt.Sprintf("[%d,%d]", c[0], c[1]))
+		}
+	}
+	return fmt.Sprintf(`"cells":[%s],"walls":[%s]`,
+		strings.Join(floor, ","), strings.Join(walls, ","))
+}
+
+// pocketGateNote is the planner's note once the teleport on [445,215], on
+// ring 2's corridor north of the exit, has thrown b into the rooms given,
+// sealed from the ring, and b walked on in; a stands on the corridor.
+func pocketGateNote(t *testing.T, round string, p Preset, rooms []cell,
+	links [][2]cell) string {
+	t.Helper()
+	g := deep(rooms, links)
+	for y := 216; y <= 218; y++ { // no way in from the ring
+		g.terrain[cell{411, y}], g.terrain[cell{412, y}] =
+			model.Wall, model.Wall
+	}
+	terrain := terrainJSON(g)
+	w := model.NewWorld()
+	step := func(turn int, b, moves string) string {
+		t.Helper()
+		err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+			"turnNo":%d,"size":[823,823],"mice":[
+			{"id":"a","position":[440,215],"hp":100,"speed":5,
+				"pocket":{"cheese":2},"equipment":{"cap":1}},
+			{"id":"b","position":%s,"hp":100,"speed":5,
+				"pocket":{"cheese":2},"equipment":{"cap":1}}],%s,
+			"moves":[%s]}`, round, turn, b, terrain, moves)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, d := Plan(w, p, 100*time.Millisecond)
+		return d.Note
+	}
+	step(1, "[444,215]", "")
+	w.RecordMoves(game.Moves{RoundId: round, TurnNo: 1,
+		Mice: []game.CommandMouse{{Id: "b", Path: [][]int{{445, 215}}}}})
+	step(2, "[411,240]", `{"mouseId":"b","action":"move","requested":1,
+		"steps":1,"reason":"teleport","alive":true,"position":[411,240]}`)
+	return step(10, "[411,250]", "")
+}
+
+func TestNoMateFollowsAThrowIntoAPocket(t *testing.T) {
+	// D25, D46: the field takes unseen cells as open, so b, thrown into
+	// rooms sealed from the ring, reads nearer the exit than a on the
+	// ring. In rounds 18900 (turns 161, 195) and 18911 (turn 272) such
+	// a mate drew mice off the spine into pockets. With spineBet a
+	// follows b into a braid, a pocket's shape, no more; into a corridor
+	// of rooms, likelier a spine than not, it still does.
+	braid, braidLinks := braid(101, 103, 54, 63)
+	corridor, corridorLinks := line(102, 54, 63)
+	for _, c := range []struct {
+		name  string
+		p     Preset
+		rooms []cell
+		links [][2]cell
+		want  bool
+	}{
+		{"braid", Preset{"frontier": 20}, braid, braidLinks, true},
+		{"braid, spineBet", Preset{"frontier": 20, "spineBet": 30}, braid,
+			braidLinks, false},
+		{"corridor, spineBet", Preset{"frontier": 20, "spineBet": 30},
+			corridor, corridorLinks, true},
+	} {
+		note := pocketGateNote(t, "r67 "+c.name, c.p, c.rooms, c.links)
+		if got := strings.Contains(note, "a: teleport [445,215]"); got != c.want {
+			t.Errorf("%s: note %q, a to the teleport want %v", c.name, note,
+				c.want)
+		}
+	}
+}
+
+func TestNoChainWalkThroughTheUnseenInsideRing2(t *testing.T) {
+	// Ticket 28, D46: the teleport on [430,395] threw b onto the floor we
+	// know joins the exit [411,411]. a, 44 cells from the exit on floor
+	// joined to nothing we know, walks for it through the unseen; with
+	// spineBet, inside ring 2, it looks round as a leader would instead.
+	// In round 18906, turns 835-899, a mouse with 7 coins on [427,391]
+	// walked so for [556,374], and its coins burned.
+	var floor []string
+	for x := 409; x <= 413; x++ {
+		for y := 395; y <= 413; y++ {
+			floor = append(floor, fmt.Sprintf("[%d,%d]", x, y))
+		}
+	}
+	for x := 378; x <= 382; x++ {
+		floor = append(floor, fmt.Sprintf("[%d,380]", x))
+	}
+	cells := strings.Join(floor, ",")
+	for _, c := range []struct {
+		name string
+		p    Preset
+		want string
+	}{
+		{"frontier", Preset{"frontier": 20}, "a: teleport [430,395]"},
+		{"spineBet", Preset{"frontier": 20, "spineBet": 30}, "a: look"},
+	} {
+		round := "r68 " + c.name
+		w := model.NewWorld()
+		step := func(turn int, b, moves string) string {
+			t.Helper()
+			err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+				"turnNo":%d,"size":[823,823],"mice":[
+				{"id":"a","position":[380,380],"hp":100,"speed":5,
+					"pocket":{"cheese":2},"equipment":{"cap":1}},
+				{"id":"b","position":%s,"hp":100,"speed":5,
+					"pocket":{"cheese":2},"equipment":{"cap":1}}],
+				"cells":[%s],"moves":[%s]}`, round, turn, b, cells, moves)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, d := Plan(w, c.p, 100*time.Millisecond)
+			return d.Note
+		}
+		step(1, "[429,395]", "")
+		w.RecordMoves(game.Moves{RoundId: round, TurnNo: 1,
+			Mice: []game.CommandMouse{{Id: "b", Path: [][]int{{430, 395}}}}})
+		step(2, "[411,398]", `{"mouseId":"b","action":"move","requested":1,
+			"steps":1,"reason":"teleport","alive":true,"position":[411,398]}`)
+		if note := step(10, "[411,405]", ""); !strings.Contains(note, c.want) {
+			t.Errorf("%s: note %q, want %q", c.name, note, c.want)
+		}
+	}
+}
+
+func TestLeftBehindOnlyByAMateLikelierOnTheSpine(t *testing.T) {
+	// D46: a braid of 30 rooms, a braid of 6 and a corridor of 10 rooms
+	// inside ring 2. A mate in a pocket's shape leaves behind no mouse on
+	// the ring or on a likelier component, but one on a worse one; a
+	// mate in the corridor, likelier a spine than not, leaves any behind.
+	g := ringStretch(380, 460, 411)
+	big, bigLinks := braid(98, 100, 54, 63)
+	lattice(g, big, bigLinks, 393, 216, 406, 258)
+	small, smallLinks := braid(102, 103, 54, 56)
+	lattice(g, small, smallLinks, 409, 216, 418, 230)
+	corridor, corridorLinks := line(106, 54, 63)
+	lattice(g, corridor, corridorLinks, 425, 216, 430, 258)
+	s := newSpines(g, 30)
+	bigAt, smallAt, corridorAt, ring := cell{395, 240}, cell{411, 224},
+		cell{427, 240}, cell{420, 212}
+	for _, c := range []struct {
+		name     string
+		mate, at cell
+		want     bool
+	}{
+		{"small braid, mouse in the corridor", smallAt, corridorAt, false},
+		{"small braid, mouse on the ring", smallAt, ring, false},
+		{"small braid, mouse in the big braid", smallAt, bigAt, true},
+		{"corridor, mouse in the small braid", corridorAt, smallAt, true},
+		{"corridor, mouse on the ring", corridorAt, ring, true},
+	} {
+		if got := s.behind(c.mate, c.at); got != c.want {
+			mate, _ := s.at(c.mate)
+			own, _ := s.at(c.at)
+			t.Errorf("%s: left behind %v, want %v (mate %+v, own %+v)",
+				c.name, got, c.want, mate, own)
+		}
+	}
+	if !(*spines)(nil).behind(smallAt, corridorAt) {
+		t.Error("with no spine test every mouse may be left behind")
 	}
 }

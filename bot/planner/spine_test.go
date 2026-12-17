@@ -1,7 +1,11 @@
 package planner
 
 import (
+	"encoding/json"
+	"fmt"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/saharasurfer/dats-escape-gamethon/game"
 	"github.com/saharasurfer/dats-escape-gamethon/model"
@@ -239,5 +243,138 @@ func TestSpineWayOnGivesDepthInAPocketNothing(t *testing.T) {
 	}
 	if out := (cell{411, 100}); s.wayOn(20*unit, out, nil) != 20*unit {
 		t.Error("outside ring 2 the way on costs what the field says")
+	}
+}
+
+func TestSpineRoomsCountAgainstOnlyPastTheDoor(t *testing.T) {
+	// D46: a component's rooms count against it only from its 8th settled
+	// room on. Below the opening on column 411, three rooms of column 102
+	// branch east and west into the unseen: 3 junctions, nothing else
+	// settled. Its odds stay at the prior, and the leader in it heads on
+	// into it rather than out to the fresh opening on column 431, as in
+	// round 18904 on turn 135.
+	rooms, links := line(102, 54, 56)
+	g := deep(rooms, links)
+	for _, j := range []int{54, 55, 56} {
+		for _, x := range []int{409, 410, 413, 414} { // the passages
+			for _, y := range []int{4*j + 3, 4*j + 4} {
+				g.terrain[cell{x, y}] = model.Floor
+			}
+		}
+		for _, x := range []int{405, 406, 407, 408, 415, 416, 417, 418} {
+			for _, y := range []int{4*j + 3, 4*j + 4} {
+				delete(g.terrain, cell{x, y})
+			}
+		}
+	}
+	from := cell{411, 223}
+	k, _ := newSpines(g, 30).at(from)
+	if k.junctions != 3 || k.corridors != 0 || k.odds != spineIn {
+		t.Fatalf("3 junctions at the door: got %+v, want odds %v", k, spineIn)
+	}
+	if u := aimed(g, from, 30); manhattan(u, cell{431, 218}) <= 4 {
+		t.Errorf("3 junctions at the door: heads for %v, the fresh opening", u)
+	}
+}
+
+// thrownOut is a corridor and a braid inside ring 2, apart: the rooms of
+// column 102, rows 54-63 (cells 411-412, 219-256), and of columns
+// 105-107, the same rows (cells 423-432), each walled in its box but for
+// an unseen passage south of its last row. The teleport on [411,240], in
+// the corridor, has thrown a mouse to [427,240], in the braid.
+func thrownOut() (grid, map[cell][]cell) {
+	exit = cell{411, 411}
+	g := grid{terrain: map[cell]model.Terrain{}}
+	rooms, links := line(102, 54, 63)
+	lattice(g, rooms, links, 405, 216, 418, 258)
+	rooms, links = braid(105, 107, 54, 63)
+	lattice(g, rooms, links, 421, 216, 434, 258)
+	for _, x := range []int{411, 412, 427, 428} {
+		for _, y := range []int{257, 258} {
+			delete(g.terrain, cell{x, y})
+		}
+	}
+	return g, map[cell][]cell{{411, 240}: {{427, 240}}}
+}
+
+func TestOutOfIsTheTeleportOffTheLikelierComponent(t *testing.T) {
+	// D48: a mouse anywhere in the braid was thrown out of the corridor;
+	// one in the corridor was thrown out of nothing, and nor was one on
+	// floor with no settled room or in a second corridor as likely a
+	// spine.
+	g, throws := thrownOut()
+	g.terrain[cell{440, 240}] = model.Floor
+	throws[cell{411, 240}] = append(throws[cell{411, 240}], cell{440, 240})
+	s := newSpines(g, 30)
+	if e, ok := s.outOf(cell{431, 252}, throws); !ok || e != (cell{411, 240}) {
+		t.Errorf("in the braid: out of %v %v, want [411,240]", e, ok)
+	}
+	if e, ok := s.outOf(cell{411, 225}, throws); ok {
+		t.Errorf("in the corridor: out of %v", e)
+	}
+	if e, ok := s.outOf(cell{440, 240}, throws); ok {
+		t.Errorf("on a cell of floor: out of %v", e)
+	}
+	rooms, links := line(106, 54, 63)
+	lattice(g, rooms, links, 421, 216, 434, 258)
+	if e, ok := newSpines(g, 30).outOf(cell{427, 240}, throws); ok {
+		t.Errorf("in a second corridor: out of %v", e)
+	}
+}
+
+// planThrownOut plans turn 10 of round with the mice of at, by ID, in the
+// world of thrownOut, with spineBet bet, and returns the note.
+func planThrownOut(t *testing.T, round string, at map[string]cell,
+	bet float64) string {
+	t.Helper()
+	g, throws := thrownOut()
+	var floor, walls, mice []string
+	for c, k := range g.terrain {
+		s := fmt.Sprintf("[%d,%d]", c[0], c[1])
+		if k == model.Wall {
+			walls = append(walls, s)
+		} else {
+			floor = append(floor, s)
+		}
+	}
+	for id, c := range at {
+		mice = append(mice, fmt.Sprintf(`{"id":%q,"position":[%d,%d],`+
+			`"hp":100,"speed":8}`, id, c[0], c[1]))
+	}
+	w := model.NewWorld()
+	if err := w.Update(json.RawMessage(fmt.Sprintf(`{"roundId":%q,
+		"turnNo":10,"size":[823,823],"mice":[%s],"cells":[%s],"walls":[%s]}`,
+		round, strings.Join(mice, ","), strings.Join(floor, ","),
+		strings.Join(walls, ",")))); err != nil {
+		t.Fatal(err)
+	}
+	w.Throws = throws
+	_, d := Plan(w, Preset{"frontier": 20, "spineBet": bet}, time.Second)
+	return d.Note
+}
+
+func TestAThrownLeaderWalksBackToTheSpine(t *testing.T) {
+	// D48, after round 18910-d981e9, turn 388: the leader thrown alone
+	// into the braid heads back for the corridor; without spineBet it
+	// looks for the exit.
+	for _, bet := range []float64{30, 0} {
+		note := planThrownOut(t, fmt.Sprintf("back-%v", bet),
+			map[string]cell{"a": {427, 240}}, bet)
+		if back := strings.Contains(note, "a: back "); back != (bet > 0) {
+			t.Errorf("spineBet %v: walks back %v, note:\n%s", bet, back, note)
+		}
+	}
+}
+
+func TestMatesOnTheSpineDoNotFollowAThrownLeader(t *testing.T) {
+	// D48, after round 18893-cf356a, turns 526-543: the teleport threw the
+	// leader a into the braid, nearer the exit than b. b, still in the
+	// corridor, leads on, before 0 far off, and does not take the
+	// teleport; a follows it.
+	note := planThrownOut(t, "stay", map[string]cell{
+		"a": {427, 250}, "b": {411, 225}, "0": {300, 150}}, 30)
+	if !strings.HasPrefix(note, "b: ") || strings.Contains(note, "b: teleport") ||
+		!strings.Contains(note, "a: follow ") {
+		t.Errorf("want b leading on and a following it, note:\n%s", note)
 	}
 }

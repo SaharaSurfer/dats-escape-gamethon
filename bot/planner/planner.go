@@ -238,6 +238,18 @@ func Plan(
 	// D27: a squad that gets no nearer the exit tries a teleport.
 	known := grid{terrain: w.Terrain, seenOnly: true, walked: w.Walked}
 	stuck := stalled(w, known, live, marching, int(p["stall"])) && !marching
+	// D46: the spine test. D48: the mice a throw took out of a component
+	// likelier a spine, by the entrance that threw them.
+	g.spine = newSpines(g, p["spineBet"])
+	outOf := map[string]cell{}
+	for _, mo := range live {
+		if g.spine == nil {
+			break
+		}
+		if e, ok := g.spine.outOf(cell(mo.Position), w.Throws); ok {
+			outOf[mo.Id] = e
+		}
+	}
 	// D25: a mouse left behind takes the teleport that threw a mate on.
 	// gates counts each mouse's tries even under an order.
 	var gate map[cell]bool
@@ -251,7 +263,7 @@ func Plan(
 			f := newField(eg, dest[0], destReach[0])
 			exitFields[fieldKey{dest[0], eg.frail, eg.fence, eg.rimTax}] = &f
 			return &f
-		}, live)
+		}, live, g.spine, outOf)
 		if marching {
 			gate, leftBehind = nil, nil
 		}
@@ -291,6 +303,35 @@ func Plan(
 			}
 		}
 	}
+	order := func(a, b game.DtoMouse) int {
+		return cmp.Or(gear(b)-gear(a), a.Pocket.Coins-b.Pocket.Coins,
+			strings.Compare(a.Id, b.Id))
+	}
+	// D48: nor does one a throw took out of a likelier component while a
+	// mate stands there: the lead passes to the first of those mates that
+	// may lead, not to a mouse elsewhere (a first build passed it to one 90
+	// cells off on the ring in round 18914-4ad8d8, turn 227), and they do
+	// not follow it out.
+	for _, a := range live {
+		e, ok := outOf[a.Id]
+		if !ok {
+			continue
+		}
+		heir := -1
+		for i, b := range live {
+			if team[a.Id] == team[b.Id] && !relieved[b.Id] &&
+				g.spine.id(cell(b.Position)) == g.spine.id(e) &&
+				(heir < 0 || order(b, live[heir]) < 0) {
+				heir = i
+			}
+		}
+		if heir >= 0 {
+			relieved[a.Id] = true
+			if squadLead.id[team[a.Id]] == a.Id {
+				squadLead.id[team[a.Id]] = live[heir].Id
+			}
+		}
+	}
 	// The leader keeps the lead until it dies, is left behind or a fitter
 	// mouse stands within reach: in round 18535-fe9445, turns 404-500, the
 	// lead passed to and fro as a less fit mouse drifted 18 cells off its
@@ -317,15 +358,13 @@ func Plan(
 			}
 			return -1
 		}
-		return cmp.Or(gear(b)-gear(a), a.Pocket.Coins-b.Pocket.Coins,
-			strings.Compare(a.Id, b.Id))
+		return order(a, b)
 	})
 	if len(live) > 0 {
 		squadLead.round, squadLead.id[0] = s.RoundId, live[0].Id
 	}
 	// D46: inside ring 2 the leader looks for the spine, and D42 holds no
 	// squad in a pocket.
-	g.spine = newSpines(g, p["spineBet"])
 	if g.spine != nil && len(live) > 0 {
 		k, ok := g.spine.at(cell(live[0].Position))
 		if ok && !k.certain && k.odds < 0 {
@@ -551,8 +590,12 @@ func Plan(
 		// 492) and 8af227 (turn 497), 7 coins each, onto the ground three
 		// mates had walked out over, 153 known steps from the exit; both
 		// followed their leader back through the unseen and never got out.
+		// A mouse with no coins walks it too, and takes the loot beside it:
+		// in round 18904-e694a8 the squad of turn 320 spawned on floor
+		// joined to the exit, followed a leader with no coins in, and left
+		// on turns 457-483 with 0, 0, 0, 1, 1, 1 and 5 coins.
 		var wayOut []cell
-		if carrier && dest == exit && !marching && joined[from] {
+		if dest == exit && !marching && joined[from] {
 			wayOut = nearest(seenWay, from, exitCells, regroupSearchNodes)
 		}
 		home = home || wayOut != nil
@@ -607,7 +650,16 @@ func Plan(
 		// D27: a leader at throwHP HP or less takes no teleport after a
 		// stall: no mouse that crossed ring 2 under 100 HP evacuated
 		// (postmortem/README.md, section 3).
-		tries := stuck && isLeader && float64(mo.Hp) > p["throwHP"]
+		// D46: nor one inside ring 2's outer edge, its corridor included:
+		// there the spine rule leads. The stall clock counts steps to the
+		// exit, so a leader walking the ring to an axis, or out of a pocket,
+		// is stalled, and its walk to a teleport passes no spine test: in
+		// rounds 18891-18916 such walks made 48 throws inside radius 210,
+		// none onto a spine, and in round 18905, turns 286-841, the leader
+		// on the corridor at [601,462] turned between the way on and the
+		// teleport on [609,414] every turn or two, and nobody got out.
+		tries := stuck && isLeader && float64(mo.Hp) > p["throwHP"] &&
+			(mg.spine == nil || outsideRing2(from))
 		// D26, D31: the leader's way by frontiers, found once a turn.
 		var frontier func() ([]cell, cell, cell)
 		byFrontier := func() ([]cell, cell, cell) {
@@ -659,7 +711,15 @@ func Plan(
 			if chained {
 				walk = regroupSearchNodes
 			}
-			if !sender[mo.Id] && (!chained || jump[from]) {
+			// D46: but inside ring 2 only over floor we know: through the
+			// unseen the way to the entrance takes pockets for open, and
+			// the mouse looks round as a leader would instead. In round
+			// 18906, turns 830-899, two mice walked for [556,374], one
+			// with 7 coins that burned; in round 18892 two mice walked 237
+			// mouse-turns for [423,411].
+			blind := chained && mg.spine != nil && mg.fence &&
+				nearest(jg, from, jump, lootSearchNodes) == nil
+			if blind || !sender[mo.Id] && (!chained || jump[from]) {
 				// A throw takes one mouse every five turns, and a mate
 				// beside the gate only stands: it looks round instead,
 				// for a way the gate does not lead. One on the gate
@@ -673,6 +733,9 @@ func Plan(
 					int(p["frontier"]), k.at, ok, max(1, int(p["ahead"])),
 					still); len(way) > 0 {
 					look, lookAt, jump = way, unseen, nil
+				}
+				if blind {
+					jump = nil
 				}
 			}
 		case thrown != nil && !thrown[mo.Id]: // an order through one
@@ -742,6 +805,35 @@ func Plan(
 		inTime := func(path []cell) bool {
 			return len(path) == 0 || !late(path[len(path)-1], len(path))
 		}
+		// D44: a mouse with room and a known way out judges loot by that
+		// way, not by the field, which takes unseen cells for open: on a
+		// winding known way almost nothing lay on the field's way. It
+		// takes what lies within wayLoot steps of the way over floor we
+		// know, not through the exit, which takes it out; a mouse the next
+		// hatch kills only over floor that hides none.
+		// Round 18900, turns 385-395: 54da0b, 6 of 7 coins, passed
+		// [405,568] and [400,583], 9-10 steps off its way.
+		var beside map[cell]bool
+		besideWay := func(loot map[cell]bool) map[cell]bool {
+			if beside == nil {
+				on := []cell{from}
+				for _, c := range wayOut {
+					if !exitCells[c] {
+						on = append(on, c)
+					}
+				}
+				beside = nearWay(seenWay, on, wayLoot, func(c cell) bool {
+					return !exitCells[c] && (!mg.frail || !unproven(c))
+				})
+			}
+			out := map[cell]bool{}
+			for l := range loot {
+				if beside[l] {
+					out[l] = true
+				}
+			}
+			return out
+		}
 		reach := func(all map[cell]bool, detour, near int) []cell {
 			if marching {
 				return nil
@@ -765,7 +857,11 @@ func Plan(
 			// at radius 13 with 33 coins in the squad took a coin, a bag
 			// and a coin round the exit, ended at radius 38, and the squad
 			// never got out.
-			if home && goal != "cheese" {
+			byWay := home && goal != "cheese" && wayOut != nil &&
+				mo.Pocket.Coins < capacity
+			if byWay {
+				all, near = besideWay(all), 0
+			} else if home && goal != "cheese" {
 				all, near = onTheWay(all, *toExit(), from, 0), 0
 			}
 			// D28: loot a ball only rolls over stays a target, and the
@@ -806,8 +902,11 @@ func Plan(
 				}
 				giveUp(mo.Id, a.at, s.TurnNo)
 			}
-			loot := onTheWay(all, *toExit(), from, detour)
-			if !isLeader {
+			loot := all // byWay: judged by the known way already
+			if !byWay {
+				loot = onTheWay(all, *toExit(), from, detour)
+			}
+			if !isLeader && !byWay {
 				// Loot beside the mouse itself is one move away, even
 				// for a member far behind its leader.
 				for l := range loot {
@@ -927,10 +1026,38 @@ func Plan(
 		if path == nil && mo.Pocket.Coins < capacity {
 			goal, loot = "coin", coins
 			path = reach(coins, lootDetour, 0)
+		} else if goal == "teleport" && mo.Pocket.Coins < capacity {
+			// D25, D27: a mouse with room on its way to a teleport takes a
+			// coin it reaches in one move first. In round 18900-aaa0b1,
+			// turns 222-332, de1422 with 1 of 7 coins walked to and queued
+			// for teleports for 181 turns with coins 1-8 steps off on
+			// [383,450], [383,418] and [387,444].
+			goal, loot = "coin", coins
+			if way := reach(coins, lootDetour, speed); way != nil &&
+				len(way) <= speed {
+				path = way
+			} else {
+				goal, loot = "teleport", nil
+			}
 		}
 		if path == nil && wayOut != nil && !hold { // D44
 			if way := clearOf(wayOut, g.hazard, len(wayOut)); len(way) > 0 {
 				goal, path = "out", way
+			}
+		}
+		// D48: a leader a throw took out of a likelier component walks back
+		// to it, over floor we know before any way through unseen cells,
+		// round the teleport while it is armed.
+		if e, ok := outOf[mo.Id]; ok && path == nil && isLeader &&
+			!marching && !hold && look == nil {
+			back := g.spine.cells(e)
+			kg := mg
+			kg.seenOnly = true
+			if path = nearest(kg, from, back, regroupSearchNodes); path == nil {
+				path = nearest(mg, from, back, regroupSearchNodes)
+			}
+			if path != nil {
+				goal = "back"
 			}
 		}
 		var end cell
@@ -1407,6 +1534,45 @@ func onTheWay(
 		}
 	}
 	return way
+}
+
+// wayLoot is how many steps off its known way out a mouse with room goes
+// for loot (D44). In rounds 18891-18916, of the coins we knew when an
+// evacuee's way out became known, left lying within 25 known steps of
+// that way, 11 lay within 12 (31 of 47 evacuee and coin pairs) and 5 at
+// 13-25.
+const wayLoot = 12
+
+// nearWay is the cells within off steps of a cell of way over g, stepping
+// on from the cells ok allows: a cell it does not allow is reached but not
+// stepped on from.
+func nearWay(g grid, way []cell, off int, ok func(cell) bool) map[cell]bool {
+	depth := map[cell]int{}
+	var queue []cell
+	for _, c := range way {
+		if _, seen := depth[c]; !seen {
+			depth[c] = 0
+			queue = append(queue, c)
+		}
+	}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		if d := depth[c]; d == off || d > 0 && !ok(c) {
+			continue
+		}
+		for _, n := range neighbours(c) {
+			if _, seen := depth[n]; !seen && open(g, n) {
+				depth[n] = depth[c] + 1
+				queue = append(queue, n)
+			}
+		}
+	}
+	near := make(map[cell]bool, len(depth))
+	for c := range depth {
+		near[c] = true
+	}
+	return near
 }
 
 // grid is what the searches step over: the known terrain and the cells a

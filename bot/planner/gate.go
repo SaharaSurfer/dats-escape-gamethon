@@ -48,12 +48,19 @@ var gating struct {
 // gates are the teleports worth a try and the mice left behind that
 // should take one, and whether the gates came from chain. known is the
 // grid of seen floor, toExit the way to the exit, built only once a
-// teleport has thrown a mouse.
+// teleport has thrown a mouse, spine the turn's spine test (D46) or nil.
+// D48: a mouse in outOf, which a throw took
+// out of a likelier component, is ahead of no one: in round 18893-cf356a
+// the teleport on [410,268] threw the leader off the spine on turn 526,
+// and two mates on the spine queued for it and took it on turns 534 and
+// 543, into the same pocket.
 func gates(
 	w *model.World,
 	known grid,
 	toExit func() *field,
 	live []game.DtoMouse,
+	spine *spines,
+	outOf map[string]cell,
 ) (map[cell]bool, map[string]bool, bool) {
 	s := &w.State
 	if gating.round != s.RoundId {
@@ -90,6 +97,9 @@ func gates(
 	f := toExit()
 	best, bestD := -1, 0
 	for i, mo := range live {
+		if _, out := outOf[mo.Id]; out {
+			continue
+		}
 		if d := f.distance(cell(mo.Position)); d >= 0 &&
 			(best < 0 || d < bestD) {
 			best, bestD = i, d
@@ -103,7 +113,8 @@ func gates(
 	for _, mo := range live {
 		at := cell(mo.Position)
 		if f.distance(at) <= bestD ||
-			gating.tries[mo.Id] >= gateTries {
+			gating.tries[mo.Id] >= gateTries ||
+			!spine.behind(cell(live[best].Position), at) {
 			continue
 		}
 		if home == nil {
@@ -322,4 +333,28 @@ func queue(live []game.DtoMouse, left map[string]bool, gate map[cell]bool,
 			cmp.Compare(near(a), near(b)), strings.Compare(a.Id, b.Id))
 	})
 	return q
+}
+
+// behind reports whether the mouse on at, farther from the exit than its
+// mate on mate by the field, is left behind by it, by the spine test s
+// (D46), nil for none.
+// The field takes unseen cells as open, so a mate thrown into a pocket
+// near the exit reads nearer it than the mice on the spine. Inside ring 2
+// a mouse is left behind only by a mate on a component that joins the
+// exit, is at least as likely a spine as not, or is likelier one than the
+// mouse's own. In rounds 18891-18916, 8 throws of mice queued after a mate
+// in a pocket took them off the spine (round 18900, turn 161: mate at
+// odds -6.6, mice at -0.9; 18911, turn 272: mate at -1.3, mouse at 1.2).
+// In round 18895, turns 248-266, the mate stood on the spine at odds -0.7
+// and drew the mice, at -3.8, through [451,260] onto it.
+func (s *spines) behind(mate, at cell) bool {
+	if s == nil {
+		return true
+	}
+	k, ok := s.at(mate)
+	if !ok || k.certain || k.odds >= 0 {
+		return true
+	}
+	own, ok := s.at(at)
+	return ok && k.odds > own.odds
 }

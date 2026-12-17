@@ -16,7 +16,7 @@ func TestFollowersKeepToWalkedCellsBehindTheScout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for y := 390; y <= 450; y++ {
+	for y := 390; y <= 440; y++ { // short of the exit: no known way (D44)
 		c := cell{450, y}
 		w.Terrain[c] = model.Floor
 		if y <= 400 {

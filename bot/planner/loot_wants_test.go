@@ -68,7 +68,9 @@ func TestACarrierWithAProvenWayHomeTakesNoBag(t *testing.T) {
 	// D41. The exit lies due south of [450,150] and a bag lies on the
 	// way, at [452,158]. A mouse with a coin takes it while its way home
 	// is unseen; once the whole way is walked floor it goes for no bag.
-	// A mouse with no coin takes the bag either way.
+	// A mouse with no coin takes the bag while its way is unseen; once it
+	// is known it walks it out too, and the bag, off the floor we know, is
+	// not beside it (D44).
 	for i, tc := range []struct {
 		coins  int
 		walked bool
@@ -76,7 +78,8 @@ func TestACarrierWithAProvenWayHomeTakesNoBag(t *testing.T) {
 	}{
 		{1, false, "bag"},
 		{1, true, "out"}, // D44: it walks out over the known way
-		{0, true, "bag"},
+		{0, false, "bag"},
+		{0, true, "out"},
 	} {
 		state := fmt.Sprintf(`{"roundId":"d41-home-%d","turnNo":1,
 			"mice":[{"id":"a","position":[450,150],"hp":100,"speed":5,
@@ -102,15 +105,15 @@ func TestACarrierWithAProvenWayHomeTakesNoBag(t *testing.T) {
 
 func TestACarrierWithAKnownWayOutLeavesItsLeader(t *testing.T) {
 	// D44. The exit lies due south of [450,150] over walked floor. The
-	// leader, with no coin, stands 40 cells north and leads on by frontiers;
-	// its mate with coins walks out instead of following it. A mate with
-	// no coin follows.
+	// leader, with no coin, stands 40 cells north; its mate with coins
+	// walks out instead of following it, and so does
+	// a mate with no coin.
 	for i, tc := range []struct {
 		coins int
 		goal  string
 	}{
 		{3, "out"},
-		{0, "follow"},
+		{0, "out"},
 	} {
 		state := fmt.Sprintf(`{"roundId":"d44-%d","turnNo":1,
 			"mice":[{"id":"a","position":[450,110],"hp":100,"speed":5,
@@ -128,6 +131,52 @@ func TestACarrierWithAKnownWayOutLeavesItsLeader(t *testing.T) {
 		_, d := Plan(w, nil, 100*time.Millisecond)
 		if !strings.Contains(d.Note, "b: "+tc.goal+" ") {
 			t.Errorf("%d coins: note %q, want b to %s", tc.coins, d.Note, tc.goal)
+		}
+	}
+}
+
+func TestAMouseWithRoomTakesACoinBesideItsKnownWayOut(t *testing.T) {
+	// D44. The exit lies due south of [450,165] over walked floor, and a
+	// passage we know leads east off it along row 170. The field takes the
+	// unseen cells for open, so by it no coin there lies on the way. A
+	// mouse with room, with coins or none, takes a coin 10 steps off the
+	// known way, walked or only seen, but not one 14 off; one the next
+	// hatch kills takes it only over walked floor. A full mouse walks
+	// straight out.
+	for i, tc := range []struct {
+		coins, off, hp int
+		walked         bool
+		goal           string
+	}{
+		{3, 10, 100, true, "coin"},
+		{0, 10, 100, true, "coin"},
+		{3, 10, 100, false, "coin"},
+		{3, 14, 100, true, "out"},
+		{3, 10, 50, true, "coin"},
+		{3, 10, 50, false, "out"},
+		{5, 10, 100, true, "out"},
+	} {
+		state := fmt.Sprintf(`{"roundId":"d44-loot-%d","turnNo":1,
+			"mice":[{"id":"a","position":[450,165],"hp":%d,"speed":5,
+			"pocket":{"cheese":2,"coins":%d}}],
+			"coins":[[%d,170,1]]}`, i, tc.hp, tc.coins, 450+tc.off)
+		w := model.NewWorld()
+		if err := w.Update(json.RawMessage(state)); err != nil {
+			t.Fatal(err)
+		}
+		for y := 150; y < 450; y++ {
+			w.Terrain[cell{450, y}] = model.Floor
+			w.Walked[cell{450, y}] = true
+		}
+		for x := 451; x <= 450+tc.off; x++ {
+			w.Terrain[cell{x, 170}] = model.Floor
+			w.Walked[cell{x, 170}] = tc.walked
+		}
+		_, d := Plan(w, nil, 100*time.Millisecond)
+		if !strings.HasPrefix(d.Note, "a: "+tc.goal+" ") {
+			t.Errorf("%d coins, %d HP, coin %d off, walked %v: note %q, "+
+				"want goal %s", tc.coins, tc.hp, tc.off, tc.walked, d.Note,
+				tc.goal)
 		}
 	}
 }

@@ -134,7 +134,8 @@ func TestStuckMouseTriesATeleport(t *testing.T) {
 	// D27: a mouse that has got no nearer the exit for the preset's stall
 	// turns walks back onto the teleport that threw it. The throw to
 	// [306,300], over cells never seen, is a landing it keeps: its clock
-	// starts on turn 2. Outside walkOut, or at throwHP HP, it takes none.
+	// starts on turn 2. Outside walkOut, or at throwHP HP, or with spineBet
+	// inside ring 2, it takes none.
 	for _, c := range []struct {
 		name string
 		p    Preset
@@ -144,6 +145,10 @@ func TestStuckMouseTriesATeleport(t *testing.T) {
 		{"policy", policy, 100, true},
 		{"outside walkOut", Preset{"stall": 5, "walkOut": 200}, 100, false},
 		{"at throwHP", policy, 50, false},
+		// D46: [303,300] lies 208 cells from the exit [450,450], inside
+		// ring 2's outer edge at 220: there the spine rule leads.
+		{"spineBet", Preset{"stall": 5, "walkOut": 300, "reuseIn": 100,
+			"throwHP": 50, "throw": 20, "spineBet": 30}, 100, false},
 	} {
 		notes := stallNotes(t, "r91 "+c.name, c.p, c.hp, "[306,300]", "")
 		for k, turn := range []int{6, 7} {
