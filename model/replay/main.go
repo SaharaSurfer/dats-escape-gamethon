@@ -21,7 +21,7 @@ import (
 
 func main() {
 	presets := flag.String("presets", "bot/presets.json", "presets file")
-	name := flag.String("preset", "pocket", "preset to plan with")
+	name := flag.String("preset", "default", "preset to plan with")
 	budget := flag.Duration("budget", 200*time.Millisecond, "planning budget")
 	verbose := flag.Bool("v", false, "print every turn")
 	flag.Parse()

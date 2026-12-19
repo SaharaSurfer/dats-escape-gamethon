@@ -1,5 +1,5 @@
 {
-  "pocket": {
+  "default": {
     "wallBet": 8,
     "probableWall": 0.6,
     "hatch": 32,
