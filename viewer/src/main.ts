@@ -16,6 +16,7 @@ import {
   transform,
   clampCenter,
   frameCell,
+  type DrawOpts,
   ZOOM_MIN,
   ZOOM_PX,
 } from "./draw";
@@ -148,7 +149,7 @@ function notify(index: number, deaths: Death[]): void {
     (id) => state.memory.mouseNo(id),
     (pos) => {
       lookAt(pos, 2);
-      show();
+      repaint();
     },
   );
   if (saved.sound === false) return;
@@ -428,7 +429,7 @@ function showPanel(
       follow,
       (pos) => {
         lookAt(pos, 2);
-        show();
+        repaint();
       },
     );
   if ($("tab-round").hidden) return;
@@ -639,6 +640,7 @@ const still = document.createElement("canvas");
 let gliding:
   | { turn: Turn; index: number; paths: Glides; start: number; ms: number }
   | undefined;
+// The frame requested next, 0 when none is.
 let glideFrame = 0;
 import.meta.hot?.dispose(() => cancelAnimationFrame(glideFrame));
 // A step forward through a recording glides this long, or for the whole
@@ -747,9 +749,105 @@ import.meta.hot?.dispose(() => {
   window.clearInterval(playing);
 });
 
+// The shown turn's map as show() worked it out, kept so that a camera move
+// repaints it without working the turn out again: the view in opts is
+// state.view itself, so it draws where the camera is now.
+let scene:
+  | {
+      t: Turn;
+      opts: DrawOpts;
+      g: ReturnType<typeof glidesInto>;
+      b: ReturnType<Memory["bounds"]>;
+      // The mouse followed when the scene was made, and that mouse while
+      // this turn has it on the map.
+      followId: string | undefined;
+      followed: NonNullable<State["mice"]>[number] | undefined;
+    }
+  | undefined;
+// Whether the next frame redraws the whole map, and when the last one was
+// painted.
+let whole = true;
+let lastPaint = 0;
+
+// One frame of the scene. The map redraws whole after a camera move or on
+// a frame the camera steers; otherwise only the movers repaint over the
+// still copy.
+function paint(): void {
+  const { t, opts, g, b, followed } = scene!;
+  const now = performance.now();
+  const progress = g.ms ? Math.min(1, (Date.now() - g.start) / g.ms) : 1;
+  const path = followed && g.paths.units.get(followed.id ?? "");
+  const moved =
+    !!followed &&
+    steer(
+      b!,
+      followed.id,
+      path && progress < 1 ? along(path, progress).at : followed.position!,
+      now - lastPaint,
+    );
+  lastPaint = now;
+  if (whole || moved) {
+    draw(canvas, t.state, opts);
+    // draw() fills the whole canvas opaque, so the copy overwrites the
+    // last one; resizing would reallocate the buffer.
+    if (still.width !== canvas.width || still.height !== canvas.height) {
+      still.width = canvas.width;
+      still.height = canvas.height;
+    }
+    still.getContext("2d")!.drawImage(canvas, 0, 0);
+    whole = false;
+  } else canvas.getContext("2d")!.drawImage(still, 0, 0);
+  // The forecast’s glint and a vortex in view move by themselves, so
+  // the frames go on for them.
+  const turning = drawMovers(canvas, t.state, opts, g.paths, progress);
+  if (progress < 1 || moved || turning)
+    glideFrame = requestAnimationFrame(frame);
+}
+
+function frame(): void {
+  glideFrame = 0;
+  try {
+    paint();
+  } catch (err) {
+    renderFailed(err);
+  }
+}
+
+function renderFailed(err: unknown): void {
+  // A stale kept state after a code change must never freeze the page
+  // silently; the version gate in store.ts is the real fix, this makes
+  // any leftover failure visible.
+  console.error("render failed", err);
+  const bar = $("alarm");
+  bar.textContent = `ошибка отрисовки: ${err instanceof Error ? err.message : String(err)}`;
+  bar.style.display = "block";
+}
+
+// The camera never leaves the view that fits the whole arena, whatever
+// a restored view or a drag tried; the readout tells its zoom.
+function keepCamera(b: ReturnType<Memory["bounds"]>): void {
+  if (b) clampCenter(canvas, b, state.view, arenaBox());
+  const zoom = b ? zoomNow(b) : 1;
+  $("zoom").textContent = `${zoom.toFixed(zoom < 1 ? 2 : 1)}×`;
+}
+
+// Repaints the map after a camera move, at most once an animation frame:
+// a drag moves the pointer several times a frame. A move that lets the
+// followed mouse go, or one after the shown turn changed, takes show()
+// instead, so the panels and the scene stay true.
+function repaint(): void {
+  const shown = state.following ? state.turns.at(-1) : state.turns[state.frame];
+  if (replaced || !scene || scene.t !== shown || scene.followId !== followId)
+    return show();
+  keepCamera(state.memory.bounds());
+  whole = true;
+  glideFrame ||= requestAnimationFrame(frame);
+}
+
 function show(): void {
   if (replaced) return;
   cancelAnimationFrame(glideFrame);
+  glideFrame = 0;
   const lastFrame = Math.max(state.turns.length - 1, 0);
   if (state.following) state.frame = lastFrame;
   state.frame = Math.max(0, Math.min(lastFrame, state.frame));
@@ -788,6 +886,7 @@ function show(): void {
         : "нет связи с ботом";
     showPreset();
     legend.hidden = true;
+    scene = undefined;
     draw(canvas, {}, {});
     return;
   }
@@ -797,15 +896,12 @@ function show(): void {
   const goals = mouseGoals(t, attacks);
   const deaths = allDeaths().filter((d) => d.frame <= index);
   notify(index, deaths);
-  // The camera never leaves the view that fits the whole arena, whatever
-  // a restored view or a drag tried.
   const b = state.memory.bounds();
-  // The followed mouse, while this turn has it on the map.
   const followed =
     b && arena.mice?.find((m) => m.id === followId && m.position);
   // A mouse picked again after the camera left it fades in afresh.
   if (!followed) camera.id = undefined;
-  if (b) clampCenter(canvas, b, state.view, arenaBox());
+  keepCamera(b);
   const result = waypointResult(t.debug);
   const info = waypointState(t.debug);
   const orders = info.legacy && result ? [] : info.orders;
@@ -841,61 +937,34 @@ function show(): void {
   const safe = safeAt(state.turns, index);
   const lanes = lanesAt(state.turns, index);
   try {
-    const opts = {
-      still: true,
-      deaths,
-      attacks,
-      goals,
-      turns: state.turns,
-      marks,
-      safe,
-      lanes,
-      hidden: hiddenLayer.checked ? hidden : undefined,
-      belief: beliefOn.checked ? state.belief : undefined,
-      memory: state.memory,
-      turn: index,
-      view: state.view,
+    scene = {
+      t,
+      opts: {
+        still: true,
+        deaths,
+        attacks,
+        goals,
+        turns: state.turns,
+        marks,
+        safe,
+        lanes,
+        hidden: hiddenLayer.checked ? hidden : undefined,
+        belief: beliefOn.checked ? state.belief : undefined,
+        memory: state.memory,
+        turn: index,
+        view: state.view,
+      },
+      g: glidesInto(t, index),
+      b,
+      followId,
+      followed,
     };
-    const g = glidesInto(t, index);
-    // The map redraws whole on a frame the camera moves; otherwise only
-    // the movers repaint over the still copy.
-    let last = performance.now();
-    let fresh = true;
-    const paint = () => {
-      const now = performance.now();
-      const progress = g.ms ? Math.min(1, (Date.now() - g.start) / g.ms) : 1;
-      const path = followed && g.paths.units.get(followed.id ?? "");
-      const moved =
-        !!followed &&
-        steer(
-          b!,
-          followed.id,
-          path && progress < 1 ? along(path, progress).at : followed.position!,
-          now - last,
-        );
-      last = now;
-      if (fresh || moved) {
-        draw(canvas, t.state, opts);
-        still.width = canvas.width;
-        still.height = canvas.height;
-        still.getContext("2d")!.drawImage(canvas, 0, 0);
-        fresh = false;
-      } else canvas.getContext("2d")!.drawImage(still, 0, 0);
-      // The forecast’s glint and a vortex in view move by themselves, so
-      // the frames go on for them.
-      const turning = drawMovers(canvas, t.state, opts, g.paths, progress);
-      if (progress < 1 || moved || turning)
-        glideFrame = requestAnimationFrame(paint);
-    };
+    whole = true;
+    lastPaint = performance.now();
     paint();
   } catch (err) {
-    // A stale kept state after a code change must never freeze the page
-    // silently; the version gate in store.ts is the real fix, this makes
-    // any leftover failure visible.
-    console.error("render failed", err);
-    const bar = $("alarm");
-    bar.textContent = `ошибка отрисовки: ${err instanceof Error ? err.message : String(err)}`;
-    bar.style.display = "block";
+    scene = undefined;
+    renderFailed(err);
     return;
   }
   legend.hidden = false;
@@ -925,8 +994,6 @@ function show(): void {
         : "ПКМ по карте — направить весь отряд."
       : "");
   showPanel(t, arena, index, deaths, events, goals, attacks);
-  const zoom = b ? zoomNow(b) : 1;
-  $("zoom").textContent = `${zoom.toFixed(zoom < 1 ? 2 : 1)}×`;
   const rules = timing.drift(state.turns.slice(0, index + 1));
   state.driftMsg = rules.length
     ? "Прогноз бота всё чаще расходится с результатами игры."
@@ -1444,7 +1511,7 @@ function fitMap(): void {
   state.view.zoom = arena && transform(canvas, arena, {}).cell / ZOOM_PX;
   state.view.center = arena && [arena.w / 2, arena.h / 2];
   persistView();
-  show();
+  repaint();
 }
 $("fit").onclick = fitMap;
 
@@ -1599,7 +1666,7 @@ canvas.onwheel = (e) => {
   ];
   clampCenter(canvas, b, state.view, arenaBox());
   persistView();
-  show();
+  repaint();
 };
 canvas.ondblclick = fitMap;
 // Drag pans the viewport: the centre cell moves opposite the pointer by
@@ -1657,7 +1724,7 @@ canvas.onpointermove = (e) => {
   const { cell } = transform(canvas, b, state.view);
   state.view.center[0] -= dx / cell;
   state.view.center[1] -= dy / cell;
-  show();
+  repaint();
 };
 const dragEnd = () => {
   drag = undefined;
