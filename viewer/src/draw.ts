@@ -5,7 +5,12 @@
 // lines go to the side panel's plan tab (panel.ts).
 import { drawAttacks, type Attack } from "./attacks";
 import { drawBelief, drawGlint, guess, type BeliefHistory } from "./belief";
-import { mapCentre, RIM_PAST_OUTER, ringRadii } from "./map-geometry";
+import {
+  mapCentre,
+  RIM_PAST_OUTER,
+  ringRadii,
+  WALL_PAST_OUTER,
+} from "./map-geometry";
 import { noBackdrop, paintBackdrop } from "./backdrop";
 import { exitCells } from "./exit";
 import { Flat, FLAT_BELOW, over, parse } from "./flat";
@@ -583,15 +588,25 @@ export function draw(
   const lit = new Set<string>();
   for (const [x, y] of s.cells ?? []) lit.add(`${x},${y}`);
   for (const [x, y] of s.walls ?? []) lit.add(`${x},${y}`);
+  const seen = (x: number, y: number) => {
+    const c = known.get(`${x},${y}`);
+    return c && c.firstSeen <= asOf ? c.kind : undefined;
+  };
+  // The forecast guesses a band of cells past every wall the squad has
+  // seen, the map's edge included. Outside the spawn rooms the map ends at
+  // the outer corridor's wall, so the forecast ends there too; what lies
+  // past it shows only once seen.
+  const reach = rings && (rings.outer + WALL_PAST_OUTER) ** 2;
+  const [mx, my] = mapCentre(s);
+  const inMap = (x: number, y: number) =>
+    !reach || (x - mx) ** 2 + (y - my) ** 2 <= reach;
   const tiles = {
     cell,
     ox,
     oy,
-    kindAt: (x: number, y: number) => {
-      const c = known.get(`${x},${y}`);
-      if (c && c.firstSeen <= asOf) return c.kind;
-      return guess(opts.belief?.at(x, y, asOf));
-    },
+    kindAt: (x: number, y: number) =>
+      seen(x, y) ??
+      (inMap(x, y) ? guess(opts.belief?.at(x, y, asOf)) : undefined),
   };
   // Only the cells on the canvas are painted.
   const x0 = Math.floor(-ox / cell),
@@ -599,28 +614,15 @@ export function draw(
   const y0 = Math.floor(-oy / cell),
     y1 = Math.floor((canvas.height - oy) / cell);
 
-  // The forecast (belief.ts) lies under everything seen, and ends at the
-  // map's rim: it guesses cells past the spawn rooms, where there are none.
-  if (opts.belief) {
-    ctx.save();
-    if (rings) {
-      const [mx, my] = mapCentre(s);
-      ctx.beginPath();
-      ctx.arc(
-        cx(mx),
-        cy(my),
-        (rings.outer + RIM_PAST_OUTER) * cell,
-        0,
-        Math.PI * 2,
-      );
-      ctx.clip();
-    }
-    drawBelief(ctx, opts.belief, asOf, tiles, (x, y) => {
-      const c = known.get(`${x},${y}`);
-      return !!c && c.firstSeen <= asOf;
-    });
-    ctx.restore();
-  }
+  // The forecast (belief.ts) lies under everything seen.
+  if (opts.belief)
+    drawBelief(
+      ctx,
+      opts.belief,
+      asOf,
+      tiles,
+      (x, y) => !!seen(x, y) || !inMap(x, y),
+    );
 
   const view = { x0, x1, y0, y1 };
   // Below FLAT_BELOW the stone goes to the ground's pixels.

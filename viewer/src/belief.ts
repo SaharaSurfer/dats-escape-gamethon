@@ -100,9 +100,9 @@ function glintTile(ctx: CanvasRenderingContext2D): CanvasPattern {
   return (glint = ctx.createPattern(tile, "repeat")!);
 }
 
-// Paints the belief as of frame on the cells of the canvas the squad has
-// not seen: a likely wall or passage as that stone (terrain.ts), unlit,
-// thinned and washed in the mirage's violet; a coin toss as plain mist.
+// Paints the belief as of frame on the cells of the canvas that are not
+// `hidden` (seen, or off the map): a likely wall or passage as that stone
+// (terrain.ts), unlit, thinned and washed in the mirage's violet; a coin toss as plain mist.
 // The glint itself moves, so drawGlint paints it. Below FLAT_BELOW the
 // cells go to a flat layer, which shows no glint: too small to see.
 // `t.kindAt` answers with the forecast where nothing is seen, so the
@@ -112,7 +112,7 @@ export function drawBelief(
   h: BeliefHistory,
   frame: number,
   t: Tiles,
-  seen: (x: number, y: number) => boolean,
+  hidden: (x: number, y: number) => boolean,
 ): void {
   const { cell, ox, oy } = t;
   const x0 = Math.floor(-ox / cell),
@@ -127,7 +127,7 @@ export function drawBelief(
   for (const [key, c] of h.cells) {
     const x = Math.floor(key / 65536),
       y = key % 65536;
-    if (x < x0 || x > x1 || y < y0 || y > y1 || seen(x, y)) continue;
+    if (x < x0 || x > x1 || y < y0 || y > y1 || hidden(x, y)) continue;
     const p = pAt(c, frame);
     if (p === undefined) continue;
     const kind = guess(p);

@@ -11,6 +11,11 @@ export function mapCentre(s: State): number[] {
 // seen cell reached further than 13 cells past it.
 export const RIM_PAST_OUTER = 13.5;
 
+// How far past the outer corridor's centreline its outer wall reaches;
+// only the spawn rooms lie further out. In rounds 19039 and 19041 the
+// furthest seen cell outside the spawn sectors lay 2.3–3.9 cells past it.
+export const WALL_PAST_OUTER = 4;
+
 // Observed corridor centrelines, calibrated from floor and wall sightings.
 // Use the shorter centre-to-edge distance for a rectangular state.
 export function ringRadii(s: State) {
