@@ -793,7 +793,7 @@ main {
 .mouse {
   display: grid;
   grid-template-columns: 4ch minmax(0, 1fr);
-  grid-template-rows: repeat(3, 1.5em);
+  grid-template-rows: repeat(3, minmax(1.5em, auto));
   align-items: center;
   gap: 0 8px;
   width: 100%;
@@ -855,11 +855,10 @@ button.mouse[aria-pressed="true"] {
   width: 14px;
   height: 14px;
 }
+/* Wrapped, not cut: the whole goal and result stay readable. */
 .mouse .goal,
 .mouse .result {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .mouse .goal {
   color: var(--text);

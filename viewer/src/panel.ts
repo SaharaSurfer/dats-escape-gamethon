@@ -114,7 +114,10 @@ function resultOf(
   switch (r.action) {
     case "move":
       return {
-        text: (r.steps ?? 0) > 0 ? `Moved ${r.steps} cells` : "Stayed put",
+        text:
+          (r.steps ?? 0) > 0
+            ? `Moved ${r.steps} ${r.steps === 1 ? "cell" : "cells"}`
+            : "Stayed put",
         tone: "",
       };
     case "dash":
@@ -150,9 +153,9 @@ export function loadIcon(
 // The squad tab: a card per mouse on the map, then one per mouse that
 // left it this turn (evacuated or lost). A click on a mouse's card makes
 // the camera follow it, a second one lets it go; a click on the card of
-// one that left looks at where it did. Every card is three lines high whatever it says, so the list does
-// not jump between turns: load, goal, result, each cut to one line with
-// the whole text in its tooltip.
+// one that left looks at where it did. Every card has three lines (load,
+// goal, result), kept short enough for one row each; the rare one that
+// is longer wraps rather than being cut.
 export function showSquad(
   t: Turn,
   arena: State,
@@ -195,29 +198,26 @@ export function showSquad(
       if (m.equipment?.[key]) vitals.append(loadIcon(key, m.equipment[key]));
     card.append(el("span", "no", no), vitals);
 
+    // The card keeps to the goal and its target; the route's next cell and
+    // the frontier's distance go to the tooltip, under the planner's line.
     const goal = goals.find((g) => g.id === m.id);
     const line = el("span", "goal", goal ? "→ " + goal.label : "");
     if (goal) {
       const cell = (p: number[]) => `[${p.join(", ")}]`;
-      line.append(
-        el(
-          "small",
-          "",
-          (goal.target ? " " + cell(goal.target) : "") +
-            (goal.cost === undefined
-              ? ""
-              : ` · ${goal.cost} steps to frontier`) +
-            (goal.via ? " · move to " + cell(goal.via) : ""),
-        ),
-      );
-      line.title = line.textContent!;
+      if (goal.target) line.append(el("small", "", " " + cell(goal.target)));
+      const more = [
+        goal.cost === undefined ? "" : `${goal.cost} steps to frontier`,
+        goal.via ? "move to " + cell(goal.via) : "",
+      ].filter(Boolean);
+      if (more.length) card.title += "\n" + more.join(" · ");
     }
+    // The goal line already says "Attacking" and where, so the result line
+    // gives only how the dash went.
     const attack = attacks.find((a) => a.mouse === m.id);
     const r = results.find((r) => r.mouseId === m.id);
     const result = r && resultOf(r, arena, undefined);
     const said = [
-      attack &&
-        `Attack on enemy [${attack.to.join(", ")}] · ${dashStatus(t, state.turns[index + 1], attack.mouse)}`,
+      attack && dashStatus(t, state.turns[index + 1], attack.mouse),
       result?.text,
     ]
       .filter(Boolean)
@@ -227,7 +227,6 @@ export function showSquad(
       "result " + (attack ? "attack" : (result?.tone ?? "")),
       said,
     );
-    outcome.title = said;
     card.append(line, outcome);
     return card;
   });
@@ -241,7 +240,6 @@ export function showSquad(
     const loss = deaths.find((d) => d.frame === index && d.id === r.mouseId);
     const { text, tone } = resultOf(r, arena, loss);
     const detail = el("span", "result", loss?.detail ?? "");
-    detail.title = loss?.detail ?? "";
     card.append(
       el("span", "no", no),
       el("span", "result " + tone, text),
