@@ -289,14 +289,47 @@ func Plan(
 	// its mates look round their own ground meanwhile.
 	sender := senders(live, leftBehind, gate, gating.senders)
 	gating.senders = map[string]bool{}
+	// A ball's sweep cuts no mouse off: it moves on. In round
+	// 18525-68941e, turns 444-498, a ball's lane lay between the leader
+	// and its mate. The mate was cut off on 3 turns of 4 and walked away;
+	// on the fourth it was a straggler again, and the leader waited for
+	// it on the one turn it could cross the lane.
+	steady := g
+	steady.hazard = still
+	// D44: the floor we know that joins the exit, and the exit's cells.
+	seenWay := steady
+	seenWay.seenOnly, seenWay.mates = true, nil
+	exitCells, joined := map[cell]bool{}, map[cell]bool{}
+	for x := -game.ExitRadius; x <= game.ExitRadius; x++ {
+		for y := -game.ExitRadius; y <= game.ExitRadius; y++ {
+			exitCells[cell{exit[0] + x, exit[1] + y}] = true
+		}
+	}
+	for c := range exitCells {
+		if !joined[c] && open(seenWay, c) {
+			maps.Copy(joined, flood(seenWay, c, regroupSearchNodes))
+		}
+	}
+	// D49: which mice on floor joined to the exit leave now and which
+	// fill their pockets first, and the way out of each.
+	leaving, fillers, outWays := fillOrLeave(s, live, marching,
+		int(p["fillFrom"]), func(from cell) []cell {
+			if !joined[from] {
+				return nil
+			}
+			return nearest(seenWay, from, exitCells, regroupSearchNodes)
+		})
 	// D25: a mouse left behind leads no one.
 	relieved := maps.Clone(leftBehind)
 	if relieved == nil {
 		relieved = map[string]bool{}
 	}
+	// D49: nor does one that leaves: it waits for no one and no one
+	// follows it out.
+	maps.Copy(relieved, leaving)
 	for _, a := range live {
 		for _, b := range live {
-			if team[a.Id] == team[b.Id] && fitter(b, a) > 0 &&
+			if team[a.Id] == team[b.Id] && fitter(b, a) > 0 && !leaving[b.Id] &&
 				manhattan(cell(a.Position),
 					cell(b.Position)) <= regroupSpread {
 				relieved[a.Id] = true
@@ -352,6 +385,12 @@ func Plan(
 			}
 			return 1
 		}
+		if leaving[a.Id] != leaving[b.Id] { // D49: a leaver last
+			if leaving[a.Id] {
+				return 1
+			}
+			return -1
+		}
 		if relieved[a.Id] != relieved[b.Id] {
 			if relieved[a.Id] {
 				return 1
@@ -376,27 +415,6 @@ func Plan(
 	// from it walk as a second column behind the first of them. Each
 	// column regroups: its leader slows while a member straggles, and
 	// waits while one is far behind.
-	// A ball's sweep cuts no mouse off: it moves on. In round
-	// 18525-68941e, turns 444-498, a ball's lane lay between the leader
-	// and its mate. The mate was cut off on 3 turns of 4 and walked away;
-	// on the fourth it was a straggler again, and the leader waited for
-	// it on the one turn it could cross the lane.
-	steady := g
-	steady.hazard = still
-	// D44: the floor we know that joins the exit, and the exit's cells.
-	seenWay := steady
-	seenWay.seenOnly, seenWay.mates = true, nil
-	exitCells, joined := map[cell]bool{}, map[cell]bool{}
-	for x := -game.ExitRadius; x <= game.ExitRadius; x++ {
-		for y := -game.ExitRadius; y <= game.ExitRadius; y++ {
-			exitCells[cell{exit[0] + x, exit[1] + y}] = true
-		}
-	}
-	for c := range exitCells {
-		if !joined[c] && open(seenWay, c) {
-			maps.Copy(joined, flood(seenWay, c, regroupSearchNodes))
-		}
-	}
 	var led [2]cell // where each column's leader ends this turn
 	column := make([]int, len(live))
 	head := [2]int{0, -1}
@@ -465,7 +483,7 @@ func Plan(
 			d -= columnSize[col] * (gap + 1)
 		}
 		columnSize[col]++
-		if solo[i] || leftBehind[mo.Id] {
+		if solo[i] || leftBehind[mo.Id] || leaving[mo.Id] {
 			continue // no leader waits for it
 		}
 		straggle[column[i]] = max(straggle[column[i]], d)
@@ -514,6 +532,7 @@ func Plan(
 		})
 	}
 	tried := map[int]cell{} // the last mouse of each jam that tried to move
+	var drained [2]bool     // D49: no frontier left for a column's fillers
 	for i, mo := range live {
 		from := cell{mo.Position[0], mo.Position[1]}
 		col := column[i]
@@ -596,7 +615,21 @@ func Plan(
 		// on turns 457-483 with 0, 0, 0, 1, 1, 1 and 5 coins.
 		var wayOut []cell
 		if dest == exit && !marching && joined[from] {
-			wayOut = nearest(seenWay, from, exitCells, regroupSearchNodes)
+			if way, ok := outWays[mo.Id]; ok && len(jam) == 0 {
+				wayOut = way // D49: the same search, before the column
+			} else {
+				wayOut = nearest(seenWay, from, exitCells, regroupSearchNodes)
+			}
+		}
+		// D49: a mouse that fills its pockets plays as if it knew no way
+		// out, but takes no teleport and never steps into the exit.
+		_, filling := fillers[mo.Id]
+		filling = filling && wayOut != nil
+		fillWay := wayOut
+		if filling {
+			wayOut, home = nil, false
+			fmt.Fprintf(&note, "%s: fills until turn %d (way %d)\n",
+				mo.Id, fillers[mo.Id], len(fillWay))
 		}
 		home = home || wayOut != nil
 		mg := g
@@ -613,10 +646,7 @@ func Plan(
 		mg.fence = !outsideRing2(from)
 		kills := mo.Hp <= ballDamage && mo.Equipment.Cap == 0  // by a ball
 		capacity := coinCapacity + beltBonus*mo.Equipment.Belt // D2
-		speed := mo.Speed
-		if speed == 0 {
-			speed = baseSpeed
-		}
+		speed := speedOf(mo)
 		toExit := func() *field {
 			key := fieldKey{dest, mg.frail, mg.fence, mg.rimTax}
 			if exitFields[key] == nil {
@@ -667,6 +697,7 @@ func Plan(
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				fg := mg
 				fg.jumps, fg.noRest, fg.room = jumps, rest, int(p["room"])
+				fg.forage = filling // D49
 				if tries {
 					fg.jumps = stalledJumps
 				}
@@ -700,6 +731,7 @@ func Plan(
 		walk := regroupSearchNodes
 		switch {
 		case wayOut != nil: // D44: it walks out, through no teleport
+		case filling: // D49: a throw may cost it its known way out
 		case leftBehind[mo.Id]: // D25
 			jump, jg, walk = gate, toGate, gateWalk
 			jg.fence = mg.fence
@@ -859,6 +891,9 @@ func Plan(
 			// never got out.
 			byWay := home && goal != "cheese" && wayOut != nil &&
 				mo.Pocket.Coins < capacity
+			// D49: a mouse that fills its pockets takes a coin or a bag
+			// fillReach steps off over floor we know, wherever it lies.
+			forage := filling && goal != "cheese"
 			if byWay {
 				all, near = besideWay(all), 0
 			} else if home && goal != "cheese" {
@@ -880,6 +915,7 @@ func Plan(
 							manhattan(c, previous.end()) > gap+1+formationSpread
 					})
 				}
+				lg.seenOnly, lg.forage = forage, forage
 				lg.hazard = maps.Clone(mg.hazard)
 				for c := range goals {
 					if !still[c] {
@@ -903,10 +939,10 @@ func Plan(
 				giveUp(mo.Id, a.at, s.TurnNo)
 			}
 			loot := all // byWay: judged by the known way already
-			if !byWay {
+			if !byWay && !forage {
 				loot = onTheWay(all, *toExit(), from, detour)
 			}
-			if !isLeader && !byWay {
+			if !isLeader && !byWay && !forage {
 				// Loot beside the mouse itself is one move away, even
 				// for a member far behind its leader.
 				for l := range loot {
@@ -933,7 +969,8 @@ func Plan(
 			// The straight line may hide a wall: a long way round is
 			// no detour.
 			path := toLoot(loot)
-			if len(path) > 2*detour || !inTime(path) {
+			if forage && len(path) > fillReach ||
+				!forage && len(path) > 2*detour || !inTime(path) {
 				return nil
 			}
 			return path
@@ -1040,6 +1077,17 @@ func Plan(
 				goal, loot = "teleport", nil
 			}
 		}
+		// D49: a mouse that fills its pockets with nothing left to forage
+		// leaves: no coin in reach and, for its column, no frontier.
+		lost := func() bool {
+			_, unseen, _ := byFrontier()
+			return unseen == cell{-1, -1}
+		}
+		if path == nil && filling && !hold &&
+			(drained[col] || isLeader && lost()) {
+			drained[col], filling, wayOut, home = true, false, fillWay, true
+			fill.out[mo.Id] = true
+		}
 		if path == nil && wayOut != nil && !hold { // D44
 			if way := clearOf(wayOut, g.hazard, len(wayOut)); len(way) > 0 {
 				goal, path = "out", way
@@ -1079,7 +1127,7 @@ func Plan(
 			// members took a gap one cell wide that was a wall.
 			for _, seenOnly := range [2]bool{true, false} {
 				fg := mg
-				fg.seenOnly = seenOnly
+				fg.seenOnly, fg.forage = seenOnly, filling
 				if path = nearest(fg, from, to, regroupSearchNodes); path != nil {
 					break
 				}
@@ -1138,8 +1186,8 @@ func Plan(
 			}
 			if way != nil {
 				path = clearOf(way, g.hazard, speed)
-			} else if margin := int(p["frontier"]); margin > 0 && isLeader &&
-				!marching {
+			} else if margin := int(p["frontier"]); (margin > 0 || filling) &&
+				isLeader && !marching {
 				k, ok := keeping(mo.Id, "frontier", s.TurnNo)
 				var unseen, via cell
 				path, unseen, via = byFrontier()
@@ -1193,6 +1241,9 @@ func Plan(
 			whole = append(slices.Clone(path), sought)
 		}
 		path = path[:min(len(path), speed)]
+		if k := slices.IndexFunc(path, inExit); filling && k >= 0 {
+			path = path[:k] // D49: it never steps into the exit
+		}
 		// D4: near the exit a carrier waits for no one. In round
 		// 18540-3271a9, turns 843-851, a leader with 7 coins 23 cells
 		// from the exit stood 9 turns for a mate, then followed it off
@@ -1622,6 +1673,9 @@ type grid struct {
 	room      int  // maximum frontier penalty for a small unknown region
 	// fence closes the cells outside ring 2 to a mouse inside it (ring.go).
 	fence bool
+	// forage closes the exit's cells to a mouse that fills its pockets
+	// (D49), and sets frontierPath to look round, not for the exit.
+	forage bool
 	// exitFence is the radius the leader's frontiers keep within near the
 	// exit, 0 for none, widened by exitSlack while none lies within (D42).
 	exitFence, exitSlack float64

@@ -1,5 +1,7 @@
 package planner
 
+import "github.com/saharasurfer/dats-escape-gamethon/game"
+
 // Ticket 31: a mouse inside ring 2 does not walk back out across it. Ring
 // 2 is the inner ring corridor, floor on every map at distance 196-200
 // from the centre of the 823 map, with its outer wall at 201
@@ -40,7 +42,14 @@ func outsideRing2(c cell) bool {
 // fenced reports that c is closed to the mouse g plans for: it stands
 // inside ring 2 and c lies outside. A hatch or a teleport that drops a
 // mouse outside the ring frees it, and it heads back in by the way to the
-// exit.
+// exit. D49: an exit cell is closed to a mouse that forages: it would
+// leave there.
 func (g grid) fenced(c cell) bool {
-	return g.fence && outsideRing2(c)
+	return g.fence && outsideRing2(c) || g.forage && inExit(c)
+}
+
+// inExit reports that c is a cell of the exit's square.
+func inExit(c cell) bool {
+	return abs(c[0]-exit[0]) <= game.ExitRadius &&
+		abs(c[1]-exit[1]) <= game.ExitRadius
 }

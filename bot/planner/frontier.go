@@ -63,6 +63,12 @@ const frontierSearchNodes = 40000
 // crossed the inner ring by the teleport on [421,186], turns 322-332; the
 // second walked the known floor to [415,142] in 60 turns, then past that
 // teleport on turns 840 and 875-882, and ended the round outside the ring.
+//
+// D49: with g.forage set the mouse fills its pockets rather than finds the
+// exit: no exit cell is a target or a step of the way, every way on costs
+// nothing, so the nearest frontier wins, no throw, fence or spine price
+// counts, and with no frontier the path is nil, not the field's
+// descent.
 func frontierPath(
 	g grid,
 	f field,
@@ -74,6 +80,9 @@ func frontierPath(
 	still map[cell]bool,
 ) (path []cell, unseen, via cell) {
 	via = cell{-1, -1}
+	if g.forage {
+		g.jumps, g.exitFence, g.spine = nil, 0, nil
+	}
 	sweep := g.hazard
 	g.hazard = still
 	dist := map[cell]int{from: 0}
@@ -124,7 +133,9 @@ func frontierPath(
 	if !g.fence {
 		spine = nil
 	}
-	if g.room > 0 || spine != nil {
+	if g.forage {
+		cost = func(cell) int { return 0 }
+	} else if g.room > 0 || spine != nil {
 		cache := map[cell]int{}
 		cost = func(c cell) int {
 			if v, ok := cache[c]; ok {
@@ -190,6 +201,9 @@ func frontierPath(
 		return frontierPath(g, f, from, steps, margin, keep, keeping, ahead,
 			still)
 	}
+	if globalCost < 0 && g.forage {
+		return nil, via, via // D49: nothing left to forage
+	}
 	if globalCost < 0 {
 		g.hazard = sweep
 		return f.descend(g, from, steps), via, via
@@ -242,7 +256,7 @@ func frontierPath(
 	// The field may lead back the way the mouse came: it stops at the
 	// unseen cell instead, facing it, and sees what lies beyond.
 	for _, c := range f.descend(g, goal, max(0, steps-len(path))) {
-		if c == from || slices.Contains(path, c) {
+		if c == from || slices.Contains(path, c) || g.fenced(c) {
 			break
 		}
 		path = append(path, c)
@@ -274,13 +288,15 @@ func holes(g grid, f field, reach map[cell]int) func(cell) bool {
 		in := map[cell]bool{u: true}
 		closed := true
 		for i := 0; i < len(patch) && closed; i++ {
-			closed = f.distance(patch[i]) != 0 // the exit is worth a look
+			// The exit is worth a look, but not to a mouse that forages
+			// (D49), to which the exit's floor counts as reached.
+			closed = g.forage || f.distance(patch[i]) != 0
 			for _, n := range neighbours(patch[i]) {
 				switch {
 				case in[n] || f.at(n) < 0 || g.terrain[n] == model.Wall:
 				case g.terrain[n] == model.Floor:
 					_, ok := reach[n]
-					closed = closed && ok
+					closed = closed && (ok || g.forage && inExit(n))
 				case len(patch) == holeCells:
 					closed = false
 				default:
@@ -305,7 +321,7 @@ func mayOpen(g grid, f field, keep cell) bool {
 // kept is the frontier cell nearest from, by dist, beside the unseen cell
 // keep, if keep still may be open.
 func kept(g grid, f field, keep cell, dist map[cell]int) (cell, bool) {
-	if !mayOpen(g, f, keep) || g.hazard[keep] {
+	if !mayOpen(g, f, keep) || g.hazard[keep] || g.fenced(keep) {
 		return keep, false
 	}
 	best, found := keep, false
@@ -319,19 +335,19 @@ func kept(g grid, f field, keep cell, dist map[cell]int) (cell, bool) {
 
 // beyond is where the way goes on from the frontier cell c: its unseen
 // neighbour that may be open and lies nearest the exit, and the price of
-// the way from there. An exit cell is its own way on, at price 0. The
-// price is -1 where c is no frontier. An unseen cell closed reports, when
-// closed is not nil, leads nowhere new.
+// the way from there. An exit cell is its own way on, at price 0, but to
+// a mouse that forages (D49). The price is -1 where c is no frontier. An
+// unseen cell closed reports, when closed is not nil, leads nowhere new.
 func beyond(g grid, f field, c cell, closed func(cell) bool,
 	cost func(cell) int) (cell, int) {
-	if f.distance(c) == 0 {
+	if f.distance(c) == 0 && !g.forage {
 		return c, 0
 	}
 	next, best := c, -1
 	for _, n := range neighbours(c) {
 		h := f.distance(n)
 		if h < 0 || g.hazard[n] || g.terrain[n] != model.Unknown ||
-			closed != nil && closed(n) {
+			closed != nil && closed(n) || g.fenced(n) {
 			continue
 		}
 		// D29: a cell that is probably a wall is worth a look only where the
@@ -342,7 +358,8 @@ func beyond(g grid, f field, c cell, closed func(cell) bool,
 		// the inner ring led through [251,535], behind a seen wall that
 		// no mouse ever faced, and the leader came back three times to
 		// work the pocket's frontiers.
-		if g.likelyWall(n) && h >= f.distance(c) {
+		// D49: to a mouse that forages, never: the way on is no matter.
+		if g.likelyWall(n) && (g.forage || h >= f.distance(c)) {
 			continue
 		}
 		h = cost(n)
