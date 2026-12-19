@@ -23,8 +23,8 @@ test("a mouse's target, this turn's endpoint and another mouse's order stay sepa
   expect(
     mouseGoals(f, []).map((g) => [g.id, g.label, g.target, g.via]),
   ).toEqual([
-    ["a", "К порталу", [411, 411], [16, 9]],
-    ["b", "За ведущей", [16, 9], [2, 3]],
+    ["a", "To the portal", [411, 411], [16, 9]],
+    ["b", "Following the leader", [16, 9], [2, 3]],
   ]);
 });
 
@@ -36,12 +36,15 @@ test("only the owner's current exit goal gains the recorded frontier and its cos
     cost: 52,
   });
   expect(mouseGoals(f, [])[0]).toMatchObject({
-    label: "К прежней границе",
+    label: "To the previous frontier",
     target: [40, 30],
     cost: 52,
     via: [5, 3],
   });
-  expect(mouseGoals(f, [])[1]).toMatchObject({ label: "Ждёт", target: [2, 2] });
+  expect(mouseGoals(f, [])[1]).toMatchObject({
+    label: "Waiting",
+    target: [2, 2],
+  });
   expect(
     mouseGoals(
       frame("a: exit [9,9] via [3,0]", { mouseId: "a", cell: [undefined, 1] }),
@@ -55,11 +58,11 @@ test("dash notes resolve enemy ids and a recall overrides the older plan", () =>
     "a: dash at e\nb: teleport [2,2], waiting on it\ndead: hold at [1,2]",
   );
   expect(mouseGoals(f, []).map((g) => [g.label, g.target])).toEqual([
-    ["Атакует", [3, 2]],
-    ["Ждёт телепорт", [2, 2]],
+    ["Attacking", [3, 2]],
+    ["Waiting for a teleport", [2, 2]],
   ]);
   expect(
     mouseGoals({ ...f, moves: { recall: true } }, []).map((g) => g.label),
-  ).toEqual(["Отзыв отряда", "Отзыв отряда"]);
+  ).toEqual(["Squad recall", "Squad recall"]);
   expect(mouseGoals({ ...f, debug: null }, [])).toEqual([]);
 });

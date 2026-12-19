@@ -5,20 +5,20 @@ import { trailColour } from "./movement";
 
 const labels = new Map(
   Object.entries({
-    exit: "К порталу",
-    waypoint: "К точке приказа",
-    follow: "За ведущей",
-    squad: "К отряду",
-    coin: "За монетой",
-    cheese: "За сыром",
-    bag: "За сумкой",
-    teleport: "К телепорту",
-    cover: "В укрытие",
-    hold: "Держит позицию",
-    wait: "Ждёт",
-    blocked: "Путь закрыт",
-    heal: "Лечится",
-    dash: "Атакует",
+    exit: "To the portal",
+    waypoint: "To the ordered point",
+    follow: "Following the leader",
+    squad: "To the squad",
+    coin: "For a coin",
+    cheese: "For cheese",
+    bag: "For a bag",
+    teleport: "To a teleport",
+    cover: "To cover",
+    hold: "Holding position",
+    wait: "Waiting",
+    blocked: "Path blocked",
+    heal: "Healing",
+    dash: "Attacking",
   }),
 );
 
@@ -40,7 +40,7 @@ export function mouseGoals(turn: Turn, attacks: Attack[]): MouseGoal[] {
   if ((turn.moves as { recall?: boolean } | null)?.recall) {
     return (state.mice ?? []).flatMap((m) =>
       m.id && isCell(m.position)
-        ? [{ id: m.id, from: m.position, label: "Отзыв отряда" }]
+        ? [{ id: m.id, from: m.position, label: "Squad recall" }]
         : [],
     );
   }
@@ -73,9 +73,9 @@ export function mouseGoals(turn: Turn, attacks: Attack[]): MouseGoal[] {
       target = [Number(cell[1]), Number(cell[2])];
       if (cell[3]) via = [Number(cell[3]), Number(cell[4])];
       if (kind === "teleport" && value.endsWith(", waiting on it"))
-        label = "Ждёт телепорт";
+        label = "Waiting for a teleport";
       if (kind === "hold" && value.endsWith("after a jam"))
-        label = "Пропускает отряд";
+        label = "Letting the squad pass";
     } else if (kind === "dash" && value.startsWith("at ")) {
       const enemy = value.slice(3).trim();
       target =
@@ -85,7 +85,10 @@ export function mouseGoals(turn: Turn, attacks: Attack[]): MouseGoal[] {
     const f = debug.frontier;
     if (kind === "exit" && f?.mouseId === id && isCell(f.cell)) {
       target = f.cell;
-      label = f.kept === true ? "К прежней границе" : "К границе разведки";
+      label =
+        f.kept === true
+          ? "To the previous frontier"
+          : "To the exploration frontier";
       if (typeof f.cost === "number" && Number.isFinite(f.cost)) cost = f.cost;
     }
     goals.push({ id, from, label, target, via, cost });

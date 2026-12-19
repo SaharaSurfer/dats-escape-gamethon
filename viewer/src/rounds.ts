@@ -35,7 +35,7 @@ export function groupRounds(files: string[]): RoundEntry[] {
         key,
         server: m?.[1] ?? "",
         // A simulated round's id starts with its seed (model/mazegen).
-        title: !m ? f : m[1] === "sim" ? `сим ${m[4]}` : m[4],
+        title: !m ? f : m[1] === "sim" ? `sim ${m[4]}` : m[4],
         when: m
           ? `${m[2].slice(6, 8)}.${m[2].slice(4, 6)} ${m[3].slice(0, 2)}:${m[3].slice(2, 4)}`
           : "",

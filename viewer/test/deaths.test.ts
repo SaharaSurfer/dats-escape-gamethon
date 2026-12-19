@@ -31,7 +31,7 @@ test("fatal trap result and delayed journal merge under the same mouse and frame
   expect(roundDeaths(turns, [])[0].cause).toBe("trap");
   const events = fatalEvents(log(1.9, hatch));
   expect(roundDeaths(turns, events)).toMatchObject([
-    { cause: "hatch", frame: 1, detail: "Здоровье до падения: 50 из 100" },
+    { cause: "hatch", frame: 1, detail: "Health before the fall: 50 of 100" },
   ]);
   expect(roundDeaths(turns.slice(0, 1), events)).toBeEmpty();
 });

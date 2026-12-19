@@ -48,7 +48,7 @@ in {
     '';
 
     # Serves recordings and presets to the viewer, plays no round and needs
-    # no token: `devenv up bot-recordings viewer`, then pick "только записи".
+    # no token: `devenv up bot-recordings viewer`, then open the viewer.
     bot-recordings.exec = ''
       exec go run ./bot -play=false -addr :8083
     '';

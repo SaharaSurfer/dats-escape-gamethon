@@ -29,22 +29,22 @@ export interface RoundEvent {
 }
 
 export const KINDS: Record<EventKind, { colour: string; label: string }> = {
-  death: { colour: "#ff5c5c", label: "Гибели" },
-  exit: { colour: "#5dffa8", label: "Эвакуации" },
-  kill: { colour: "#ffb000", label: "Убийства" },
-  squad: { colour: "#7fb4ff", label: "Отряды" },
-  attack: { colour: "#ff7ac4", label: "Атаки" },
-  trap: { colour: "#ff8a65", label: "Люки и шары" },
-  teleport: { colour: "#b388ff", label: "Телепорты" },
-  late: { colour: "#ff856f", label: "Опоздания" },
-  preset: { colour: "#c9d6cf", label: "Стратегия" },
+  death: { colour: "#ff5c5c", label: "Deaths" },
+  exit: { colour: "#5dffa8", label: "Evacuations" },
+  kill: { colour: "#ffb000", label: "Kills" },
+  squad: { colour: "#7fb4ff", label: "Squads" },
+  attack: { colour: "#ff7ac4", label: "Attacks" },
+  trap: { colour: "#ff8a65", label: "Hatches and balls" },
+  teleport: { colour: "#b388ff", label: "Teleports" },
+  late: { colour: "#ff856f", label: "Late commands" },
+  preset: { colour: "#c9d6cf", label: "Strategy" },
 };
 
 // A trap's firing, by type; the map memory keeps the firings (world.ts).
 export const FIRED: Record<string, string> = {
-  hatch: "Сработал люк",
-  ball: "Удар шара",
-  teleport: "Сработал телепорт",
+  hatch: "Hatch triggered",
+  ball: "Ball hit",
+  teleport: "Teleport triggered",
 };
 
 // The events a turn shows by itself, given the turn before it.
@@ -61,13 +61,13 @@ export function turnEvents(
       frame,
       kind: "squad",
       pos: s.mice[0].position,
-      text: `Новый отряд: мышей ${s.mice.length}`,
+      text: `New squad: ${s.mice.length} mice`,
     });
   if (previous && previous.preset !== turn.preset)
     out.push({
       frame,
       kind: "preset",
-      text: `Стратегия ${turn.preset}` + by(turn.presetBy),
+      text: `Strategy ${turn.preset}` + by(turn.presetBy),
     });
   for (const r of s.moves ?? [])
     if (evacuated(s, r))
@@ -76,7 +76,7 @@ export function turnEvents(
         kind: "exit",
         mouse: r.mouseId,
         pos: r.position,
-        text: "Эвакуировалась",
+        text: "Evacuated",
       });
   for (const a of attacksAt(turn))
     out.push({
@@ -84,14 +84,14 @@ export function turnEvents(
       kind: "attack",
       mouse: a.mouse,
       pos: a.from,
-      text: `Атака на врага [${a.to.join(", ")}]`,
+      text: `Attack on enemy [${a.to.join(", ")}]`,
     });
   const late = lateCommand(turn);
   if (late)
     out.push({
       frame,
       kind: "late",
-      text: `Команда на ход ${late.requested} опоздала`,
+      text: `Command for turn ${late.requested} was late`,
     });
   return out;
 }

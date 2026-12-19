@@ -30,13 +30,13 @@ test("a turn's notices carry what the mouse had the turn before", () => {
   expect([out.tone, out.mouse, out.title, out.last?.hp]).toEqual([
     "exit",
     "a",
-    "Эвакуировалась · вынесла монет: 7",
+    "Evacuated · coins carried out: 7",
     80,
   ]);
   expect([lost.tone, lost.mouse, lost.title, lost.lines]).toEqual([
     "death",
     "b",
-    "Провалилась в люк",
-    ["ход 12 · клетка [2, 3] · потеряно монет: 3 · осталось на карте: 1"],
+    "Fell into a hatch",
+    ["turn 12 · cell [2, 3] · coins lost: 3 · left on map: 1"],
   ]);
 });

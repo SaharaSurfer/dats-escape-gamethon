@@ -20,14 +20,14 @@ export function lateCommand(
   }
 }
 
-const msFormat = new Intl.NumberFormat("ru-RU", {
+const msFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
   useGrouping: false,
 });
 export function planTime(turn: Turn): string {
   return Number.isFinite(turn.planMs)
-    ? msFormat.format(turn.planMs) + " мс"
-    : "нет данных";
+    ? msFormat.format(turn.planMs) + " ms"
+    : "no data";
 }
 
 export type Health = "on" | "slow" | "missed";

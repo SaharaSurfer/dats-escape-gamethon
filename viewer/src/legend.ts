@@ -17,22 +17,22 @@ const FLOOR = "#41352a";
 
 // Two columns (style.css): the marks, then the cell tints.
 const rows: [Swatch[], string][] = [
-  [["hatch"], "Люк"],
-  [["teleport"], "Телепорт"],
-  [["landing"], "Куда выбросил телепорт"],
-  [["lane"], "Линия шара"],
-  [["hit-lane"], "Возможная линия шара"],
-  [["ball-dark"], "Шар вне видимости"],
-  [["death"], "Погибшая мышь"],
-  [["kill"], "Враг убит"],
-  [["ghost"], "Враг пропал из виду"],
-  [[tint(NOW_COLOR)], "Шар в этом ходу"],
-  [[tint(NEXT_COLOR)], "Опасно"],
-  [[tint(SAFE_COLORS[ClassWalked])], "Пройдено"],
-  [[tint(SAFE_COLORS[ClassNearTrap])], "Люков нет"],
-  [["belief floor"], "Прогноз: проход"],
-  [["belief toss"], "Прогноз: неясно"],
-  [["belief wall"], "Прогноз: стена"],
+  [["hatch"], "Hatch"],
+  [["teleport"], "Teleport"],
+  [["landing"], "Teleport landing"],
+  [["lane"], "Ball lane"],
+  [["hit-lane"], "Possible ball lane"],
+  [["ball-dark"], "Ball out of sight"],
+  [["death"], "Dead mouse"],
+  [["kill"], "Enemy killed"],
+  [["ghost"], "Enemy lost from sight"],
+  [[tint(NOW_COLOR)], "Ball this turn"],
+  [[tint(NEXT_COLOR)], "Danger"],
+  [[tint(SAFE_COLORS[ClassWalked])], "Walked"],
+  [[tint(SAFE_COLORS[ClassNearTrap])], "No hatches"],
+  [["belief floor"], "Forecast: passage"],
+  [["belief toss"], "Forecast: unclear"],
+  [["belief wall"], "Forecast: wall"],
 ];
 
 // Fills the legend's list, once.

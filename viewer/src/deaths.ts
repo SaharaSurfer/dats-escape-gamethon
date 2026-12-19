@@ -11,10 +11,10 @@ export interface Death {
 }
 
 export const causeText: Record<Death["cause"], string> = {
-  hatch: "Провалилась в люк",
-  ball: "Попала под катящийся шар",
-  trap: "Погибла в ловушке",
-  unknown: "Погибла",
+  hatch: "Fell into a hatch",
+  ball: "Hit by a rolling ball",
+  trap: "Died in a trap",
+  unknown: "Died",
 };
 type Logged = Omit<Death, "frame"> & { time: number };
 
@@ -43,8 +43,8 @@ export function fatalEvents(text: string): Logged[] {
           cause: hatch ? "hatch" : "ball",
           detail: hit[4]
             ? hatch
-              ? `Здоровье до падения: ${hit[4]} из ${hit[5]}`
-              : `Урон от шара: ${hit[4]}`
+              ? `Health before the fall: ${hit[4]} of ${hit[5]}`
+              : `Ball damage: ${hit[4]}`
             : undefined,
         });
     } catch {

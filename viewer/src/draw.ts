@@ -822,7 +822,7 @@ export function draw(
       if (cell >= 14)
         text(
           ctx,
-          "Выход",
+          "Exit",
           sx,
           oy + top * cell - cell * 0.2,
           cell * 0.28,
@@ -845,7 +845,7 @@ export function draw(
       ctx.lineTo(px + 15 * Math.cos(ang + 0.5), py + 15 * Math.sin(ang + 0.5));
       ctx.closePath();
       ctx.fill();
-      text(ctx, "Выход", px, py - 14, 11, "#69f0ae");
+      text(ctx, "Exit", px, py - 14, 11, "#69f0ae");
     }
   }
 

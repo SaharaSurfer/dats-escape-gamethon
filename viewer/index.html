@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -122,17 +122,20 @@
     <header>
       <span class="logo" title="Allied Mastercomputer">AM</span>
       <span class="divider" aria-hidden="true"></span>
-      <div class="field" title="Сборка бота, сыгравшего раунд на экране">
-        <span class="caption">бот</span>
+      <div
+        class="field"
+        title="Build of the bot that played the round on screen"
+      >
+        <span class="caption">bot</span>
         <span id="revision">—</span>
       </div>
       <div class="field" role="group" aria-labelledby="preset-label">
-        <span class="caption" id="preset-label">стратегия</span
+        <span class="caption" id="preset-label">strategy</span
         ><span id="presets"></span><span id="archived-preset" hidden></span>
       </div>
       <span class="spacer"></span>
       <div class="tools">
-        <button id="sound" title="Звук при эвакуации и гибели">
+        <button id="sound" title="Sound on evacuation and death">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
             <path
@@ -151,76 +154,76 @@
             />
           </svg>
         </button>
-        <button id="help-open" aria-haspopup="dialog" title="Клавиши (?)">
+        <button id="help-open" aria-haspopup="dialog" title="Keys (?)">
           ?
         </button>
       </div>
     </header>
-    <dialog id="rounds" aria-label="Раунды">
+    <dialog id="rounds" aria-label="Rounds">
       <div class="dialog-head">
         <input
           id="round-filter"
           type="search"
-          placeholder="фильтр: номер, дата, сервер"
-          aria-label="Фильтр раундов"
+          placeholder="filter: number, date, server"
+          aria-label="Round filter"
         />
-        <button id="round-sample" title="Три хода для проверки без бота">
-          демозапись
+        <button id="round-sample" title="Three turns for testing without a bot">
+          demo recording
         </button>
       </div>
       <div class="round-row round-head" aria-hidden="true">
-        <span>раунд</span><span>начало</span><span>сервер</span
-        ><span title="Очки по журналу команды">очки</span
-        ><span title="Эвакуировано мышей (вынесено монет)">эвак.</span
-        ><span>гибели</span><span>ходов</span>
+        <span>round</span><span>start</span><span>server</span
+        ><span title="Points from the team log">points</span
+        ><span title="Mice evacuated (coins carried out)">evac.</span
+        ><span>deaths</span><span>turns</span>
       </div>
       <div id="round-list"></div>
     </dialog>
-    <dialog id="help" aria-label="Клавиши">
+    <dialog id="help" aria-label="Keys">
       <dl class="keys">
         <div>
           <dt>← →</dt>
-          <dd>ход назад / вперёд (Shift — на 10)</dd>
+          <dd>turn back / forward (Shift: by 10)</dd>
         </div>
         <div>
-          <dt>Пробел</dt>
-          <dd>воспроизведение / пауза</dd>
+          <dt>Space</dt>
+          <dd>play / pause</dd>
         </div>
         <div>
           <dt>, .</dt>
-          <dd>предыдущее / следующее событие</dd>
+          <dd>previous / next event</dd>
         </div>
         <div>
           <dt>Home End</dt>
-          <dd>первый / последний ход</dd>
+          <dd>first / last turn</dd>
         </div>
         <div>
           <dt>[ ]</dt>
-          <dd>раунд старее / новее</dd>
+          <dd>older / newer round</dd>
         </div>
         <div>
           <dt>L</dt>
-          <dd>прямой эфир</dd>
+          <dd>live</dd>
         </div>
         <div>
           <dt>R</dt>
-          <dd>список раундов</dd>
+          <dd>rounds list</dd>
         </div>
         <div>
           <dt>0</dt>
-          <dd>вся карта</dd>
+          <dd>whole map</dd>
         </div>
         <div>
           <dt>1–9</dt>
-          <dd>камера следит за мышью №</dd>
+          <dd>camera follows mouse #</dd>
         </div>
         <div>
-          <dt>мышь</dt>
-          <dd>колесо — масштаб, перетаскивание — сдвиг</dd>
+          <dt>mouse</dt>
+          <dd>wheel: zoom, drag: pan</dd>
         </div>
         <div>
-          <dt>эфир</dt>
-          <dd>ЛКМ по мыши — выбрать, ПКМ по клетке — приказ</dd>
+          <dt>live</dt>
+          <dd>left-click a mouse: select, right-click a cell: order</dd>
         </div>
       </dl>
     </dialog>
@@ -230,51 +233,51 @@
           id="map"
           width="800"
           height="800"
-          aria-label="Карта лабиринта"
+          aria-label="Maze map"
         ></canvas>
         <div id="idle" hidden>
           <b>ALLIED MASTERCOMPUTER</b>
           <span>&gt; <span id="idle-status" role="status"></span></span>
         </div>
-        <div id="notices" role="log" aria-label="Эвакуации и гибели"></div>
-        <div id="layers" role="group" aria-label="Слои карты">
+        <div id="notices" role="log" aria-label="Evacuations and deaths"></div>
+        <div id="layers" role="group" aria-label="Map layers">
           <label
-            title="Вероятность прохода в неувиденных клетках, по оценке бота"
-            ><input id="belief-on" type="checkbox" checked />прогноз</label
+            title="Chance of a passage in unseen cells, as the bot estimates it"
+            ><input id="belief-on" type="checkbox" checked />forecast</label
           >
           <label id="hidden-control" hidden
-            ><input id="hidden-layer" type="checkbox" />скрытые</label
+            ><input id="hidden-layer" type="checkbox" />hidden</label
           >
-          <button id="fit" title="Вся карта (0, двойной щелчок)">
-            вся карта
+          <button id="fit" title="Whole map (0, double-click)">
+            whole map
           </button>
           <span id="zoom"></span>
         </div>
         <details id="legend">
-          <summary>обозначения</summary>
+          <summary>legend</summary>
           <ul id="legend-items"></ul>
         </details>
       </div>
       <div id="transport">
         <div class="now">
-          <button id="live" title="Прямой эфир (L)">○ нет связи</button>
-          <div class="round-nav" role="group" aria-label="Раунд">
-            <button id="round-older" title="Раунд старее ([)">◂</button>
+          <button id="live" title="Live (L)">○ offline</button>
+          <div class="round-nav" role="group" aria-label="Round">
+            <button id="round-older" title="Older round ([)">◂</button>
             <button
               id="round-open"
               aria-haspopup="dialog"
-              title="Список раундов (R)"
+              title="Rounds list (R)"
             >
-              ожидаем раунд
+              waiting for a round
             </button>
-            <button id="round-newer" title="Раунд новее (])">▸</button>
+            <button id="round-newer" title="Newer round (])">▸</button>
           </div>
           <span class="divider" aria-hidden="true"></span>
           <div class="turn-readout">
-            <span id="turn" title="Ход арены / последний ход записи">—</span>
+            <span id="turn" title="Arena turn / last recorded turn">—</span>
             <span
               id="turn-tick"
-              title="До следующего хода"
+              title="Until the next turn"
               aria-hidden="true"
               hidden
               ><span></span
@@ -284,20 +287,20 @@
         </div>
         <div class="buttons">
           <div class="steps">
-            <button id="to-first" title="Первый ход (Home)">⏮</button>
-            <button id="event-back" title="Предыдущее событие (,)">◂◂</button>
-            <button id="step-back" title="Ход назад (←)">◂</button>
+            <button id="to-first" title="First turn (Home)">⏮</button>
+            <button id="event-back" title="Previous event (,)">◂◂</button>
+            <button id="step-back" title="Turn back (←)">◂</button>
           </div>
-          <button id="play" title="Воспроизведение (Пробел)">▶</button>
+          <button id="play" title="Play (Space)">▶</button>
           <div class="steps">
-            <button id="step-on" title="Ход вперёд (→)">▸</button>
-            <button id="event-on" title="Следующее событие (.)">▸▸</button>
-            <button id="to-last" title="Последний ход (End)">⏭</button>
+            <button id="step-on" title="Turn forward (→)">▸</button>
+            <button id="event-on" title="Next event (.)">▸▸</button>
+            <button id="to-last" title="Last turn (End)">⏭</button>
           </div>
           <select
             id="speed"
-            title="Скорость: 1× — как шёл раунд"
-            aria-label="Скорость воспроизведения"
+            title="Speed: 1× is real time"
+            aria-label="Playback speed"
           >
             <option value="1">1×</option>
             <option value="2">2×</option>
@@ -308,7 +311,7 @@
         </div>
         <span
           id="turn-timing"
-          title="Расчёт хода · получение состояния · отправка команды"
+          title="Planning · fetching the state · sending the command"
         ></span>
       </div>
       <canvas
@@ -317,71 +320,71 @@
         height="44"
         tabindex="0"
         role="slider"
-        aria-label="Ход в записи"
+        aria-label="Turn in recording"
       ></canvas>
       <aside id="side">
         <dl id="tiles">
           <div>
-            <dt>живы</dt>
+            <dt>alive</dt>
             <dd id="alive">—</dd>
           </div>
           <div>
-            <dt title="Эвакуировано мышей к этому ходу">вышли</dt>
+            <dt title="Mice evacuated by this turn">out</dt>
             <dd id="evacuated">—</dd>
           </div>
           <div>
-            <dt title="Монеты у живых мышей">монеты</dt>
+            <dt title="Coins held by living mice">coins</dt>
             <dd id="cargo-coins">—</dd>
           </div>
           <div>
-            <dt>сыр</dt>
+            <dt>cheese</dt>
             <dd id="cargo-cheese">—</dd>
           </div>
           <div>
-            <dt title="Враги в поле зрения">враги</dt>
+            <dt title="Enemies in sight">enemies</dt>
             <dd id="foes">—</dd>
           </div>
         </dl>
         <div class="tabs" role="tablist">
-          <button role="tab" data-tab="squad">отряд</button>
-          <button role="tab" data-tab="round">раунд</button>
+          <button role="tab" data-tab="squad">squad</button>
+          <button role="tab" data-tab="round">round</button>
         </div>
         <section id="tab-squad" role="tabpanel">
           <p id="panel-note" hidden></p>
           <div id="mice"></div>
           <fieldset id="waypoint-controls" hidden>
-            <legend>приказ движения</legend>
+            <legend>move order</legend>
             <label
-              >кому
+              >to
               <select id="order-audience">
-                <option value="all">весь отряд</option>
-                <option value="team1">группа 1</option>
-                <option value="team2">группа 2</option>
-                <option value="custom">выбранные мыши</option>
+                <option value="all">whole squad</option>
+                <option value="team1">group 1</option>
+                <option value="team2">group 2</option>
+                <option value="custom">selected mice</option>
               </select>
             </label>
             <div
               id="order-mice"
               role="group"
-              aria-label="Выбрать мышей по номеру"
+              aria-label="Select mice by number"
             ></div>
           </fieldset>
-          <ul id="standing-orders" aria-label="Действующие приказы" hidden></ul>
+          <ul id="standing-orders" aria-label="Standing orders" hidden></ul>
           <p id="waypoint-status" role="status"></p>
           <button
             id="recall"
             disabled
-            title="Ручной отзыв, если в живых одна или две мыши"
+            title="Manual recall when one or two mice are left alive"
           >
-            отозвать отряд
+            recall squad
           </button>
         </section>
         <section id="tab-round" role="tabpanel" hidden>
-          <div id="kinds" role="group" aria-label="Виды событий"></div>
+          <div id="kinds" role="group" aria-label="Event kinds"></div>
           <ol id="feed"></ol>
           <details id="command">
-            <summary>ход: команда и ответ сервера</summary>
-            <ul id="mismatch-list" title="Расхождения с прогнозом"></ul>
+            <summary>turn: command and server reply</summary>
+            <ul id="mismatch-list" title="Mismatches with the forecast"></ul>
             <pre id="command-json"></pre>
           </details>
         </section>

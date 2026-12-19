@@ -337,7 +337,7 @@ function roundEvents(): RoundEvent[] {
       kind: "kill",
       mouse: kill.by,
       pos: key.split(",").map(Number),
-      text: "Убила врага",
+      text: "Killed an enemy",
     });
   for (const f of state.memory.firings)
     list.push({
@@ -345,7 +345,7 @@ function roundEvents(): RoundEvent[] {
       kind: f.type === "teleport" ? "teleport" : "trap",
       pos: f.at,
       text:
-        (FIRED[f.type] ?? "Ловушка") + (f.inferred ? " (вывод модели)" : ""),
+        (FIRED[f.type] ?? "Trap") + (f.inferred ? " (model inference)" : ""),
     });
   eventCache = {
     own: mine,
@@ -471,7 +471,7 @@ function toggleMouse(id: string) {
 }
 
 function mouseLabels(ids: string[]) {
-  return ids.length ? ids.map(mouseTag).join(", ") : "Весь отряд";
+  return ids.length ? ids.map(mouseTag).join(", ") : "Whole squad";
 }
 
 function showOrderControls(
@@ -521,7 +521,7 @@ function showOrderControls(
     b.title =
       team === undefined
         ? b.textContent!
-        : b.textContent + " · Группа " + (team + 1);
+        : b.textContent + " · Group " + (team + 1);
     b.setAttribute("aria-pressed", String(selected.includes(id)));
   }
 }
@@ -592,12 +592,8 @@ recallButton.onclick = () => {
   const alive = recallSquad();
   if (!alive) return;
   const coins = alive.reduce((sum, m) => sum + (m.pocket?.coins ?? 0), 0);
-  const which = isFinal() ? "ФИНАЛЬНЫЙ БОТ. " : "";
-  if (
-    !confirm(
-      `${which}Отозвать мышей: ${alive.length}? Монет будет потеряно: ${coins}.`,
-    )
-  )
+  const which = isFinal() ? "FINAL BOT. " : "";
+  if (!confirm(`${which}Recall ${alive.length} mice? Coins lost: ${coins}.`))
     return;
   if (!recallSquad()) return;
   const msg: Control = { recall: { by: me } };
@@ -615,7 +611,7 @@ function alarms(): void {
   const lines = [
     ...(quiet
       ? [
-          `Нет обновлений уже ${Math.round((Date.now() - state.lastLineAt) / 1000)} с`,
+          `No updates for ${Math.round((Date.now() - state.lastLineAt) / 1000)} s`,
         ]
       : []),
     ...state.driftMsg.split("\n").filter(Boolean),
@@ -737,7 +733,7 @@ function showLive(): void {
   const online = state.ws?.readyState === WebSocket.OPEN;
   live.classList.toggle("offline", !online);
   live.classList.toggle("on", online && !state.round && state.following);
-  live.textContent = online ? "● эфир" : "○ нет связи";
+  live.textContent = online ? "● live" : "○ offline";
 }
 
 // A hot update leaves the module instance it replaced with timers and
@@ -819,7 +815,7 @@ function renderFailed(err: unknown): void {
   // any leftover failure visible.
   console.error("render failed", err);
   const bar = $("alarm");
-  bar.textContent = `ошибка отрисовки: ${err instanceof Error ? err.message : String(err)}`;
+  bar.textContent = `render error: ${err instanceof Error ? err.message : String(err)}`;
   bar.style.display = "block";
 }
 
@@ -860,11 +856,11 @@ function show(): void {
   // recording starts mid-round, so index 0 can be turn 405.
   const turnNo = (t?.state as { turnNo?: number } | undefined)?.turnNo;
   const readout = $("turn");
-  readout.textContent = t ? `ход ${turnNo ?? "—"}` : "нет ходов";
+  readout.textContent = t ? `turn ${turnNo ?? "—"}` : "no turns";
   if (t) readout.append(el("small", "", `/${turnNoAt(lastFrame)}`));
   const ms = (v: number) => (Number.isFinite(v) ? Math.round(v) : "—");
   $("turn-timing").textContent = t
-    ? `расчёт ${timing.planTime(t)} · ↓ ${ms(t.fetchMs)} мс · ↑ ${ms(t.sendMs)} мс`
+    ? `plan ${timing.planTime(t)} · ↓ ${ms(t.fetchMs)} ms · ↑ ${ms(t.sendMs)} ms`
     : "";
   timeline.setAttribute("aria-valuemax", String(lastFrame));
   timeline.setAttribute("aria-valuenow", String(index));
@@ -876,14 +872,14 @@ function show(): void {
   $("side").classList.toggle("idle", !t);
   $("idle").hidden = !!t;
   document.title = t
-    ? `AM · ${$("round-open").textContent} · ход ${turnNo ?? "—"}`
+    ? `AM · ${$("round-open").textContent} · turn ${turnNo ?? "—"}`
     : "AM · Allied Mastercomputer";
   if (!t) {
     $("idle-status").textContent = loading
-      ? "читаю запись раунда"
+      ? "reading the round recording"
       : state.ws?.readyState === WebSocket.OPEN
-        ? "жду раунд"
-        : "нет связи с ботом";
+        ? "waiting for a round"
+        : "no connection to the bot";
     showPreset();
     legend.hidden = true;
     scene = undefined;
@@ -913,7 +909,7 @@ function show(): void {
   for (const order of orders) {
     const label =
       !order.mice.length && !info.legacy
-        ? "Нет живых исполнителей"
+        ? "No living mice to carry it out"
         : mouseLabels(order.mice);
     const key = order.position.join(", ");
     const row = document.createElement("li");
@@ -990,13 +986,13 @@ function show(): void {
     lastResult ||
     (liveTurn()
       ? info.targeted
-        ? "ЛКМ по мыши — выбрать. ПКМ по клетке — отдать приказ. Повторный приказ в ту же точку отменяет его для тех же мышей."
-        : "ПКМ по карте — направить весь отряд."
+        ? "Left-click a mouse to select it. Right-click a cell to give an order. Repeating an order to the same point cancels it for the same mice."
+        : "Right-click the map to send the whole squad."
       : "");
   showPanel(t, arena, index, deaths, events, goals, attacks);
   const rules = timing.drift(state.turns.slice(0, index + 1));
   state.driftMsg = rules.length
-    ? "Прогноз бота всё чаще расходится с результатами игры."
+    ? "The bot's forecast increasingly disagrees with the game."
     : "";
   alarms();
   showPreset(t.preset);
@@ -1008,7 +1004,7 @@ function showTip(): void {
   $("tip").textContent =
     hover === undefined || hover === state.frame
       ? ""
-      : `→ ход ${turnNoAt(hover)}`;
+      : `→ turn ${turnNoAt(hover)}`;
 }
 
 // The round button names what is on screen.
@@ -1019,12 +1015,12 @@ function showRoundTitle(t: Turn | undefined): void {
   const entry = rounds.find((r) => r.key === state.round);
   $("round-open").textContent =
     state.round === "sample"
-      ? "демозапись"
+      ? "demo recording"
       : entry
-        ? `раунд ${entry.title} · ${entry.when}`
+        ? `round ${entry.title} · ${entry.when}`
         : id
-          ? `раунд ${id}`
-          : "ожидаем раунд";
+          ? `round ${id}`
+          : "waiting for a round";
   $("revision").textContent = state.header?.revision || "—";
 }
 
@@ -1608,7 +1604,7 @@ canvas.oncontextmenu = (e) => {
     Date.now() - Date.parse(t.received) > SILENCE_MS
   ) {
     $("waypoint-status").textContent =
-      "Приказ доступен в прямом эфире, когда отряд на карте.";
+      "Orders are available live, while the squad is on the map.";
     return;
   }
   const { gx, gy } = mapPoint(e, bounds);
@@ -1621,17 +1617,17 @@ canvas.oncontextmenu = (e) => {
     y < 0 ||
     (arena.size && (x >= arena.size[0] || y >= arena.size[1]))
   ) {
-    text = "Выбери клетку внутри карты.";
+    text = "Pick a cell inside the map.";
   } else if (kind === "wall" || kind === "spawn") {
-    text = "В эту клетку нельзя войти. Выбери проход.";
+    text = "This cell cannot be entered. Pick a passage.";
   } else {
     const audience = orderAudience.value as Audience;
     const info = waypointState(t.debug);
     const ids = recipients(audience, picked, livingIds(arena), info.teams);
     if (audience !== "all" && !info.targeted) {
-      text = "Выбери «Весь отряд». Этот бот принимает только общие приказы.";
+      text = 'Pick "Whole squad". This bot accepts only squad-wide orders.';
     } else if (!ids.length) {
-      text = "Выбери хотя бы одну живую мышь.";
+      text = "Pick at least one living mouse.";
     } else {
       const order = {
         round: arena.roundId,
@@ -1641,7 +1637,7 @@ canvas.oncontextmenu = (e) => {
       };
       const msg: Control = { waypoint: order };
       state.ws!.send(JSON.stringify(msg));
-      text = `Приказ отправлен · ${mouseLabels(audience === "all" ? [] : ids)} → (${x}, ${y}).`;
+      text = `Order sent · ${mouseLabels(audience === "all" ? [] : ids)} → (${x}, ${y}).`;
     }
   }
   waypointFeedback = { text, turn: arena.turnNo ?? 0 };
@@ -1699,7 +1695,7 @@ function beliefHover(e: PointerEvent): void {
     const seen = state.memory.cells.get(`${x},${y}`);
     const p = state.belief.at(x, y, frame);
     if (p !== undefined && !(seen && seen.firstSeen <= frame))
-      text = `Прогноз: проход с вероятностью ${p.toFixed(2)}`;
+      text = `Forecast: passage with probability ${p.toFixed(2)}`;
   }
   canvas.title = text;
 }

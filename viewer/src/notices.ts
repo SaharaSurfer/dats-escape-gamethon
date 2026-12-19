@@ -34,7 +34,7 @@ export function noticesAt(
   if (!s) return [];
   const before = (turns[frame - 1]?.state as State | undefined)?.mice ?? [];
   const last = (id: string) => before.find((m) => m.id === id);
-  const turnNo = `ход ${s.turnNo ?? frame + 1}`;
+  const turnNo = `turn ${s.turnNo ?? frame + 1}`;
   const out: Notice[] = [];
   for (const r of s.moves ?? []) {
     if (!evacuated(s, r)) continue;
@@ -45,12 +45,10 @@ export function noticesAt(
       mouse: r.mouseId!,
       pos: r.position!,
       title:
-        "Эвакуировалась" +
-        (coins === undefined ? "" : ` · вынесла монет: ${coins}`),
+        "Evacuated" +
+        (coins === undefined ? "" : ` · coins carried out: ${coins}`),
       last: m,
-      lines: [
-        turnNo + (m ? ` · осталось на карте: ${s.mice?.length ?? 0}` : ""),
-      ],
+      lines: [turnNo + (m ? ` · left on map: ${s.mice?.length ?? 0}` : "")],
     });
   }
   for (const d of deaths) {
@@ -65,9 +63,9 @@ export function noticesAt(
       last: m,
       lines: [
         ...(d.detail ? [d.detail] : []),
-        `${turnNo} · клетка [${d.pos.join(", ")}]` +
-          (coins ? ` · потеряно монет: ${coins}` : "") +
-          ` · осталось на карте: ${s.mice?.length ?? 0}`,
+        `${turnNo} · cell [${d.pos.join(", ")}]` +
+          (coins ? ` · coins lost: ${coins}` : "") +
+          ` · left on map: ${s.mice?.length ?? 0}`,
       ],
     });
   }

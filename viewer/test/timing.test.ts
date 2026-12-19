@@ -17,7 +17,7 @@ test("even a successful reply code can carry a late rejection for the command's 
       ]),
     ),
   ).toEqual({ requested: 17, current: 20 });
-  expect(planTime(frame([]))).toBe("1220 мс");
+  expect(planTime(frame([]))).toBe("1220 ms");
 });
 
 test("slow accepted plans, unrelated errors and future-turn commands are not late", () => {

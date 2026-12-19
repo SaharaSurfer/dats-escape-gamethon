@@ -31,16 +31,16 @@ export function waypointResult(debug: unknown): string {
   const point = `(${x}, ${y})`;
   if (reason.startsWith("served:")) {
     const status = reason.includes("the squad did not close up")
-      ? `Время сбора у телепорта ${point} истекло.`
-      : `Отряд прошёл через телепорт ${point}.`;
-    return `${status} Приказ действует для следующих отрядов.`;
+      ? `Gathering time at teleport ${point} ran out.`
+      : `The squad went through teleport ${point}.`;
+    return `${status} The order stays for the next squads.`;
   }
-  if (reason === "reached") return `Отряд у точки ${point}. Приказ выполнен.`;
+  if (reason === "reached") return `The squad is at ${point}. Order done.`;
   if (reason.startsWith("reached:"))
-    return `Мышь дошла до ${point}. Время сбора истекло.`;
+    return `A mouse reached ${point}. Gathering time ran out.`;
   if (reason.includes("no known way"))
-    return `Не найден проход к ${point}. Приказ снят.`;
-  return `Приказ двигаться к ${point} снят.`;
+    return `No path to ${point}. Order cancelled.`;
+  return `Order to move to ${point} cancelled.`;
 }
 
 export function marksOf(debug: unknown): Mark[] {

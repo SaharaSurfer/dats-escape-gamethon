@@ -51,17 +51,17 @@ test("dash outcome belongs to the next consecutive turn in the same round", () =
       ],
     },
   };
-  expect(dashStatus(frame, next, "a")).toBe("Рывок выполнен");
-  expect(dashStatus(frame, next, "b")).toBe("Рывок прерван");
-  expect(dashStatus(frame, undefined, "a")).toBe("Рывок запрошен");
+  expect(dashStatus(frame, next, "a")).toBe("Dash completed");
+  expect(dashStatus(frame, next, "b")).toBe("Dash interrupted");
+  expect(dashStatus(frame, undefined, "a")).toBe("Dash requested");
   expect(
     dashStatus(frame, { ...next, state: { ...next.state, turnNo: 272 } }, "a"),
-  ).toBe("Рывок запрошен");
+  ).toBe("Dash requested");
   expect(
     dashStatus(
       frame,
       { ...next, state: { ...next.state, roundId: "18541" } },
       "a",
     ),
-  ).toBe("Рывок запрошен");
+  ).toBe("Dash requested");
 });

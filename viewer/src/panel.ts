@@ -13,24 +13,24 @@ import { state } from "./store";
 
 export const equipmentKeys = ["boots", "belt", "armor", "cap"] as const;
 const itemNames = {
-  coin: "Монеты",
-  cheese: "Сыр",
-  boots: "Сапоги",
-  belt: "Пояс",
-  armor: "Броня",
-  cap: "Кепка",
+  coin: "Coins",
+  cheese: "Cheese",
+  boots: "Boots",
+  belt: "Belt",
+  armor: "Armor",
+  cap: "Cap",
 };
 const outcomes: Record<string, string> = {
-  border: "Достигла границы карты",
-  wall: "Упёрлась в стену",
-  spawn: "Вход в стартовую зону закрыт",
-  collision: "Путь перекрыла другая мышь",
-  trap: "Сработала ловушка",
-  teleport: "Попала в телепорт",
-  invalid: "Команда отклонена",
-  noCheese: "Не хватило сыра",
-  dead: "Погибла",
-  recalled: "Отозвана",
+  border: "Reached the map edge",
+  wall: "Hit a wall",
+  spawn: "Spawn zone is closed",
+  collision: "Blocked by another mouse",
+  trap: "Triggered a trap",
+  teleport: "Entered a teleport",
+  invalid: "Command rejected",
+  noCheese: "Not enough cheese",
+  dead: "Died",
+  recalled: "Recalled",
 };
 
 export const turnNoAt = (frame: number) =>
@@ -69,8 +69,7 @@ export function showFeed(
         return row;
       }),
     );
-    if (!events.length)
-      feed.append(el("li", "empty-note", "Событий пока нет."));
+    if (!events.length) feed.append(el("li", "empty-note", "No events yet."));
   }
   if (feedIndex === index) return;
   feedIndex = index;
@@ -102,37 +101,34 @@ function resultOf(
     return {
       text:
         loss.cause === "ball" || loss.cause === "hatch"
-          ? causeText[loss.cause] + " · погибла"
+          ? causeText[loss.cause] + " · died"
           : causeText[loss.cause],
       tone: "incident",
     };
-  if (evacuated(arena, r)) return { text: "Эвакуировалась", tone: "evacuated" };
+  if (evacuated(arena, r)) return { text: "Evacuated", tone: "evacuated" };
   if (r.reason)
     return {
-      text: outcomes[r.reason] ?? "Действие прервано",
+      text: outcomes[r.reason] ?? "Action interrupted",
       tone: "incident",
     };
   switch (r.action) {
     case "move":
       return {
-        text:
-          (r.steps ?? 0) > 0
-            ? `Прошла клеток: ${r.steps}`
-            : "Осталась на месте",
+        text: (r.steps ?? 0) > 0 ? `Moved ${r.steps} cells` : "Stayed put",
         tone: "",
       };
     case "dash":
-      return { text: "Совершила рывок", tone: "" };
+      return { text: "Dashed", tone: "" };
     case "heal":
-      return { text: "Лечилась сыром", tone: "" };
+      return { text: "Healed with cheese", tone: "" };
     case "turn":
-      return { text: "Повернулась", tone: "" };
+      return { text: "Turned", tone: "" };
     case "recall":
-      return { text: "Отозвана", tone: "" };
+      return { text: "Recalled", tone: "" };
     case "wait":
-      return { text: "Ожидала", tone: "" };
+      return { text: "Waited", tone: "" };
     default:
-      return { text: "Действие завершено", tone: "" };
+      return { text: "Action completed", tone: "" };
   }
 }
 
@@ -184,7 +180,7 @@ export function showSquad(
     // The planner's own line about the mouse: the goal line is its digest.
     card.title =
       noteLines.find((l) => l.startsWith(m.id + ": ")) ??
-      `Камера следит за мышью №${no} (${no})`;
+      `Camera follows mouse #${no} (${no})`;
     card.onclick = () => follow(m.id);
     const vitals = el("span", "vitals");
     const hp = m.hp ?? 0;
@@ -208,8 +204,10 @@ export function showSquad(
           "small",
           "",
           (goal.target ? " " + cell(goal.target) : "") +
-            (goal.cost === undefined ? "" : ` · до границы ${goal.cost} шаг.`) +
-            (goal.via ? " · ход до " + cell(goal.via) : ""),
+            (goal.cost === undefined
+              ? ""
+              : ` · ${goal.cost} steps to frontier`) +
+            (goal.via ? " · move to " + cell(goal.via) : ""),
         ),
       );
       line.title = line.textContent!;
@@ -219,7 +217,7 @@ export function showSquad(
     const result = r && resultOf(r, arena, undefined);
     const said = [
       attack &&
-        `Атака на врага [${attack.to.join(", ")}] · ${dashStatus(t, state.turns[index + 1], attack.mouse)}`,
+        `Attack on enemy [${attack.to.join(", ")}] · ${dashStatus(t, state.turns[index + 1], attack.mouse)}`,
       result?.text,
     ]
       .filter(Boolean)
@@ -252,11 +250,12 @@ export function showSquad(
     cards.push(card);
   }
   if (!cards.length)
-    cards.push(el("p", "empty-note", "На карте нет мышей отряда."));
+    cards.push(el("p", "empty-note", "No squad mice on the map."));
   $("mice").replaceChildren(...cards);
   const reply = t.reply as { code?: number; errors?: unknown[] } | null;
   $("panel-note").hidden = !(reply?.code || reply?.errors?.length);
-  $("panel-note").textContent = "Сервер отклонил команды на следующий ход.";
+  $("panel-note").textContent =
+    "The server rejected the commands for the next turn.";
 }
 
 // The shown turn's command and the server's reply, under the round log,

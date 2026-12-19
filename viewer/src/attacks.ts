@@ -53,13 +53,15 @@ export function dashStatus(
     const result = after.moves?.find(
       (r) => r.mouseId === mouse && r.action === "dash",
     );
-    if (result?.completed) return "Рывок выполнен";
-    if (result?.reason || result?.completed === false) return "Рывок прерван";
+    if (result?.completed) return "Dash completed";
+    if (result?.reason || result?.completed === false)
+      return "Dash interrupted";
   }
   const reply = turn.reply as
     components["schemas"]["gamesdk.PublicError"] | null;
-  if (reply?.code || reply?.errors?.length) return "Ответ сервера с ошибкой";
-  return "Рывок запрошен";
+  if (reply?.code || reply?.errors?.length)
+    return "Server replied with an error";
+  return "Dash requested";
 }
 
 export function drawAttacks(
