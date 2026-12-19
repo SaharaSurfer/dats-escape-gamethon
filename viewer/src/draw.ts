@@ -8,6 +8,7 @@ import { drawBelief, drawGlint, guess, type BeliefHistory } from "./belief";
 import { mapCentre, RIM_PAST_OUTER, ringRadii } from "./map-geometry";
 import { noBackdrop, paintBackdrop } from "./backdrop";
 import { exitCells } from "./exit";
+import { Flat, FLAT_BELOW, over, parse } from "./flat";
 import type { Death } from "./deaths";
 import type { components } from "./game.gen";
 import type { HiddenTraps, Turn } from "./contracts.gen";
@@ -32,7 +33,7 @@ import {
   type Gear,
   type Pose,
 } from "./sprites";
-import { drawTile, type Kind } from "./terrain";
+import { drawTile, stoneRgb, type Kind } from "./terrain";
 import { FACING, STATIONARY, type Memory } from "./world";
 
 export interface DrawOpts {
@@ -186,6 +187,79 @@ export type State = components["schemas"]["dto.PlayerResponse"];
 
 // A mouse's walked trail fades out over this many turns.
 const TRAIL_TURNS = 5;
+
+// The stone and the safe tint over it as flat pixels (flat.ts), below
+// FLAT_BELOW, reused from frame to frame.
+const ground = new Flat();
+// The safe layer's tint is faint, so balls, loot and labels over it stay
+// readable.
+const SAFE_ALPHA = 0.25;
+const SAFE_RGB: Record<number, number> = Object.fromEntries(
+  Object.entries(SAFE_COLORS).map(([k, c]) => [k, parse(c).rgb]),
+);
+
+type Known = Map<string, { kind: Kind; firstSeen: number }>;
+type Span = { x0: number; x1: number; y0: number; y1: number };
+
+// The stone (terrain.ts) on the span of cells as of asOf: every known
+// cell, but one first seen later than the drawn turn stays dark.
+export function eachStone(
+  known: Known,
+  asOf: number,
+  { x0, x1, y0, y1 }: Span,
+  paint: (x: number, y: number, key: string, kind: Kind) => void,
+): void {
+  for (const [key, c] of known) {
+    if (c.firstSeen > asOf) continue;
+    const comma = key.indexOf(",");
+    const x = +key.slice(0, comma),
+      y = +key.slice(comma + 1);
+    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) paint(x, y, key, c.kind);
+  }
+}
+
+// The safe-cell layer on the span as of asOf: the class of each cell to
+// tint, and the stone under it. It tints known floor, under everything
+// else. The model also classes cells not seen yet; in fog they would read
+// as painted walls, so they wait until the squad sees floor there. Without
+// a memory every classed cell is tinted, stone or none.
+export function eachTint(
+  safe: Map<string, number>,
+  memory: Known | undefined,
+  asOf: number,
+  { x0, x1, y0, y1 }: Span,
+  paint: (x: number, y: number, k: number, key: string, under?: Kind) => void,
+): void {
+  // A late round's layer holds tens of thousands of cells, so the cheap
+  // rejections come first: no tint, then off the canvas, then not seen.
+  for (const [key, k] of safe) {
+    if (!SAFE_COLORS[k]) continue;
+    const comma = key.indexOf(",");
+    const x = +key.slice(0, comma);
+    if (x < x0 || x > x1) continue;
+    const y = +key.slice(comma + 1);
+    if (y < y0 || y > y1) continue;
+    const seen = memory?.get(key);
+    if (memory && (!seen || seen.kind === "wall" || seen.firstSeen > asOf))
+      continue;
+    paint(x, y, k, key, seen?.kind);
+  }
+}
+
+// Painters into flat pixels, the stone lit where `lit` has its cell: the
+// stone itself, and a safe tint blended over its stone.
+export const flatStone =
+  (into: Flat, lit: Set<string>) =>
+  (x: number, y: number, key: string, kind: Kind) =>
+    into.set(x, y, over(stoneRgb(kind, lit.has(key), x, y), 1, 0, 0));
+export const flatTint =
+  (into: Flat, lit: Set<string>) =>
+  (x: number, y: number, k: number, key: string, under?: Kind) =>
+    into.set(
+      x,
+      y,
+      over(SAFE_RGB[k], SAFE_ALPHA, stoneRgb(under!, lit.has(key), x, y), 1),
+    );
 
 const EVENT_COLORS: Record<string, string> = {
   hatch: "#ff5252",
@@ -493,8 +567,7 @@ export function draw(
   }
 
   // The stone (terrain.ts): everything the squad has ever seen, lit where
-  // it sees it this turn. A scrubbed recording shows the as-of-turn map: a
-  // cell first seen later than the drawn turn stays dark. Without a memory
+  // it sees it this turn, as of the drawn turn (eachStone). Without a memory
   // the state's own cells are all there is. Where nothing is seen the
   // forecast, when shown, stands in for the stone's neighbours.
   const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
@@ -549,46 +622,42 @@ export function draw(
     ctx.restore();
   }
 
-  {
-    for (const [key, c] of known) {
-      if (c.firstSeen > asOf) continue;
-      const comma = key.indexOf(",");
-      const x = +key.slice(0, comma),
-        y = +key.slice(comma + 1);
-      if (x >= x0 && x <= x1 && y >= y0 && y <= y1)
-        drawTile(ctx, tiles, x, y, c.kind, lit.has(key));
-    }
-  }
+  const view = { x0, x1, y0, y1 };
+  // Below FLAT_BELOW the stone goes to the ground's pixels.
+  const flatten = cell < FLAT_BELOW;
+  ground.reset();
+  eachStone(
+    known,
+    asOf,
+    view,
+    flatten
+      ? flatStone(ground, lit)
+      : (x, y, key, kind) => drawTile(ctx, tiles, x, y, kind, lit.has(key)),
+  );
 
-  // The safe-cell layer tints known floor, under everything else. The
-  // model also classes cells not seen yet; in fog they would read as
-  // painted walls, so they wait until the squad sees floor there.
+  // On the ground's pixels a safe tint blends into its stone. Without a
+  // memory it may fall where no stone is, so there it stays a rect, over
+  // the ground.
+  const blend = flatten && !!opts.memory;
+  if (!blend) ground.paint(ctx, tiles);
   if (opts.safe?.size) {
-    const asOf = opts.turn ?? Number.POSITIVE_INFINITY;
     ctx.save();
-    // Faint, so balls, loot and labels over it stay readable.
-    ctx.globalAlpha = 0.25;
-    // A late round's layer holds tens of thousands of cells, so the cheap
-    // rejections come first: no tint, then off the canvas, then not seen.
-    for (const [key, k] of opts.safe) {
-      const tint = SAFE_COLORS[k];
-      if (!tint) continue;
-      const comma = key.indexOf(",");
-      const x = +key.slice(0, comma);
-      if (x < x0 || x > x1) continue;
-      const y = +key.slice(comma + 1);
-      if (y < y0 || y > y1) continue;
-      const seen = opts.memory?.cells.get(key);
-      if (
-        opts.memory &&
-        (!seen || seen.kind === "wall" || seen.firstSeen > asOf)
-      )
-        continue;
-      ctx.fillStyle = tint;
-      ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
-    }
+    ctx.globalAlpha = SAFE_ALPHA;
+    eachTint(
+      opts.safe,
+      opts.memory?.cells,
+      asOf,
+      view,
+      blend
+        ? flatTint(ground, lit)
+        : (x, y, k) => {
+            ctx.fillStyle = SAFE_COLORS[k];
+            ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+          },
+    );
     ctx.restore();
   }
+  if (blend) ground.paint(ctx, tiles);
 
   // A simulated round's hidden traps, seen or not, in their event colours
   // and dashed apart from what the squad knows: a square per hatch or

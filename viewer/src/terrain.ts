@@ -7,6 +7,8 @@
 // paints only inside its own cell, so the tiles draw in any order. Detail
 // arrives with the zoom: flat stone first, then rims and shadows, then
 // joints, then grit.
+import { FLAT_BELOW, parse } from "./flat";
+
 export type Kind = "floor" | "wall" | "spawn";
 
 export interface Tiles {
@@ -17,10 +19,17 @@ export interface Tiles {
   kindAt: (x: number, y: number) => Kind | undefined;
 }
 
-// Four shades of each stone, so neighbouring tiles differ a little.
-const shades = (h: number, s: number, l: number): string[] =>
-  [-1.6, -0.5, 0.6, 1.7].map((d) => `hsl(${h} ${s}% ${l + d}%)`);
-const STONE: Record<Kind, { lit: string[]; dim: string[] }> = {
+// Four shades of each stone, so neighbouring tiles differ a little, each
+// also as 0xRRGGBB for the flat layers (flat.ts).
+const shades = (h: number, s: number, l: number) =>
+  [-1.6, -0.5, 0.6, 1.7].map((d) => {
+    const css = `hsl(${h} ${s}% ${l + d}%)`;
+    return { css, rgb: parse(css).rgb };
+  });
+const STONE: Record<
+  Kind,
+  Record<"lit" | "dim", { css: string; rgb: number }[]>
+> = {
   // A remembered wall stays lighter than a lit floor, so the two never
   // read as each other.
   floor: { lit: shades(27, 22, 21), dim: shades(25, 16, 12.5) },
@@ -37,6 +46,11 @@ function hash(x: number, y: number): number {
   return (h ^ (h >>> 15)) >>> 0;
 }
 
+// The flat colour of a tile, 0xRRGGBB: all a tile shows below FLAT_BELOW.
+export function stoneRgb(kind: Kind, lit: boolean, x: number, y: number) {
+  return STONE[kind][lit ? "lit" : "dim"][hash(x, y) & 3].rgb;
+}
+
 export function drawTile(
   ctx: CanvasRenderingContext2D,
   t: Tiles,
@@ -49,9 +63,9 @@ export function drawTile(
   const px = t.ox + x * cell;
   const py = t.oy + y * cell;
   const h = hash(x, y);
-  ctx.fillStyle = STONE[kind][lit ? "lit" : "dim"][h & 3];
+  ctx.fillStyle = STONE[kind][lit ? "lit" : "dim"][h & 3].css;
   ctx.fillRect(px, py, cell, cell);
-  if (cell < 6) return;
+  if (cell < FLAT_BELOW) return;
 
   const wall = (dx: number, dy: number) => t.kindAt(x + dx, y + dy) === "wall";
   const line = Math.max(1, cell * 0.045);
@@ -84,7 +98,7 @@ export function drawTile(
             right = cut(i + 1, n, g >>> (i * 3 + 4));
           const w = (right - left) * cell - gap * 2,
             hgt = (bottom - top) * cell - gap * 2;
-          ctx.fillStyle = shade[(g >>> (i * 2 + 12)) & 3];
+          ctx.fillStyle = shade[(g >>> (i * 2 + 12)) & 3].css;
           ctx.beginPath();
           ctx.roundRect(
             px + left * cell + gap,

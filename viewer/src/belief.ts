@@ -3,7 +3,8 @@
 // cells whose level changed, so this keeps every cell's levels by frame
 // and a scrubbed recording shows the belief as of the drawn frame.
 import type { Belief } from "./contracts.gen";
-import { drawTile, type Tiles } from "./terrain";
+import { Flat, FLAT_BELOW, over, parse } from "./flat";
+import { drawTile, stoneRgb, type Tiles } from "./terrain";
 
 function beliefOf(debug: unknown): Belief | undefined {
   const b = (debug as { belief?: unknown } | null)?.belief as
@@ -63,6 +64,12 @@ export function guess(p: number | undefined): "wall" | "floor" | undefined {
 // stone it predicts.
 const MIRAGE = "rgba(100,96,210,0.32)";
 const MIST = "#1d2038";
+// The forecast's stone and mist are thinned to this alpha.
+const THIN = 0.8;
+const mirage = parse(MIRAGE);
+const mist = over(parse(MIST).rgb, THIN, 0, 0);
+// The forecast as flat pixels (flat.ts), reused from frame to frame.
+const flat = new Flat();
 
 // The glint's tile: broad soft bands of light along one diagonal, gently
 // bent, fading smoothly into the stone on either side, violet throughout:
@@ -96,7 +103,8 @@ function glintTile(ctx: CanvasRenderingContext2D): CanvasPattern {
 // Paints the belief as of frame on the cells of the canvas the squad has
 // not seen: a likely wall or passage as that stone (terrain.ts), unlit,
 // thinned and washed in the mirage's violet; a coin toss as plain mist.
-// The glint itself moves, so drawGlint paints it.
+// The glint itself moves, so drawGlint paints it. Below FLAT_BELOW the
+// cells go to a flat layer, which shows no glint: too small to see.
 // `t.kindAt` answers with the forecast where nothing is seen, so the
 // forecast's walls join the seen ones and throw their shadows.
 export function drawBelief(
@@ -111,8 +119,10 @@ export function drawBelief(
     x1 = Math.floor((ctx.canvas.width - ox) / cell);
   const y0 = Math.floor(-oy / cell),
     y1 = Math.floor((ctx.canvas.height - oy) / cell);
+  const flatten = cell < FLAT_BELOW;
+  flat.reset();
   ctx.save();
-  ctx.globalAlpha = 0.8;
+  ctx.globalAlpha = THIN;
   const drawn: [number, number][] = [];
   for (const [key, c] of h.cells) {
     const x = Math.floor(key / 65536),
@@ -121,7 +131,15 @@ export function drawBelief(
     const p = pAt(c, frame);
     if (p === undefined) continue;
     const kind = guess(p);
-    if (kind) {
+    if (flatten)
+      flat.set(
+        x,
+        y,
+        kind
+          ? over(mirage.rgb, mirage.alpha, stoneRgb(kind, false, x, y), THIN)
+          : mist,
+      );
+    else if (kind) {
       drawTile(ctx, t, x, y, kind, false);
       drawn.push([x, y]);
     } else {
@@ -130,11 +148,12 @@ export function drawBelief(
     }
   }
   ctx.globalAlpha = 1;
+  flat.paint(ctx, t);
   ctx.fillStyle = MIRAGE;
   for (const [x, y] of drawn)
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
   // Where the glint goes, for drawGlint to sweep over on every frame.
-  if (cell >= 6 && drawn.length) {
+  if (drawn.length) {
     const cells = new Path2D();
     for (const [x, y] of drawn) cells.rect(x * cell, y * cell, cell, cell);
     glinting = { cell, ox, oy, cells };
