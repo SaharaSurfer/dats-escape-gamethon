@@ -5,22 +5,21 @@
 import {
   ClassNearLane,
   ClassNearTrap,
-  ClassSuspectBag,
   ClassTrapRing,
   ClassWalked,
   type Turn,
 } from "./contracts.gen";
+import { NEXT_COLOR } from "./lanes";
 
-// Fill colours and legend labels by class: greens for safe from hatches,
-// orange and yellow for risk. Both "within 2" classes share one entry, and
-// a class without an entry (loot) is not tinted.
-const nearTrap = { color: "#26a69a", label: "До 2 от ловушки или линии шара" };
-export const SAFE_CLASSES: Record<number, { color: string; label: string }> = {
-  [ClassWalked]: { color: "#2e7d32", label: "Пройдено" },
-  [ClassNearTrap]: nearTrap,
-  [ClassNearLane]: nearTrap,
-  [ClassSuspectBag]: { color: "#ff7043", label: "Мешок: возможно, на люке" },
-  [ClassTrapRing]: { color: "#fdd835", label: "Ровно 3 от ловушки: риск выше" },
+// Fill colours by class: greens for safe from hatches, yellow for risk
+// (the yellow of a ball's next sweep, lanes.ts: one legend entry for both).
+// Both "within 2" classes share one colour, and a class without one (a
+// suspect bag, loot) is not tinted.
+export const SAFE_COLORS: Record<number, string> = {
+  [ClassWalked]: "#2e7d32",
+  [ClassNearTrap]: "#26a69a",
+  [ClassNearLane]: "#26a69a",
+  [ClassTrapRing]: NEXT_COLOR,
 };
 
 // The layer at frame `index`, keyed "x,y". Empty when no frame up to it

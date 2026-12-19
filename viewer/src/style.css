@@ -1,0 +1,1016 @@
+/* The console of the Allied Mastercomputer: one monospace face, phosphor
+   amber for what the machine says about itself, green for what goes well,
+   red for what does not. Square corners, hairlines, no decoration that
+   carries no information. */
+:root {
+  color-scheme: dark;
+  --bg: #07090a;
+  --panel: #0c1012;
+  --raised: #121819;
+  --line: #1d2a26;
+  --line-strong: #33463f;
+  --text: #c9d6cf;
+  --dim: #6f8078;
+  --amber: #ffb000;
+  --green: #5dffa8;
+  --red: #ff5c5c;
+  --mono:
+    "JetBrains Mono", "IBM Plex Mono", "Fira Code", ui-monospace, "SF Mono",
+    Menlo, Consolas, monospace;
+}
+* {
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+body {
+  margin: 0;
+  font: 12px/1.45 var(--mono);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 2px 7px;
+}
+button:enabled,
+summary,
+label {
+  cursor: pointer;
+}
+button:enabled:hover,
+select:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+button:disabled {
+  opacity: 0.4;
+}
+:focus-visible {
+  outline: 1px solid var(--amber);
+  outline-offset: 1px;
+}
+input[type="checkbox"] {
+  accent-color: var(--amber);
+  margin: 0 4px 0 0;
+  vertical-align: -2px;
+}
+h3,
+.caption,
+legend,
+#tiles dt {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+h3 {
+  margin: 14px 0 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+h3::before {
+  content: "// ";
+  color: var(--amber);
+}
+
+/* Alarm banner */
+#alarm {
+  display: none;
+  padding: 3px 10px;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+  background: var(--red);
+  white-space: pre-wrap;
+}
+
+/* Top bar */
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 5px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: #000;
+  background: var(--amber);
+  padding: 0 6px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.spacer {
+  flex: 1;
+}
+/* Groups part on hairlines. The top bar is about the bot: its build and
+   strategy. The transport is about time: stream, round, turn. */
+.divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 2px 0;
+  background: var(--line-strong);
+}
+.round-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.round-nav button:not(#round-open) {
+  width: 24px;
+  padding: 2px 0;
+  color: var(--dim);
+  background: transparent;
+  border-color: transparent;
+}
+.round-nav button:not(#round-open):enabled:hover {
+  color: var(--amber);
+  background: var(--raised);
+  border-color: var(--line-strong);
+}
+#round-open {
+  min-width: 14ch;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--amber);
+}
+#round-open::after {
+  content: " ▾";
+  color: var(--dim);
+}
+#live {
+  min-width: 12ch;
+  white-space: nowrap;
+  color: var(--green);
+}
+#live.on {
+  color: #000;
+  background: var(--green);
+  border-color: var(--green);
+}
+#live.offline {
+  color: var(--red);
+}
+#presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#presets button.active {
+  color: #000;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+/* Dialogs */
+dialog {
+  margin: 38px auto auto 10px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--amber);
+  box-shadow: 0 8px 30px #000c;
+}
+dialog::backdrop {
+  background: #0006;
+}
+#help {
+  margin: 38px 10px auto auto;
+}
+/* Opens up from its button in the transport, above the timeline. */
+#rounds {
+  margin: auto auto 110px 10px;
+}
+.dialog-head {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#round-filter {
+  flex: 1;
+}
+#round-list {
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+}
+.round-row {
+  display: grid;
+  grid-template-columns: 80px 88px 44px 44px 64px 52px 44px;
+  gap: 0 10px;
+  width: 100%;
+  padding: 2px 6px;
+  text-align: right;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+.round-row > :nth-child(-n + 3) {
+  text-align: left;
+}
+.round-head {
+  color: var(--dim);
+  text-transform: uppercase;
+  border-bottom-color: var(--line-strong);
+}
+button.round-row:hover {
+  background: var(--raised);
+}
+.round-row[aria-current="true"] {
+  background: #2a2000;
+  color: var(--amber);
+}
+.round-row.scored > :nth-child(4) {
+  color: var(--green);
+  font-weight: 700;
+}
+.round-row .bad {
+  color: #ff9b9b;
+}
+.keys {
+  margin: 0;
+}
+.keys div {
+  display: grid;
+  grid-template-columns: 9ch auto;
+  gap: 10px;
+  padding: 2px 0;
+}
+.keys dt {
+  color: var(--amber);
+}
+.keys dd {
+  margin: 0;
+}
+
+/* Layout: the map over the transport and the timeline, the panel beside */
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 400px);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+#stage {
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: 0;
+}
+#map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#map.dragging {
+  cursor: grabbing;
+}
+/* Nothing to show yet: the machine says what it is waiting for. */
+#idle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  pointer-events: none;
+  color: var(--amber);
+}
+#idle[hidden] {
+  display: none;
+}
+#idle b {
+  font-size: 18px;
+  letter-spacing: 0.4em;
+}
+#idle-status::after {
+  content: "█";
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+#layers,
+#legend {
+  position: absolute;
+  background: #0c1012e6;
+  border: 1px solid var(--line-strong);
+}
+#layers {
+  top: 6px;
+  right: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 3px 8px;
+  max-width: calc(100% - 28px);
+}
+.tools {
+  display: flex;
+  gap: 6px;
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+#sound {
+  color: var(--green);
+}
+#sound[aria-pressed="false"] {
+  color: var(--dim);
+}
+#sound[aria-pressed="true"] .cross,
+#sound[aria-pressed="false"] .waves {
+  display: none;
+}
+#notices {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  width: min(46ch, calc(100% - 16px));
+}
+.notice {
+  display: grid;
+  gap: 1px;
+  padding: 5px 10px;
+  text-align: left;
+  background: #0c1012f2;
+  border: 1px solid var(--green);
+  border-left-width: 4px;
+  color: var(--text);
+  animation: notice-in 0.18s ease-out;
+}
+.notice.death {
+  border-color: var(--red);
+}
+.notice .head {
+  font-weight: 700;
+  color: var(--green);
+}
+.notice.death .head {
+  color: var(--red);
+}
+.notice .head b {
+  margin-right: 1ch;
+}
+.notice .vitals {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.notice small {
+  color: var(--dim);
+  font-size: inherit;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+#layers label[hidden] {
+  display: none;
+}
+#layers button {
+  padding: 0 6px;
+}
+#zoom {
+  color: var(--dim);
+  min-width: 5ch;
+  text-align: right;
+}
+#legend {
+  left: 6px;
+  bottom: 6px;
+  max-width: min(60ch, calc(100% - 28px));
+  max-height: calc(100% - 60px);
+  overflow: auto;
+  padding: 3px 8px;
+}
+#legend summary {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#legend-items {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 16px;
+}
+#legend-items li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+  break-inside: avoid;
+}
+/* One column for every row's swatches, each centred in it. */
+.marks {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  width: 28px;
+}
+
+/* Legend swatches, drawn as draw.ts draws the marks */
+.sw {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.sw.ghost {
+  border-radius: 50%;
+  border: 2px solid #ff5252;
+}
+/* A teleport: the vortex of sprites.ts, violet arms winding into a pit. */
+.sw.teleport {
+  border-radius: 50%;
+  border: 1.5px solid #b388ff;
+  background:
+    radial-gradient(#12041f 0 22%, #0000 26%),
+    conic-gradient(
+      #e9dcff,
+      #3a1670 28%,
+      #e9dcff 33%,
+      #3a1670 61%,
+      #e9dcff 66%,
+      #3a1670 95%,
+      #e9dcff
+    );
+}
+/* A teleport's landing cell: the four-pointed star of sprites.ts. */
+.sw.landing {
+  background: #e9dcff;
+  clip-path: polygon(
+    50% 0,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 39%
+  );
+}
+/* A hatch that dropped: the open shaft of sprites.ts in its stone curb,
+   the walls facing the light the brighter. */
+.sw.hatch {
+  border: 2px solid #5d564e;
+  border-color: #7a7268 #3a352f #3a352f #7a7268;
+  background:
+    radial-gradient(#030202 38%, #0000 42%),
+    linear-gradient(135deg, #1c1611 50%, #4a4037 50%);
+}
+/* A ball out of sight: the boulder of sprites.ts in the dark. */
+.sw.ball-dark {
+  border-radius: 50%;
+  border: 1px solid #17130e;
+  background: radial-gradient(circle at 35% 30%, #6a655c, #2b2925 70%);
+}
+.sw.ghost {
+  border-style: dashed;
+}
+.sw.ghost {
+  border-color: #ef5350;
+  background: #ef535026;
+}
+/* A ball lane as lanes.ts draws it: a band with a bar across each end. */
+.sw.lane {
+  width: 27px;
+  border: solid #ff8a80;
+  border-width: 0 2px;
+  background: linear-gradient(#0000 33%, #ff8a80 33% 67%, #0000 67%);
+}
+/* A lane known only by a ball's hit: the dotted line of lanes.ts. */
+.sw.hit-lane {
+  width: 27px;
+  height: 0;
+  border-top: 3px dotted #b388ff;
+}
+/* The gravestone of sprites.ts. */
+.sw.death {
+  width: 11px;
+  margin-right: 2px;
+  border: 1.5px solid #101216;
+  border-radius: 6px 6px 0 0;
+  background:
+    linear-gradient(
+        #0000 30%,
+        #5d636b 30% 42%,
+        #0000 42% 56%,
+        #5d636b 56% 68%,
+        #0000 68%
+      )
+      center / 50% 100% no-repeat,
+    linear-gradient(135deg, #e3e7ec, #a3a9b1);
+  box-shadow:
+    2px -1px 0 #6c727a,
+    2px -1px 0 1.5px #101216;
+}
+.sw.kill {
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, #0000 43%, #ff5252 43% 57%, #0000 57%),
+    linear-gradient(-45deg, #0000 43%, #ff5252 43% 57%, #0000 57%), #2a1214;
+}
+/* The forecast's levels as belief.ts draws them: the stone it predicts
+   under a violet wash with a soft band of the glint flowing across it (a
+   passage dark, a wall of cobbles), a coin toss as plain mist. The band
+   flows as on the map. */
+.sw.belief.floor,
+.sw.belief.wall {
+  --glint: linear-gradient(
+      135deg,
+      #0000 10%,
+      #8c6cf01f 30%,
+      #aa8cf038 50%,
+      #8c6cf01f 70%,
+      #0000 90%
+    )
+    0 0 / 300% 300%;
+  animation: glint 4s linear infinite;
+}
+@keyframes glint {
+  from {
+    background-position:
+      100% 100%,
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      0 0,
+      0 0,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw.belief.floor,
+  .sw.belief.wall {
+    animation: none;
+  }
+}
+.sw.belief.floor {
+  background: var(--glint), #2f2d52;
+}
+.sw.belief.toss {
+  background: #1d2038;
+}
+.sw.belief.wall {
+  background:
+    var(--glint),
+    radial-gradient(closest-side, #5e6693 78%, #0000 82%) 0 0 / 50% 50%,
+    #23253f;
+}
+
+/* Transport and timeline */
+#transport {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+/* Three clusters around a larger play button: back, play, forward, then
+   the speed, set apart. Step buttons are bare glyphs until hovered, so the
+   row reads as a few groups rather than one strip of boxes. */
+#transport .buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#transport .steps {
+  display: flex;
+  gap: 2px;
+}
+#transport .steps button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  color: var(--dim);
+  background: transparent;
+  border-color: transparent;
+}
+#transport .steps button:enabled:hover {
+  color: var(--amber);
+  background: var(--raised);
+  border-color: var(--line-strong);
+}
+#play {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--amber);
+  border-color: var(--amber);
+}
+#speed {
+  height: 26px;
+  margin-left: 8px;
+  color: var(--dim);
+  background: transparent;
+}
+#transport .now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+#play.on,
+#play.on:hover {
+  color: #000;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.turn-readout {
+  display: grid;
+  min-width: 11ch;
+}
+#turn {
+  color: var(--amber);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#turn small {
+  color: var(--dim);
+  font-weight: 400;
+  font-size: inherit;
+}
+#turn-tick {
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+#turn-tick > span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transform-origin: left;
+}
+#turn-timing {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  color: var(--dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#tip {
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#timeline {
+  grid-area: 3 / 1;
+  width: 100%;
+  height: 44px;
+  display: block;
+  cursor: crosshair;
+  border-top: 1px solid var(--line);
+  touch-action: none;
+}
+
+/* Side panel */
+#side {
+  grid-area: 1 / 2 / 4 / 3;
+  overflow: auto;
+  padding: 8px 10px 14px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+#tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+}
+#tiles div {
+  padding: 4px 6px;
+  min-width: 0;
+}
+#tiles div + div {
+  border-left: 1px solid var(--line);
+}
+#tiles dt {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tiles dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+#evacuated {
+  color: var(--green);
+}
+#cargo-coins {
+  color: #ffd574;
+}
+.tabs {
+  display: flex;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.tabs button {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tabs button[aria-selected="true"] {
+  color: #000;
+  background: var(--amber);
+}
+#side.idle > * {
+  visibility: hidden;
+}
+#side p {
+  margin: 6px 0;
+}
+#panel-note {
+  color: #000;
+  background: var(--red);
+  padding: 2px 6px;
+}
+
+/* A mouse: its colour, number, health, load, goal and what its last
+   command came to. */
+.mouse {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  grid-template-rows: repeat(3, 1.5em);
+  align-items: center;
+  gap: 0 8px;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 4px 8px 4px 6px;
+  text-align: left;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--c, var(--dim));
+  box-sizing: border-box;
+}
+button.mouse:hover {
+  color: inherit;
+  border-color: var(--line-strong);
+  border-left-color: var(--c);
+  background: #172022;
+}
+/* The mouse the camera follows. */
+button.mouse[aria-pressed="true"] {
+  border-color: var(--c);
+  background: #172022;
+}
+.mouse .no {
+  grid-row: 1 / 4;
+  color: var(--c);
+  font-size: 15px;
+  font-weight: 700;
+}
+.mouse .vitals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.hp {
+  position: relative;
+  flex: 0 0 64px;
+  height: 6px;
+  background: #26302d;
+}
+.hp i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #66d17a;
+}
+.hp.mid i {
+  background: #e2b344;
+}
+.hp.low i {
+  background: var(--red);
+}
+.load {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+}
+.load svg {
+  width: 14px;
+  height: 14px;
+}
+.mouse .goal,
+.mouse .result {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mouse .goal {
+  color: var(--text);
+}
+.mouse .goal small {
+  color: var(--dim);
+  font-size: inherit;
+}
+.mouse .result {
+  color: var(--dim);
+}
+.mouse .result.incident {
+  color: #ffd29b;
+}
+.mouse .result.evacuated {
+  color: var(--green);
+}
+.mouse .result.attack {
+  color: #ff9acf;
+}
+.mouse.gone {
+  opacity: 0.85;
+  border-left-style: dashed;
+}
+.empty-note {
+  color: var(--dim);
+}
+
+/* Orders */
+#waypoint-controls {
+  margin: 10px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+#order-mice:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+#order-mice button[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+#standing-orders {
+  margin: 6px 0 0;
+  padding-left: 1.6em;
+}
+#waypoint-status {
+  color: var(--amber);
+}
+#recall {
+  margin-top: 8px;
+  float: right;
+}
+
+/* Round log */
+#kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+#kinds button {
+  padding: 0 5px;
+  border-color: var(--line);
+  color: var(--dim);
+}
+#kinds button::before {
+  content: "■ ";
+  color: var(--line-strong);
+}
+#kinds button[aria-pressed="true"] {
+  color: var(--text);
+}
+#kinds button[aria-pressed="true"]::before {
+  color: var(--c);
+}
+#feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+}
+#feed li {
+  display: grid;
+  grid-template-columns: 5ch 4ch 1fr;
+  gap: 6px;
+  padding: 1px 6px;
+  cursor: pointer;
+  border-left: 3px solid var(--c);
+  font-variant-numeric: tabular-nums;
+}
+#feed li:hover {
+  background: var(--raised);
+}
+#feed li.ahead {
+  opacity: 0.45;
+}
+#feed li.now {
+  background: #2a2000;
+}
+#feed .turn-no {
+  color: var(--dim);
+  text-align: right;
+}
+#feed .empty-note {
+  display: block;
+  border: 0;
+  cursor: default;
+  padding: 4px 6px;
+}
+
+/* Facts and tables */
+#revision {
+  color: var(--text);
+  white-space: nowrap;
+}
+pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#mismatch-list {
+  margin: 0;
+  padding-left: 1.6em;
+  color: #ffd29b;
+}
+#command summary {
+  margin-top: 12px;
+  color: var(--dim);
+}
+#command-json {
+  margin-top: 6px;
+  color: var(--dim);
+  max-height: 50vh;
+  overflow: auto;
+}
+
+@media (max-width: 760px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto min(40%, 320px);
+  }
+  #side {
+    grid-area: 4 / 1;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

@@ -48,7 +48,6 @@ export function movement(previous: Turn | undefined, turn: Turn) {
   const state = turn.state as State;
   const before = previous?.state as State | undefined;
   const visited: Route[] = [];
-  const teleports: { entry?: number[]; landing: number[] }[] = [];
   for (const m of state.mice ?? [])
     if (m.id && point(m.position))
       visited.push({ id: m.id, cells: [m.position] });
@@ -68,7 +67,6 @@ export function movement(previous: Turn | undefined, turn: Turn) {
       consecutive && steps === 0
         ? before?.mice?.find((m) => m.id === r.mouseId)?.position
         : path?.[steps];
-    if (r.reason === "teleport") teleports.push({ entry, landing: r.position });
     if (
       steps > 0 &&
       path &&
@@ -78,7 +76,7 @@ export function movement(previous: Turn | undefined, turn: Turn) {
       visited.push({ id: r.mouseId, cells: path.slice(0, steps + 1) });
     }
   }
-  return { visited, teleports };
+  return { visited };
 }
 
 // Cache geometry in map coordinates. Panning reuses it; rewinding rebuilds
@@ -91,8 +89,6 @@ const turnAt = (turns: Turn[], i: number) =>
 
 export const trailOpacity = (age: number, lifetime: number) =>
   lifetime > 0 && age >= 0 ? 0.6 * Math.max(0, 1 - age / lifetime) : 0;
-let entrances: Path2D;
-let landings: Path2D;
 function trace(path: Path2D, cells: number[][]) {
   path.moveTo(cells[0][0], cells[0][1]);
   for (const [x, y] of cells.slice(1)) path.lineTo(x, y);
@@ -116,8 +112,6 @@ export function drawMovement(
     recording = turns;
     last = -1;
     trails.length = 0;
-    entrances = new Path2D();
-    landings = new Path2D();
   }
   for (; last < index;) {
     last++;
@@ -135,15 +129,6 @@ export function drawMovement(
         path.moveTo(x - 0.08, y);
         path.lineTo(x + 0.08, y);
       } else trace(path, cells);
-    }
-    for (const {
-      entry,
-      landing: [x, y],
-    } of frame.teleports) {
-      if (point(entry))
-        entrances.rect(entry[0] - 0.32, entry[1] - 0.32, 0.64, 0.64);
-      landings.moveTo(x + 0.26, y);
-      landings.arc(x, y, 0.26, 0, Math.PI * 2);
     }
   }
   ctx.save();
@@ -166,10 +151,6 @@ export function drawMovement(
     }
   }
   ctx.globalAlpha = 1;
-  ctx.lineWidth = Math.max(0.09, 1 / cell);
-  ctx.strokeStyle = "#c8a4ff";
-  ctx.stroke(entrances);
-  ctx.stroke(landings);
   for (const { id, cells } of routes(turns[index])) {
     if (cells.length < 2) continue;
     ctx.strokeStyle = colour(id);

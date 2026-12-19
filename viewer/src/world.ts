@@ -565,8 +565,16 @@ export class Memory {
     this.cells.set(key, { kind, firstSeen: turn });
   }
 
+  // The seen cells' bounds. Cells are only ever added, so the answer holds
+  // until their count changes: every frame of a glide asks, and a scan of
+  // a whole round's cells takes half a frame.
+  private bounded?: {
+    size: number;
+    box: { minX: number; minY: number; w: number; h: number };
+  };
   bounds(): { minX: number; minY: number; w: number; h: number } | undefined {
     if (this.cells.size === 0) return undefined;
+    if (this.bounded?.size === this.cells.size) return this.bounded.box;
     let minX = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
@@ -578,6 +586,8 @@ export class Memory {
       if (x > maxX) maxX = x;
       if (y > maxY) maxY = y;
     }
-    return { minX, minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    const box = { minX, minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    this.bounded = { size: this.cells.size, box };
+    return box;
   }
 }

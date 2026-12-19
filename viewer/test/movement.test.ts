@@ -46,13 +46,11 @@ test("a teleport preserves only steps up to the entrance and the isolated landin
         ],
       },
     ],
-    teleports: [{ entry: [581, 124], landing: [576, 124] }],
   });
   expect(routes(b)[0].cells).toEqual([
     [576, 124],
     [575, 124],
   ]);
-  expect(movement(undefined, b).teleports[0].entry).toBeUndefined();
 });
 
 test("walls truncate paths and a missing turn breaks a track", () => {

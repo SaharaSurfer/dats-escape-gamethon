@@ -31,18 +31,11 @@ export interface Lanes {
   at: number[][];
 }
 
-// Colours and legend labels.
+// Colours.
 export const LANE_COLOR = "#ff8a80";
 export const NOW_COLOR = "#ff1744";
 export const NEXT_COLOR = "#ffd740";
 export const HIT_COLOR = "#b388ff";
-export const LANE_LEGEND = [
-  { color: NOW_COLOR, label: "Шар катится в показанном ходу" },
-  { color: NEXT_COLOR, label: "Шар прокатится следующим ходом: не пересекать" },
-  { color: "#ffffff", label: "◌ шар по расчёту (виден или нет)" },
-  { color: LANE_COLOR, label: "Линия шара (┄ — не видена, число — период)" },
-  { color: HIT_COLOR, label: "┈ линия по удару шара" },
-];
 
 // The layer at frame `index`: the last full lists up to it, the frame's
 // own swept cells as the next move's, and those of the turn right before
@@ -80,8 +73,8 @@ export function span(a: number[], b: number[]): [number, number][] {
 // shown move and in the next filled, each in its colour, a line along
 // each predicted lane (solid on seen floor, dashed where probable,
 // dotted for a hit lane), a band
-// along each confirmed lane with a bar across a seen end, a ring on an
-// unseen one and the period at the middle, and a ring on each ball. A
+// along each confirmed lane with a bar across a seen end and a ring on an
+// unseen one. A
 // cell the memory holds as a wall is skipped; where the squad has not
 // seen a cell by `asOf` it is drawn fainter.
 export function drawLanes(
@@ -92,7 +85,6 @@ export function drawLanes(
   oy: number,
   memory: Memory | undefined,
   asOf: number,
-  rings = true,
 ): void {
   const cx = (x: number) => ox + (x + 0.5) * cell;
   const cy = (y: number) => oy + (y + 0.5) * cell;
@@ -111,13 +103,20 @@ export function drawLanes(
   };
   ctx.save();
   ctx.fillStyle = NOW_COLOR;
-  // A cell in both (a ball that turns at a wall) takes both tints.
+  // A cell in both (a ball that turns at a wall) takes the shown move's
+  // tint alone: the nearer danger wins, and the two never mix.
+  const rolling = new Set<string>();
   for (const [x, y, a] of cells(layer.rolling)) {
+    if (rolling.has(`${x},${y}`)) continue;
+    rolling.add(`${x},${y}`);
     ctx.globalAlpha = 0.4 * a;
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
   }
   ctx.fillStyle = NEXT_COLOR;
+  const next = new Set<string>();
   for (const [x, y, a] of cells(layer.next)) {
+    if (rolling.has(`${x},${y}`) || next.has(`${x},${y}`)) continue;
+    next.add(`${x},${y}`);
     ctx.globalAlpha = 0.3 * a;
     ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
   }
@@ -145,8 +144,6 @@ export function drawLanes(
   ctx.lineCap = "butt";
   ctx.strokeStyle = ctx.fillStyle = LANE_COLOR;
   for (const lane of layer.lanes) {
-    const [lx, ly] = lane.lo,
-      [hx, hy] = lane.hi;
     const along = lane.vertical ? [0, 1] : [1, 0];
     const band = cell * 0.22;
     for (const [x, y] of span(lane.lo, lane.hi)) {
@@ -175,43 +172,6 @@ export function drawLanes(
       }
       ctx.stroke();
     }
-    if (lane.period && cell >= 12) {
-      ctx.globalAlpha = 1;
-      ctx.font = `bold ${Math.round(cell * 0.5)}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(
-        String(lane.period),
-        cx((lx + hx) / 2) + along[1] * cell * 0.6,
-        cy((ly + hy) / 2) + along[0] * cell * 0.6,
-      );
-      ctx.fillStyle = LANE_COLOR;
-    }
-  }
-  ctx.restore();
-  if (rings) for (const [x, y] of layer.at) drawRing(ctx, cell, cx(x), cy(y));
-}
-
-// A dashed ring where the planner puts a ball, its centre at [px,py] in
-// pixels; a ball in sight is drawn over it (draw.ts).
-export function drawRing(
-  ctx: CanvasRenderingContext2D,
-  cell: number,
-  px: number,
-  py: number,
-): void {
-  ctx.save();
-  ctx.setLineDash([Math.max(2, cell * 0.18), Math.max(2, cell * 0.12)]);
-  for (const [color, width] of [
-    ["#0b0b10", 0.2],
-    ["#ffffff", 0.1],
-  ] as const) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1.5, cell * width);
-    ctx.beginPath();
-    ctx.arc(px, py, cell * 0.34, 0, Math.PI * 2);
-    ctx.stroke();
   }
   ctx.restore();
 }

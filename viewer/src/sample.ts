@@ -265,10 +265,9 @@ function turn(
       n === 125
         ? {
             note,
-            // The seam's mark and hud shapes, as docs/ZONES.md defines them:
+            // The seam's mark shapes, as docs/ZONES.md defines them:
             // the fixture fabricates what the planner will emit once it
             // draws its own decisions.
-            shut: [at(12, 0), at(13, 0)],
             marks: [
               {
                 position: at(1, 1),
@@ -283,10 +282,6 @@ function turn(
                 colour: "#ff5252",
                 label: "ball",
               },
-            ],
-            hud: [
-              { key: "claimed", value: "4 coins by 4 mice" },
-              { key: "exit guess", value: "[189,51] (OQ2)" },
             ],
           }
         : null,

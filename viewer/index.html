@@ -3,687 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Allied Mastercomputer</title>
-    <style>
-      body {
-        margin: 0;
-        font:
-          13px system-ui,
-          sans-serif;
-        background: #111;
-        color: #ddd;
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-      }
-      :root {
-        color-scheme: dark;
-      }
-      header {
-        background: #171d23;
-        border-bottom: 1px solid #35414b;
-        padding: 9px 16px;
-        display: grid;
-        gap: 7px;
-      }
-      .controls,
-      .playback,
-      .control-group,
-      #presets {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .top-line {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 8px;
-        align-items: start;
-      }
-      .round-readout {
-        position: relative;
-        display: flex;
-        align-items: baseline;
-        align-self: start;
-        gap: 10px;
-        padding: 4px 0 4px 12px;
-        border-left: 1px solid #465563;
-      }
-      .controls {
-        flex-wrap: wrap;
-        column-gap: 22px;
-      }
-      .control-group {
-        min-width: 0;
-      }
-      .caption,
-      .trail-control {
-        color: #b7c8d3;
-      }
-      header select,
-      header button,
-      #trail-life,
-      #recall {
-        box-sizing: border-box;
-        border: 1px solid #465563;
-        background: #202a32;
-        color: #edf4fa;
-        font: inherit;
-        border-radius: 6px;
-        padding: 4px 8px;
-      }
-      button:enabled {
-        cursor: pointer;
-      }
-      #recall:disabled {
-        opacity: 0.48;
-      }
-      header button:hover,
-      header select:hover {
-        border-color: #9ab4c7;
-      }
-      #presets button.active {
-        outline: none;
-        background: #214336;
-        color: #a7f3ce;
-        border-color: #4a9679;
-      }
-      #status {
-        font-size: 12px;
-        color: #ffce90;
-      }
-      #status.online {
-        color: #85ddb4;
-      }
-      #rounds {
-        max-width: min(250px, 42vw);
-        min-width: 0;
-      }
-      .playback {
-        padding-top: 6px;
-        border-top: 1px solid #2e3740;
-        flex-wrap: wrap;
-      }
-      .timeline {
-        display: flex;
-        flex: 1 1 260px;
-        gap: 10px;
-        align-items: center;
-        min-width: 0;
-      }
-      #context,
-      #turn {
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-      #context {
-        font-weight: 650;
-        color: #e3edf3;
-      }
-      .turn-readout {
-        display: grid;
-      }
-      #turn-tick {
-        width: 100%;
-        max-width: 5rem;
-        height: 3px;
-        margin-block: 2px;
-        background: #35424a;
-        overflow: hidden;
-        border-radius: 2px;
-      }
-      #turn-tick > span {
-        display: block;
-        height: 100%;
-        background: #85d8b8;
-        transform-origin: left;
-      }
-      #late-status {
-        color: #ffad9a;
-        font-size: 12px;
-      }
-      .slider-track {
-        flex: 1;
-        min-width: 38px;
-        position: relative;
-      }
-      #late-ticks {
-        position: absolute;
-        inset: auto 8px 0;
-        height: 4px;
-        pointer-events: none;
-      }
-      #late-ticks i {
-        position: absolute;
-        width: 2px;
-        height: 100%;
-        background: #ff856f;
-        left: calc(100% * var(--frame) / var(--last-frame, 1));
-        transform: translateX(-50%);
-      }
-      #slider {
-        display: block;
-        margin: 0;
-        width: 100%;
-        min-width: 38px;
-        accent-color: #80caae;
-      }
-      .squad-actions {
-        margin-top: 12px;
-        text-align: right;
-      }
-      .mouse-health {
-        font-size: 11px;
-        font-variant-numeric: tabular-nums;
-        color: #b4e2c6;
-      }
-      .mouse-health.low {
-        color: #ffae99;
-      }
-      #banner {
-        display: none;
-        background: #b00;
-        color: #fff;
-        padding: 4px;
-        text-align: center;
-        font-weight: bold;
-      }
-      .final #banner {
-        display: block;
-      }
-      #alarm {
-        display: none;
-        background: #a33;
-        color: #fff;
-        padding: 4px;
-        text-align: center;
-        font-weight: bold;
-        white-space: pre-wrap;
-      }
-      .roster {
-        width: 100%;
-        margin-top: 9px;
-        border-collapse: collapse;
-        table-layout: fixed;
-        font-variant-numeric: tabular-nums;
-      }
-      .roster th,
-      .roster td {
-        text-align: center;
-        padding: 4px 1px;
-      }
-      .roster thead th {
-        color: #b7c8d3;
-        font-weight: 500;
-        font-size: 11px;
-      }
-      .roster thead th:first-child {
-        width: 38px;
-      }
-      .roster thead th:nth-child(2) {
-        width: 32px;
-      }
-      .roster svg {
-        width: 19px;
-        height: 19px;
-        vertical-align: middle;
-      }
-      .roster tbody tr {
-        border-top: 1px solid #34424c;
-        background: #192129;
-      }
-      .roster tbody tr:nth-child(even) {
-        background: #1e2730;
-      }
-      .roster .empty {
-        color: #77838d;
-      }
-      #goals {
-        list-style: none;
-        padding: 0;
-        margin: 4px 0;
-        font-size: 12px;
-        line-height: 1.55;
-      }
-      #mice button {
-        border: 1px solid #465563;
-        border-radius: 4px;
-        background: #23313d;
-        color: #edf4fa;
-        font: inherit;
-        font-size: 12px;
-        padding: 2px 4px;
-      }
-      #mice button:hover {
-        background: #304455;
-      }
-      #attack-turn {
-        max-width: min(220px, 85vw);
-      }
-      .attack-key,
-      #attack-status {
-        color: #ff9acf;
-      }
-      #attack-status {
-        white-space: pre-line;
-      }
-      .trail-control {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        white-space: nowrap;
-      }
-      #trail-life {
-        inline-size: calc(6ch + 3rem);
-        flex: none;
-        font-variant-numeric: tabular-nums;
-      }
-      main {
-        flex: 1;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(265px, 24vw, 345px);
-        grid-template-rows: minmax(0, 1fr);
-        overflow: hidden;
-      }
-      #map,
-      #timing {
-        grid-area: 1 / 1;
-      }
-      #map {
-        width: 100%;
-        height: 100%;
-        min-width: 0;
-        min-height: 0;
-        display: block;
-      }
-      #timing {
-        align-self: end;
-        position: relative;
-        margin: 6px;
-        width: calc(100% - 12px);
-        height: 110px;
-        border-radius: 4px;
-      }
-      #overlay {
-        grid-area: 1 / 2;
-        overflow: auto;
-        padding: 18px 16px;
-        background: #15191e;
-        color: #e7edf3;
-        border-left: 1px solid #30373f;
-        font:
-          14px/1.45 system-ui,
-          sans-serif;
-      }
-      #overlay h2,
-      #overlay h3 {
-        margin: 0;
-      }
-      #overlay h2 {
-        font-size: 22px;
-      }
-      #overlay h3 {
-        font-size: 15px;
-      }
-      #waypoint-controls {
-        margin-top: 12px;
-        min-width: 0;
-      }
-      #order-mice:not([hidden]) {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-top: 6px;
-      }
-      #order-mice button[aria-pressed="true"] {
-        border-color: #ffce75;
-        color: #ffce75;
-      }
-      #standing-orders {
-        margin: 6px 0 0;
-        padding-left: 1.3em;
-      }
-      #waypoint-status {
-        color: #ffce75;
-        margin: 6px 0 0;
-        font-size: 13px;
-      }
-      #overview {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        margin: 12px 0;
-      }
-      #overview div {
-        padding: 8px;
-        border: 1px solid #303942;
-        border-radius: 6px;
-        background: #1b2229;
-      }
-      #overview dt {
-        font-size: 12px;
-        color: #bdcad3;
-      }
-      #overview dd {
-        font-weight: 650;
-        font-size: 22px;
-        margin: 0;
-        font-variant-numeric: tabular-nums;
-      }
-      #cargo-coins {
-        color: #ffd574;
-      }
-      #overlay section + section {
-        border-top: 1px solid #30373f;
-        margin-top: 14px;
-        padding-top: 12px;
-      }
-      .facts {
-        margin: 0;
-      }
-      .facts div {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 8px;
-        padding: 3px 0;
-      }
-      .facts dt {
-        color: #aab8c3;
-      }
-      .facts dd {
-        text-align: right;
-        margin: 0;
-        overflow-wrap: anywhere;
-      }
-      #outcomes {
-        list-style: none;
-        padding: 0;
-        margin: 6px 0 0;
-      }
-      #outcomes li {
-        display: flex;
-        gap: 8px;
-        align-items: baseline;
-        padding: 4px 0;
-      }
-      .mouse-number {
-        white-space: nowrap;
-        font-weight: 650;
-      }
-      #outcomes .evacuated {
-        color: #69f0ae;
-      }
-      #outcomes .incident {
-        color: #ffd29b;
-      }
-      #round-details summary {
-        cursor: pointer;
-        color: #aedcf3;
-      }
-      #round-details .facts {
-        position: absolute;
-        z-index: 3;
-        inset: calc(100% + 6px) 0 auto auto;
-        width: min(320px, calc(100vw - 24px));
-        box-sizing: border-box;
-        padding: 10px 14px;
-        border: 1px solid #465563;
-        border-radius: 6px;
-        background: #1b242c;
-        box-shadow: 0 4px 16px #0006;
-      }
-      #presets {
-        flex-wrap: wrap;
-      }
-      #archived-preset {
-        overflow-wrap: anywhere;
-      }
-      #overlay p {
-        margin: 6px 0;
-      }
-      #panel-note {
-        color: #ffd29b;
-      }
-      #dense {
-        margin-top: 12px;
-      }
-      #dense summary {
-        cursor: pointer;
-        color: #aedcf3;
-      }
-      #dense-table {
-        overflow-x: auto;
-      }
-      .dense {
-        border-collapse: collapse;
-        font-size: 12px;
-        font-variant-numeric: tabular-nums;
-      }
-      .dense th,
-      .dense td {
-        padding: 3px 5px;
-        text-align: right;
-        white-space: nowrap;
-      }
-      .dense thead th {
-        color: #b7c8d3;
-        font-weight: 500;
-      }
-      .dense tbody th {
-        text-align: left;
-        font-weight: 400;
-        color: #b7c8d3;
-      }
-      .dense tbody tr {
-        border-top: 1px solid #34424c;
-      }
-      .dense tbody tr:nth-child(even) {
-        background: #1e2730;
-      }
-      #loss-list {
-        display: grid;
-        gap: 4px;
-        padding-top: 5px;
-      }
-      .loss {
-        cursor: pointer;
-        padding: 5px 8px;
-        text-align: left;
-        color: #f0d7dc;
-        background: #262126;
-        border: 0;
-        border-left: 3px solid #bcabb5;
-        border-radius: 3px;
-      }
-      .loss small {
-        display: block;
-        color: #c8bdc4;
-      }
-      .loss.hatch {
-        border-color: #ff7896;
-      }
-      .loss.ball {
-        border-color: #ffb169;
-      }
-      #legend {
-        grid-area: 1 / 1;
-        position: relative;
-        z-index: 1;
-        align-self: end;
-        justify-self: start;
-        box-sizing: border-box;
-        margin: 0 10px 124px;
-        max-height: calc(100% - 140px);
-        overflow: auto;
-        padding: 6px 10px;
-        background: #1a222bf2;
-        color: #e9f1f8;
-        border: 1px solid #566270;
-        border-radius: 7px;
-        box-shadow: 0 2px 8px #0006;
-      }
-      #legend summary {
-        cursor: pointer;
-        font-weight: 650;
-        padding: 2px;
-      }
-      .legend-items {
-        display: grid;
-        gap: 5px 12px;
-        grid-template-columns: auto auto;
-        margin: 7px 0 2px;
-      }
-      .legend-items span {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
-      .legend-items i {
-        flex: none;
-        box-sizing: border-box;
-      }
-      @media (max-width: 680px) {
-        main {
-          grid-template-columns: minmax(0, 1fr);
-          grid-template-rows: minmax(0, 1fr) min(34%, 250px);
-        }
-        #overlay {
-          grid-area: 2/1;
-          border-left: 0;
-          border-top: 1px solid #30373f;
-          padding: 9px 14px;
-        }
-        header {
-          padding: 6px 9px;
-          gap: 4px;
-        }
-        .round-readout {
-          flex-direction: column;
-          align-items: end;
-          gap: 0;
-          padding: 2px 0 2px 7px;
-        }
-        .controls {
-          column-gap: 12px;
-          row-gap: 4px;
-        }
-        .playback {
-          gap: 5px 10px;
-        }
-        .timeline {
-          flex-basis: 100%;
-        }
-        #legend {
-          margin: 0 5px 65px;
-          max-height: calc(100% - 73px);
-        }
-
-        #timing {
-          height: 55px;
-        }
-      }
-      .sw {
-        display: inline-block;
-        width: 11px;
-        height: 11px;
-        vertical-align: -1px;
-        margin-right: 3px;
-      }
-      .sw.mouse {
-        border-radius: 50%;
-        background: #4fc3f7;
-        border: 1px solid #111;
-      }
-      .sw.enemy {
-        border-radius: 50%;
-        background: #ef5350;
-      }
-      .sw.trap {
-        border-radius: 50%;
-        border: 2px solid #ff5252;
-        opacity: 0.85;
-      }
-      .sw.trap-fired {
-        border-radius: 50%;
-        border: 2px solid #ff5252;
-        background: #ff5252;
-        box-shadow: inset 0 0 0 2px #1a222b;
-      }
-      .sw.teleport {
-        border-radius: 50%;
-        border: 2px solid #b388ff;
-        opacity: 0.85;
-      }
-      .sw.teleport-fired {
-        border-radius: 50%;
-        border: 2px solid #b388ff;
-        background: #b388ff;
-        box-shadow: inset 0 0 0 2px #1a222b;
-      }
-      .sw.ballstrike {
-        border-radius: 50%;
-        background: #ff8a80;
-      }
-      .sw.balllive {
-        border-radius: 50%;
-        background: #bdbdbd;
-      }
-      .sw.hidden-trap {
-        border: 2px dashed;
-      }
-      .legend-items[hidden],
-      .trail-control[hidden] {
-        display: none;
-      }
-      .ring-key {
-        display: inline-block;
-        vertical-align: middle;
-        width: 20px;
-        margin-right: 4px;
-        border-top: 2px solid #84b7d9;
-      }
-      .ring-key.inner {
-        border-top: 2px dashed #dfba79;
-      }
-      .sw.exit {
-        border: 2px solid #69f0ae;
-      }
-      .sw.predicted-wall {
-        background: repeating-linear-gradient(
-          135deg,
-          #393347 0 3px,
-          #a99aba 3px 4px
-        );
-      }
-      .sw.wall {
-        background: #5a5a68;
-      }
-      .sw.belief {
-        width: 22px;
-        background: linear-gradient(90deg, #5a5a68, #2e2e3a);
-        opacity: 0.6;
-      }
-      .sw.belief-wall {
-        background: repeating-linear-gradient(
-          135deg,
-          #5a5a68 0 3px,
-          #8a8a9a 3px 4px
-        );
-        opacity: 0.6;
-      }
-      .sw.belief-even {
-        background: radial-gradient(#9a9aaa 0 2px, #444452 2px);
-        opacity: 0.6;
-      }
-      #map {
-        cursor: grab;
-      }
-      #map.dragging {
-        cursor: grabbing;
-      }
-    </style>
+    <title>AM · Allied Mastercomputer</title>
   </head>
   <body>
     <svg
@@ -798,41 +118,160 @@
         />
       </symbol>
     </svg>
-    <div id="banner">
-      Финальный бот · смена стратегии влияет на финальную игру
-    </div>
-    <div id="alarm"></div>
+    <div id="alarm" role="alert"></div>
     <header>
-      <div class="top-line">
-        <div class="controls">
-          <div class="control-group">
-            <label for="bot" class="caption">Бот</label>
-            <select id="bot">
-              <option value="test">Тестовый</option>
-              <option value="final">Финальный</option>
-              <option value="recordings">Только записи</option>
-            </select>
-            <span id="status" role="status">Подключение…</span>
-          </div>
-          <div class="control-group">
-            <label for="rounds" class="caption">Просмотр</label>
-            <select id="rounds">
-              <option value="">Прямой эфир</option>
-            </select>
-          </div>
-          <div
-            class="control-group"
-            role="group"
-            aria-labelledby="preset-label"
-          >
-            <span class="caption" id="preset-label">Стратегия бота</span
-            ><span id="presets"></span><span id="archived-preset" hidden></span>
-          </div>
+      <span class="logo" title="Allied Mastercomputer">AM</span>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="field" title="Сборка бота, сыгравшего раунд на экране">
+        <span class="caption">бот</span>
+        <span id="revision">—</span>
+      </div>
+      <div class="field" role="group" aria-labelledby="preset-label">
+        <span class="caption" id="preset-label">стратегия</span
+        ><span id="presets"></span><span id="archived-preset" hidden></span>
+      </div>
+      <span class="spacer"></span>
+      <div class="tools">
+        <button id="sound" title="Звук при эвакуации и гибели">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
+            <path
+              class="waves"
+              d="M11 5.5q2 2.5 0 5M12.8 3.5q3.4 4.5 0 9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+            <path
+              class="cross"
+              d="m11 6 4 4m0-4-4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+          </svg>
+        </button>
+        <button id="help-open" aria-haspopup="dialog" title="Клавиши (?)">
+          ?
+        </button>
+      </div>
+    </header>
+    <dialog id="rounds" aria-label="Раунды">
+      <div class="dialog-head">
+        <input
+          id="round-filter"
+          type="search"
+          placeholder="фильтр: номер, дата, сервер"
+          aria-label="Фильтр раундов"
+        />
+        <button id="round-sample" title="Три хода для проверки без бота">
+          демозапись
+        </button>
+      </div>
+      <div class="round-row round-head" aria-hidden="true">
+        <span>раунд</span><span>начало</span><span>сервер</span
+        ><span title="Очки по журналу команды">очки</span
+        ><span title="Эвакуировано мышей (вынесено монет)">эвак.</span
+        ><span>гибели</span><span>ходов</span>
+      </div>
+      <div id="round-list"></div>
+    </dialog>
+    <dialog id="help" aria-label="Клавиши">
+      <dl class="keys">
+        <div>
+          <dt>← →</dt>
+          <dd>ход назад / вперёд (Shift — на 10)</dd>
         </div>
-        <div class="round-readout">
-          <span id="context">Ожидаем раунд</span>
+        <div>
+          <dt>Пробел</dt>
+          <dd>воспроизведение / пауза</dd>
+        </div>
+        <div>
+          <dt>, .</dt>
+          <dd>предыдущее / следующее событие</dd>
+        </div>
+        <div>
+          <dt>Home End</dt>
+          <dd>первый / последний ход</dd>
+        </div>
+        <div>
+          <dt>[ ]</dt>
+          <dd>раунд старее / новее</dd>
+        </div>
+        <div>
+          <dt>L</dt>
+          <dd>прямой эфир</dd>
+        </div>
+        <div>
+          <dt>R</dt>
+          <dd>список раундов</dd>
+        </div>
+        <div>
+          <dt>0</dt>
+          <dd>вся карта</dd>
+        </div>
+        <div>
+          <dt>1–9</dt>
+          <dd>камера следит за мышью №</dd>
+        </div>
+        <div>
+          <dt>мышь</dt>
+          <dd>колесо — масштаб, перетаскивание — сдвиг</dd>
+        </div>
+        <div>
+          <dt>эфир</dt>
+          <dd>ЛКМ по мыши — выбрать, ПКМ по клетке — приказ</dd>
+        </div>
+      </dl>
+    </dialog>
+    <main>
+      <div id="stage">
+        <canvas
+          id="map"
+          width="800"
+          height="800"
+          aria-label="Карта лабиринта"
+        ></canvas>
+        <div id="idle" hidden>
+          <b>ALLIED MASTERCOMPUTER</b>
+          <span>&gt; <span id="idle-status" role="status"></span></span>
+        </div>
+        <div id="notices" role="log" aria-label="Эвакуации и гибели"></div>
+        <div id="layers" role="group" aria-label="Слои карты">
+          <label
+            title="Вероятность прохода в неувиденных клетках, по оценке бота"
+            ><input id="belief-on" type="checkbox" checked />прогноз</label
+          >
+          <label id="hidden-control" hidden
+            ><input id="hidden-layer" type="checkbox" />скрытые</label
+          >
+          <button id="fit" title="Вся карта (0, двойной щелчок)">
+            вся карта
+          </button>
+          <span id="zoom"></span>
+        </div>
+        <details id="legend">
+          <summary>обозначения</summary>
+          <ul id="legend-items"></ul>
+        </details>
+      </div>
+      <div id="transport">
+        <div class="now">
+          <button id="live" title="Прямой эфир (L)">○ нет связи</button>
+          <div class="round-nav" role="group" aria-label="Раунд">
+            <button id="round-older" title="Раунд старее ([)">◂</button>
+            <button
+              id="round-open"
+              aria-haspopup="dialog"
+              title="Список раундов (R)"
+            >
+              ожидаем раунд
+            </button>
+            <button id="round-newer" title="Раунд новее (])">▸</button>
+          </div>
+          <span class="divider" aria-hidden="true"></span>
           <div class="turn-readout">
-            <span id="turn"></span>
+            <span id="turn" title="Ход арены / последний ход записи">—</span>
             <span
               id="turn-tick"
               title="До следующего хода"
@@ -840,242 +279,113 @@
               hidden
               ><span></span
             ></span>
-            <span id="late-status" hidden></span>
           </div>
-          <details id="round-details" hidden>
-            <summary aria-label="Сведения о раунде">Сведения</summary>
-            <dl class="facts">
-              <div>
-                <dt>Сервер</dt>
-                <dd id="server-name"></dd>
-              </div>
-              <div>
-                <dt>Автор выбора стратегии</dt>
-                <dd id="operator"></dd>
-              </div>
-              <div>
-                <dt>Ходов в записи к этому моменту</dt>
-                <dd id="frames"></dd>
-              </div>
-              <div>
-                <dt>Ходов с расхождением прогноза</dt>
-                <dd id="prediction-errors"></dd>
-              </div>
-              <div>
-                <dt>Время расчёта хода</dt>
-                <dd id="planning-time"></dd>
-              </div>
-            </dl>
-          </details>
+          <span id="tip"></span>
         </div>
-      </div>
-      <div class="playback">
-        <div class="timeline">
-          <div class="slider-track">
-            <input
-              id="slider"
-              type="range"
-              min="0"
-              max="0"
-              value="0"
-              aria-label="Ход в записи"
-            /><span id="late-ticks" aria-hidden="true"></span>
+        <div class="buttons">
+          <div class="steps">
+            <button id="to-first" title="Первый ход (Home)">⏮</button>
+            <button id="event-back" title="Предыдущее событие (,)">◂◂</button>
+            <button id="step-back" title="Ход назад (←)">◂</button>
           </div>
-          <button id="live">К последнему ходу</button>
+          <button id="play" title="Воспроизведение (Пробел)">▶</button>
+          <div class="steps">
+            <button id="step-on" title="Ход вперёд (→)">▸</button>
+            <button id="event-on" title="Следующее событие (.)">▸▸</button>
+            <button id="to-last" title="Последний ход (End)">⏭</button>
+          </div>
+          <select
+            id="speed"
+            title="Скорость: 1× — как шёл раунд"
+            aria-label="Скорость воспроизведения"
+          >
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5" selected>5×</option>
+            <option value="10">10×</option>
+            <option value="25">25×</option>
+          </select>
         </div>
-        <select id="late-turn" aria-label="Перейти к опоздавшей команде" hidden>
-          <option value="">Опоздания</option>
-        </select>
-        <select id="attack-turn" aria-label="Перейти к атаке" hidden>
-          <option value="">Атаки</option>
-        </select>
-        <label class="trail-control" for="trail-life"
-          >След, ходов
-          <input
-            id="trail-life"
-            type="number"
-            min="0"
-            step="1"
-            value="35"
-            required
-          />
-        </label>
-        <label
-          class="trail-control"
-          for="belief-on"
-          title="Вероятность прохода в неувиденных клетках, по оценке бота"
-          ><input id="belief-on" type="checkbox" checked />Прогноз карты</label
-        >
-        <label class="trail-control" for="safe-layer"
-          ><input id="safe-layer" type="checkbox" />Безопасные клетки</label
-        >
-        <label
-          class="trail-control"
-          for="hidden-layer"
-          id="hidden-control"
-          hidden
-          ><input id="hidden-layer" type="checkbox" />Скрытые ловушки</label
-        >
-        <label class="trail-control" for="lane-layer"
-          ><input id="lane-layer" type="checkbox" />Линии шаров</label
-        >
         <span
-          id="zoom"
-          title="Колесо меняет масштаб, перетаскивание двигает карту, двойной щелчок сбрасывает вид"
+          id="turn-timing"
+          title="Расчёт хода · получение состояния · отправка команды"
         ></span>
       </div>
-    </header>
-    <main>
       <canvas
-        id="map"
-        width="800"
-        height="800"
-        aria-label="Карта лабиринта"
+        id="timeline"
+        width="1200"
+        height="44"
+        tabindex="0"
+        role="slider"
+        aria-label="Ход в записи"
       ></canvas>
-      <details id="legend">
-        <summary>Легенда карты</summary>
-        <div class="legend-items">
-          <span><i class="sw wall"></i>Стена</span>
-          <span><i class="sw predicted-wall"></i>Вероятная стена</span>
-          <span
-            ><i class="sw belief"></i>Прогноз: стена → проход (наведи — p)</span
-          >
-          <span><i class="sw belief-wall"></i>Прогноз: p &lt; 0,2</span>
-          <span><i class="sw belief-even"></i>Прогноз: p 0,35–0,65</span>
-          <span><i class="ring-key"></i>Внешнее кольцо*</span>
-          <span><i class="ring-key inner"></i>Внутреннее кольцо*</span>
-          <span><i class="sw mouse"></i>Наша мышь</span>
-          <span>···○ Направление к цели</span>
-          <span><i class="sw enemy"></i>Противник</span>
-          <span
-            ><b class="attack-key" aria-hidden="true">○─□</b>Атака: мышь →
-            цель</span
-          >
-          <span><i class="sw trap"></i>Люк: место известно</span>
-          <span><i class="sw trap-fired"></i>Люк сработал</span>
-          <span><i class="sw teleport"></i>Телепорт: место известно</span>
-          <span
-            ><i class="sw teleport-fired"></i>Телепорт сработал (линия —
-            приземление)</span
-          >
-          <span><i class="sw ballstrike"></i>Удар шара</span>
-          <span><i class="sw balllive"></i>Катящийся шар</span>
-          <span><i class="sw exit"></i>Портал</span>
+      <aside id="side">
+        <dl id="tiles">
+          <div>
+            <dt>живы</dt>
+            <dd id="alive">—</dd>
+          </div>
+          <div>
+            <dt title="Эвакуировано мышей к этому ходу">вышли</dt>
+            <dd id="evacuated">—</dd>
+          </div>
+          <div>
+            <dt title="Монеты у живых мышей">монеты</dt>
+            <dd id="cargo-coins">—</dd>
+          </div>
+          <div>
+            <dt>сыр</dt>
+            <dd id="cargo-cheese">—</dd>
+          </div>
+          <div>
+            <dt title="Враги в поле зрения">враги</dt>
+            <dd id="foes">—</dd>
+          </div>
+        </dl>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="squad">отряд</button>
+          <button role="tab" data-tab="round">раунд</button>
         </div>
-        <small>* Положение колец приблизительное</small>
-        <small>Пунктир — вывод модели, журнал не подтвердил</small>
-        <div id="safe-legend" class="legend-items" hidden></div>
-        <div id="hidden-legend" class="legend-items" hidden>
-          <span
-            ><i class="sw hidden-trap" style="border-color: #ff5252"></i>Люк:
-            скрыт от мышей</span
+        <section id="tab-squad" role="tabpanel">
+          <p id="panel-note" hidden></p>
+          <div id="mice"></div>
+          <fieldset id="waypoint-controls" hidden>
+            <legend>приказ движения</legend>
+            <label
+              >кому
+              <select id="order-audience">
+                <option value="all">весь отряд</option>
+                <option value="team1">группа 1</option>
+                <option value="team2">группа 2</option>
+                <option value="custom">выбранные мыши</option>
+              </select>
+            </label>
+            <div
+              id="order-mice"
+              role="group"
+              aria-label="Выбрать мышей по номеру"
+            ></div>
+          </fieldset>
+          <ul id="standing-orders" aria-label="Действующие приказы" hidden></ul>
+          <p id="waypoint-status" role="status"></p>
+          <button
+            id="recall"
+            disabled
+            title="Ручной отзыв, если в живых одна или две мыши"
           >
-          <span
-            ><i class="sw hidden-trap" style="border-color: #b388ff"></i
-            >Телепорт: скрыт от мышей</span
-          >
-          <span
-            ><i class="sw hidden-trap" style="border-color: #ff8a80"></i>Линия
-            шара</span
-          >
-        </div>
-        <div id="lane-legend" class="legend-items" hidden></div>
-      </details>
-      <aside id="overlay" aria-labelledby="squad-title">
-        <h2 id="squad-title">Отряд</h2>
-        <div id="panel-content" hidden>
-          <section aria-label="Состояние отряда">
-            <table class="roster" aria-label="Мыши на карте">
-              <thead>
-                <tr id="roster-columns">
-                  <th scope="col">Мышь</th>
-                  <th scope="col" title="Здоровье">HP</th>
-                </tr>
-              </thead>
-              <tbody id="mice"></tbody>
-            </table>
-            <div id="goals-panel" hidden>
-              <h3>Цели мышей</h3>
-              <ul id="goals"></ul>
-            </div>
-            <dl id="overview">
-              <div>
-                <dt>В живых</dt>
-                <dd id="alive">—</dd>
-              </div>
-              <div>
-                <dt>Эвакуировались</dt>
-                <dd id="evacuated">—</dd>
-              </div>
-              <div>
-                <dt>Монеты с собой</dt>
-                <dd id="cargo-coins">—</dd>
-              </div>
-              <div>
-                <dt>Сыр</dt>
-                <dd id="cargo-cheese">—</dd>
-              </div>
-            </dl>
-            <dl class="facts">
-              <div>
-                <dt>Враги в поле зрения</dt>
-                <dd id="foes"></dd>
-              </div>
-            </dl>
-            <fieldset id="waypoint-controls" hidden>
-              <legend>Приказ движения</legend>
-              <label
-                >Кому
-                <select id="order-audience">
-                  <option value="all">Весь отряд</option>
-                  <option value="team1">Группа 1</option>
-                  <option value="team2">Группа 2</option>
-                  <option value="custom">Выбранные мыши</option>
-                </select>
-              </label>
-              <div
-                id="order-mice"
-                role="group"
-                aria-label="Выбрать мышей по номеру"
-              ></div>
-            </fieldset>
-            <ul
-              id="standing-orders"
-              aria-label="Действующие приказы"
-              hidden
-            ></ul>
-            <p id="waypoint-status" role="status"></p>
-            <div class="squad-actions">
-              <button
-                id="recall"
-                disabled
-                title="Ручной отзыв, если в живых одна или две мыши"
-              >
-                Отозвать отряд
-              </button>
-            </div>
-          </section>
-          <section id="attack-info" hidden>
-            <h3>Атаки этого хода</h3>
-            <p id="attack-status"></p>
-          </section>
-          <section>
-            <h3>Итог движения</h3>
-            <ul id="outcomes"></ul>
-            <p id="panel-note" hidden></p>
-          </section>
-          <section id="trap-losses" hidden>
-            <h3>Последние потери от ловушек</h3>
-            <div id="loss-list"></div>
-          </section>
-          <details id="dense">
-            <summary>Плотные показатели раунда</summary>
-            <p id="dense-status"></p>
-            <div id="dense-table"></div>
+            отозвать отряд
+          </button>
+        </section>
+        <section id="tab-round" role="tabpanel" hidden>
+          <div id="kinds" role="group" aria-label="Виды событий"></div>
+          <ol id="feed"></ol>
+          <details id="command">
+            <summary>ход: команда и ответ сервера</summary>
+            <ul id="mismatch-list" title="Расхождения с прогнозом"></ul>
+            <pre id="command-json"></pre>
           </details>
-        </div>
+        </section>
       </aside>
-      <canvas id="timing" width="1200" height="110"></canvas>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

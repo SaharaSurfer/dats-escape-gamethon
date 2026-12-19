@@ -6,6 +6,11 @@ export function mapCentre(s: State): number[] {
     : [450, 450]; // Historical recordings without arena dimensions.
 }
 
+// How far past the outer corridor's centreline the map reaches: the spawn
+// rooms and half a cell of air. In six recordings of 19 December 2026 no
+// seen cell reached further than 13 cells past it.
+export const RIM_PAST_OUTER = 13.5;
+
 // Observed corridor centrelines, calibrated from floor and wall sightings.
 // Use the shorter centre-to-edge distance for a rectangular state.
 export function ringRadii(s: State) {

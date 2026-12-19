@@ -15,6 +15,11 @@ export interface Store {
   memory: Memory;
   belief: BeliefHistory;
   view: View;
+  // What is watched: "" for the live round, "sample", or a round's key
+  // (rounds.ts).
+  round: string;
+  // The index in turns of the turn shown.
+  frame: number;
   following: boolean;
   // A page reload restores the saved view once; hot code updates must not
   // jump the view back to that saved spot.
@@ -28,7 +33,7 @@ export interface Store {
 // hot updates keep the old object alive, and an old Memory instance lacks
 // the new code, which once froze the whole map. A version mismatch
 // rebuilds the state; the recording files refill it within a second.
-export const STORE_VERSION = 5;
+export const STORE_VERSION = 8;
 
 const hot = import.meta.hot;
 const fresh = (): Store => ({
@@ -36,7 +41,9 @@ const fresh = (): Store => ({
   turns: [],
   memory: new Memory(),
   belief: new BeliefHistory(),
-  view: { zoom: 1 },
+  view: {},
+  round: "",
+  frame: 0,
   following: true,
   bootRestore: true,
   lastLineAt: 0,

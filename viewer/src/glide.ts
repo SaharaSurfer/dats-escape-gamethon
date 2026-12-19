@@ -252,3 +252,44 @@ export function along(
   }
   return { at: path[path.length - 1], heading: [0, 0] };
 }
+
+// How far to either side of a mover its way is read to tell where it
+// faces, in cells: it turns through a corner rather than at it.
+const TURN_REACH = 0.45;
+
+// A mover the share `t` of the way along its path, turning through the
+// corners: where it is, the unit vector it faces along, and how hard it is
+// turning there (radians, clockwise on screen). Nothing for a path with
+// no length.
+export function carried(
+  path: number[][],
+  t: number,
+): { at: number[]; heading: number[]; bend: number } | undefined {
+  let total = 0;
+  for (let i = 1; i < path.length; i++)
+    total += Math.hypot(
+      path[i][0] - path[i - 1][0],
+      path[i][1] - path[i - 1][1],
+    );
+  if (!total) return;
+  const run = Math.max(0, Math.min(1, t)) * total;
+  const point = (d: number) =>
+    along(path, Math.max(0, Math.min(1, d / total))).at;
+  const a = point(run - TURN_REACH),
+    at = point(run),
+    b = point(run + TURN_REACH);
+  const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // Doubling straight back, it faces the way of its stretch.
+  const heading = span
+    ? [(b[0] - a[0]) / span, (b[1] - a[1]) / span]
+    : along(path, t).heading;
+  const into = Math.atan2(at[1] - a[1], at[0] - a[0]),
+    out = Math.atan2(b[1] - at[1], b[0] - at[0]);
+  const turning =
+    (at[0] !== a[0] || at[1] !== a[1]) && (b[0] !== at[0] || b[1] !== at[1]);
+  return {
+    at,
+    heading,
+    bend: turning ? Math.atan2(Math.sin(out - into), Math.cos(out - into)) : 0,
+  };
+}

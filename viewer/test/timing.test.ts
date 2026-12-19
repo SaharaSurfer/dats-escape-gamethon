@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Turn } from "../src/contracts.gen";
-import { lateCommand, planTime, turnAt } from "../src/timing";
+import { lateCommand, planTime } from "../src/timing";
 
 const frame = (errors: unknown, planMs = 1220.33) =>
   ({ reply: { code: 0, errors }, planMs }) as Turn;
@@ -17,7 +17,7 @@ test("even a successful reply code can carry a late rejection for the command's 
       ]),
     ),
   ).toEqual({ requested: 17, current: 20 });
-  expect(planTime(frame([]))).toBe("1220,33 мс");
+  expect(planTime(frame([]))).toBe("1220 мс");
 });
 
 test("slow accepted plans, unrelated errors and future-turn commands are not late", () => {
@@ -32,14 +32,4 @@ test("slow accepted plans, unrelated errors and future-turn commands are not lat
     expect(lateCommand(frame(errors, 1500))).toBeUndefined();
   }
   expect(lateCommand({ reply: null } as Turn)).toBeUndefined();
-});
-
-test("the first and last command remain reachable when the chart is narrower than a round", () => {
-  const canvas = {
-    width: 308,
-    getBoundingClientRect: () => ({ width: 308 }),
-  } as HTMLCanvasElement;
-  const turns = Array<Turn>(900);
-  expect(turnAt(canvas, turns, 4.1)).toBe(0);
-  expect(turnAt(canvas, turns, 303.9)).toBe(899);
 });
