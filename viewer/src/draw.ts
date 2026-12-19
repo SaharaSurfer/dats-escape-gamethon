@@ -19,7 +19,7 @@ import type { components } from "./game.gen";
 import type { HiddenTraps, Turn } from "./contracts.gen";
 import { along, carried, noGlides, type Glides } from "./glide";
 import { drawGoals, type MouseGoal } from "./goals";
-import { drawMovement } from "./movement";
+import { drawMovement, trailColour } from "./movement";
 import { SAFE_COLORS } from "./safe";
 import { drawLanes, type Lanes } from "./lanes";
 import type { Mark } from "./debug";
@@ -31,9 +31,11 @@ import {
   drawThrow,
   drawVortex,
   drawItem,
+  drawBeacon,
   drawMouse,
   ENEMY_FUR,
   OUR_FUR,
+  SPRITE_FROM,
   type Fur,
   type Gear,
   type Pose,
@@ -343,7 +345,8 @@ function place(canvas: HTMLCanvasElement, s: State, opts: DrawOpts) {
 }
 
 // A mouse (sprites.ts), its centre at [px,py] in pixels, facing along
-// [fx,fy] and holding itself as `pose` says, with health over it.
+// [fx,fy] and holding itself as `pose` says, with health over it; zoomed
+// out, a beacon in `colour` instead.
 function drawUnit(
   ctx: CanvasRenderingContext2D,
   cell: number,
@@ -352,11 +355,13 @@ function drawUnit(
   heading: number[],
   hp: number | undefined,
   fur: Fur,
+  colour: string,
   gear: Gear | undefined,
   pose: Pose,
 ): void {
+  if (cell < SPRITE_FROM) return drawBeacon(ctx, px, py, colour, hp);
   drawMouse(ctx, cell, px, py, heading, fur, gear, pose);
-  if (hp !== undefined && cell >= 5) {
+  if (hp !== undefined) {
     const frac = Math.max(0, Math.min(1, hp / 100));
     const w = cell * 0.8,
       h = Math.max(2, cell * 0.09);
@@ -468,32 +473,47 @@ export function drawMovers(
     ((px - ox) * fx + (py - oy) * fy) / cell;
   // A ball the planner places where the squad sees none is drawn in the
   // dark; one in sight is drawn once, as itself.
+  // Zoomed out to beacons, balls are left out: the lanes (lanes.ts) show
+  // where they roll.
+  const balls = cell >= SPRITE_FROM;
   const inSight = new Set((s.traps ?? []).map((t) => String(t.position)));
-  (opts.lanes?.at ?? []).forEach((p, i) => {
-    if (inSight.has(String(p))) return;
-    const { px, py, heading } = spot(glides.rings[i], p, undefined);
-    drawBall(ctx, cell, px, py, heading, rolled(px, py, heading), true, false);
-  });
-  (s.traps ?? []).forEach((t, i) => {
-    if (!t.position) return;
-    const { px, py } = spot(glides.traps[i], t.position, t.facing);
-    const facing = FACING[t.facing ?? ""] ?? [0, 0];
-    drawBall(
-      ctx,
-      cell,
-      px,
-      py,
-      facing,
-      rolled(px, py, facing),
-      t.active !== false,
-    );
-  });
+  if (balls)
+    (opts.lanes?.at ?? []).forEach((p, i) => {
+      if (inSight.has(String(p))) return;
+      const { px, py, heading } = spot(glides.rings[i], p, undefined);
+      drawBall(
+        ctx,
+        cell,
+        px,
+        py,
+        heading,
+        rolled(px, py, heading),
+        true,
+        false,
+      );
+    });
+  if (balls)
+    (s.traps ?? []).forEach((t, i) => {
+      if (!t.position) return;
+      const { px, py } = spot(glides.traps[i], t.position, t.facing);
+      const facing = FACING[t.facing ?? ""] ?? [0, 0];
+      drawBall(
+        ctx,
+        cell,
+        px,
+        py,
+        facing,
+        rolled(px, py, facing),
+        t.active !== false,
+      );
+    });
   // A mouse runs its way: it turns through the corners, and its legs,
   // spine and tail work to the ground it covers. Standing, it breathes and
   // sniffs, which goes on between turns while it is close enough to show.
   const unit = (
     u: { id?: string; position?: number[]; facing?: string; hp?: number },
     fur: Fur,
+    colour: string,
     gear: Gear | undefined,
   ) => {
     if (!u.position) return;
@@ -511,6 +531,7 @@ export function drawMovers(
       run?.heading ?? FACING[u.facing ?? ""] ?? [0, 0],
       u.hp,
       fur,
+      colour,
       gear,
       {
         stride: (at[0] + at[1]) * STRIDES * Math.PI * 2,
@@ -530,8 +551,16 @@ export function drawMovers(
     )
       turning = true;
   };
-  for (const m of s.mice ?? []) unit(m, OUR_FUR, m.equipment);
-  for (const e of s.enemy ?? []) unit(e, ENEMY_FUR, e.equipment);
+  // A beacon wears the mouse's colour on the squad panel.
+  for (const m of s.mice ?? [])
+    unit(
+      m,
+      OUR_FUR,
+      trailColour(opts.memory?.mouseNo(m.id) ?? label(m.id)),
+      m.equipment,
+    );
+  for (const e of s.enemy ?? [])
+    unit(e, ENEMY_FUR, ENEMY_FUR.main, e.equipment);
   return turning;
 }
 
@@ -874,8 +903,10 @@ export function draw(
       ctx.save();
       ctx.globalAlpha = f.turn === asOf ? 1 : 0.55;
       if (f.type === "teleport") {
-        // The vortex itself turns, so drawMovers paints it.
-        if (f.to) drawThrow(ctx, cell, cx(x), cy(y), cx(f.to[0]), cy(f.to[1]));
+        // The vortex itself turns, so drawMovers paints it. Zoomed out,
+        // only this turn's throw shows: the old ones would bury the map.
+        if (f.to && (cell >= SPRITE_FROM || f.turn === asOf))
+          drawThrow(ctx, cell, cx(x), cy(y), cx(f.to[0]), cy(f.to[1]));
         ctx.restore();
         continue;
       }

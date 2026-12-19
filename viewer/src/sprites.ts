@@ -1,8 +1,8 @@
 // What stands or lies on the maze floor, drawn as the thing itself: a
 // mouse with fur, ears and a tail, a stone boulder, a teleport vortex,
 // coins, cheese, loot. Every sprite takes its centre in pixels and scales
-// with the cell; detail drops away as the view zooms out, down to a plain
-// blob that still reads at a few pixels. The light comes from the top
+// with the cell; detail drops away as the view zooms out, and a mouse
+// becomes a beacon that reads on the whole map. The light comes from the top
 // left, as on the terrain.
 
 type Ctx = CanvasRenderingContext2D;
@@ -91,6 +91,47 @@ const FUR_GRAIN = [
   [0.05, 0.22],
 ];
 
+// The cell size, in pixels, from which a mouse is drawn as itself; below
+// it a beacon stands in.
+export const SPRITE_FROM = 9;
+
+// A mouse too small to draw, as a beacon of a fixed size on screen so the
+// squad stands out on the whole map: a glow, a ring whose arc is the
+// mouse's health (full without one), and a dot in its colour.
+export function drawBeacon(
+  ctx: Ctx,
+  px: number,
+  py: number,
+  colour: string,
+  hp: number | undefined,
+): void {
+  const { width, clientWidth } = ctx.canvas;
+  const u = width / (clientWidth || width);
+  const health = hp === undefined ? 1 : Math.max(0, Math.min(1, hp / 100));
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = colour;
+  disc(ctx, px, py, 11 * u);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 3.5 * u;
+  ctx.strokeStyle = "#0b0b10";
+  disc(ctx, px, py, 6.5 * u);
+  ctx.stroke();
+  ctx.lineWidth = 2 * u;
+  ctx.strokeStyle = colour;
+  ctx.beginPath();
+  ctx.arc(px, py, 6.5 * u, -Math.PI / 2, -Math.PI / 2 + health * Math.PI * 2);
+  ctx.stroke();
+  disc(ctx, px, py, 3 * u);
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.lineWidth = u;
+  ctx.strokeStyle = "#0b0b10";
+  ctx.stroke();
+  ctx.restore();
+}
+
 // A mouse seen from above, its centre at [px,py], its nose along [fx,fy]:
 // haunches, shoulders and a pointed head that turn on one another, a long
 // tail, four feet. What it wears shows on it: an armor plate on the back,
@@ -105,17 +146,7 @@ export function drawMouse(
   gear: Gear = {},
   pose: Pose = STILL,
 ): void {
-  // Never smaller than a dot the eye can find on the whole map.
-  const r = Math.max(cell * 0.3, 2.2);
-  if (cell < 9) {
-    disc(ctx, px, py, r);
-    ctx.fillStyle = fur.main;
-    ctx.fill();
-    ctx.strokeStyle = "#0b0b10";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    return;
-  }
+  const r = cell * 0.3;
   const { stride, pace, time, seed } = pose;
   const bend = Math.max(-0.9, Math.min(0.9, pose.bend));
   const idle = 1 - pace;
@@ -692,15 +723,17 @@ export function drawVortex(
   const r = cell * 0.44;
   ctx.save();
   ctx.strokeStyle = VIOLET;
-  ctx.lineWidth = Math.max(1.5, cell * 0.07);
-  if (inferred)
-    ctx.setLineDash([Math.max(2, cell * 0.14), Math.max(2, cell * 0.1)]);
-  if (cell < 9) {
-    disc(ctx, px, py, Math.max(2, r * 0.8));
+  // Zoomed out, a ring the size of its cell, like the stone around it.
+  if (cell < SPRITE_FROM) {
+    ctx.lineWidth = Math.max(1, cell * 0.15);
+    if (inferred) ctx.setLineDash([cell * 0.3, cell * 0.2]);
+    disc(ctx, px, py, r);
     ctx.stroke();
     ctx.restore();
     return false;
   }
+  ctx.lineWidth = cell * 0.07;
+  if (inferred) ctx.setLineDash([cell * 0.14, cell * 0.1]);
   const pit = ctx.createRadialGradient(px, py, 0, px, py, r);
   pit.addColorStop(0, PIT);
   pit.addColorStop(0.45, "#3a1670");
@@ -749,8 +782,11 @@ export function drawThrow(
   ctx.save();
   ctx.strokeStyle = VIOLET;
   ctx.lineCap = "round";
-  ctx.lineWidth = Math.max(2, cell * 0.11);
-  ctx.setLineDash([0, Math.max(5, cell * 0.27)]);
+  // Everything scales with the cell, so zooming out shrinks it with the
+  // map; only a line keeps a hairline.
+  const small = cell < SPRITE_FROM;
+  ctx.lineWidth = Math.max(1, cell * 0.11);
+  ctx.setLineDash(small ? [] : [0, cell * 0.27]);
   // The arc bows to the left of its way by a fifth of its length.
   ctx.beginPath();
   ctx.moveTo(px, py);
@@ -762,7 +798,8 @@ export function drawThrow(
   );
   ctx.stroke();
   ctx.setLineDash([]);
-  const r = Math.max(3, cell * 0.3);
+  // Zoomed out, the star fills its cell.
+  const r = cell * (small ? 0.5 : 0.3);
   ctx.beginPath();
   for (let i = 0; i < 8; i++) {
     const rad = i % 2 ? r * 0.3 : r;
@@ -772,8 +809,8 @@ export function drawThrow(
   ctx.closePath();
   ctx.fillStyle = SPARK;
   ctx.fill();
-  ctx.lineWidth = Math.max(1, cell * 0.04);
-  ctx.stroke();
+  ctx.lineWidth = cell * 0.04;
+  if (!small) ctx.stroke();
   ctx.restore();
 }
 

@@ -16,6 +16,7 @@ import {
   type Turn,
 } from "./contracts.gen";
 import { follows } from "./glide";
+import { SPRITE_FROM } from "./sprites";
 import type { Memory } from "./world";
 
 export interface Lanes {
@@ -76,7 +77,9 @@ export function span(a: number[], b: number[]): [number, number][] {
 // along each confirmed lane with a bar across a seen end and a ring on an
 // unseen one. A
 // cell the memory holds as a wall is skipped; where the squad has not
-// seen a cell by `asOf` it is drawn fainter.
+// seen a cell by `asOf` it is drawn fainter. Zoomed out to where mice are
+// beacons, only the confirmed lanes show: the swept cells and predicted
+// lanes change every turn and would flicker over the whole map.
 export function drawLanes(
   ctx: CanvasRenderingContext2D,
   layer: Lanes,
@@ -102,6 +105,55 @@ export function drawLanes(
       }
   };
   ctx.save();
+  if (cell >= SPRITE_FROM) drawMoves(ctx, layer, cell, ox, oy, cells);
+  ctx.setLineDash([]);
+  ctx.lineCap = "butt";
+  ctx.strokeStyle = ctx.fillStyle = LANE_COLOR;
+  for (const lane of layer.lanes) {
+    const along = lane.vertical ? [0, 1] : [1, 0];
+    const band = cell * 0.22;
+    for (const [x, y] of span(lane.lo, lane.hi)) {
+      const k = seen(x, y);
+      if (k === "wall") continue;
+      ctx.globalAlpha = k === "floor" ? 0.8 : 0.35;
+      const w = along[0] ? cell : band,
+        h = along[1] ? cell : band;
+      ctx.fillRect(cx(x) - w / 2, cy(y) - h / 2, w, h);
+    }
+    ctx.globalAlpha = 0.95;
+    ctx.lineWidth = Math.max(1.5, cell * 0.12);
+    for (const [[x, y], out, end] of [
+      [lane.lo, -1, lane.loSeen],
+      [lane.hi, 1, lane.hiSeen],
+    ] as const) {
+      const ex = cx(x) + out * along[0] * cell * 0.45,
+        ey = cy(y) + out * along[1] * cell * 0.45;
+      ctx.beginPath();
+      if (end) {
+        // A bar across the lane at the cell's outer edge.
+        ctx.moveTo(ex - along[1] * cell * 0.4, ey - along[0] * cell * 0.4);
+        ctx.lineTo(ex + along[1] * cell * 0.4, ey + along[0] * cell * 0.4);
+      } else {
+        ctx.arc(cx(x), cy(y), cell * 0.25, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// The balls' moves: the cells swept in the shown move and in the next,
+// and the line along each predicted lane.
+function drawMoves(
+  ctx: CanvasRenderingContext2D,
+  layer: Lanes,
+  cell: number,
+  ox: number,
+  oy: number,
+  cells: (runs: number[][]) => Iterable<readonly [number, number, number]>,
+): void {
+  const cx = (x: number) => ox + (x + 0.5) * cell;
+  const cy = (y: number) => oy + (y + 0.5) * cell;
   ctx.fillStyle = NOW_COLOR;
   // A cell in both (a ball that turns at a wall) takes the shown move's
   // tint alone: the nearer danger wins, and the two never mix.
@@ -140,38 +192,4 @@ export function drawLanes(
     ctx.lineTo(cx(x2), cy(y2));
     ctx.stroke();
   }
-  ctx.setLineDash([]);
-  ctx.lineCap = "butt";
-  ctx.strokeStyle = ctx.fillStyle = LANE_COLOR;
-  for (const lane of layer.lanes) {
-    const along = lane.vertical ? [0, 1] : [1, 0];
-    const band = cell * 0.22;
-    for (const [x, y] of span(lane.lo, lane.hi)) {
-      const k = seen(x, y);
-      if (k === "wall") continue;
-      ctx.globalAlpha = k === "floor" ? 0.8 : 0.35;
-      const w = along[0] ? cell : band,
-        h = along[1] ? cell : band;
-      ctx.fillRect(cx(x) - w / 2, cy(y) - h / 2, w, h);
-    }
-    ctx.globalAlpha = 0.95;
-    ctx.lineWidth = Math.max(1.5, cell * 0.12);
-    for (const [[x, y], out, end] of [
-      [lane.lo, -1, lane.loSeen],
-      [lane.hi, 1, lane.hiSeen],
-    ] as const) {
-      const ex = cx(x) + out * along[0] * cell * 0.45,
-        ey = cy(y) + out * along[1] * cell * 0.45;
-      ctx.beginPath();
-      if (end) {
-        // A bar across the lane at the cell's outer edge.
-        ctx.moveTo(ex - along[1] * cell * 0.4, ey - along[0] * cell * 0.4);
-        ctx.lineTo(ex + along[1] * cell * 0.4, ey + along[0] * cell * 0.4);
-      } else {
-        ctx.arc(cx(x), cy(y), cell * 0.25, 0, Math.PI * 2);
-      }
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
 }
