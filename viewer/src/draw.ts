@@ -568,16 +568,22 @@ export function draw(
     ctx.save();
     // Faint, so balls, loot and labels over it stay readable.
     ctx.globalAlpha = 0.25;
+    // A late round's layer holds tens of thousands of cells, so the cheap
+    // rejections come first: no tint, then off the canvas, then not seen.
     for (const [key, k] of opts.safe) {
+      const tint = SAFE_COLORS[k];
+      if (!tint) continue;
+      const comma = key.indexOf(",");
+      const x = +key.slice(0, comma);
+      if (x < x0 || x > x1) continue;
+      const y = +key.slice(comma + 1);
+      if (y < y0 || y > y1) continue;
       const seen = opts.memory?.cells.get(key);
       if (
         opts.memory &&
         (!seen || seen.kind === "wall" || seen.firstSeen > asOf)
       )
         continue;
-      const tint = SAFE_COLORS[k];
-      if (!tint) continue;
-      const [x, y] = key.split(",").map(Number);
       ctx.fillStyle = tint;
       ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
     }

@@ -33,7 +33,7 @@ export interface Store {
 // hot updates keep the old object alive, and an old Memory instance lacks
 // the new code, which once froze the whole map. A version mismatch
 // rebuilds the state; the recording files refill it within a second.
-export const STORE_VERSION = 8;
+export const STORE_VERSION = 9;
 
 const hot = import.meta.hot;
 const fresh = (): Store => ({

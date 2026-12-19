@@ -175,6 +175,7 @@ export class Memory {
       return;
     }
     this.cells.set(key, { kind: "spawn", firstSeen: turn });
+    this.extend(pos[0], pos[1]);
   }
 
   // The viewer saw our mouse strike out at an enemy and complete the dash
@@ -563,31 +564,29 @@ export class Memory {
     const key = `${x},${y}`;
     if (this.cells.has(key)) return;
     this.cells.set(key, { kind, firstSeen: turn });
+    this.extend(x, y);
   }
 
-  // The seen cells' bounds. Cells are only ever added, so the answer holds
-  // until their count changes: every frame of a glide asks, and a scan of
-  // a whole round's cells takes half a frame.
-  private bounded?: {
-    size: number;
-    box: { minX: number; minY: number; w: number; h: number };
-  };
+  // The seen cells' extremes, grown as cells are added (they never leave):
+  // every frame of a glide asks for the bounds, and a scan of a whole
+  // round's cells takes half a frame.
+  private minX = Infinity;
+  private minY = Infinity;
+  private maxX = -Infinity;
+  private maxY = -Infinity;
+  private extend(x: number, y: number): void {
+    if (x < this.minX) this.minX = x;
+    if (y < this.minY) this.minY = y;
+    if (x > this.maxX) this.maxX = x;
+    if (y > this.maxY) this.maxY = y;
+  }
   bounds(): { minX: number; minY: number; w: number; h: number } | undefined {
     if (this.cells.size === 0) return undefined;
-    if (this.bounded?.size === this.cells.size) return this.bounded.box;
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const key of this.cells.keys()) {
-      const [x, y] = key.split(",").map(Number);
-      if (x < minX) minX = x;
-      if (y < minY) minY = y;
-      if (x > maxX) maxX = x;
-      if (y > maxY) maxY = y;
-    }
-    const box = { minX, minY, w: maxX - minX + 1, h: maxY - minY + 1 };
-    this.bounded = { size: this.cells.size, box };
-    return box;
+    return {
+      minX: this.minX,
+      minY: this.minY,
+      w: this.maxX - this.minX + 1,
+      h: this.maxY - this.minY + 1,
+    };
   }
 }

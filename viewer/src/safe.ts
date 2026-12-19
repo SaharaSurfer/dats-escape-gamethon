@@ -22,18 +22,34 @@ export const SAFE_COLORS: Record<number, string> = {
   [ClassTrapRing]: NEXT_COLOR,
 };
 
+// The layer last built: for frame `last` of `recording`, or for none when
+// `last` is -1. A rebuild from the last full set takes a frame's budget
+// late in a round, so stepping forward applies only the frames between.
+let recording: Turn[] | undefined;
+let last = -1;
+let layer = new Map<string, number>();
+
 // The layer at frame `index`, keyed "x,y". Empty when no frame up to it
-// carries a full set (a recording older than the layer).
+// carries a full set (a recording older than the layer). The map is shared
+// with later calls, which change it: callers only read it.
 export function safeAt(turns: Turn[], index: number): Map<string, number> {
+  if (recording !== turns || index < last) {
+    recording = turns;
+    last = -1;
+    layer = new Map();
+  }
   let start = index;
-  while (start >= 0 && !turns[start]?.safe?.full) start--;
-  const out = new Map<string, number>();
-  if (start < 0) return out;
-  for (let i = start; i <= index; i++) {
+  while (start > last && !turns[start]?.safe?.full) start--;
+  if (start > last) {
+    layer = new Map();
+    last = start - 1;
+  } else if (last < 0) return layer;
+  for (let i = last + 1; i <= index; i++) {
     for (const [x, y, k] of turns[i].safe?.cells ?? []) {
-      if (k) out.set(`${x},${y}`, k);
-      else out.delete(`${x},${y}`);
+      if (k) layer.set(`${x},${y}`, k);
+      else layer.delete(`${x},${y}`);
     }
   }
-  return out;
+  last = index;
+  return layer;
 }
