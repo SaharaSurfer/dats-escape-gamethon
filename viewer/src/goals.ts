@@ -102,15 +102,11 @@ export function drawGoals(
   numberOf: (id: string) => string,
 ) {
   if (!goals.length) return;
-  const { width, height, clientWidth } = ctx.canvas;
+  const { width, clientWidth } = ctx.canvas;
   const px = width / (clientWidth || width);
-  const h = 16 * px;
-  const occupied: { x: number; y: number; w: number }[] = [];
   ctx.save();
-  ctx.font = `600 ${11 * px}px system-ui, sans-serif`;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  // Draw all bearings before their labels, including bearings to off-screen goals.
+  // Each goal's bearing, off-screen goals included. What the goal is reads
+  // on the squad panel.
   for (const g of goals) {
     if (!g.target || (g.target[0] === g.from[0] && g.target[1] === g.from[1]))
       continue;
@@ -133,50 +129,6 @@ export function drawGoals(
       Math.PI * 2,
     );
     ctx.stroke();
-  }
-  for (const g of goals) {
-    const x = cx(g.from[0]),
-      y = cy(g.from[1]);
-    if (x < 0 || y < 0 || x >= width || y >= height) continue;
-    const no = numberOf(g.id),
-      colour = trailColour(no);
-    const label = `№${no} · ${g.label}`;
-    const w = ctx.measureText(label).width + 8 * px;
-    const left = Math.max(
-      0,
-      Math.min(width - w, x + Math.max(5 * px, cell * 0.45)),
-    );
-    const preferred = Math.max(0, Math.min(height - h, y - h - 2 * px));
-    let top = preferred;
-    // Stack nearby labels on either side of the anchor even at overview zoom.
-    for (let i = 0; i <= 2 * goals.length; i++) {
-      const candidate =
-        preferred + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (h + px);
-      if (candidate < 0 || candidate + h > height) continue;
-      if (
-        occupied.every(
-          (b) =>
-            left + w <= b.x ||
-            b.x + b.w <= left ||
-            candidate + h <= b.y ||
-            b.y + h <= candidate,
-        )
-      ) {
-        top = candidate;
-        break;
-      }
-    }
-    occupied.push({ x: left, y: top, w });
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = px;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(Math.max(left, Math.min(x, left + w)), top + h / 2);
-    ctx.stroke();
-    ctx.fillStyle = "#13212cee";
-    ctx.fillRect(left, top, w, h);
-    ctx.fillStyle = colour;
-    ctx.fillText(label, left + 4 * px, top + h / 2);
   }
   ctx.restore();
 }
