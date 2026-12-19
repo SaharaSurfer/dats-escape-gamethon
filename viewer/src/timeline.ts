@@ -22,25 +22,31 @@ function layout(cssWidth: number, n: number) {
   return { col: Math.min(16, (cssWidth - 2 * PAD) / Math.max(n, 1)) };
 }
 
+// A column's left edge and its bar width, in CSS pixels.
+function columnsOf(cssWidth: number, n: number, ratio: number) {
+  const { col } = layout(cssWidth, n);
+  return {
+    x: (i: number) => PAD + i * col,
+    bw: Math.max(1 / ratio, col - (col > 3 ? 1 : 0)),
+  };
+}
+
 const cssWidth = (canvas: HTMLCanvasElement) =>
   canvas.getBoundingClientRect().width || canvas.width;
 
-export function drawTimeline(
-  canvas: HTMLCanvasElement,
+// Everything but the hover bar and the marker: the background, the
+// hundredth-turn ticks, the bars and the health strip.
+function paintColumns(
+  ctx: CanvasRenderingContext2D,
   turns: Turn[],
-  current: number,
-  hover: number | undefined,
+  width: number,
+  ratio: number,
 ): void {
-  const ctx = canvas.getContext("2d")!;
-  const width = cssWidth(canvas);
-  const ratio = canvas.width / width;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.fillStyle = "#07090a";
   ctx.fillRect(0, 0, width, TIMELINE_HEIGHT);
   if (!turns.length) return;
-  const { col } = layout(width, turns.length);
-  const x = (i: number) => PAD + i * col;
-  const bw = Math.max(1 / ratio, col - (col > 3 ? 1 : 0));
+  const { x, bw } = columnsOf(width, turns.length, ratio);
 
   // Every hundredth turn, by the arena's own count.
   ctx.font = "9px ui-monospace, monospace";
@@ -76,6 +82,59 @@ export function drawTimeline(
     ctx.fillStyle = STRIP[hs[i]];
     ctx.fillRect(x(i), STRIP_Y, bw, STRIP_H);
   });
+}
+
+// The columns change with the turns and the canvas size only, while the
+// hover bar and the marker move on every shown turn and pointer move: the
+// columns are painted once offscreen and copied under them. Turns are only
+// ever appended or replaced as a whole array, so the array and its length
+// tell when they changed.
+let painted:
+  | {
+      turns: Turn[];
+      n: number;
+      width: number;
+      height: number;
+      css: number;
+      image: HTMLCanvasElement;
+    }
+  | undefined;
+
+export function drawTimeline(
+  canvas: HTMLCanvasElement,
+  turns: Turn[],
+  current: number,
+  hover: number | undefined,
+): void {
+  const ctx = canvas.getContext("2d")!;
+  const width = cssWidth(canvas);
+  const ratio = canvas.width / width;
+  if (
+    painted?.turns !== turns ||
+    painted.n !== turns.length ||
+    painted.width !== canvas.width ||
+    painted.height !== canvas.height ||
+    painted.css !== width
+  ) {
+    const image = painted?.image ?? document.createElement("canvas");
+    image.width = canvas.width;
+    image.height = canvas.height;
+    paintColumns(image.getContext("2d")!, turns, width, ratio);
+    painted = {
+      turns,
+      n: turns.length,
+      width: canvas.width,
+      height: canvas.height,
+      css: width,
+      image,
+    };
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(painted.image, 0, 0);
+  if (!turns.length) return;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const { x, bw } = columnsOf(width, turns.length, ratio);
 
   if (hover !== undefined && hover !== current) {
     ctx.fillStyle = "#ffffff33";

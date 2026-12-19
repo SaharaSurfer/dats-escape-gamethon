@@ -39,8 +39,11 @@ export const mouseTag = (id: string | undefined) =>
   id ? "№" + state.memory.mouseNo(id) : "";
 
 // The round log: every event of the round, the ones still ahead of the
-// shown turn dimmed. A click picks the event.
+// shown turn dimmed. A click picks the event. The rows' classes and the
+// scroll change only with the list or the shown turn, and reading the
+// scroll forces a layout, so a call that changes neither stops early.
 let feedShown: RoundEvent[] | undefined;
+let feedIndex: number | undefined;
 export function showFeed(
   events: RoundEvent[],
   index: number,
@@ -49,11 +52,11 @@ export function showFeed(
   const feed = $("feed");
   if (feedShown !== events) {
     feedShown = events;
+    feedIndex = undefined;
     feed.replaceChildren(
       ...events.map((e) => {
         const row = el("li");
         row.style.setProperty("--c", KINDS[e.kind].colour);
-        row.dataset.frame = String(e.frame);
         const who = el("b", "", mouseTag(e.mouse));
         if (e.mouse)
           who.style.color = trailColour(state.memory.mouseNo(e.mouse));
@@ -69,13 +72,15 @@ export function showFeed(
     if (!events.length)
       feed.append(el("li", "empty-note", "Событий пока нет."));
   }
+  if (feedIndex === index) return;
+  feedIndex = index;
   let last: HTMLElement | undefined;
-  for (const row of feed.children as HTMLCollectionOf<HTMLElement>) {
-    const frame = Number(row.dataset.frame);
+  events.forEach(({ frame }, i) => {
+    const row = feed.children[i] as HTMLElement;
     row.classList.toggle("ahead", frame > index);
     row.classList.toggle("now", frame === index);
     if (frame <= index) last = row;
-  }
+  });
   // Keep the newest event behind the shown turn in sight, within the list.
   if (last && !feed.matches(":hover")) {
     const top = last.offsetTop - feed.offsetTop;
