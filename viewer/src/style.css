@@ -614,6 +614,13 @@ main {
   border-top: 1px solid var(--line);
   min-width: 0;
 }
+/* The turn number always shows: the left part takes the width it needs, and
+   the timing on the right gives way. Narrower windows lack the room. */
+@media (min-width: 1200px) {
+  #transport {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+  }
+}
 /* Three clusters around a larger play button: back, play, forward, then
    the speed, set apart. Step buttons are bare glyphs until hovered, so the
    row reads as a few groups rather than one strip of boxes. */
@@ -668,7 +675,7 @@ main {
 }
 .turn-readout {
   display: grid;
-  min-width: 11ch;
+  min-width: 12ch;
 }
 #turn {
   color: var(--amber);
@@ -701,7 +708,11 @@ main {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* Takes only the room left over, so that hovering moves no button. */
 #tip {
+  flex: 1;
+  width: 0;
+  overflow: hidden;
   color: var(--text);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

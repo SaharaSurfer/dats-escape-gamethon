@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Turn } from "../src/contracts.gen";
-import { along, carry, glides, noGlides } from "../src/glide";
+import { along, carry, glides, noGlides, sighted } from "../src/glide";
 
 const turn = (n: number, state: object, moves?: object) =>
   ({
@@ -168,4 +168,21 @@ test("a turn that comes mid-glide carries each mover on from where it is", () =>
   expect(got.get("gone")).toEqual([[30, 30]]);
   expect(got.get("stood")).toEqual([[1, 1]]);
   expect(carry(old, 1, next)).toBe(next);
+});
+
+test("a ball coming into sight takes the way of the planner's ball", () => {
+  const seen = { type: "ball", facing: "down", position: [579, 670] };
+  const other = { type: "ball", facing: "up", position: [10, 10] };
+  const a = { ...turn(5, {}), lanes: { at: [[579, 664]] } } as Turn;
+  const b = {
+    ...turn(6, { traps: [seen, other] }),
+    lanes: { at: [[579, 670]] },
+  } as Turn;
+  expect(sighted(glides(a, b), b).traps).toEqual([
+    [
+      [579, 664],
+      [579, 670],
+    ],
+    [[10, 10]],
+  ]);
 });

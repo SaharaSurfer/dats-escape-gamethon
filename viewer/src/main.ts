@@ -28,7 +28,7 @@ import {
   type EventKind,
   type RoundEvent,
 } from "./events";
-import { along, carry, glides, noGlides, type Glides } from "./glide";
+import { along, carry, glides, noGlides, sighted, type Glides } from "./glide";
 import type { State } from "./draw";
 import { mouseGoals, type MouseGoal } from "./goals";
 import { marksOf, waypointResult } from "./debug";
@@ -51,34 +51,49 @@ import { animateBackdrop } from "./backdrop";
 import { safeAt } from "./safe";
 import { lanesAt } from "./lanes";
 
+// The address parameters, described where they override the saved choices.
+const address = new URLSearchParams(location.search);
+
 // Bots on the bot machine: the final bot on 8082, the test bot on 8081,
 // and one that only serves recordings, playing no round, on 8083. The
 // viewer talks to the first of them that answers, in that order, and looks
 // again whenever its connection drops: the live round is that bot's, and
-// any of them serves every recording, since they share one folder. Only
-// the final bot's switches need a confirmation.
+// any of them serves every recording, since they share one folder. An
+// address with server=<host>:<port> names the only one to ask. Only the
+// final bot's switches need a confirmation.
 const host = import.meta.env.VITE_BOT_HOST || location.hostname;
 const FINAL_PORT = 8082;
-const PORTS = [FINAL_PORT, 8081, 8083];
-let port = FINAL_PORT;
-const isFinal = () => port === FINAL_PORT;
+const BOTS = address.has("server")
+  ? [address.get("server")!]
+  : [FINAL_PORT, 8081, 8083].map((p) => `${host}:${p}`);
+let bot = BOTS[0];
+const isFinal = () => bot.endsWith(`:${FINAL_PORT}`);
 async function findBot(): Promise<void> {
-  for (const p of PORTS) {
+  for (const b of BOTS) {
     try {
-      await fetch(`http://${host}:${p}/presets`, {
+      await fetch(`http://${b}/presets`, {
         signal: AbortSignal.timeout(1500),
       });
-      port = p;
+      bot = b;
       return;
     } catch {
       // not running: try the next one
     }
   }
 }
-const me =
-  localStorage.getItem("name") ||
-  (prompt("Your name, shown when you switch presets") ?? "someone");
-localStorage.setItem("name", me);
+
+// The name sent with a preset switch, an order or a recall. It is asked for
+// on the first of them; without one the action does not go through.
+function myName(): string | undefined {
+  const known = localStorage.getItem("name");
+  if (known) return known;
+  const name = prompt(
+    "Your name, sent with preset switches, orders and recalls",
+  )?.trim();
+  if (!name) return;
+  localStorage.setItem("name", name);
+  return name;
+}
 
 const canvas = $<HTMLCanvasElement>("map");
 const timeline = $<HTMLCanvasElement>("timeline");
@@ -102,12 +117,41 @@ const saved = JSON.parse(localStorage.getItem("watch") ?? "{}") as {
   // Event kinds switched off in the round log.
   muted?: EventKind[];
 };
-const persist = () => localStorage.setItem("watch", JSON.stringify(saved));
+// A page opened by a link keeps its choices to itself.
+const persist = () => {
+  if (!address.size) localStorage.setItem("watch", JSON.stringify(saved));
+};
+
+// Address parameters override the saved choices, so a link opens an exact
+// moment of a recording: ?round=<server>-<round id>&turn=<turn number, as
+// the readout shows it>&zoom=<n>&center=<x>,<y>&speed=<times real time>
+// &layers=<those to show, of belief,lanes,safe,routes,goals,exit>: routes
+// are the ways walked and ordered, exit the pointer to one out of view. A
+// zoom without a centre sits on the squad's first mouse.
+{
+  const num = (k: string) =>
+    address.has(k) ? Number(address.get(k)) : undefined;
+  if (address.has("round")) {
+    saved.round = address.get("round")!;
+    saved.following = false;
+    saved.turn = 0;
+  }
+  saved.zoom = num("zoom") ?? saved.zoom;
+  if (address.has("center"))
+    saved.center = address.get("center")!.split(",").map(Number) as [
+      number,
+      number,
+    ];
+  saved.speed = num("speed") ?? saved.speed;
+}
+const layersShown = address.get("layers")?.split(",");
+const layerOn = (name: string) => layersShown?.includes(name) ?? true;
+if (layersShown) saved.belief = layerOn("belief");
 
 // A map layer's checkbox: ticked as saved, repainting on a change: a
 // simulated round's hidden traps (contracts.HiddenTraps; unticked, the map
 // is what the bot knew) and the predicted map. The safe cells (safe.ts)
-// and ball lanes (lanes.ts) always show.
+// and ball lanes (lanes.ts) show unless the address leaves them out.
 function layer(
   id: string,
   key: "hiddenLayer" | "belief",
@@ -194,6 +238,21 @@ function restoreView(): void {
   if (state.round && !saved.following && typeof saved.turn === "number") {
     state.following = false;
     state.frame = saved.turn;
+    const turnNo = Number(address.get("turn"));
+    if (turnNo) {
+      const at = state.turns.findIndex(
+        (t) => ((t.state as State).turnNo ?? 0) >= turnNo,
+      );
+      // A turn past the end opens the last one.
+      state.frame = at < 0 ? state.turns.length - 1 : at;
+    }
+  }
+  if (address.has("zoom") && !address.has("center")) {
+    const t = state.following ? state.turns.at(-1) : state.turns[state.frame];
+    const at = (t?.state as State | undefined)?.mice?.find(
+      (m) => m.position,
+    )?.position;
+    state.view.center = at && [at[0], at[1]];
   }
 }
 
@@ -203,7 +262,7 @@ function persistView(): void {
   persist();
 }
 
-const base = () => `http://${host}:${port}`;
+const base = () => `http://${bot}`;
 
 // One reset for every mode switch: a new bot, a new round, a return to the
 // sample. The map memory belongs to the view's round, so it resets too.
@@ -595,8 +654,9 @@ recallButton.onclick = () => {
   const which = isFinal() ? "FINAL BOT. " : "";
   if (!confirm(`${which}Recall ${alive.length} mice? Coins lost: ${coins}.`))
     return;
-  if (!recallSquad()) return;
-  const msg: Control = { recall: { by: me } };
+  const by = myName();
+  if (!by || !recallSquad()) return;
+  const msg: Control = { recall: { by } };
   state.ws!.send(JSON.stringify(msg));
   recallSentFor = liveReceived;
   recallButton.disabled = true;
@@ -666,13 +726,17 @@ function glidesInto(t: Turn, index: number) {
   const ms = !follows ? 0 : gap ? Math.min(2500, gap * 1.15) : STEP_MS;
   const done =
     before && before.ms ? (Date.now() - before.start) / before.ms : 1;
+  const paths =
+    follows && ms
+      ? sighted(
+          carry(before!.paths, done, glides(state.turns[index - 1], t)),
+          t,
+        )
+      : noGlides();
   gliding = {
     turn: t,
     index,
-    paths:
-      follows && ms
-        ? carry(before!.paths, done, glides(state.turns[index - 1], t))
-        : noGlides(),
+    paths,
     start: Date.now(),
     ms,
   };
@@ -877,9 +941,11 @@ function show(): void {
   if (!t) {
     $("idle-status").textContent = loading
       ? "reading the round recording"
-      : state.ws?.readyState === WebSocket.OPEN
-        ? "waiting for a round"
-        : "no connection to the bot";
+      : notFound && state.round === notFound
+        ? `round ${notFound} was not found; an address names it as test-18986-53e0f8`
+        : state.ws?.readyState === WebSocket.OPEN
+          ? "waiting for a round"
+          : "no connection to the bot";
     showPreset();
     legend.hidden = true;
     scene = undefined;
@@ -930,8 +996,8 @@ function show(): void {
   // Only a simulated round carries the hidden traps, on its first turn.
   const hidden = state.turns.find((x) => x.hidden)?.hidden;
   $("hidden-control").hidden = !hidden;
-  const safe = safeAt(state.turns, index);
-  const lanes = lanesAt(state.turns, index);
+  const safe = layerOn("safe") ? safeAt(state.turns, index) : undefined;
+  const lanes = layerOn("lanes") ? lanesAt(state.turns, index) : undefined;
   try {
     scene = {
       t,
@@ -939,13 +1005,14 @@ function show(): void {
         still: true,
         deaths,
         attacks,
-        goals,
-        turns: state.turns,
+        goals: layerOn("goals") ? goals : undefined,
+        turns: layerOn("routes") ? state.turns : undefined,
         marks,
         safe,
         lanes,
         hidden: hiddenLayer.checked ? hidden : undefined,
         belief: beliefOn.checked ? state.belief : undefined,
+        noExitPointer: !layerOn("exit"),
         memory: state.memory,
         turn: index,
         view: state.view,
@@ -1141,7 +1208,7 @@ function takeFile(text: string, held: Set<string>): void {
 function connect(): void {
   if (replaced) return;
   state.ws?.close();
-  const sock = new WebSocket(`ws://${host}:${port}/ws`);
+  const sock = new WebSocket(`ws://${bot}/ws`);
   state.ws = sock;
   showLive();
   sock.onopen = () => {
@@ -1178,7 +1245,9 @@ function connect(): void {
 
 function setPreset(name: string): void {
   if (isFinal() && !confirm(`Switch the FINAL bot to "${name}"?`)) return;
-  const msg: Control = { setPreset: { name, by: me } };
+  const by = myName();
+  if (!by) return;
+  const msg: Control = { setPreset: { name, by } };
   state.ws?.send(JSON.stringify(msg));
 }
 
@@ -1218,7 +1287,12 @@ async function loadBot(): Promise<void> {
 
   // Live stays the default when the round watched before is gone.
   if (want === "sample" || rounds.some((r) => r.key === want)) watch(want);
-  else if (want) watch("");
+  else if (want && address.has("round")) {
+    notFound = want;
+    // The address's turn and view are not for the round picked instead.
+    state.bootRestore = false;
+    show();
+  } else if (want) watch("");
   else show();
 }
 
@@ -1312,6 +1386,8 @@ async function fillIdle(): Promise<void> {
 
 // A recorded round is on its way from the bot: the files are large.
 let loading = false;
+// The round an address asked for that the bot does not have.
+let notFound: string | undefined;
 
 // Switches to the live round (""), the sample, or a recorded round by key.
 function watch(round: string): void {
@@ -1435,7 +1511,12 @@ function seekEvent(step: 1 | -1): void {
 // Playback steps through the recording at the chosen multiple of the
 // round's own pace: its median gap between turns (a second when unknown).
 const speedSel = $<HTMLSelectElement>("speed");
-if (saved.speed) speedSel.value = String(saved.speed);
+if (saved.speed) {
+  // The address may ask for a speed the list does not have.
+  if (![...speedSel.options].some((o) => Number(o.value) === saved.speed))
+    speedSel.add(new Option(`${saved.speed}×`, String(saved.speed)));
+  speedSel.value = String(saved.speed);
+}
 const speed = () => Number(speedSel.value) || 5;
 const playStep = () => (timing.medianGap(state.turns) || 1000) / speed();
 let playing = 0;
@@ -1629,10 +1710,12 @@ canvas.oncontextmenu = (e) => {
     } else if (!ids.length) {
       text = "Pick at least one living mouse.";
     } else {
+      const by = myName();
+      if (!by) return;
       const order = {
         round: arena.roundId,
         position,
-        by: me,
+        by,
         ...(audience === "all" ? {} : { mice: ids }),
       };
       const msg: Control = { waypoint: order };

@@ -193,6 +193,21 @@ export function carry(old: Glides, progress: number, next: Glides): Glides {
   };
 }
 
+// The same glides, with a ball that has just come into sight rolling in on
+// the way of the planner's ball it turned out to be: no ball in sight the
+// turn before pairs with it, so its own glide is only where it is.
+export function sighted(g: Glides, turn: Turn): Glides {
+  const placed = new Map(
+    (turn.lanes?.at ?? []).map((p, i) => [p.join(), g.rings[i]]),
+  );
+  return {
+    ...g,
+    traps: g.traps.map((p) =>
+      p?.length === 1 ? (placed.get(p[0].join()) ?? p) : p,
+    ),
+  };
+}
+
 // What is left of a path past the share `t` of it, from the point there.
 function rest(path: number[][], t: number): number[][] {
   const { at } = along(path, t);

@@ -64,6 +64,8 @@ export interface DrawOpts {
   // The viewport: its zoom, centred on a cell (the bounds' middle when
   // unset). The canvas keeps its size; the scale inside it changes.
   view?: View;
+  // Leave out the pointer at the map's edge to an exit out of view.
+  noExitPointer?: boolean;
   // Leave out what moves between turns (our mice, enemies, balls):
   // drawMovers paints them, wherever on their way they are.
   still?: boolean;
@@ -828,7 +830,7 @@ export function draw(
           cell * 0.28,
           "#69f0ae",
         );
-    } else {
+    } else if (!opts.noExitPointer) {
       const m = 20;
       const px = Math.min(canvas.width - m, Math.max(m, sx));
       const py = Math.min(canvas.height - m, Math.max(m, sy));
