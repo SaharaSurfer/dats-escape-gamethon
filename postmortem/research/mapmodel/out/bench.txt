@@ -1,7 +1,0 @@
-turns 14583
-incremental update: median 16.526µs p95 72.152µs p99 141.062µs max 559.368µs
-full-map init (once per round): median 123.153009ms
-cells revealed per turn: median 17 p95 81 max 835
-unknown cells re-scored per turn: median 59 p95 215 max 1029
-cells whose p changed: median 43 p95 163 max 764
-cells whose 16-level p changed (stream delta): median 36 p95 150 max 715

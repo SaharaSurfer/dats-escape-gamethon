@@ -203,11 +203,10 @@ func TestStallEndsAfterGateTriesThrows(t *testing.T) {
 }
 
 func TestNoCommandToAMouseTheTeleportThrows(t *testing.T) {
-	// postmortem/README.md, section 2, Teleports: a mouse standing on a
-	// teleport is thrown the turn it is armed again, before it acts, and
-	// the server drops its command (528 times in our rounds). The
-	// teleport on [303,300] threw a on turn 1; a walked back onto it
-	// while it recharged, and it is armed again on turn 6.
+	// A mouse standing on a teleport is thrown the turn it is armed again,
+	// before it acts, and the server drops its command (528 times in our
+	// rounds). The teleport on [303,300] threw a on turn 1; a walked back onto
+	// it while it recharged, and it is armed again on turn 6.
 	w, step := teleportWorld(t, "r92")
 	step(1, "[302,300]", "", "", nil)
 	w.RecordMoves(game.Moves{RoundId: "r92", TurnNo: 1,

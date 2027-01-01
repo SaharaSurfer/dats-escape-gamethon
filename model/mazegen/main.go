@@ -120,12 +120,12 @@ func generate(size int, seed int64, fitted bool) maze {
 	return m
 }
 
-// Fitted generator (postmortem/research/mapmodel/cmd/sim/main.go:86–163):
-// a Kruskal spanning tree of rooms, braided by opening each other passage
-// with probability braid, every passage two cells wide and fully open or
-// closed. Kruskal with q=0.2 gives mean room degree 2.39 against 2.43
-// observed (research/mapmodel/out/gen.txt:3,11); README section 2 says
-// 20–25% of the remaining walls are opened (postmortem/README.md:113).
+// Fitted generator (research/mapmodel/cmd/sim/main.go:86–163): a Kruskal
+// spanning tree of rooms, braided by opening each other passage with
+// probability braid, every passage two cells wide and fully open or closed.
+// Kruskal with q=0.2 gives mean room degree 2.39 against 2.43 observed
+// (research/mapmodel/out/gen.txt:3,11), with 20–25% of the remaining walls
+// opened.
 const braid = 0.2
 
 // A pillar cell is floor only when both of its passage neighbours are, and

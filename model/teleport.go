@@ -13,7 +13,7 @@ func withinThrow(from, to Cell) bool {
 
 // thrownFrom is the teleport that threw a visible enemy last turn: its
 // walked path ends 2 or more cells from its position, within a throw. A
-// path ending next to the enemy proves nothing (postmortem README 2).
+// path ending next to the enemy proves nothing.
 func thrownFrom(e game.DtoEnemyMouse) (Cell, bool) {
 	if len(e.Walked) == 0 {
 		return Cell{}, false

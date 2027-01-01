@@ -1,6 +1,6 @@
 # Playbook
 
-How the event runs after [kickoff](KICKOFF.md).
+How the event runs after kickoff.
 
 ## Phases
 

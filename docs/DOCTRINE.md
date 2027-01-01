@@ -15,7 +15,9 @@ Each entry has:
 
 ## Entries
 
-Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess until a round confirms it.
+Evidence lines cite `contracts/rules-source.md` by line. Every entry is a guess until a round confirms it. Statuses were not all updated after the event, so an entry marked "not yet played" may have been played since.
+
+The reports cited under `postmortem/`, `research/` (in `postmortem/`) and `model/analysis/`, and `docs/TEST-IDEAS.md`, were removed after the event. They are in the repository's history at commit `f8a80397`.
 
 ### Points
 

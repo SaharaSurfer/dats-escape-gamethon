@@ -538,12 +538,11 @@ func Plan(
 		col := column[i]
 		previous := trail[col]
 		trail[col] = columnStep{from: from}
-		// A teleport throws the mouse standing on it the turn it is
-		// armed again, before the mouse acts: the server drops its
-		// command (836 of 839 such mice; postmortem/README.md, section
-		// 2, Teleports). So it gets none, and with no command the
-		// server reports no move: gates learns the landing from where
-		// the mouse waited. Its cell is free before a mate moves.
+		// A teleport throws the mouse standing on it the turn it is armed
+		// again, before the mouse acts: the server drops its command (836 of
+		// 839 such mice). So it gets none, and with no command the server
+		// reports no move: gates learns the landing from where the mouse
+		// waited. Its cell is free before a mate moves.
 		if t := w.Traps[from]; t.Type == "teleport" && t.Active(s.TurnNo) {
 			gating.sent[mo.Id] = leftBehind[mo.Id]
 			gating.waited[mo.Id] = from
@@ -678,8 +677,7 @@ func Plan(
 			}
 		}
 		// D27: a leader at throwHP HP or less takes no teleport after a
-		// stall: no mouse that crossed ring 2 under 100 HP evacuated
-		// (postmortem/README.md, section 3).
+		// stall: no mouse that crossed ring 2 under 100 HP evacuated.
 		// D46: nor one inside ring 2's outer edge, its corridor included:
 		// there the spine rule leads. The stall clock counts steps to the
 		// exit, so a leader walking the ring to an axis, or out of a pocket,
@@ -1749,7 +1747,7 @@ const never = 1000
 // 385 of the centre seen later, 4516 were walls and none floor; the one
 // way one cell wide found there, [548,263] in round 18532-230dd9, showed
 // its floor and its walls at once. In the spawn band 624 cells of floor
-// lie between two walls (model/analysis/one-cell-passages-18546.md).
+// lie between two walls.
 func pinched(terrain map[cell]model.Terrain) map[cell]bool {
 	p := map[cell]bool{}
 	r := exit[0] - spawnBand
@@ -1781,8 +1779,7 @@ func pinched(terrain map[cell]model.Terrain) map[cell]bool {
 //
 // D33: each team jams apart from the other (team is nil for one squad).
 // In round 18556-b24bc5, turns 343-378, the first team tied 36 turns
-// running while the second walked on, and no jam was seen
-// (model/analysis/first-split-18556.md).
+// running while the second walked on, and no jam was seen.
 //
 // A mouse is jammed on its own when a tie cut the same path to no step
 // two turns running, whatever its mates did; all such mice are one jam

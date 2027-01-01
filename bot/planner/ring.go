@@ -2,11 +2,10 @@ package planner
 
 import "github.com/saharasurfer/dats-escape-gamethon/game"
 
-// Ticket 31: a mouse inside ring 2 does not walk back out across it. Ring
-// 2 is the inner ring corridor, floor on every map at distance 196-200
-// from the centre of the 823 map, with its outer wall at 201
-// (postmortem/README.md, Maze structure). The outer ring runs 18 cells
-// inside the middle of the map's edge (393 on that map), and ring 2's
+// Ticket 31: a mouse inside ring 2 does not walk back out across it. Ring 2 is
+// the inner ring corridor, floor on every map at distance 196-200 from the
+// centre of the 823 map, with its outer wall at 201. The outer ring runs 18
+// cells inside the middle of the map's edge (393 on that map), and ring 2's
 // corridor, 5 cells wide, is centred at half of that plus 2 (198.5).
 //
 // In round 18790-a79eaa, mouse 9243167f stood 4 cells from the exit on

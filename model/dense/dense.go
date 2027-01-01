@@ -1,6 +1,6 @@
-// Package dense computes the dense numbers of a round (postmortem/README.md,
-// section 1, Measuring progress) from its recording lines and its team log.
-// Score is too sparse to compare changes; these numbers move every round.
+// Package dense computes the dense numbers of a round from its recording lines
+// and its team log. Score is too sparse to compare changes; these numbers move
+// every round.
 //
 // A trip is one squad, from its first game state to its last. A respawned
 // squad reuses the old squad's mouse ids, so trips are split by time: a

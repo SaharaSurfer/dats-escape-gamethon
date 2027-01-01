@@ -14,8 +14,7 @@ import (
 // mice, and a ball's lane or a dead end then holds one team, not both
 // (our human, 2026-12-12). In rounds 18552-18554 the best expedition
 // carried 13 coins for 35 slots, and the one column stood before a ball's
-// lane for 38, 30 and 19 % of its turns
-// (model/analysis/lanes-and-split-18555.md).
+// lane for 38, 30 and 19 % of its turns.
 const splitApart = 30
 
 // teams remembers, for one round, each mouse's team and the unseen cell

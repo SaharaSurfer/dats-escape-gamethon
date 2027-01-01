@@ -50,7 +50,7 @@ func (w *World) observeItems(seen map[Cell]Terrain) {
 }
 
 // SafeCells classes cells by hatch risk from what the world knows this
-// turn (postmortem/DECISIONS.md, Hatches and safe cells). Known trap cells
+// turn. Known trap cells
 // and walls take no class.
 func (w *World) SafeCells() map[Cell]int {
 	trapDist := distances(maps.Keys(w.Traps))

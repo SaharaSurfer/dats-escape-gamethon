@@ -36,8 +36,7 @@ const frontierSearchNodes = 40000
 // 440, the leader at [475,46] kept [413,16], 91 steps off, over the
 // frontier [478,52], 9 steps off and within 8 of it by price, and walked
 // back to the spawn band; of 83 such turns away in the recordings the
-// mouse came back 30 times, 11.5 turns later at the median
-// (model/analysis/frontier-trips-18549.md).
+// mouse came back 30 times, 11.5 turns later at the median.
 //
 // D30: a step of the way on through the unseen counts as ahead steps over
 // seen floor, since a squad finding its way makes that much less ground a
@@ -237,11 +236,10 @@ func frontierPath(
 	}
 	// D29: the look at a probable wall is taken from the floor beside it,
 	// which shows it the next turn, and the move ends there. In round
-	// 18543-02caaf, turn 385, the leader was ordered from [471,640] into
-	// the predicted wall [470,640] and four cells on behind it; of 32
-	// such orders in the recordings to that round all 32 met a wall
-	// (model/analysis/narrow-gaps-18543.md). A mouse already beside the
-	// cell that still does not see it tries the step.
+	// 18543-02caaf, turn 385, the leader was ordered from [471,640] into the
+	// predicted wall [470,640] and four cells on behind it; of 32 such orders
+	// in the recordings to that round all 32 met a wall. A mouse already
+	// beside the cell that still does not see it tries the step.
 	if next != goal && len(path) > 0 && g.likelyWall(next) {
 		return clearOf(path, sweep, steps), next, via
 	}

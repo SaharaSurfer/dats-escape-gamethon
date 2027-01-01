@@ -1,8 +1,7 @@
-// Package belief is the predicted map: for each unseen cell, the
-// probability that it is floor (postmortem/README.md, section 4, Predicted
-// map). Count tables trained offline on the recordings score a cell from
-// its lattice phase, its distance band, the 3×3 and 5×5 patterns of known
-// cells round it, and, near the rings, what other maps had there.
+// Package belief is the predicted map: for each unseen cell, the probability
+// that it is floor. Count tables trained offline on the recordings score a
+// cell from its lattice phase, its distance band, the 3×3 and 5×5 patterns of
+// known cells round it, and, near the rings, what other maps had there.
 package belief
 
 import "math"

@@ -242,7 +242,7 @@ func populate(m maze, seed int64, traps bool) *arena {
 			if float64(dx*dx+dy*dy) >= outerBand*outerBand && rng.Intn(2) == 0 {
 				continue
 			}
-			// No hatch under a coin or cheese (postmortem/README.md:99).
+			// No hatch under a coin or cheese.
 			if f := a.food[p]; f == "coin" || f == "cheese" {
 				continue
 			}

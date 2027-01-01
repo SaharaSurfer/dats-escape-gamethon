@@ -52,16 +52,15 @@ func price(m mark, unseen, hatch int32) int32 {
 	return p
 }
 
-// hatchRisk is the chance that a cell of World.SafeCells class class
-// hides a hatch that has not fired (postmortem/DECISIONS.md, Hatches and
-// safe cells, from research/trap-spacing): none on walked floor, within
-// 2 of a fired hatch or teleport, or by a ball lane with an end we saw;
-// 0.2% under a coin or cheese; 2.0% at exactly 3 from a known trap; 1.5%
-// on other floor. A bag that turned up on a cell seen before without one
-// (a mouse died there, D21) hides a hatch 9% of the time: over rounds
-// 18782-18832, 5 of 57 first walks onto such a cell set one off, against
-// 46 of 2,844 (1.6%, as other floor) onto a bag seen from the first sight
-// of its cell, which takes its floor's class.
+// hatchRisk is the chance that a cell of World.SafeCells class class hides a
+// hatch that has not fired, as counted in the recordings: none on walked floor,
+// within 2 of a fired hatch or teleport, or by a ball lane with an end we saw;
+// 0.2% under a coin or cheese; 2.0% at exactly 3 from a known trap; 1.5% on
+// other floor. A bag that turned up on a cell seen before without one (a mouse
+// died there, D21) hides a hatch 9% of the time: over rounds 18782-18832, 5 of
+// 57 first walks onto such a cell set one off, against 46 of 2,844 (1.6%, as
+// other floor) onto a bag seen from the first sight of its cell, which takes
+// its floor's class.
 func hatchRisk(class int) float64 {
 	switch class {
 	case contracts.ClassWalked, contracts.ClassNearTrap,
@@ -206,7 +205,7 @@ func firstUnseen(g grid, path []cell) *cell {
 // -wallBet*ln p prices a way at -wallBet*ln of the chance it is open:
 // a way e times less likely to be open is worth wallBet more steps round.
 // The prototype that measured 61.5 turns against 67.3 for the D18 rules
-// over 160 cells priced 8 steps (postmortem/README.md, section 4).
+// over 160 cells priced 8 steps.
 //
 // cut is the chance of floor below which an unseen cell counts as a
 // probable wall (preset knob probableWall): the mouse looks at it before

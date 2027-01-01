@@ -76,10 +76,7 @@ in {
     ];
   in {
     gofmt.enable = true;
-    golangci-lint = {
-      enable = true;
-      excludes = ["^postmortem/research/"];
-    };
+    golangci-lint.enable = true;
     alejandra.enable = true;
     prettier = {
       enable = true;

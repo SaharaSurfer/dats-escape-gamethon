@@ -22,8 +22,8 @@ constexpr int squad = 7, kinds = 6;
 // A dash reaches 11 cells, boots add 2, and its path ends with the target's
 // cell (docs/RULES.md, turn phase 3). The next dash is available on N+4.
 constexpr int dashRange = 11, maxPath = dashRange + 2 + 1, dashCooldown = 4;
-// Scripted opponents patrol ring 1 in groups of about three
-// (postmortem/README.md, Fights); walked shows an enemy's last 4 cells.
+// Scripted opponents patrol ring 1 in groups of about three;
+// walked shows an enemy's last 4 cells.
 constexpr int groupSize = 3, trail = 4;
 // A squad with no mouse left returns on the sixth turn (docs/RULES.md).
 constexpr int respawnWait = 6;
@@ -261,7 +261,7 @@ RULE bool fire(Arena *a, int i) {
         a->moves[i].reason = fell;
     } else {
         // A fresh random free cell within Euclidean radius 10, never a hatch
-        // or a teleport (postmortem/README.md:125). Reservoir sampling gives
+        // or a teleport. Reservoir sampling gives
         // each legal landing equal probability.
         int candidate = p, count = 0;
         for (int dy = -10; dy <= 10; dy++)

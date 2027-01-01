@@ -1,5 +1,0 @@
-speed=10 n=7798 meanReq=7.83 meanSteps=6.79 P(req>=speed)=0.618 P(steps>=speed)=0.426 P(req=0)=0.029
-speed=5 n=87533 meanReq=4.38 meanSteps=4.07 P(req>=speed)=0.762 P(steps>=speed)=0.657 P(req=0)=0.009
-speed=7 n=29476 meanReq=5.64 meanSteps=5.09 P(req>=speed)=0.652 P(steps>=speed)=0.528 P(req=0)=0.020
-speed=8 n=27774 meanReq=6.35 meanSteps=5.84 P(req>=speed)=0.607 P(steps>=speed)=0.499 P(req=0)=0.008
-squadTurns=12178 trips=118 steps_boots=5.31 steps_noboots=4.66 req_boots=6.02 req_noboots=4.97

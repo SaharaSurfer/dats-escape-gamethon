@@ -1,9 +1,0 @@
-| cost model | cases | mean path len | unknown cells on path | of those seen later: wall share | paths with no later-seen wall | steps to first later-seen wall (median, cases with one) | first-40 agreement with real known-floor path (cases) |
-|---|---|---|---|---|---|---|---|
-| optimistic | 296 | 144 | 129 | 0.391 | 0.176 | 9 (244) | 0.284 (23) |
-| d18 (planner costs) | 296 | 151 | 135 | 0.235 | 0.139 | 15 (255) | 0.415 (23) |
-| prob -4ln p | 296 | 149 | 127 | 0.153 | 0.203 | 18 (236) | 0.349 (23) |
-| prob -8ln p | 296 | 152 | 126 | 0.151 | 0.220 | 18 (231) | 0.454 (23) |
-| prob binary p<0.3 | 296 | 155 | 139 | 0.166 | 0.149 | 16 (252) | 0.371 (23) |
-
-timing (single goroutine of 12 busy): full-map p recompute median 134.50427ms p95 211.927302ms; dijkstra median 10.542781ms p95 36.520868ms

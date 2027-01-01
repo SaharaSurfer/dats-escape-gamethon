@@ -76,11 +76,10 @@ func gates(
 		}
 		delete(gating.waited, r.MouseId) // counted once
 	}
-	// In round 18547-8cac0d the teleport on [427,403] threw our mice 18
-	// times, 14 of them a mouse waiting on it, with no move to report
-	// (model/analysis/round-18547.md). Such a throw is a try too: in round
-	// 18564-53787c, turns 340-640, four mice took [408,184] 50 times
-	// between them.
+	// In round 18547-8cac0d the teleport on [427,403] threw our mice 18 times,
+	// 14 of them a mouse waiting on it, with no move to report. Such a throw
+	// is a try too: in round 18564-53787c, turns 340-640, four mice took
+	// [408,184] 50 times between them.
 	for _, mo := range live {
 		if c, ok := gating.waited[mo.Id]; ok && cell(mo.Position) != c &&
 			gating.sent[mo.Id] {

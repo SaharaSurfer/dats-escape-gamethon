@@ -130,8 +130,8 @@ type Map struct {
 // cells and at most maxDisagree of those differ. Rounds of one map differ
 // on none; two maps differ on about 39% of telling cells, and on at least
 // 19% whenever they share 60 or more, but on as few as 8% over a few dozen
-// cells. The test server reused maps for up to 100 rounds
-// (postmortem/research/map-reuse-and-leaders.md); rounds 18769–18777 link
+// cells. The test server reused maps for up to 100 rounds;
+// rounds 18769–18777 link
 // up only through overlaps of 74–80 cells.
 const (
 	minOverlap  = 60

@@ -8,17 +8,16 @@ import (
 	"github.com/saharasurfer/dats-escape-gamethon/model"
 )
 
-// D27: the teleport policy (ticket 20), by the distance of a teleport from
-// the map's centre. Walking gains 0.51 / 0.39 / 0.24 / 0.36 / 0.14 cells of
-// depth a turn at radius >300 / 205-300 / 100-205 / 30-100 / <=30, and 99
-// of 109 mouse-lives that reached the inner ring got there after a throw
-// (postmortem/README.md, section 2, Teleports). So outside the preset's
-// walkOut the squad walks. Within it, once no mouse has got nearer the exit
-// for the preset's stall turns, the leader takes a known teleport: by the
-// way its frontier search judges best, else the nearest one up to
-// stuckWalk cells off. Inside reuseIn its search takes known throws from
-// the start. A leader at throwHP HP or less takes none after a stall.
-// D25 brings its mates after it when the throw put it ahead of them.
+// D27: the teleport policy (ticket 20), by the distance of a teleport from the
+// map's centre. Walking gains 0.51 / 0.39 / 0.24 / 0.36 / 0.14 cells of depth
+// a turn at radius >300 / 205-300 / 100-205 / 30-100 / <=30, and 99 of 109
+// mouse-lives that reached the inner ring got there after a throw. So outside
+// the preset's walkOut the squad walks. Within it, once no mouse has got
+// nearer the exit for the preset's stall turns, the leader takes a known
+// teleport: by the way its frontier search judges best, else the nearest one
+// up to stuckWalk cells off. Inside reuseIn its search takes known throws from
+// the start. A leader at throwHP HP or less takes none after a stall. D25
+// brings its mates after it when the throw put it ahead of them.
 const stuckWalk = 120
 
 // radius is how far c lies from the map's centre, the exit.

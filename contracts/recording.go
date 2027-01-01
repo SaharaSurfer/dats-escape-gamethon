@@ -64,7 +64,7 @@ type Turn struct {
 }
 
 // SafeCells is the safe-cell layer as one turn changes it: the cells
-// classed by hatch risk (postmortem/DECISIONS.md, Hatches and safe cells).
+// classed by hatch risk.
 // Each cell is [x, y, class]. With Full set, Cells is the whole layer: the
 // bot sends it on its first turn after it starts or a round begins, and
 // now and then for a viewer that skipped a turn. Otherwise Cells holds
@@ -104,9 +104,8 @@ const (
 	ClassTrapRing = 6
 )
 
-// BallLanes is the ball-lane layer: the ball lines the model saw, and the
-// ball hazards the planner avoids this turn (postmortem/DECISIONS.md,
-// Balls; bot/planner BallHazards).
+// BallLanes is the ball-lane layer: the ball lines the model saw, and the ball
+// hazards the planner avoids this turn (bot/planner BallHazards).
 //
 // Lanes and Paths stand until a turn sends them again: with Full set, a
 // turn carries both whole lists. The bot sends them when either changed,

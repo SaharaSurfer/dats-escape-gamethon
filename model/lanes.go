@@ -7,11 +7,11 @@ import (
 	"github.com/saharasurfer/dats-escape-gamethon/contracts"
 )
 
-// laneRecord is one ball line kept for the whole round (postmortem/
-// DECISIONS.md, Balls): the span balls were seen to cover on one row or
-// column, whether a turnaround closed either end, and the period once a
-// ball's schedule there is known. Every cell of the span is floor a ball
-// rolled over. Tracks come and go with their sightings; records only grow.
+// laneRecord is one ball line kept for the whole round: the span balls were
+// seen to cover on one row or column, whether a turnaround closed either end,
+// and the period once a ball's schedule there is known. Every cell of the span
+// is floor a ball rolled over. Tracks come and go with their sightings;
+// records only grow.
 type laneRecord struct {
 	axis, fixed        int
 	lo, hi             int
@@ -129,9 +129,9 @@ func (w *World) Lanes() []contracts.BallLane {
 	return out
 }
 
-// dropBallCrushes forgets each hatch known only from a fatal stop once it
-// lies on a ball line: no hatch lies on one (postmortem/research/
-// trap-spacing), so the stop was a ball crush.
+// dropBallCrushes forgets each hatch known only from a fatal stop once it lies
+// on a ball line: no hatch lies on one in the recordings, so the stop was a
+// ball crush.
 func (w *World) dropBallCrushes() {
 	var line map[Cell]bool
 	private := false
