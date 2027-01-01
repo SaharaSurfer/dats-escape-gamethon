@@ -4,7 +4,7 @@ DatsEscape was a programming contest held in December 2026. Each team wrote a bo
 
 ![A round maze in a snowy forest at night, seen from above. Thousands of thin golden paths cover it. They are densest along the inner ring and along four broad ways that meet at the exit in the centre.](media/all-paths.webp)
 
-_Every path our mice walked in 94 rounds, laid over each other. They start at the rim, and the exit is in the centre._
+_Every path our mice walked in 94 rounds._
 
 This report tells how we worked with the agents and how the bot came to play the way it does: what we ran into, what we tried, and what came of it. It describes the bot as it stood a week after the contest.
 
@@ -92,7 +92,7 @@ It can also wear _gear_. A belt makes room for two more coins and two more piece
 
 ![A piece of the maze seen from above, with names on a mouse, coins, a bag, cheese, a hatch, a teleport and the place where it threw a mouse, and a ball with the lane it rolls along. Around the known part, probable walls and probable passages are drawn in violet.](media/things-in-the-maze.png)
 
-_Round 18961, turn 836, in our viewer. The hatch and the teleport can be seen only because they have already fired, and the dotted line shows where the teleport threw a mouse. Everything violet is the bot's guess at what it has not seen yet. Red is where the ball rolls on this turn, yellow where it rolls on the next._
+_Violet is the bot's guess. The ball rolls on red this turn, on yellow the next._
 
 > The full rules are in the organisers' [PDF](game_docs/DatsEscape.pdf)
 
@@ -120,7 +120,7 @@ These are our own counts from our recordings.
 
 ![Ninety-four small round maps in rows. In each, thin trails lead from the rim towards the centre. Most are gold and reach the centre, which is marked with a green dot. Eighteen are blue and stop before it.](media/every-round.png)
 
-_The same 94 rounds, one small map for each, with everything our mice saw of the maze. Gold means that mice got out, and the brighter the gold, the more coins they carried. Blue means that nobody did._
+_The 94 rounds. Gold: mice got out. Blue: nobody did._
 
 Besides these rounds, two other kinds of evidence appear below, and both are weaker. A _replay_ feeds the recorded turns to a changed bot and looks at which orders it would give, but it cannot say what would have happened next. The _simulator_ plays whole rounds, but in mazes we generated ourselves. These are [much easier than the server's](#how-the-simulator-came-about), so only the difference between two versions means anything.
 
@@ -183,8 +183,6 @@ The first squad of a round knows that the exit is in the centre, and almost noth
 
 ![A round maze that is almost entirely dark. A narrow lit trail leads from a patch at the lower rim to the inner ring and on to the exit in the centre.](media/whole-map-18994-t545.png)
 
-_Everything the first squad had seen of the maze by turn 545 of round 18994._
-
 Over the 94 rounds our squads saw on average 4.6% of the maze in a round. If you look back from the moment a first squad reached the inner ring, the shortest way it could have taken was about 55 turns of walking, yet the squads needed 308 turns on average. The work on exploring was about that gap.
 
 All of the changes below except the last were made during the contest.
@@ -224,7 +222,7 @@ The map stays when a new squad starts, so we expected later squads to be quicker
 |                                                                                                                                                            |                                                                                                                                                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Seven mice start at the lower rim, search a large patch of maze, split up, turn back and at last reach the inner ring.](media/first-squad-searches.webp) | ![A new squad starts close to the same place and walks along the corridors that are already known, straight to the inner ring.](media/second-squad-walks.webp) |
-| _Round 18986, first squad: 186 turns to the inner ring, with much turning back._                                                                           | _Same round, second squad: it starts near the first one's way and walks it in 81 turns._                                                                       |
+| _First squad: 186 turns to the inner ring._                                                                                                                | _Second squad: 81 turns._                                                                                                                                      |
 
 _All clips were made with the viewer in this repository and run faster than the game._
 
@@ -256,7 +254,7 @@ We first only drew this _forecast_ in the viewer, but then it became the price: 
 
 ![A dark round maze fills up piece by piece as more rounds are added. One counter shows the number of rounds, up to 100, and another how much of the maze has been seen, up to 73%.](media/one-maze-100-rounds.webp)
 
-_The maze that came back 100 times, put together from our recordings round by round._
+_One maze, 100 rounds._
 
 There was also a way to see the maze without exploring it. After the contest the organisers opened their own viewer, which shows the whole map, and teams that kept playing on the test server used it to avoid traps and find the way. How the map got from the viewer into their bots we don't know: perhaps they read it from the picture. We decided against using the viewer, and against having the bot remember the maze. The mazes of the finals had all been different, and we wanted an honest algorithm that can beat a maze it has never seen.
 
@@ -264,7 +262,7 @@ There was also a way to see the maze without exploring it. After the contest the
 
 ![A column of mice walks along a corridor. The dark cells next to the corridor are drawn in violet, as walls or as passages. The leader turns into a gap drawn as a passage. It proves to be a real corridor, and the column follows.](media/forecast-open-passage.webp)
 
-_Round 18957, turns 444–448. Everything violet is a guess: violet stones are a probable wall, plain violet is a probable passage, and dark blue is undecided._
+_Violet stones: probable wall. Plain violet: probable passage._
 
 #### How good the guess is
 
@@ -292,8 +290,6 @@ Everything we tried here was done in the week after the contest.
 
 ![A merged map of everything inside the inner ring. Four thin red corridors run from the exit in the middle to the ring, one in each direction. All the rest of the maze is grey.](media/spines-merged-map.png)
 
-_The centre of one maze, merged from about 100 rounds._
-
 **Asking which corridor it is.** Two things, then, set spines apart. Of the 19 openings of spines we knew, 17 were within 36 cells of one of those two lines. And about 15% of a spine's rooms are junctions, against 45–50% of a pocket's.
 
 The bot now uses both. It divides the known floor inside the ring into connected _pieces_ and gives each piece odds of being a spine. They start low, though higher for openings near those two lines, and then each room with just two ways out raises them, while each junction lowers them. The odds become a price, like everything else. A branching pocket gets more expensive with every room the leader sees, until a fresh opening elsewhere is cheaper, and the leader turns round.
@@ -311,9 +307,9 @@ The first squad also finds the exit with less searching:
 |                                                                                                                                                                                                              |                                                                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![A dark round maze. A wide patch of seen maze reaches from the upper right rim to the inner ring, goes on inside it as another wide patch, and narrows only near the exit.](media/whole-map-18885-t845.png) | ![A dark round maze. A narrow trail of seen maze leads from the left rim to the inner ring, spreads a little along it, and goes on as a single thin corridor to the exit.](media/whole-map-18904-t301.png) |
-| _Without the rule: round 18885. From the inner ring to the first mouse out it takes 294 turns._                                                                                                              | _With the rule: round 18904. From the inner ring to the first mouse out it takes 179 turns._                                                                                                               |
+| _Without the rule: 294 turns from ring to exit._                                                                                                                                                             | _With the rule: 179 turns._                                                                                                                                                                                |
 
-_Everything the first squad had seen of the maze when its first mouse got out._
+_What the first squad had seen by its first mouse's exit._
 
 Each picture shows the middle round of its version, by how much floor the first squad had seen inside the ring when a mouse got out or the round ended. The median was 4,557 cells without the rule and 2,058 with it. Only first squads that started with the round and reached the ring are counted: 5 without the rule and 31 with it. The rule works only inside the ring, so the difference outside it is chance.
 
@@ -345,19 +341,13 @@ A hatch cannot be seen before it fires, and we found no way to tell where one is
 
 ![A mouse falls into a hatch and drops to half health, eats and is at full health again, then falls into a second hatch a few turns later and eats again.](media/fall-eat-walk-on.webp)
 
-_Round 19007. A hatch takes half the health. The mouse eats at once, because the next hatch would kill it, and four turns later it meets that next one._
-
 At 50 health or less the mouse eats at once, with one exception: on a line where it expects or suspects a ball, or on a hatch about to fire again, it first steps off. At 75 or less it eats before it steps on unproven ground or into a ball's way. It eats as few pieces as it needs to get above 75. A mouse without cheese fetches a known piece within 12 cells, while a hurt one leaves the squad for it at any distance, and the most wounded chooses first.
 
 ![The first mouse of a column falls into a hidden hatch. The hatch is now visible, and the mice behind walk across it without being hurt.](media/leader-finds-hatch.webp)
 
-_Round 18956. The column crosses a hatch that its leader has just set off._
-
 Once the hatch can fire again, the bot treats its cell as closed and plans round it.
 
 ![Six mice come round a corner in single file. Each steps sideways round an open hatch in the floor and back into line.](media/hatch-file-corner.webp)
-
-_Round 19014, turns 148–151. A mouse fell into this hatch a few turns earlier. It can fire again by now, so each mouse steps round it, although the way is two steps longer._
 
 #### What happened on the server
 
@@ -409,13 +399,9 @@ With the timetable known, no move enters a cell the ball sweeps this turn, and n
 
 ![Mice stand in a row beside a ball's lane while the ball rolls past them and back. Then they cross the lane one after another behind it.](media/ball-wait-corridor.webp)
 
-_Round 18981, turns 317–322. The mice know the ball's timetable. They line up one cell beside the lane, let the ball roll past and come back, and cross behind it. Red is where the ball rolls on this turn, yellow where it rolls on the next._
-
 A mouse that already stands on such a cell steps off to the nearest free one. One step is enough, because a ball never leaves its line.
 
 ![Seven mice walk in a lane. Before the ball reaches them they step one cell to the side, the ball rolls past, and they step back in behind it.](media/ball-step-aside.webp)
-
-_Round 18986, turns 286–291. The ball was out of sight for a while and comes back when the timetable says so. Two mice step aside first, then the other five._
 
 #### Why balls still killed most
 
@@ -450,8 +436,6 @@ In the 94 rounds our mice were thrown 5,076 times. Of these throws 3,316 were ac
 
 ![Mice step on a teleport one after another. A line shows where each is thrown: every time another cell on the far side of the wall.](media/teleport-follow.webp)
 
-_Round 19043, turns 203–226, sped up. A mate was thrown over the wall by accident earlier. Here four mice take the same teleport, one after another, and each lands on a different cell beyond the wall. All seven mice got out later in this round._
-
 #### What a throw is worth
 
 | 94 rounds                            | Chosen throws | Accidents |
@@ -479,8 +463,6 @@ In 25 rounds before the last changes, 23 of 73 deaths came while fetching someth
 **Walk out when you can.** In one round after the contest two mice with 7 coins each were thrown onto floor that three others had just walked out over, 153 steps from the exit. They followed their leader back into the dark and never got out. Now the bot checks every turn which known floor is joined to the exit, and a mouse that stands on such floor stops following and walks out. It waits for nobody, but takes coins within 12 steps of its way.
 
 ![Mice run down a long corridor towards a green square, the exit, and disappear into it one after another.](media/seven-walk-out.webp)
-
-_Round 18967, turns 420–427. The green square is the exit. The way to it becomes known on turn 422. The seven carry 42 coins together._
 
 Of the 425 mice that got out, 322 left after another mouse of their squad.
 
@@ -544,8 +526,6 @@ A round is 900 turns, and its recording is 8 to 9 MB of JSON, too much to read. 
 The viewer is a web page that plays rounds back. The live round and a recording use the same format, so one piece of code shows both.
 
 ![The viewer. On the left is the map with five mice waiting in a row beside a ball's lane. On the right is a list of the mice with their health and what each was told to do. Below is a bar with the turn number and a chart of response times.](media/page-18982-t438.png)
-
-_Round 18982, turn 438. The squad waits beside a ball's lane. Red is where a ball has just rolled, yellow where it rolls next._
 
 The list of rounds shows points, mice out and deaths, to pick the round worth opening. Inside a round, one tab lists what happened on which turn, and a click jumps there, so that one can step back turn by turn. Another tab says for each mouse what it was told to do and what came of its last move. The timing chart at the bottom shows whether the bot was on time.
 
