@@ -24,7 +24,9 @@ bin/
 
 # User specific things
 .opencode/
-.claude/
+.claude/*
+!.claude/mail-monitor.sh
+!.claude/mail-monitor-hook.sh
 .codex/
 
 # Viewer dependencies and build output

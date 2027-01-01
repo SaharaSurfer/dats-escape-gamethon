@@ -62,7 +62,7 @@ Much of the rest went differently from the plan:
 
 **The zones did not match the work.** Most of what went wrong in a round was a decision of the bot, and the bot was only one zone out of three.
 
-**Waking an agent for mail took extra work, and cost some.** By default a message in swarmail waits until the agent looks, so before the contest we added a hook. At the start of a session it tells the agent to start a monitor, a small script that checks the inbox every five seconds and wakes the agent when something new has come. The monitor runs out after half an hour and has to be started again, and the bot agent spent 33 of its turns on nothing else. Over the contest it looked into its inbox 196 times and sent 131 messages.
+**Waking an agent for mail took extra work, and cost some.** By default a message in swarmail waits until the agent looks, so before the contest we added [a hook](.claude/mail-monitor-hook.sh). At the start of a session it tells the agent to start a monitor, [a small script](.claude/mail-monitor.sh) that checks the inbox every five seconds and wakes the agent when something new has come. The monitor runs out after half an hour and has to be started again, and the bot agent spent 33 of its turns on nothing else. Over the contest it looked into its inbox 196 times and sent 131 messages.
 
 Only the last of these has to do with mail, and the mail server itself did its job. The slow testing, the split into zones and the single agent in the middle cost us more, as far as we can tell from our notes.
 
